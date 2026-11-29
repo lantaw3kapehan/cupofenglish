@@ -459,7 +459,7 @@ async function backupStep() {
     if (job.cur !== t) { job.cur = t; job.curTries = 0; } job.curTries++; await save();
     try {
       // 3180b: memory-safe · pages shrink when rows are big; a part is written at ~6 MB of text or 20,000 rows
-      const parts: string[] = []; let len = 0, n = 0, off = job.off, more = false, lim = job.lim || 1000;
+      const parts: string[] = []; let len = 0, n = 0, off = job.off, more = false, lim = t === "docs" ? 100 : 500;
       for (;;) {
         const asked = lim, { data: rows, error } = await db.rpc("coe_backup_rows", { p_t: t, p_off: off, p_lim: asked }); if (error) throw new Error(error.message);
         const L: any[] = Array.isArray(rows) ? rows : [];
@@ -469,7 +469,6 @@ async function backupStep() {
         if (L.length < asked) break;
         if (len >= 6e6 || n >= 20000) { more = true; break; }
       }
-      job.lim = 0;
       const name = t + (more || job.part > 1 ? ".part" + job.part : "") + ".json.gz";
       const st = new Blob(["[", ...parts, "]"]).stream().pipeThrough(new CompressionStream("gzip")), b = new Uint8Array(await new Response(st).arrayBuffer());
       parts.length = 0;
