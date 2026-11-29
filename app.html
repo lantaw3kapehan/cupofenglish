@@ -7585,7 +7585,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2745;
+const COE_V = 2746;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -46042,11 +46042,27 @@ window.chk2523 = function(code, chk){ try{ if(!chk || chk.now == null || typeof 
   var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var mgr = function(){ return typeof D !== 'undefined' && D && D.mgr; };
   var W = { failed: ['Did not open', '#A2462C'], fallback: ['Opened slowly · Drive', '#8A4B00'], slow: ['Slow to open', '#8A4B00'] };
-  function html(){ if(!R || !R.length) return ''; var t = function(a){ return new Date(a).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Manila' }); };
-    return '<div class="card" id="bf2547" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Books that did not open · last 24 h</h3><span class="small mute">' + R.length + ' · from the book reader</span></div>'
-      + R.slice(0, 8).map(function(x){ var w = W[x.outcome] || [x.outcome, '#4B5563'];
-        return '<div class="li" style="align-items:flex-start"><div class="grow"><b>' + E(x.who || '') + '</b> <span class="small mute">' + E(t(x.at)) + ' · ' + (+x.secs || 0) + ' s</span><div class="small">' + E([x.book, x.title].filter(Boolean).join(' · ')) + '</div><div class="small">' + E(x.outcome === 'failed' ? 'The book could not be opened' : /meta check failed|book details did not load/.test(x.error || '') ? 'The book details did not load, so a slower copy was used' : x.outcome === 'fallback' ? 'Opened from Drive (slow)' : 'Took ' + (+x.secs || 0) + ' s to open') + '</div><div class="small mute">Details: ' + E(x.step || '') + (x.error ? ' · ' + E(x.error) : '') + '</div></div><span class="small" style="font-weight:600;color:' + w[1] + '">' + E(w[0]) + '</span></div>'; }).join('')
-      + (R.length > 8 ? '<div class="small mute" style="margin-top:6px">and ' + (R.length - 8) + ' more</div>' : '') + '</div>'; }
+  /* 3187 (Misty 29 Nov 14:49, screenshot: two books that opened in 15 and 22 s listed under "did not open"): a book that opened, only slowly, is not
+     something to do. Books that did not open stay on top with their own title; slow ones fold into one line underneath. Each has "Checked"
+     (saved for everyone: coe_ops_ok bk:<time>|<teacher>), and the card leaves To do when nothing is left. */
+  var GONE = {};
+  var key = function(x){ return new Date(x.at).toISOString() + '|' + String(x.who || ''); };
+  window.bf3187 = function(btn, k){ var L = k === '*' ? (R || []).filter(function(x){ return x.outcome !== 'failed'; }).map(key) : [k]; if(btn) btn.disabled = true;
+    L.forEach(function(q){ GONE[q] = 1; }); paint();
+    Promise.all(L.map(function(q){ return fetch(FAST_URL + '-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'ok', ref: 'bk:' + q }) }).then(function(r){ return r.json(); }); }))
+      .then(function(A){ if(A.every(function(r){ return r && r.ok; })) toast('✓ Checked'); else { L.forEach(function(q){ delete GONE[q]; }); paint(); toast('Not saved. Try again.'); } })
+      .catch(function(){ L.forEach(function(q){ delete GONE[q]; }); paint(); toast('Not saved. Try again.'); }); };
+  function html(){ var A = (R || []).filter(function(x){ return !GONE[key(x)]; }); if(!A.length) return '';
+    var t = function(a){ return new Date(a).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Manila' }); };
+    var F = A.filter(function(x){ return x.outcome === 'failed'; }), S = A.filter(function(x){ return x.outcome !== 'failed'; });
+    var row = function(x){ var w = W[x.outcome] || [x.outcome, '#4B5563'], k = key(x).replace(/'/g, '');
+      return '<div class="li" style="align-items:flex-start;gap:10px"><div class="grow"><b>' + E(x.who || '') + '</b> <span class="small mute">' + E(t(x.at)) + ' · ' + (+x.secs || 0) + ' s</span><div class="small">' + E([x.book, x.title].filter(Boolean).join(' · ')) + '</div><div class="small">' + E(x.outcome === 'failed' ? 'The book could not be opened' : /meta check failed|book details did not load/.test(x.error || '') ? 'The book details did not load, so a slower copy was used' : x.outcome === 'fallback' ? 'Opened from Drive (slow)' : 'Opened after ' + (+x.secs || 0) + ' s') + '</div>' + (x.error ? '<div class="small mute">' + E(x.error) + '</div>' : '') + '</div>'
+        + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="small" style="color:' + w[1] + ';font-weight:600">' + E(w[0]) + '</span><button class="btn sm ghost" onclick="bf3187(this,\'' + E(k) + '\')">Checked</button></div></div>'; };
+    var slow = S.length ? (F.length ? '<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Opened, but slowly · ' + S.length + '</summary>' + S.map(row).join('') + '</details>'
+      : S.map(row).join('')) : '';
+    var head = F.length ? 'Books that did not open · last 24 h' : 'Books that opened slowly · last 24 h', sub = F.length ? F.length + ' did not open · from the book reader' : S.length + ' · they did open · only worth a look if it keeps happening';
+    return '<div class="card" id="bf2547" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">' + head + '</h3><span class="small mute">' + sub + '</span></div>'
+      + F.map(row).join('') + slow + (S.length > 1 ? '<div style="margin-top:8px"><button class="btn sm ghost" onclick="bf3187(this,\'*\')">All slow ones checked</button></div>' : '') + '</div>'; }
   function paint(){ if(!mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; var h = html(), o = document.getElementById('bf2547');
     if(!h){ if(o) o.remove(); return; } if(o){ if(o.outerHTML !== h) o.outerHTML = h; return; } v.insertAdjacentHTML('beforeend', h); }
   (window.__kick3185 = window.__kick3185 || []).push(function(){ AT = 0; load(); });   /* 3185: a save anywhere reaches To do / Overview at once */

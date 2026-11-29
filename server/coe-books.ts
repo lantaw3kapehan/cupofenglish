@@ -1,3 +1,4 @@
+// v15 (29 Nov 2026 · 3187): fails leaves out rows marked Checked (coe_ops_ok bk:)
 // v14 (24 Nov 2026 · 2820): op f1 stores a file's first real page; meta returns it as "first"
 // CupOfEnglish · coe-books (16 Nov 2026 · 2270 · Misty: "let us do all"): extras for the Books screens.
 // POST (text/plain JSON) { op, token | stoken, ... }
@@ -53,7 +54,10 @@ Deno.serve(async (req: Request) => {
     if (op === "fails") { if (!mgr) return out({ ok: false, error: "management only" }, 403);
       const h = Math.min(168, Math.max(1, +b.hours || 24));
       const { data } = await db.from("coe_book_fail").select("at,who,book,title,outcome,step,error,secs").gte("at", new Date(Date.now() - h * 36e5).toISOString()).order("at", { ascending: false }).limit(200);
-      return out({ ok: true, rows: data || [] });
+      // v15 (3187): rows management marked "Checked" (coe_ops_ok ref bk:<at>|<who>) leave the list
+      const { data: okd } = await db.from("coe_ops_ok").select("ref").like("ref", "bk:%"); const OK = new Set((okd || []).map((x: any) => String(x.ref).slice(3)));
+      const rows = (data || []).filter((x: any) => !OK.has(new Date(x.at).toISOString() + "|" + String(x.who || "")));
+      return out({ ok: true, rows });
     }
     if (op === "opens") { if (!mgr) return out({ ok: false, error: "management only" }, 403);
       const days = Math.min(60, Math.max(1, +b.days || 14));
