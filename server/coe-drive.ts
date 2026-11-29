@@ -582,6 +582,14 @@ Deno.serve(async (req: Request) => {
     }
     const A = Array.isArray(b.args) ? b.args : [];
     if (op === "books_scan") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await booksScan()); }
+    if (op === "backup_drop") {   // 3180: take files out of a night's backup folder (e.g. a table that turned out to hold a secret) · server key only
+      if (!srv) return out({ ok: false, error: "server only" }, 403);
+      const { data: B } = await db.from("docs").select("data").eq("key", "sys:backupjob").maybeSingle(); const f = B?.data?.folder; if (!f) return out({ ok: false, error: "no folder" });
+      const names: string[] = Array.isArray(b.names) ? b.names.map(String) : []; let n = 0;
+      for (const nm of names) { const L = await folders(`'${f}' in parents and name='${q(nm)}' and trashed=false`.replace(` and mimeType='${FOLDER}'`, ""));
+        for (const x of L) { await gApi(`https://www.googleapis.com/drive/v3/files/${x.id}?supportsAllDrives=true`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }); n++; } }
+      return out({ ok: true, trashed: n });
+    }
     if (op === "backup_step") { if (!srv && !pres) return out({ ok: false, error: "server only" }, 403); return out(await backupStep()); }   // 3180
     if (op === "rec8") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await rec8Run()); }
     if (op === "day_schedule") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await daySchedule(!!b.dry)); }
