@@ -7586,7 +7586,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2753;
+const COE_V = 2754;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -19348,10 +19348,20 @@ body #v-teachers .tc2-line .pg{height:6px!important}
     g += '<line x1="' + xa + '" x2="' + xa + '" y1="' + Tp + '" y2="' + (H - B) + '" stroke="#C9C6D6" stroke-dasharray="5 4"/><text x="' + (xa + 4) + '" y="' + (H - B - 6) + '" font-size="11" fill="#736E8D">team average ' + Math.round(avg * 10) / 10 + '</text>';
     g += zone(W - R - 6, yg - 8, 'High Workload · 85%+ Held', 'end') + zone(W - R - 6, H - B - 8, 'High Workload · Review Completion', 'end') + zone(xa - 8, yg - 8, 'Room for More Classes', 'end') + zone(xa - 8, H - B - 8, 'Review Completion', 'end');   /* 2828: the top labels sat on the teachers at 95–100%; now just above the goal line */   /* 2585 */
     const pts = P.map(x => ({ x, cx: X(+x.units || 0), cy: Y(Math.round(x.done / x.sch * 100)), r: 6 + Math.sqrt((+x.students || 0) / smax) * 12 })).sort((a, b) => b.r - a.r);
-    { const S = pts.slice().sort((a, b) => a.cy - b.cy), placed = []; S.forEach(p => { let ly = p.cy + 4, lx = p.cx + p.r + 4; for(let k = 0; k < 8; k++){ const hit = placed.find(q => Math.abs(q.x - lx) < 70 && Math.abs(q.y - ly) < 13); if(!hit) break; ly = hit.y + 13; } p.ly = ly; p.lx = lx; placed.push({ x: lx, y: ly }); }); }   /* 445: labels step down instead of overlapping */
+    { /* 3192 (audit): "Cy", "Misty" and "Rose" sat on top of each other. Each name now tries right, left, above and below its own dot (and further out),
+         and takes the first place that touches no other name and no other dot; a thin line links it to its dot when it had to move. */
+      const S = pts.slice().sort((a, b) => a.cx - b.cx || a.cy - b.cy), placed = [];
+      const wOf = p => String(p.x.name).replace(/^teacher\s+/i, '').length * 6.6 + 4;
+      const box = (x, y, w, a) => a === 'end' ? { x1: x - w, x2: x, y1: y - 10, y2: y + 3 } : { x1: x, x2: x + w, y1: y - 10, y2: y + 3 };
+      const hitBox = (b, c) => !(b.x2 < c.x1 || b.x1 > c.x2 || b.y2 < c.y1 || b.y1 > c.y2);
+      const hitDot = (b, q) => { const nx = Math.max(b.x1, Math.min(q.cx, b.x2)), ny = Math.max(b.y1, Math.min(q.cy, b.y2)); return (nx - q.cx) ** 2 + (ny - q.cy) ** 2 < (q.r + 1) ** 2; };
+      S.forEach(p => { const w = wOf(p), C = [];
+        for(const d of [0, 14, 28, 42]) C.push([p.cx + p.r + 4 + d, p.cy + 4, 'start'], [p.cx - p.r - 4 - d, p.cy + 4, 'end'], [p.cx - w / 2, p.cy - p.r - 4 - d, 'start'], [p.cx - w / 2, p.cy + p.r + 12 + d, 'start']);
+        let pick = C.find(([x, y, a]) => { const b = box(x, y, w, a); if(b.x1 < L || b.x2 > W - R + 18 || b.y1 < 0 || b.y2 > H - B) return false; return !placed.some(c => hitBox(b, c)) && !pts.some(q => q !== p && hitDot(b, q)); }) || C[0];
+        p.lx = pick[0]; p.ly = pick[1]; p.la = pick[2]; placed.push(box(pick[0], pick[1], w, pick[2])); }); }
     g += pts.map(p => { const c = rk(p.x.rank)[2], pc = Math.round(p.x.done / p.x.sch * 100), nm = String(p.x.name).replace(/^teacher\s+/i, '');
       return '<g><circle class="dot" cx="' + p.cx + '" cy="' + p.cy + '" r="' + p.r + '" fill="' + c + '" fill-opacity=".85" stroke="#fff" stroke-width="1.5" onclick="openTeacher(\'' + esc(p.x.name).replace(/'/g, '') + '\')"><title>' + esc(nm) + ' · ' + p.x.units + ' units · ' + pc + '% completed · ' + p.x.students + ' students · ' + (p.x.late || 0) + ' late · ' + esc(rk(p.x.rank)[0]) + '</title></circle>' +
-        (Math.abs(p.ly - p.cy - 4) > 1 ? '<line x1="' + (p.cx + p.r) + '" y1="' + p.cy + '" x2="' + (p.lx - 1) + '" y2="' + (p.ly - 4) + '" stroke="#C9C6D6" stroke-width="1"/>' : '') + '<text class="nm29" x="' + p.lx + '" y="' + p.ly + '" font-size="11.5" fill="#2B2253" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">' + esc(nm) + '</text></g>'; }).join('');
+        (Math.hypot(p.lx - p.cx, p.ly - 4 - p.cy) > p.r + 22 ? '<line x1="' + (p.cx + (p.lx - p.cx) / Math.hypot(p.lx - p.cx, p.ly - 4 - p.cy) * p.r) + '" y1="' + (p.cy + (p.ly - 4 - p.cy) / Math.hypot(p.lx - p.cx, p.ly - 4 - p.cy) * p.r) + '" x2="' + (p.la === 'end' ? p.lx + 1 : p.lx - 1) + '" y2="' + (p.ly - 4) + '" stroke="#C9C6D6" stroke-width="1"/>' : '') + '<text class="nm29" x="' + p.lx + '" y="' + p.ly + '" text-anchor="' + (p.la || 'start') + '" font-size="11.5" fill="#2B2253" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">' + esc(nm) + '</text></g>'; }).join('');
     const used = RK.filter(k => P.some(x => rk(x.rank) === k));
     return '<div class="mp43"><div class="h"><span>Team Map: Workload and Calendar Completion</span><span>completion = classes held ÷ classes booked up to now this month (cancellations the parent asked for are left out) · dot size = students · click a dot to open</span></div><svg viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>' +
       '<div class="lg">' + used.map(k => '<span><i style="background:' + k[2] + '"></i>' + k[0] + '</span>').join('') + '</div></div>'; }
