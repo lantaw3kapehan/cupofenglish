@@ -7585,7 +7585,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2748;
+const COE_V = 2749;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -46289,12 +46289,18 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
   function row(x){ var s = st(x); return '<div class="li pf40" style="align-items:center;gap:10px;flex-wrap:wrap"><div class="grow" style="min-width:240px"><b>' + E(x.name) + '</b> <span class="small mute">' + E(x.code) + ' · bought ' + E(d(x.buy)) + '</span>'
       + '<div class="small">First class found ' + E(d(x.first)) + ' <span class="mute">(+' + x.gap + ' days)</span> · valid now ' + E(d(x.now)) + ' → by the rule ' + E(d(x.rule)) + ' · ' + (Math.round((+x.left || 0) * 10) / 10) + ' lessons left</div>'
       + (s ? '<div class="small" style="color:#1E6E68">' + E(s) + '</div>' : '') + '</div><button class="btn sm ' + (s ? 'ghost' : 'teal') + '" onclick="valRev2588(\'' + E(x.code) + '\',\'' + E(x.now) + '\')">Review validity</button></div>'; }
-  function html(){ if(!R || !R.length) return ''; var big = R.filter(function(x){ return +x.gap > 30; }), sm = R.filter(function(x){ return +x.gap <= 30; });
-    var done = R.filter(function(x){ return st(x); }).length;
+  /* 3190 (Misty 29 Nov 14:55 "if there's already a decision they can clear out like exception approved"): a package the President has decided on
+     (exception, extension, closed, other) leaves the list at once and folds into "Decided · n" at the bottom. Sent to the President and
+     "date to correct" stay, since they still need someone. When only decided ones are left, the card leaves To do. */
+  var DEC = /^(exception approved|extension approved|package closed|decided)$/;
+  function html(){ if(!R || !R.length) return ''; var dec = R.filter(function(x){ return DEC.test(st(x)); }), open = R.filter(function(x){ return !DEC.test(st(x)); }); if(!open.length) return '';
+    var big = open.filter(function(x){ return +x.gap > 30; }), sm = open.filter(function(x){ return +x.gap <= 30; });
+    var done = open.filter(function(x){ return st(x); }).length, R0 = R; R = open;
     var grp = function(k, t, sub, L){ return L.length ? '<details class="pf40g"' + (OPEN[k] ? ' open' : '') + ' ontoggle="pf2640t(\'' + k + '\',this.open)"><summary><b>' + t + ' · ' + L.length + '</b> <span class="small mute">' + sub + '</span></summary>' + L.map(row).join('') + '</details>' : ''; };
     return '<div class="card" id="pf2640" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Package start dates to check · ' + R.length + '</h3><span class="small mute">' + done + ' checked · from the President · open a group, check the first class, then Review validity</span></div>'
       + grp('big', 'Check the real first class first', 'over 30 days between buying and the first class found · records may be missing', big)
-      + grp('sm', 'Likely right', 'first class found within 30 days of buying', sm) + '</div>'; }
+      + grp('sm', 'Likely right', 'first class found within 30 days of buying', sm)
+      + (function(){ R = R0; return dec.length ? '<details class="pf40g"' + (OPEN.dec ? ' open' : '') + ' ontoggle="pf2640t(\'dec\',this.open)"><summary class="small mute">Decided · ' + dec.length + ' · off the list</summary>' + dec.map(row).join('') + '</details>' : ''; })() + '</div>'; }
   window.pf2640t = function(k, o){ OPEN[k] = o ? 1 : 0; };
   function paint(){ if(!mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; var h = html(), o = document.getElementById('pf2640');
     if(!h){ if(o) o.remove(); return; } if(o && o.contains(document.activeElement)) return;
