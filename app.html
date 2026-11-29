@@ -7585,7 +7585,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2737;
+const COE_V = 2738;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -16505,6 +16505,7 @@ window.invFile = fl => new Promise(res => { const rd = new FileReader(); rd.onlo
   let cat = 0; async function cases(){ if(!TOKEN || Date.now() - cat < 3e4) return; cat = Date.now();
     try{ const cs = await fetch(FAST_URL + '-cases', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(x => x.json());
       if(cs && cs.ok && cs.data && Array.isArray(cs.data.rows)){ const a = JSON.stringify(CS1917.map(c => c.id + (c.action || '') + (c.kept ? 1 : 0))); CS1917 = cs.data.rows; if(a !== JSON.stringify(CS1917.map(c => c.id + (c.action || '') + (c.kept ? 1 : 0)))) card(); } }catch(e){ cat = 0; } }
+  try{ window.addEventListener('coe-stamp', ev => { const k = ev.detail || []; if(k.indexOf('cases') > -1 || k.indexOf('classes') > -1){ cat = 0; cases(); } if(k.indexOf('classes') > -1){ at = 0; load(); } }); }catch(e){}
   try{ document.addEventListener('visibilitychange', () => { if(!document.hidden && typeof VIEW !== 'undefined' && VIEW === 'mtoday') cases(); }); setInterval(() => { if(!document.hidden && typeof VIEW !== 'undefined' && VIEW === 'mtoday') cases(); }, 6e4); }catch(e){}
   async function load(){ if(!busy && TOKEN && typeof D !== 'undefined' && D && D.mgr && Date.now() - at < 10 * 6e4 && V) cases(); if(busy || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 10 * 6e4) return; busy = true; cat = Date.now();
     try{ const [r, cs] = await Promise.all([fetch(FAST_URL + '-stuvid', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, vidsum: true }) }).then(x => x.json()),
@@ -33226,7 +33227,8 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
     reports: { fns: /(mgmtStudent|tStudent|mgmtReports|mgmtReportsWait|tFbStatus|tGrowth|mgmtGrowth|mgmtQaLast)\|/, drop(){}, views: ['reports', 'qa', 'growth'], stu: 1 },
     timein: { fns: /(mgmtOverview|mgmtHours|tGrowth|getBootstrap)\|/, drop(){}, views: ['mtoday', 'monitor', 'today', 'todo'] },
     msgs: { fns: /(mgmtMsgs|tMsgs)\|/, drop(){}, views: ['msgs', 'inbox', 'messages'] },
-    agree: { fns: /(mgmtAgree\w*|mgmtActive)\|/, drop(){}, views: ['active', 'contract'] } };
+    agree: { fns: /(mgmtAgree\w*|mgmtActive)\|/, drop(){}, views: ['active', 'contract'] },
+    cases: { fns: /(mgmtActions|mgmtCases?)\|/, drop(){ try{ if(typeof AC !== 'undefined') AC = null; }catch(e){} }, views: ['monitor', 'actions', 'cases'] } };   /* 3177: waived / kept cases */
   let last = null, busy = false, at = 0; const wait = {};
   function apply(kinds){ const views = [], acts = {}; kinds.forEach(k => { const R = REG[k]; if(!R) return; delKeys(R.fns); try{ R.drop(); }catch(e){} R.views.forEach(v => views.indexOf(v) < 0 && views.push(v)); if(R.stu) acts.stu = 1; if(R.sw) acts.sw = 1; if(R.ls) acts.ls = 1; });
     if(typing()){ kinds.forEach(k => wait[k] = 1); return; }   /* never interrupt typing: try again on the next check */
@@ -33236,7 +33238,8 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
       const s = r && r.ok && r.docs && r.docs['sys:stamps'] && r.docs['sys:stamps'].data; if(!s || typeof s !== 'object') return;
       const kinds = Object.keys(wait); Object.keys(wait).forEach(k => delete wait[k]);
       if(last) Object.keys(s).forEach(k => { if(+s[k] > +(last[k] || 0) && kinds.indexOf(k) < 0) kinds.push(k); });
-      last = s; if(kinds.length) (window.coeStampApply || apply)(kinds); }catch(e){} finally{ busy = false; } }
+      last = s; if(kinds.length){ (window.coeStampApply || apply)(kinds); try{ window.dispatchEvent(new CustomEvent('coe-stamp', { detail: kinds })); }catch(e){} } }catch(e){} finally{ busy = false; if(again){ again = 0; setTimeout(check, 50); } } }
+  let again = 0; window.coeStampNow = function(){ if(busy){ again = 1; return; } at = 0; check(); };   /* 3177: pushed by the database the moment anything is saved */
   window.coeStampCheck = check; window.coeStampReg = REG; window.coeStampApply = apply;
   setInterval(() => { if(!document.hidden && Date.now() - at > 14000) check(); }, 5000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); }); window.addEventListener('focus', () => check());
@@ -33245,6 +33248,34 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
   const _api = window.api; window.api = function(fn){ const p = _api.apply(this, arguments); try{ if(W.test(String(fn || ''))) Promise.resolve(p).then(() => { [3000, 15000, 45000, 120000].forEach(t => setTimeout(() => { at = 0; check(); }, t)); }).catch(() => {}); }catch(e){} return p; };
   for(const k in _api) try{ window.api[k] = _api[k]; }catch(e){}
   setTimeout(check, 4000);
+})();
+</script>
+<script>
+/* 3177 (Misty 11:00 · "Refresh should be instant since it's management dashboard"): the database pushes every save to open apps
+   (Supabase Realtime broadcast, channel coe-stamps · stamp names and times only, no data) · the app then reloads only what changed.
+   The 15-second check stays as the fallback when the push is not connected. */
+(function(){
+  if(window.__rt3177) return; window.__rt3177 = 1;
+  const K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGtpYWhxanNhYm9wbXVoZXJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5NTY0NTgsImV4cCI6MjEwNzUzMjQ1OH0.oLxLfoVgLFhVwM5FfT58Ib-f6stdvMGAoBxebjBOPbw';
+  const U = 'wss://rlxkiahqjsabopmuhern.supabase.co/realtime/v1/websocket?apikey=' + K + '&vsn=1.0.0';
+  let ws = null, ref = 0, hb = 0, wait = 1000, tq = 0, joined = false, hit = 0;
+  const on = () => typeof TOKEN !== 'undefined' && !!TOKEN && typeof D !== 'undefined' && !!D;
+  const send = o => { try{ ws && ws.readyState === 1 && ws.send(JSON.stringify(o)); }catch(e){} };
+  function fire(){ clearTimeout(tq); tq = setTimeout(() => { try{ window.coeStampNow ? coeStampNow() : (window.coeStampCheck && coeStampCheck()); }catch(e){} }, 150); }   /* a burst of saves = one reload */
+  function open(){ if(ws || !on() || !window.WebSocket) return;
+    try{ ws = new WebSocket(U); }catch(e){ ws = null; return later(); }
+    ws.onopen = () => { wait = 1000; ref++; send({ topic: 'realtime:coe-stamps', event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } }, ref: String(ref), join_ref: String(ref) });
+      clearInterval(hb); hb = setInterval(() => { ref++; send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref) }); }, 25000); };
+    ws.onmessage = ev => { let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+      if(m.event === 'phx_reply' && m.topic === 'realtime:coe-stamps' && m.payload && m.payload.status === 'ok' && !joined){ joined = true; fire(); return; }   /* caught up after (re)connecting */
+      if(m.event === 'broadcast' && m.payload && m.payload.event === 'stamp'){ hit = Date.now(); if(!document.hidden) fire(); } };
+    ws.onclose = () => { ws = null; joined = false; clearInterval(hb); later(); };
+    ws.onerror = () => { try{ ws && ws.close(); }catch(e){} }; }
+  function later(){ setTimeout(open, wait); wait = Math.min(wait * 2, 60000); }
+  window.rt3177 = () => ({ connected: !!(ws && ws.readyState === 1), joined: joined, lastPush: hit ? new Date(hit).toLocaleTimeString() : '' });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden){ if(!ws) open(); } });
+  window.addEventListener('online', () => { if(!ws) open(); });
+  setTimeout(open, 2500); setInterval(() => { if(!ws && !document.hidden) open(); }, 30000);
 })();
 </script>
 <style id="st1270">
