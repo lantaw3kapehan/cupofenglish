@@ -454,20 +454,29 @@ async function backupStep() {
   job.lock = Date.now(); await save();
   while (job.i < job.tables.length && Date.now() - t0 < 95e3) {
     const t = job.tables[job.i];
+    // a table that stopped the run twice (e.g. too big for memory) is skipped and named in the check, so the night still finishes
+    if (job.cur === t && (job.curTries || 0) >= 2) { job.failed.push(t + ": stopped the backup twice, skipped"); job.i++; job.off = 0; job.part = 1; job.cur = ""; job.curTries = 0; await save(); continue; }
+    if (job.cur !== t) { job.cur = t; job.curTries = 0; } job.curTries++; await save();
     try {
-      const all: any[] = []; let off = job.off, more = false;
+      // 3180b: memory-safe · pages shrink when rows are big; a part is written at ~6 MB of text or 20,000 rows
+      const parts: string[] = []; let len = 0, n = 0, off = job.off, more = false, lim = job.lim || 1000;
       for (;;) {
-        const { data: rows, error } = await db.rpc("coe_backup_rows", { p_t: t, p_off: off, p_lim: 5000 }); if (error) throw new Error(error.message);
+        const asked = lim, { data: rows, error } = await db.rpc("coe_backup_rows", { p_t: t, p_off: off, p_lim: asked }); if (error) throw new Error(error.message);
         const L: any[] = Array.isArray(rows) ? rows : [];
         if (t === "writes") L.forEach((w) => { if (w && Array.isArray(w.args) && w.args.length) w.args[0] = null; });   // never the sign-in
-        for (const x of L) all.push(x); off += L.length;
-        if (L.length < 5000) break; if (all.length >= 20000) { more = true; break; }
+        if (L.length) { const sj = JSON.stringify(L); parts.push((parts.length ? "," : "") + sj.slice(1, -1)); len += sj.length; if (sj.length > 3e6 && lim > 50) lim = Math.max(50, Math.floor(lim / 4)); }
+        n += L.length; off += L.length;
+        if (L.length < asked) break;
+        if (len >= 6e6 || n >= 20000) { more = true; break; }
       }
-      const name = t + (more || job.part > 1 ? ".part" + job.part : "") + ".json.gz", b = await gz(JSON.stringify(all));
+      job.lim = 0;
+      const name = t + (more || job.part > 1 ? ".part" + job.part : "") + ".json.gz";
+      const st = new Blob(["[", ...parts, "]"]).stream().pipeThrough(new CompressionStream("gzip")), b = new Uint8Array(await new Response(st).arrayBuffer());
+      parts.length = 0;
       await upMulti(name, job.folder, b, "application/gzip");
-      job.rows[t] = (job.rows[t] || 0) + all.length; job.files++; job.bytes += b.length;
-      if (more) { job.off = off; job.part++; } else { job.i++; job.off = 0; job.part = 1; }
-    } catch (e) { job.failed.push(t + ": " + String((e as Error)?.message || e).slice(0, 140)); job.i++; job.off = 0; job.part = 1; }
+      job.rows[t] = (job.rows[t] || 0) + n; job.files++; job.bytes += b.length;
+      if (more) { job.off = off; job.part++; job.curTries = 0; } else { job.i++; job.off = 0; job.part = 1; job.cur = ""; job.curTries = 0; }
+    } catch (e) { job.failed.push(t + ": " + String((e as Error)?.message || e).slice(0, 140)); job.i++; job.off = 0; job.part = 1; job.cur = ""; job.curTries = 0; }
     await save();
   }
   if (job.i < job.tables.length) { job.lock = 0; await save(); return { ok: true, day, i: job.i, n: job.tables.length, failed: job.failed.length }; }
