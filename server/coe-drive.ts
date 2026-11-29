@@ -17,6 +17,7 @@
 // 28 Nov · 3146 (Misty "let's finish those google jobs now"), the last two Google night jobs:
 //   books_scan {} (server key) → the books folder (BK16_ROOT, 4 levels) into coe_book_files, then coe_book_automatch. A run continues
 //       where the last one stopped (docs sys:books16); files not seen in a finished full scan get gone_at (never when the scan saw < 80%).
+//   backup_step {} (server key) → 29 Nov · 3180: the nightly database backup to Drive, in steps (see backupStep)
 //   rec8 {}       (server key) → coaching and training recordings copied into Drive (COACHINGS / TRAININGS next to STUDENT CLASS VIDEOS),
 //       16 MB pieces, resumable across runs (table coe_rec8); a file already in Drive with the same name counts as done.
 // 28 Nov · 3147 (Misty "yes let's all finish now"): the President's "first time or forgot password" without Google (was requestCode /
@@ -420,6 +421,72 @@ async function rec8Run() {
 }
 
 
+// ───────────────────────── 29 Nov · 3180: nightly database backup to Drive (was BACKUPALL2048 / sbDrain in Apps Script, stopped 28 Nov)
+// Same content as before (coe_backup_list / coe_backup_rows: every table, no sign-in secrets, writes without the sign-in token), now in
+// steps so no single run is too long: a folder "coe-database-YYYY-MM-DD" in "CupOfEnglish database backups", one gzipped JSON file per
+// table (big tables in parts of 20,000 rows), _about.json last. Every upload's size is checked against what was sent (the read-back check).
+// Finished → docs sys:backup (coe-health / the uptime alarm) and sys:backupcheck. Backups older than 30 days go to the Drive trash.
+async function gz(s: string) { const st = new Blob([s]).stream().pipeThrough(new CompressionStream("gzip")); return new Uint8Array(await new Response(st).arrayBuffer()); }
+async function upMulti(name: string, parent: string, bytes: Uint8Array, mime: string) {
+  const bd = "coe" + crypto.randomUUID().replace(/-/g, "");
+  const head = `--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [parent] })}\r\n--${bd}\r\nContent-Type: ${mime}\r\n\r\n`;
+  const r = await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,size,webViewLink", {
+    method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd }, body: new Blob([head, bytes, `\r\n--${bd}--`]) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error("Drive upload " + r.status + " " + JSON.stringify(j).slice(0, 160));
+  if (+j.size !== bytes.length) throw new Error("read-back: Drive has " + j.size + " bytes, sent " + bytes.length);
+  return j;
+}
+async function backupStep() {
+  const t0 = Date.now(), day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const { data: B } = await db.from("docs").select("data").eq("key", "sys:backup").maybeSingle();
+  if (B?.data?.day === day) return { ok: true, done: true, day };
+  const { data: J } = await db.from("docs").select("data").eq("key", "sys:backupjob").maybeSingle();
+  let job: any = J?.data;
+  if (job && job.day === day && job.lock && Date.now() - job.lock < 150e3) return { ok: true, busy: true, day, i: job.i, n: (job.tables || []).length };
+  const save = () => db.from("docs").upsert({ key: "sys:backupjob", scope: "pres", data: job, updated_at: new Date().toISOString() });
+  if (!job || job.day !== day) {
+    const R = await folders(`name='CupOfEnglish database backups' and mimeType='${FOLDER}' and trashed=false`);
+    const root = R.length ? R[0].id : await mkFolder("CupOfEnglish database backups", "root");
+    const folder = await mkFolder("coe-database-" + day, root);
+    const { data: L, error } = await db.rpc("coe_backup_list"); if (error || !Array.isArray(L) || !L.length) throw new Error("The database gave no table list");
+    job = { day, root, folder, tables: L.map((x: any) => String(x.t)), i: 0, off: 0, part: 1, rows: {}, failed: [], files: 0, bytes: 0, start: new Date().toISOString() };
+  }
+  job.lock = Date.now(); await save();
+  while (job.i < job.tables.length && Date.now() - t0 < 95e3) {
+    const t = job.tables[job.i];
+    try {
+      const all: any[] = []; let off = job.off, more = false;
+      for (;;) {
+        const { data: rows, error } = await db.rpc("coe_backup_rows", { p_t: t, p_off: off, p_lim: 5000 }); if (error) throw new Error(error.message);
+        const L: any[] = Array.isArray(rows) ? rows : [];
+        if (t === "writes") L.forEach((w) => { if (w && Array.isArray(w.args) && w.args.length) w.args[0] = null; });   // never the sign-in
+        for (const x of L) all.push(x); off += L.length;
+        if (L.length < 5000) break; if (all.length >= 20000) { more = true; break; }
+      }
+      const name = t + (more || job.part > 1 ? ".part" + job.part : "") + ".json.gz", b = await gz(JSON.stringify(all));
+      await upMulti(name, job.folder, b, "application/gzip");
+      job.rows[t] = (job.rows[t] || 0) + all.length; job.files++; job.bytes += b.length;
+      if (more) { job.off = off; job.part++; } else { job.i++; job.off = 0; job.part = 1; }
+    } catch (e) { job.failed.push(t + ": " + String((e as Error)?.message || e).slice(0, 140)); job.i++; job.off = 0; job.part = 1; }
+    await save();
+  }
+  if (job.i < job.tables.length) { job.lock = 0; await save(); return { ok: true, day, i: job.i, n: job.tables.length, failed: job.failed.length }; }
+  const total = Object.values(job.rows).reduce((a: number, b: any) => a + (+b || 0), 0) as number, at = new Date().toISOString();
+  const sec = Math.round((Date.now() - Date.parse(job.start)) / 1000);
+  const about = { at, day, tables: Object.keys(job.rows).length, rows: job.rows, failed: job.failed, files: job.files, bytes: job.bytes, by: "coe-drive (database)", note: "Every table except sign-in secrets (password hashes, session tokens, keys) and the speed log. One gzipped JSON file per table; big tables in parts of 20,000 rows." };
+  await upMulti("_about.json", job.folder, new TextEncoder().encode(JSON.stringify(about, null, 1)), "application/json");
+  const url = "https://drive.google.com/drive/folders/" + job.folder;
+  await db.from("docs").upsert({ key: "sys:backup", scope: "pres", data: { at, day, sec, url, file: "coe-database-" + day, rows: job.rows, tables: about.tables, failed: job.failed, by: "coe-drive" }, updated_at: at });
+  await db.from("docs").upsert({ key: "sys:backupcheck", scope: "pres", data: { at, ok: job.failed.length === 0, sec, file: "coe-database-" + day, rows: total, tables: about.tables, problems: job.failed }, updated_at: at });
+  job.lock = 0; job.done = at; await save();
+  let trashed = 0; try {   // older than 30 days: the old .zip files and the new folders
+    const old = new Date(Date.now() - 30 * 864e5).toISOString();
+    const L = await folders(`'${job.root}' in parents and name contains 'coe-database-' and createdTime < '${old}' and trashed=false`);
+    for (const f of L) { await gApi(`https://www.googleapis.com/drive/v3/files/${f.id}?supportsAllDrives=true`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }); trashed++; }
+  } catch (_e) { /* keep going */ }
+  return { ok: true, done: true, day, tables: about.tables, rows: total, failed: job.failed, sec, url, trashed };
+}
+
 // ───────────────────────── President: first time or forgot password (ported from requestCode / setPassword)
 async function pwHash(salt: string, pw: string, pep: string) {   // = coe-pw pwHash = coe login
   const enc = new TextEncoder(), sb = enc.encode(salt);
@@ -501,6 +568,7 @@ Deno.serve(async (req: Request) => {
     }
     const A = Array.isArray(b.args) ? b.args : [];
     if (op === "books_scan") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await booksScan()); }
+    if (op === "backup_step") { if (!srv && !pres) return out({ ok: false, error: "server only" }, 403); return out(await backupStep()); }   // 3180
     if (op === "rec8") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await rec8Run()); }
     if (op === "day_schedule") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await daySchedule(!!b.dry)); }
     if (op === "vids_build") { if (!srv && !pres) return out({ ok: false, error: "Only the President can do this." }, 403); return out({ ok: true, ...(await vidsBuild()) }); }
