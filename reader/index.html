@@ -624,7 +624,15 @@ function daySave(){ try{ const o = {}, b = {}; Object.keys(ANN).forEach(k => { i
     if(FID){ if(Object.keys(o).length) localStorage.setItem(dKey(), JSON.stringify(o)); else localStorage.removeItem(dKey()); }
     if(BRD.length && Object.keys(b).length) localStorage.setItem(bKey(), JSON.stringify({ st: BRD.slice(), as: BAS.slice(0, BRD.length), p: b })); }catch(e){} }
 function boardRestore(){ try{ const v = JSON.parse(localStorage.getItem(bKey()) || 'null'); if(!v || !v.st || !v.st.length) return false; BRD.length = 0; BAS.length = 0; v.st.forEach(x => BRD.push(x)); (v.as || []).forEach((a, i) => { if(a) BAS[i] = a; }); Object.assign(ANN, v.p || {}); return true; }catch(e){ return false; } }
-function saveAnn(){ try{ daySave(); }catch(e){} try{ if(FID){ const o = {}, b = {}; Object.keys(ANN).forEach(k => { if(!/^b\d+$/.test(k)) o[k] = ANN[k]; else b[k] = ANN[k]; }); sessionStorage.setItem(key(), JSON.stringify(o));
+/* 3197 (Misty 29 Nov 19:01): the stars, hearts and ticks given today for this student are counted from the pages (erasing or undoing one takes it off)
+   and saved for the student, so the writing feedback picture can show them. Only when the reader was opened for a student (code=ST-…). */
+let ST3197 = '', STT3197 = 0;
+function stamps3197(){ try{ const code = String(Q.get('code') || ''); if(!/^ST-\d{4}-\d{3}$/.test(code) || typeof TOKEN === 'undefined' || !TOKEN || WARM2831) return;
+  const d0 = Date.parse(DAY + 'T00:00:00+08:00'), n = { star: 0, heart: 0, tick: 0 };
+  Object.keys(ANN).forEach(k => (ANN[k] || []).forEach(a => { if(a && a.t === 'shape' && a.at >= d0 && n[a.k] != null) n[a.k]++; }));
+  const v = JSON.stringify(n), bk = String(FID || BOOK || 'board').slice(0, 40); if(v === ST3197) return; ST3197 = v;
+  clearTimeout(STT3197); STT3197 = setTimeout(() => { fetch(SB + '/functions/v1/coe-hw', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ op: 'stamps', token: TOKEN, code, book: bk }, n)) }).catch(() => {}); }, 1500); }catch(e){} }
+function saveAnn(){ try{ daySave(); }catch(e){} try{ stamps3197(); }catch(e){} try{ if(FID){ const o = {}, b = {}; Object.keys(ANN).forEach(k => { if(!/^b\d+$/.test(k)) o[k] = ANN[k]; else b[k] = ANN[k]; }); sessionStorage.setItem(key(), JSON.stringify(o));
   sessionStorage.setItem('coe.rd.brd2804.' + FID, JSON.stringify({ at: Date.now(), brd: BRD.slice(), bas: BAS.slice(), ann: b })); } }catch(e){} }   /* 2804: board pages also survive a refresh of this tab (still cleared when the book is closed or another book opens) */   /* 2618: board pages are not kept: cleared when the book is closed */
 function loadAnn(){ Object.keys(ANN).forEach(k => delete ANN[k]); HIST.length = 0; try{ BRD.length = 0; BAS.length = 0; BI = 1; }catch(e){}
   try{ const nv = (performance.getEntriesByType('navigation')[0] || {}).type, bk = 'coe.rd.brd2804.' + FID, o = JSON.parse(sessionStorage.getItem(bk) || 'null');
@@ -675,7 +683,7 @@ $('ink').addEventListener('pointerdown', e => { if(tool === 'hand') return; e.pr
   $('ink').setPointerCapture(e.pointerId);
   if(tool === 'erase'){ cur = { erase: true, before: list().slice(), hit: false }; eraseAt(p); return; }
   rec();
-  if(tool === 'shape'){ cur = { t: 'shape', k: shp, c: color, w: SZ.pen[size] * 1.2 * wf(), p: [p, p] }; list().push(cur); drawInk(); return; }
+  if(tool === 'shape'){ cur = { t: 'shape', k: shp, c: color, w: SZ.pen[size] * 1.2 * wf(), p: [p, p] }; if(STAMP2710[shp]) cur.at = Date.now(); list().push(cur); drawInk(); return; }   /* 3197: a stamp remembers when it was given */
   cur = { t: tool, c: tool === 'hl' ? (/^#(2B2450|1B1B1F)$/.test(color) ? '#F5B700' : color) : color, w: (tool === 'hl' ? 0.022 : SZ.pen[size]) * wf(), p: [p] }; list().push(cur); drawInk(); });
 $('ink').addEventListener('pointermove', e => { if(!cur){ if(tool === 'text'){ const q = pt(e), hs = onHandle(q), h = hs || hitText(q); $('ink').classList.toggle('txsize', !!hs); $('ink').classList.toggle('txdrag', !hs && !!h); if(h !== HOV){ HOV = h; drawInk(); } } return; } const p = pt(e);
   if(cur.size){ cur.size.s = txClamp(p[1] - cur.y0); drawInk(); return; }   /* 2614: the bottom edge follows the mouse */

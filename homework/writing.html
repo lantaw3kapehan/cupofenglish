@@ -219,6 +219,11 @@ let TEACHER = ''; const CODES = {}; let RECID = 0, RECFOR = '';
 const codeOf = () => { const n = $('stu').value.trim().toLowerCase(); return (Q.get('code') && (!Q.get('n') || Q.get('n').trim().toLowerCase() === n) ? Q.get('code') : CODES[n]) || ''; };
 if(Q.get('n')) $('stu').value = Q.get('n');
 { const p = new URLSearchParams(); ['code', 'n'].forEach(k => { if(Q.get(k)) p.set(k, Q.get(k)); }); const s = p.toString() ? '?' + p : ''; $('toGive').href = 'give.html' + s; $('toCheck').href = './' + s; }
+/* 3197: today's stars, hearts and ticks from the book reader, for the chosen student */
+const STAMPS3197 = { code: '', star: 0, heart: 0, tick: 0 }; let STQ3197 = '';
+function stamps3197(){ const code = codeOf(); if(!TOKEN || !code || code === STQ3197) return; STQ3197 = code;
+  fetch(SB + 'coe-hw', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'stampsGet', token: TOKEN, code }) }).then(x => x.json()).then(r => { if(r && r.ok && codeOf() === code){ Object.assign(STAMPS3197, { code, star: r.star || 0, heart: r.heart || 0, tick: r.tick || 0 }); try{ draw(); }catch(e){} } }).catch(() => { STQ3197 = ''; }); }
+setInterval(() => { try{ stamps3197(); }catch(e){} }, 3000); setInterval(() => { STQ3197 = ''; }, 60000);
 if(TOKEN){
   fetch(SB + 'coe-hw', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'me', token: TOKEN }) }).then(x => x.json()).then(r => { if(r && r.ok && r.me){ TEACHER = r.me.mgmt ? '' : tName(r.me.name); draw(); } }).catch(() => {});
   fetch(SB + 'coe-hw', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'students', token: TOKEN }) }).then(x => x.json()).then(r => { const seen = new Set();
@@ -425,6 +430,7 @@ function build(){ const R = runs(), has = R.some(x => x.img || (x.t && x.t.trim(
   phs.forEach(x => { h += x.h + 24; });
   h += 30 + L.reduce((a, l) => a + (l.img ? l.img.h + 36 : LH), 0) + 40 + 44;   /* writing (with photos) + legend */
   if(showB) h += 170;
+  const ST = STAMPS3197.code && STAMPS3197.code === codeOf() && (STAMPS3197.star + STAMPS3197.heart + STAMPS3197.tick) > 0 ? STAMPS3197 : null; if(ST) h += 100;   /* 3197 */
   if(gh) h += 56 + G.length * 40 + 16; if(ih) h += 56 + I.length * 40 + 16;
   h += 30 + foot; c.width = W; c.height = Math.max(h, 700);
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height);
@@ -448,6 +454,15 @@ function build(){ const R = runs(), has = R.some(x => x.img || (x.t && x.t.trim(
       g.font = '700 19px "COE Serif", Georgia, serif'; g.fillText(s[1], x + bw / 2, y + 102); g.textAlign = 'left'; }); y += 150; }
   const box = (title, lines, col, bg) => { const bh = 56 + lines.length * 40; g.fillStyle = bg; g.beginPath(); g.roundRect ? g.roundRect(M, y, CW, bh, 18) : g.rect(M, y, CW, bh); g.fill();
     g.fillStyle = col; g.font = '700 24px "COE Serif", Georgia, serif'; g.fillText(title, M + 28, y + 40); g.fillStyle = '#1F2937'; g.font = '400 28px "COE Serif", Georgia, serif'; lines.forEach((t, i) => { const yy = y + 80 + i * 40, W = t.trim().split(/ +/); if(lines.ends && !lines.ends.has(i) && W.length > 1){ const ww = W.reduce((a, x) => a + g.measureText(x).width, 0), gap = (CW - 60 - ww) / (W.length - 1); if(gap < 60){ let xx = M + 28; W.forEach(x => { g.fillText(x, xx, yy); xx += g.measureText(x).width + gap; }); return; } } g.fillText(t, M + 28, yy); });   /* 2681: justified */ y += bh + 16; };
+  if(ST){ /* 3197 (Misty 29 Nov): the stars and hearts given in class today, from the book reader */
+    g.fillStyle = '#FFF8E6'; g.beginPath(); g.roundRect ? g.roundRect(M, y, CW, 84, 18) : g.rect(M, y, CW, 84); g.fill();
+    g.fillStyle = '#8A5A00'; g.font = '700 24px "COE Serif", Georgia, serif'; g.fillText('In class today / 课堂表现', M + 28, y + 51);
+    let sx = M + 28 + g.measureText('In class today / 课堂表现').width + 34; const pic = (k, x, yy) => { const r = 17; g.beginPath();
+      if(k === 'star'){ for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + rr * Math.cos(a), yy + rr * Math.sin(a)); } g.closePath(); g.fillStyle = '#FFC21A'; g.fill(); }
+      else if(k === 'heart'){ for(let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2, hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); g.lineTo(x + hx * r / 17, yy + hy * r / 17); } g.closePath(); g.fillStyle = '#FF6B9A'; g.fill(); }
+      else { g.strokeStyle = '#2E9E5B'; g.lineWidth = 5; g.lineCap = 'round'; g.moveTo(x - 12, yy); g.lineTo(x - 3, yy + 10); g.lineTo(x + 14, yy - 12); g.stroke(); } };
+    [['star', 'star', 'stars'], ['heart', 'heart', 'hearts'], ['tick', 'tick', 'ticks']].forEach(([k, one, many]) => { const n = ST[k]; if(!n) return; pic(k, sx + 17, y + 42); g.fillStyle = '#1F2937'; g.font = '700 28px "COE Serif", Georgia, serif'; const t = n + ' ' + (n === 1 ? one : many); g.fillText(t, sx + 44, y + 52); sx += 44 + g.measureText(t).width + 34; });
+    y += 100; }
   if(gh) box('What was good', G, '#0E6F68', '#EEF8F7'); if(ih) box('What to improve next time', I, '#8A4B00', '#FFF6E5');
   /* design A: no footer (the logo and the date are in the header) */
   return { c, has }; }

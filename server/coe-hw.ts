@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-hw v16 (28 Nov · 3156 tenure returns lesson months) · v15 (28 Nov · 3154 tenure returns recorded pauses) · v14 (26 Nov · 3078y tenure op) · v13 (26 Nov · 3078 stickers by one fixed rule from 26 Nov 21:00) · v12 (25 Nov · 2873 stickers op returns the learner band) · v10 (24 Nov · 2864 voice notes on a check, stickers: a student's sticker collection) · v9 (22 Nov · 2729 where / whereGet: where the class ended and the homework page, per student) · v8 (21 Nov · 2556 trialMark k books) · v7 (19 Nov · 2401 trialSteps, trialMark) · v6 (18 Nov · 2378 bonuses: My bonuses for teachers) · v5 (18 Nov · 2373: kinds writing (Writing correction) and given (Give homework); list { kind? }) · v4 (17 Nov 2026, 2308 · Misty: a screen in class where teachers paste the homework the student sent on WeChat,
+// CupOfEnglish · coe-hw v17 (29 Nov · 3197 class stamps: stamps / stampsGet) · v16 (28 Nov · 3156 tenure returns lesson months) · v15 (28 Nov · 3154 tenure returns recorded pauses) · v14 (26 Nov · 3078y tenure op) · v13 (26 Nov · 3078 stickers by one fixed rule from 26 Nov 21:00) · v12 (25 Nov · 2873 stickers op returns the learner band) · v10 (24 Nov · 2864 voice notes on a check, stickers: a student's sticker collection) · v9 (22 Nov · 2729 where / whereGet: where the class ended and the homework page, per student) · v8 (21 Nov · 2556 trialMark k books) · v7 (19 Nov · 2401 trialSteps, trialMark) · v6 (18 Nov · 2378 bonuses: My bonuses for teachers) · v5 (18 Nov · 2373: kinds writing (Writing correction) and given (Give homework); list { kind? }) · v4 (17 Nov 2026, 2308 · Misty: a screen in class where teachers paste the homework the student sent on WeChat,
 // correct it and share it). Used by the Homework check page (homework/index.html).
 // POST { token, op, ... }:
 //   me                       → { name, role, mgmt }
@@ -96,6 +96,20 @@ Deno.serve(async (req: Request) => {
       const row = { code, book, kind, what, day: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), page: num(b.page), unit: num(b.unit), pages, teacher: name, at: new Date().toISOString() };
       const { error } = await db.from("coe_book_where").upsert(row, { onConflict: "code,book,kind,what,day" }); if (error) throw new Error(error.message);
       return out({ ok: true });
+    }
+    if (op === "stamps") {   // v17 (3197, Misty 29 Nov): stars, hearts and ticks stamped in the book reader during class, per student, day and book (the current count, not a running total)
+      const code = clean(b.code, 20); if (!(await owns(code))) return out({ ok: false, error: "Not your student" }, 403);
+      const book = clean(b.book, 40).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 40), n = (v: unknown) => Math.max(0, Math.min(500, Math.round(Number(v) || 0)));
+      const row = { code, day: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), book, star: n(b.star), heart: n(b.heart), tick: n(b.tick), teacher: name, updated_at: new Date().toISOString() };
+      const { error } = await db.from("coe_class_stamps").upsert(row, { onConflict: "code,day,book" }); if (error) throw new Error(error.message);
+      return out({ ok: true });
+    }
+    if (op === "stampsGet") {   // v17 (3197): today's class stamps for one student (all books together) · for the writing feedback picture
+      const code = clean(b.code, 20); if (!(await owns(code))) return out({ ok: false, error: "Not your student" }, 403);
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(b.day || "")) ? String(b.day) : new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+      const { data, error } = await db.from("coe_class_stamps").select("star,heart,tick").eq("code", code).eq("day", day); if (error) throw new Error(error.message);
+      const t = (data || []).reduce((a: any, x: any) => ({ star: a.star + (x.star || 0), heart: a.heart + (x.heart || 0), tick: a.tick + (x.tick || 0) }), { star: 0, heart: 0, tick: 0 });
+      return out({ ok: true, day, ...t });
     }
     if (op === "whereGet") {   // v9: the latest records for a student (last 30 days, newest first)
       const code = clean(b.code, 20); if (!(await owns(code))) return out({ ok: false, error: "Not your student" }, 403);
