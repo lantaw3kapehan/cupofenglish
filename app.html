@@ -7586,7 +7586,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2752;
+const COE_V = 2753;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -51576,7 +51576,18 @@ body:not(.kbd3188):not(#z1):not(#z2):not(#z3) :focus-visible,body:not(.kbd3188):
     /* 3189: set on the element itself (important), so no older screen rule can take the space away again */
     if((parseFloat(c.paddingLeft) || 0) < 5 && (parseFloat(c.paddingRight) || 0) < 5){ el.classList.add('pd3188'); el.style.setProperty('padding-left', '12px', 'important'); el.style.setProperty('padding-right', '12px', 'important'); }
     if((parseFloat(c.paddingTop) || 0) < 1 && r.height < 26){ el.style.setProperty('padding-top', '4px', 'important'); el.style.setProperty('padding-bottom', '4px', 'important'); } }
-  function scan(){ T = 0; try{ document.querySelectorAll(SEL).forEach(check); }catch(e){} }
+  /* 3192: text that cannot be read: a count or label whose colour is too close to what is behind it (white "149" on the light "All" chip)
+     gets the dark text colour. Checked on buttons, chips, badges and their inner text. */
+  var CSEEN = new WeakSet();
+  var rgb = function(c){ var m = String(c).match(/rgba?\(([^)]+)\)/); if(!m) return null; var p = m[1].split(',').map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  var lum = function(c){ var f = function(v){ v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+  var mix = function(top, under){ var a = top.a; return { r: top.r * a + under.r * (1 - a), g: top.g * a + under.g * (1 - a), b: top.b * a + under.b * (1 - a), a: 1 }; };
+  function bgOf(el){ var L = []; for(var p = el; p && p.nodeType === 1; p = p.parentElement){ var c = rgb(getComputedStyle(p).backgroundColor); if(c && c.a > 0){ L.push(c); if(c.a >= 1) break; } }
+    var out = { r: 255, g: 255, b: 255, a: 1 }; for(var i = L.length - 1; i >= 0; i--) out = mix(L[i], out); return out; }
+  function contrast(el){ if(CSEEN.has(el) || !el.offsetParent) return; CSEEN.add(el); var t = (el.textContent || '').trim(); if(!t || el.children.length) return;
+    var cs = getComputedStyle(el), fg = rgb(cs.color); if(!fg || fg.a < .2) return; var bg = bgOf(el); fg = mix(fg, bg);
+    var a = lum(fg), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if(r < 2.2) el.style.setProperty('color', b > .5 ? '#1F3F46' : '#FFFFFF', 'important'); }
+  function scan(){ T = 0; try{ document.querySelectorAll(SEL).forEach(check); document.querySelectorAll('button b, button span, button small, .chip, .chip b, .chip span, .badge, .pill, .tag, button').forEach(contrast); }catch(e){} }
   new MutationObserver(function(){ if(!T) T = setTimeout(scan, 400); }).observe(B, { childList: true, subtree: true });
   addEventListener('toggle', function(){ if(!T) T = setTimeout(scan, 100); }, true);
   setTimeout(scan, 1500);
