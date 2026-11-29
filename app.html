@@ -6553,7 +6553,8 @@ function scRefresh(){ const g = scSig(); if(g === SC_SIG) return; renderSchedule
 function scSent(e, st){ if(REM.map[scRemKey(e, st)]) return true; try{ return localStorage.getItem(scRemKey(e, st)) === '1'; }catch(x){ return false; } }
 function scRemChips(e){ const c = ['2h', '10m'].map(st => { const r = REM.map[scRemKey(e, st)]; return r ? `<span class="chip teal">${window.li1465 ? li1465('bell') : ''}${st === '10m' ? '10-min' : 'Early'} reminder · ${esc(r.by)} ${esc(r.at)}</span>` : ''; }).filter(Boolean); return c.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${c.join('')}</div>` : ''; }
 function scDueBox(){
-if(!SC || SC_OFF) return ''; if(!remFresh()){ if(!REM.busy) setTimeout(remLoad, 0); return SC.events.some(e => scStage(e)) ? '<div class="small mute" style="margin-top:10px">' + (window.li1465 ? li1465('bell') : '') + 'Checking which reminders were already sent…</div>' : ''; } const due = SC.events.filter(e => { const st = scStage(e); return st && !scSent(e, st) && !remByTeacher(e); }).sort((a, b) => a.start.localeCompare(b.start));
+if(!SC || SC_OFF) return ''; if(!remFresh()){ if(!REM.busy) setTimeout(remLoad, 0); }   /* 3192: today's list already here → keep showing it while it refreshes */
+if(REM.day !== ymdLocal(new Date())){ return SC.events.some(e => scStage(e)) ? '<div class="small mute" style="margin-top:10px">' + (window.li1465 ? li1465('bell') : '') + 'Checking which reminders were already sent…</div>' : ''; } const due = SC.events.filter(e => { const st = scStage(e); return st && !scSent(e, st) && !remByTeacher(e); }).sort((a, b) => a.start.localeCompare(b.start));
 const sent = SC.events.filter(e => { const st = scStage(e); return st && scSent(e, st); }).length;
 if(!due.length){ const nx = scNextRem(); return (sent || nx) ? `<div class="small mute" style="margin-top:10px">${window.li1465 ? li1465('bell') : ''}Reminders: ${sent ? 'all sent ✓ (' + sent + ')' : 'none due now'}${nx ? ' · next opens ' + tm(new Date(nx.at).toISOString()) + ' · ' + esc(nx.e.student || nx.e.title) + ' (' + (nx.st === '10m' ? '10-min' : 'early') + ')' : ''}</div>` : ''; }
 return `<div class="card" style="margin-top:12px;border:1.5px solid #00A3AD"><b>${window.li1465 ? li1465('bell') : ''}Reminders due · ${due.length}</b><div class="small mute">Copy, then paste in the class WeChat group (type @ to tag the teacher and parent)${sent ? ' · ' + sent + ' sent' : ''}</div>` +
@@ -7585,7 +7586,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2750;
+const COE_V = 2752;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -13793,7 +13794,7 @@ function svPill(id, html, kind){
   if(typeof scDueBox !== 'function') return;
   const base = scDueBox;
   function scTeachBox(){
-    if(!SC || SC_OFF || !remFresh()) return '';
+    if(!SC || SC_OFF || REM.day !== ymdLocal(new Date())) return '';   /* 3192 */
     const L = SC.events.filter(e => scStage(e) && remByTeacher(e)).sort((a, b) => a.start.localeCompare(b.start)); if(!L.length) return '';
     let done = 0;
     const rows = L.map(e => { const st = scStage(e), r = REM.map[scRemKey(e, st)], i = SC.events.indexOf(e), lbl = st === '10m' ? '10-min' : 'early';
@@ -20438,13 +20439,13 @@ const css = `
 .x73 .ov2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-top:26px;align-items:start}
 .x73 .ov2 .hero .t3{grid-template-columns:1fr} .x73 .ov2 .hero .t3>div{padding:8px 12px} .x73 .ov2 .hero .t3 b{font-size:21px}
 .x73 .ov2 .hero .nt{flex-direction:column;gap:5px}
-.x73 .pfc{position:relative;height:230px;margin:30px 50px 0 0}
+.x73 .pfc{position:relative;height:230px;margin:30px 96px 18px 0}   /* 3192: room for 'with Nov so far' and for a label under the last bar */
 .x73 .pfc .z{position:absolute;left:0;right:0;border-top:1px solid #CFCDDA}
 .x73 .pfc .pb{position:absolute;top:0;bottom:0} .x73 .pfc .pb i{position:absolute;left:22%;right:22%;border-radius:4px} .x73 .pfc .pb.u i{background:#7CC4A0} .x73 .pfc .pb.d i{background:#EDA593} .x73 .pfc .pb.so i{opacity:.55}
 .x73 .pfc .pb .v{position:absolute;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700;color:#3C7A57;transform:translateY(-15px)} .x73 .pfc .pb.d .v{color:#9A3B26;transform:translateY(3px)}
 .x73 .pfc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .x73 .pfc .dt2{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#2B2253;box-shadow:0 0 0 2px #fff;pointer-events:none}
-.x73 .pfc .pb.u.fl .v{transform:translateY(3px)} .x73 .pfc .pb.d.fl .v{transform:translateY(-15px)}
+.x73 .pfc .pb.u.pfl2 .v{transform:translateY(3px)} .x73 .pfc .pb.d.pfl2 .v{transform:translateY(-15px)}
 .x73 .pfc .dt2.ho{background:#fff;box-shadow:0 0 0 2px #2B2253}
 .x73 .pfc .end small{display:block;font-size:10px;font-weight:400;color:var(--mu)}
 .x73 .pfc .end{position:absolute;left:100%;margin-left:8px;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
@@ -20687,7 +20688,7 @@ window.renderMoney = function(){
     <div class="pfc"><div class="z" style="top:${z0.toFixed(1)}%"></div>
       ${PM.map((m, i) => { const n = m.net || 0, top = n >= 0 ? YP(n) : z0, hgt = Math.abs(YP(n) - z0);
         const lt = n >= 0 ? top : top + hgt, clash = Math.abs(YP(cum[i]) - lt) < 9 || Math.abs(YP(cum[i]) - (lt + (n >= 0 ? -6 : 6))) < 9;
-        return `<div class="pb ${n < 0 ? 'd' : 'u'} ${m === cur ? 'so' : ''} ${clash ? 'fl' : ''}" style="left:${(i / PM.length * 100).toFixed(2)}%;width:${(100 / PM.length).toFixed(2)}%" title="${esc(m.m)} · net ${P(n)} · running total ${P(cum[i])}"><i style="top:${top.toFixed(1)}%;height:${Math.max(.6, hgt).toFixed(1)}%"></i><span class="v" style="top:${(clash ? z0 : lt).toFixed(1)}%">${k(n)}</span></div>`; }).join('')}
+        return `<div class="pb ${n < 0 ? 'd' : 'u'} ${m === cur ? 'so' : ''} ${clash ? 'pfl2' : ''}" style="left:${(i / PM.length * 100).toFixed(2)}%;width:${(100 / PM.length).toFixed(2)}%" title="${esc(m.m)} · net ${P(n)} · running total ${P(cum[i])}"><i style="top:${top.toFixed(1)}%;height:${Math.max(.6, hgt).toFixed(1)}%"></i><span class="v" style="top:${(clash ? z0 : lt).toFixed(1)}%">${k(n)}</span></div>`; }).join('')}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${cum.map((c, i) => cx(i).toFixed(2) + ',' + YP(c).toFixed(2)).join(' ')}" fill="none" stroke="#2B2253" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
       ${cum.map((c, i) => `<b class="dt2 ${PM[i] === cur ? 'ho' : ''}" style="left:${cx(i).toFixed(2)}%;top:${YP(c).toFixed(2)}%"></b>`).join('')}
       <span class="end" style="top:${YP(cum[cum.length - 1]).toFixed(1)}%">${P(cum[cum.length - 1])}${PM[PM.length - 1] === cur ? '<small>with ' + esc(mon(cur)) + ' so far</small>' : ''}</span></div>
@@ -27075,7 +27076,8 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   const ended = c => Date.parse(c.end) <= now(), started = c => Date.parse(c.start) <= now();
   const isToday = () => M.data && M.data.day === M.data.today;
   async function load(force){ if(M.busy || typeof TOKEN === 'undefined' || !TOKEN) return; if(!force && M.data && now() - M.at < 45000) return; M.busy = 1;
-    try{ const r = await fetch(FAST_URL + '-monitor', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, day: M.day || '' }) }).then(x => x.json());
+    try{ const ac3192 = window.AbortController ? new AbortController() : null, tm3192 = ac3192 ? setTimeout(() => ac3192.abort(), 30000) : 0;   /* 3192: a stuck request never freezes Monitor's "Updated" time */
+      const r = await fetch(FAST_URL + '-monitor', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, day: M.day || '' }), signal: ac3192 ? ac3192.signal : undefined }).then(x => x.json()).finally(() => clearTimeout(tm3192));
       if(r && r.ok){ r.teachers = (r.teachers || []).filter(t => t.classes && t.classes.length); M.data = r; M.day = r.day; M.at = now(); if(r.day === r.today) try{ localStorage.setItem('coe.mon', JSON.stringify({ data: r })); }catch(e){} if(VIEW === 'monitor') paint(); } }
     catch(e){} M.busy = 0; }
   // per class: what is missing (only once the class has ended; video and notes are due by 23:59)
@@ -29417,7 +29419,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
     '#v-payroll details.py-h>summary{padding:10px 16px!important}#v-payroll details.py-h>summary .t{font-size:var(--fs-h2,16px)!important;font-family:' + F + '}',
     '#v-payroll .hb62 .sg{filter:saturate(.55) brightness(1.08)}',
     '#v-payroll details.py-done{margin-top:12px!important}#v-payroll details.py-done>summary{padding:12px 16px!important}#v-payroll .py-pill{font:700 var(--fs-label,12px)/1.6 ' + F + ';padding:1px 8px}',
-    '#v-money .x73 .pfc{margin-right:72px}',
+    '#v-money .x73 .pfc{margin-right:100px}',
     /* Wallets tab: the page title already says Wallets — the card does not repeat it (its total stays) */
     '#v-wallets .wl870s h2{display:none}',
     /* nothing under 12px (older chart labels and tags were 10–11.5px) */
@@ -51545,6 +51547,7 @@ body.is-mgr #app #v-trials #tpList .rp-row:last-child{border-bottom:0!important}
     var k = Object.keys(KINDS); KINDS = {};
     (window.__ttl3186 || []).forEach(function(f){ try{ f(); }catch(e){} });
     if(!mgr){ try{ var tv = typeof VIEW !== 'undefined' ? VIEW : ''; if(tv && tv !== 'today' && typeof go === 'function' && document.getElementById('sheet') && !document.getElementById('sheet').classList.contains('on')){ try{ SEEN[tv] = 0; }catch(e){} var ty = window.scrollY || 0; go(tv); window.scrollTo(0, ty); } }catch(e){} return; }   /* Today follows its own reload (3155) */
+    try{ if(typeof VIEW !== 'undefined' && VIEW === 'monitor' && window.moLoad) moLoad(); }catch(e){}   /* 3192: Monitor reloads its data in place (its tab stays) */
     try{ var v = typeof VIEW !== 'undefined' ? VIEW : ''; if(v && ['mtoday', 'home', 'todo', 'monitor'].indexOf(v) < 0 && typeof go === 'function'){   /* the open screen, as if opened again, without moving */
       try{ SEEN[v] = 0; }catch(e){} try{ if(v === 'schedule' && SC) SC._t = 0; }catch(e){}
       var y = window.scrollY || 0; window.__live3186 = 1; try{ go(v); }finally{ window.__live3186 = 0; } window.scrollTo(0, y); } }catch(e){}
