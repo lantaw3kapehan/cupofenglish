@@ -223,6 +223,10 @@ Deno.serve(async (req: Request) => {
         rows.push({ id: "a" + x.id, fn: x.fn, at: x.at, status: x.ok === false && !chk ? "error" : "done", error: x.ok === false && !chk ? str(x.detail, 160) : "", note: chk ? "Background check · nothing to save" : x.ok === false ? "" : str(x.detail, 160), rec: "", mins: null, proof: "", rst: "", place: "", flag: "",
           student: "", code: "", start: "", dev: str(d.device, 140), ip: str(d.ip, 60), net: str(d.net, 120), speed: "", ua: str(d.ua, 200), lat: null, lng: null, acc: null, text: "" } as any); });
       rows.sort((p: any, q: any) => String(p.at).localeCompare(String(q.at)));
+      // v-3205 (Misty 29 Nov 20:04): a late time-in or "I'm in" shows management's decision (Waived · Excused · Unexcused), so a proof is complete
+      try { const { data: TI } = await db.from("log_rows").select("data").eq("tab", "T-TIMEIN").like("data->>0", day + "%").ilike("data->>1", who).limit(200);
+        const D2 = (TI || []).map((x: any) => x.data || []).filter((d: any[]) => /^(Waived|Excused|Unexcused)/.test(String(d[8] || "")));
+        rows.forEach((r: any) => { if (!/Late/i.test(r.rst || "")) return; const t = Date.parse(r.at); const m = D2.find((d: any[]) => Math.abs(Date.parse(String(d[3]) + "+08:00") - t) < 120e3); if (m) r.decision = str(String(m[8]).split(" · ")[0], 20); }); } catch (_e) { /* the log still shows without it */ }
       return out({ ok: true, who, day, rows });
     }
     // 24 Oct · device on every save: the app sends its device after a database save (devlog) and for saves that go
