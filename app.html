@@ -3326,7 +3326,7 @@ let MO = null, MS = null, MS_F = 'all';
 
 function todayStr(){ const d = new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); }
 let PULSE_BUSY = 0, PULSE_AT = 0, PULSE_RL = 0;   /* 753 */
-async function pulse(){ if(!D || !D.mgr || document.hidden || PULSE_BUSY || Date.now() - PULSE_AT < 15000) return; PULSE_BUSY = 1; PULSE_AT = Date.now(); try{ return await pulse0(); }finally{ PULSE_BUSY = 0; } }
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ PULSE_AT = 0; }); async function pulse(){ if(!D || !D.mgr || document.hidden || PULSE_BUSY || Date.now() - PULSE_AT < 15000) return; PULSE_BUSY = 1; PULSE_AT = Date.now(); try{ return await pulse0(); }finally{ PULSE_BUSY = 0; } }
 async function pulse0(){
 if(!D || !D.mgr) return;
 try{
@@ -5664,7 +5664,7 @@ const MEMO_FOOT = 'Office Address: MS2-102&amp;103 Bayani Hall Centralé, San Vi
 /* 2859 (Misty 24 Nov 18:22): a memo shows the signer's drawn signature and the date and time it was issued; the reader's acknowledgment shows their full name,
    their own drawn signature (the one from their contract) and the date and time. Signatures: docs sys:memosig (management) / <name>:memosig (each reader). */
 let MSIG = null, MSIG_AT = 0;
-function msigLoad(){ if(MSIG_AT && Date.now() - MSIG_AT < 30 * 6e4) return; MSIG_AT = Date.now(); try{ const k = D && D.mgr ? 'sys:memosig' : String((D && D.me && D.me.name) || '').toLowerCase() + ':memosig';
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MSIG_AT = 0; }); function msigLoad(){ if(MSIG_AT && Date.now() - MSIG_AT < 30 * 6e4) return; MSIG_AT = Date.now(); try{ const k = D && D.mgr ? 'sys:memosig' : String((D && D.me && D.me.name) || '').toLowerCase() + ':memosig';
   sbDoc(k).then(async d => { const m = d && d.data ? d.data : null; if(m){ const T = async o => { for(const x of Object.keys(o)) if(typeof o[x] === 'string' && /^data:image\//.test(o[x])) o[x] = await msigTrim(o[x]); };
     await T(m); if(m.t) await T(m.t); } MSIG = m; msigFill(); }).catch(() => { MSIG_AT = 0; }); }catch(e){ MSIG_AT = 0; } }
 /* the drawn signatures sit in a large empty pad: cut to the ink, once per load */
@@ -6544,7 +6544,7 @@ const OPS_OFF = { 3: '24:00', 6: '14:00', 0: '11:00' };
 function remByTeacher(e){ const d = new Date(e.start), lim = OPS_OFF[d.getDay()]; return !!lim && tm(e.start) < lim; }
 function scRemKey(e, st){ return 'coeRem:' + ymdLocal(new Date(e.start)) + ':' + new Date(e.start).toISOString() + ':' + (e.code || e.student || e.title) + ':' + st; }
 let REM = { day: '', map: {}, busy: 0, ts: 0 };
-function remFresh(){ return REM.day === ymdLocal(new Date()) && Date.now() - REM.ts < 12e4; }
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ REM.ts = 0; }); function remFresh(){ return REM.day === ymdLocal(new Date()) && Date.now() - REM.ts < 12e4; }
 async function remLoad(){ if(REM.busy) return; REM.busy = 1; try{ const d = ymdLocal(new Date()); let r = null; try{ const x = await fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'calc', token: TOKEN, fn: 'tReminders', args: [d] }) }).then(z => z.json()); if(x && x.ok && x.data && x.data.ok && x.data.rem) r = x.data; }catch(z){} if(!r) r = await api('mgmtReminders', TOKEN, d); if(r && r.ok){ REM.day = d; REM.map = r.rem || {}; REM.ts = Date.now(); } else if(REM.day === d) REM.ts = Date.now(); }catch(x){ if(REM.day === ymdLocal(new Date())) REM.ts = Date.now(); } REM.busy = 0; try{ const v = $('v-schedule'); const a = document.activeElement; if(SC && v && v.offsetParent && !(a && a.id === 'scQ')) scRefresh(); }catch(x){} }
 /* Redraw the Schedule only when something on it changed (class status, a reminder due or sent), so the screen does not blink every minute. */
 function scSig(){ if(!SC) return ''; const n = Date.now(); return (remFresh() ? 'F' : 'S') + SC.date + '|' + SC.events.map(e => { const s = +new Date(e.start), en = +new Date(e.end), st = scStage(e); return (n >= s - 30 * 6e4 ? 1 : 0) + '' + (n >= s + 2 * 6e4 ? 1 : 0) + (n >= en ? 1 : 0) + (n >= en + 15 * 6e4 ? 1 : 0) + (st || '-') + (st && scSent(e, st) ? 'y' : 'n') + (REM.map[scRemKey(e, '2h')] ? 'a' : '') + (REM.map[scRemKey(e, '10m')] ? 'b' : ''); }).join(','); }
@@ -7585,7 +7585,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2744;
+const COE_V = 2745;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -9113,7 +9113,7 @@ h += '<section class="sec"><h2>Class visits <span class="c">from Operations and 
 return h;
 };
 let MYV = null, MYV_AT = 0;
-async function myVisits(){ if(!TOKEN || !D || D.mgr || Date.now() - MYV_AT < 20 * 60000) return; MYV_AT = Date.now();
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MYV_AT = 0; }); async function myVisits(){ if(!TOKEN || !D || D.mgr || Date.now() - MYV_AT < 20 * 60000) return; MYV_AT = Date.now();
 try{ const r = await api('tMyVisits', TOKEN); if(r && r.ok){ MYV = r.visits || []; try{ store('set', 'coe.myv', JSON.stringify(MYV)); }catch(e){} if(typeof render === 'function' && typeof VIEW !== 'undefined' && VIEW === 'today') render(); } }catch(e){} }
 try{ MYV = JSON.parse(store('get', 'coe.myv') || 'null'); }catch(e){}
 setTimeout(myVisits, 6000); setInterval(myVisits, 30 * 60000);
@@ -9127,7 +9127,7 @@ h = h.replace(/<\/div><\/div>\s*$/, '<div class="hw" style="margin-top:8px;backg
 return h;
 };
 let MVD = null, MVD_AT = 0;
-async function mvdLoad(){ if(Date.now() - MVD_AT < 3 * 60000) return; MVD_AT = Date.now();
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MVD_AT = 0; }); async function mvdLoad(){ if(Date.now() - MVD_AT < 3 * 60000) return; MVD_AT = Date.now();
 try{ const r = await api('mgmtMonDay', TOKEN, ymdLocal(new Date())); if(r && r.ok){ MVD = r.visits || {}; const b = $('hlBox'); if(b) b.innerHTML = hlHtml(); } }catch(e){} }
 const _hl = window.hlHtml;
 if(_hl) window.hlHtml = function(){
@@ -9151,7 +9151,7 @@ let MYC = null, MYC_AT = 0;
 const seen = () => { try{ return JSON.parse(store('get', 'coe.ncseen') || '[]'); }catch(e){ return []; } };
 const markSeen = ids => { try{ const s = seen(); ids.forEach(i => { if(s.indexOf(i) < 0) s.push(i); }); store('set', 'coe.ncseen', JSON.stringify(s.slice(-200))); }catch(e){} };
 try{ MYC = JSON.parse(store('get', 'coe.myc') || 'null'); }catch(e){}
-async function myComments(force){ if(!TOKEN || !D || D.mgr || (!force && Date.now() - MYC_AT < 5 * 60000)) return; MYC_AT = Date.now();
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MYC_AT = 0; }); async function myComments(force){ if(!TOKEN || !D || D.mgr || (!force && Date.now() - MYC_AT < 5 * 60000)) return; MYC_AT = Date.now();
 try{ const r = await api('tMyComments', TOKEN); if(r && r.ok){ const was = JSON.stringify(MYC || []); MYC = r.comments || []; store('set', 'coe.myc', JSON.stringify(MYC)); if(was !== JSON.stringify(MYC) && typeof render === 'function' && typeof VIEW !== 'undefined' && VIEW === 'today') render(); } }catch(e){} }
 setTimeout(myComments, 4000); setInterval(myComments, 5 * 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) myComments(); });
@@ -9278,7 +9278,7 @@ window.mvFuSet = function(v){ if(window._mvFu) window._mvFu.v = v; document.quer
 
 let VV = null, VV_AT = 0;
 const acked = () => { try{ return JSON.parse(store('get', 'coe.vack') || '{}'); }catch(e){ return {}; } };
-async function vvLoad(){ if(!TOKEN || !D || D.mgr || Date.now() - VV_AT < 10 * 60000) return; VV_AT = Date.now();
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ VV_AT = 0; }); async function vvLoad(){ if(!TOKEN || !D || D.mgr || Date.now() - VV_AT < 10 * 60000) return; VV_AT = Date.now();
 try{ const r = await api('tMyVisits', TOKEN); if(r && r.ok){ VV = r.visits || []; if(typeof render === 'function' && typeof VIEW !== 'undefined' && VIEW === 'today') render(); } }catch(e){} }
 setTimeout(vvLoad, 5000); setInterval(vvLoad, 10 * 60000);
 const open = () => { const a = acked(), since = ymdLocal(new Date(Date.now() - 30 * 864e5)); return (VV || []).filter(v => v.id && !v.ack && !a[v.id] && v.date >= since); };
@@ -9309,7 +9309,7 @@ return L;
 };
 
 let COV = null, COV_AT = 0;
-async function covLoad(){ if(Date.now() - COV_AT < 5 * 60000) return; COV_AT = Date.now();
+(globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ COV_AT = 0; }); async function covLoad(){ if(Date.now() - COV_AT < 5 * 60000) return; COV_AT = Date.now();
 try{ const r = await api('mgmtVisitCoverage', TOKEN); if(r && r.ok){ COV = r.list || []; const b = $('hlBox'); if(b && typeof hlHtml === 'function') b.innerHTML = hlHtml(); } }catch(e){} }
 const _hl = window.hlHtml;
 if(_hl) window.hlHtml = function(){
@@ -10966,7 +10966,7 @@ toast(t.student + ' enrolled · trial and enquiry updated'); if(VIEW === 'trials
 
   // ── Teacher · Today: the warning card
   let MYV = null, MYV_AT = 0;
-  async function myVisits(){ if(Date.now() - MYV_AT < 10 * 6e4 && MYV) return MYV; MYV_AT = Date.now(); try{ const r = await api('tMyVisits', TOKEN); if(r && r.ok){ MYV = r.visits || []; if(VIEW === 'today') renderToday(); } }catch(e){} return MYV; }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MYV_AT = 0; }); async function myVisits(){ if(Date.now() - MYV_AT < 10 * 6e4 && MYV) return MYV; MYV_AT = Date.now(); try{ const r = await api('tMyVisits', TOKEN); if(r && r.ok){ MYV = r.visits || []; if(VIEW === 'today') renderToday(); } }catch(e){} return MYV; }
   const planKey = () => 'coe.ftplan.' + String((D.me || {}).name || '').toLowerCase();
   window.ftSend = async function(){ const v = (($('ftP') || {}).value || '').trim(); if(v.length < 30) return toast('Write a little more: what you changed, or what you will do and by when');
     const R = window._FT || { items: [] }, txt = '⚠ My follow-up plan\n' + R.items.map(x => '· ' + x.text).join('\n') + '\n\n' + v;
@@ -11111,7 +11111,7 @@ toast(t.student + ' enrolled · trial and enquiry updated'); if(VIEW === 'trials
   const tOf = e => String(e.teacher || (e.teachers || [])[0] || '').split(/\s*,\s*/)[0].trim();
   const hhmm = s => { const d = new Date(s); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   async function visitsOf(t){ const k = t.toLowerCase(), c = VIS[k]; if(c && Date.now() - c.at < 3 * 6e4) return c.v; try{ const r = await api('mgmtTeacherVisits', TOKEN, t); if(r && r.ok){ VIS[k] = { at: Date.now(), v: r.visits || [] }; return VIS[k].v; } }catch(e){} return c ? c.v : null; }
-  async function cover(){ if(COVQ.list && Date.now() - COVQ.at < 5 * 6e4) return COVQ.list; try{ const r = await api('mgmtVisitCoverage', TOKEN); if(r && r.ok){ COVQ.list = r.list || []; COVQ.at = Date.now(); } }catch(e){} return COVQ.list || []; }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ COVQ.at = 0; }); async function cover(){ if(COVQ.list && Date.now() - COVQ.at < 5 * 6e4) return COVQ.list; try{ const r = await api('mgmtVisitCoverage', TOKEN); if(r && r.ok){ COVQ.list = r.list || []; COVQ.at = Date.now(); } }catch(e){} return COVQ.list || []; }
   async function check(e){ const box = $('monVisit'); if(!box || !$('mvGo')) return; const t = tOf(e); if(!t) return; const day = ymdLocal(new Date(e.start));
     const V = await visitsOf(t); if(!V || !$('mvGo')) return; const same = V.filter(v => v.date === day && v.id && String(v.code || '') + v.time !== String(e.code || '') + hhmm(e.start));
     const old = $('mvOnce'); if(old) old.remove(); if(!same.length) return;
@@ -12764,7 +12764,7 @@ try{ if(VIEW === 'payroll') renderPayroll(); }catch(e){}
   const fmt = s => (+s.slice(8, 10)) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+s.slice(5, 7) - 1];
   /* 2588: review state per code + date (coe-ops valrev, every 5 min) */
   let VR = null, VR_AT = 0, vrBusy = false;
-  function vr(){ if(!(D && D.mgr) || vrBusy || Date.now() - VR_AT < 5 * 6e4) return VR; vrBusy = true; VR_AT = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ VR_AT = 0; }); function vr(){ if(!(D && D.mgr) || vrBusy || Date.now() - VR_AT < 5 * 6e4) return VR; vrBusy = true; VR_AT = Date.now();
     fetch(FAST_URL + '-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'valrev' }) }).then(x => x.json())
       .then(r => { if(r && r.ok){ const m = {}; (r.rows || []).forEach(x => { const k = x.code + '|' + String(x.dl).slice(0, 10); (m[k] = m[k] || []).push(x); }); VR = m; document.querySelectorAll('.vn').forEach(x => x.remove()); paint(); try{ if(window.wa3108Paint) window.wa3108Paint(); }catch(e){} } }).catch(() => {}).finally(() => { vrBusy = false; });
     return VR; }
@@ -13083,7 +13083,7 @@ function vnLine(dl, left){ try{ if(!dl || !(+left > 0) || !(D && D.mgr)) return 
   </style>`);
   let TPA = (function(){ try{ const j = JSON.parse(localStorage.getItem('coe.tpa') || 'null'); return Array.isArray(j) ? j : null; }catch(e){ return null; } })(), TPA_AT = 0, busy = false;
   const up = s => String(s || '').trim().toUpperCase();
-  function load(){ if(busy || (TPA && Date.now() - TPA_AT < 2 * 6e4) || !TOKEN || !(D && D.mgr)) return; busy = true;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ TPA_AT = 0; }); function load(){ if(busy || (TPA && Date.now() - TPA_AT < 2 * 6e4) || !TOKEN || !(D && D.mgr)) return; busy = true;
     fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'trialsAhead', token: TOKEN }) }).then(x => x.json())
       .then(r => { if(r && r.ok){ TPA = r.rows || []; TPA_AT = Date.now(); try{ localStorage.setItem('coe.tpa', JSON.stringify(TPA)); }catch(e){} if(VIEW === 'trials') renderTP(); } }).catch(() => {}).finally(() => { busy = false; }); }
   function hasReport(x){ const R = (typeof TRL !== 'undefined' && TRL && TRL.rows) || [], c = up(x.code), d0 = ymdLocal(new Date(new Date(x.moved || x.start).getTime() - 3 * 864e5)), f = typeof tfuFirst === 'function' ? tfuFirst(x.student) : String(x.student || '').toLowerCase();
@@ -13669,7 +13669,7 @@ body:not(.mgr) #v-books .bl-c{border-radius:18px;overflow:hidden;border:1px soli
   const cap = s => String(s || '').replace(/\b\w/g, m => m.toUpperCase());
   const when = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }); };
   let AG = null, AGT = 0;
-  async function agLoad(){ if(AG && Date.now() - AGT < 120000) return AG;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AGT = 0; }); async function agLoad(){ if(AG && Date.now() - AGT < 120000) return AG;
     try{ const r = await fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'books', token: TOKEN, agrees: V }) }).then(x => x.json()); if(r && r.ok){ AG = r.agrees || []; AGT = Date.now(); } }catch(e){}
     return AG; }
   function agPaint(){ const host = document.querySelector('#v-books .bk-rule'); if(!host || !D || !D.mgr) return; let el = $('bkAgree');
@@ -14149,7 +14149,7 @@ ${T.length > 1 ? `<label>Whose classes?</label><div id="cbT" class="gx-c" style=
       const multi = (s.teachers || []).length > 1, txt = L.map(x => '→ ' + x.b + ' from ' + dShort(x.from) + (multi ? ' (' + String(x.t || '').replace(/\b\w/g, c => c.toUpperCase()) + ')' : '')).join(' · ');
       const nb = s._book0 + (txt ? (s._book0 ? ' ' : '') + txt : ''); if(s.book !== nb){ s.book = nb; ch = true; } });
     return ch; }
-  function nbLoad(){ if(NBbusy || !TOKEN || !(D && D.mgr) || Date.now() - NBat < 3 * 6e4) return; NBbusy = true;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ NBat = 0; }); function nbLoad(){ if(NBbusy || !TOKEN || !(D && D.mgr) || Date.now() - NBat < 3 * 6e4) return; NBbusy = true;
     post('nextBooks').then(d => { NB = d || {}; NBat = Date.now(); if(mark() && VIEW === 'astudents') renderAStudents(); }).catch(() => {}).finally(() => { NBbusy = false; }); }
   window.nbRefresh = () => { NBat = 0; nbLoad(); };
   const _ra = window.renderAStudents;
@@ -14261,7 +14261,7 @@ ${t.facts ? `<div class="kxf" hidden>${facts(t)}</div>` : ''}</div>`; }
   const gapT = me => String(gap(me)).replace('|', ' ');
   const isT = () => !!(typeof D !== 'undefined' && D && !D.mgr && TOKEN);
   const cur = () => K && K.months && K.months.length ? K.months[K.months.length - 1] : null;
-  function load(force){ try{ if(K && isT() && K.who !== ((D.me && D.me.name) || '')){ K = null; Kat = 0; } }catch(e){} if(Kbusy || !isT() || (!force && Date.now() - Kat < 10 * 6e4)) return; Kbusy = true; Kat = Date.now();   /* 337: back off even when it fails */
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ Kat = 0; }); function load(force){ try{ if(K && isT() && K.who !== ((D.me && D.me.name) || '')){ K = null; Kat = 0; } }catch(e){} if(Kbusy || !isT() || (!force && Date.now() - Kat < 10 * 6e4)) return; Kbusy = true; Kat = Date.now();   /* 337: back off even when it fails */
     post('tKpi').then(d => { K = strip2040(d) || null; if(K) K.who = (D.me && D.me.name) || ''; Kat = Date.now(); try{ localStorage.setItem('coe.kx.me', JSON.stringify(K)); }catch(e){} paintAll(); }).catch(() => {}).finally(() => { Kbusy = false; }); }
 
   // 1 · the header badge
@@ -14405,7 +14405,7 @@ ${m.top && m.top.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-
 (function(){
   let at = 0, busy = false;
   const ymd = s => { const m = String(s || '').match(/(\d{4}-\d{2}-\d{2})/); return m ? m[1] : ''; };
-  function load(){ if(busy || !TOKEN || !(typeof D !== 'undefined' && D && !D.mgr) || Date.now() - at < 5 * 6e4) return; busy = true;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ if(busy || !TOKEN || !(typeof D !== 'undefined' && D && !D.mgr) || Date.now() - at < 5 * 6e4) return; busy = true;
     fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'screen', fn: 'tPcDone', args: [], token: TOKEN }) })
       .then(x => x.json()).then(r => { if(!(r && r.ok && r.data)) return; at = Date.now(); const S = r.data; let ch = 0; window.PCDONE = window.PCDONE || {};
         const T = (typeof TMSG !== 'undefined' && TMSG && TMSG.threads) || [];
@@ -14448,7 +14448,7 @@ ${m.top && m.top.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-
   const dd = s => { try{ return new Date(String(s).slice(0, 10) + 'T12:00:00+08:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }catch(e){ return s; } };
   const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   window.vmFound = (code, day, url, name, start) => { let hit = 0; const t1694 = start ? Date.parse(start) : NaN; (V || []).forEach(x => { if(!hit && String(x.code).toUpperCase() === String(code).toUpperCase() && String(x.day).slice(0, 10) === day && !x.found && (isNaN(t1694) || Date.parse(x.start) === t1694)){ x.found = true; x.url = url; x.name = name; x.uploaded = new Date().toISOString(); hit = 1; } }); if(hit){ try{ localStorage.setItem('coe.vid.mine', JSON.stringify(V)); }catch(e){} try{ paint(); }catch(e){} } };   /* 649 */
-  function load(){ if(busy || !TOKEN || !(typeof D !== 'undefined' && D && !D.mgr) || Date.now() - at < 3 * 6e4) return; busy = true;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ if(busy || !TOKEN || !(typeof D !== 'undefined' && D && !D.mgr) || Date.now() - at < 3 * 6e4) return; busy = true;
     fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'screen', fn: 'tVidMine', args: [], token: TOKEN }) })
       .then(x => x.json()).then(r => { if(r && r.ok && Array.isArray(r.data)){ V = r.data; at = Date.now(); try{ localStorage.setItem('coe.vid.mine', JSON.stringify(V)); }catch(e){} paint(); } }).catch(() => {}).finally(() => { busy = false; }); }
   function paint(){ const root = document.getElementById('v-today'); if(!root || !V || typeof VIEW === 'undefined' || VIEW !== 'today') return;
@@ -14679,7 +14679,7 @@ ${last && curPer() && norm(curPer()) === norm(last.period) ? `<div style="margin
       const ok = x.acked_at && Date.parse(x.acked_at) >= Date.parse(x.sent_at) - 3e5, late = !ok && Date.now() - Date.parse(x.sent_at) > 2 * 864e5;
       const st = ok ? `<span class="chip green">✓ Read · ${esc(when(x.acked_at))}</span>` : x.seen_at && Date.parse(x.seen_at) >= Date.parse(x.sent_at) - 3e5 ? `<span class="chip amber">Opened · not confirmed</span>` : `<span class="chip ${late ? 'red' : 'amber'}">Not opened yet</span>`;
       return `<div class="row small" style="gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><div class="grow"><b>${esc(tName(x.teacher.replace(/^./, c => c.toUpperCase())))}</b> <span class="mute">· ${esc(x.period)} · sent ${esc(ago(x.sent_at))}</span></div>${st}</div>`; }).join(''); }
-  function rcLoad(){ if(!isM()) return; if(RC && Date.now() - RCat < 6e4){ rcPaint(); return; } RCat = Date.now(); post('mgmtQaAcks').then(d => { RC = d || []; rcPaint(); }).catch(() => {}); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ RCat = 0; }); function rcLoad(){ if(!isM()) return; if(RC && Date.now() - RCat < 6e4){ rcPaint(); return; } RCat = Date.now(); post('mgmtQaAcks').then(d => { RC = d || []; rcPaint(); }).catch(() => {}); }
   const _rp = window.renderPerf; if(_rp) window.renderPerf = function(){ const x = _rp.apply(this, arguments); try{ rcPaint(); rcLoad(); }catch(e){} return x; };
 })();
 </script>
@@ -14835,7 +14835,7 @@ ${last && curPer() && norm(curPer()) === norm(last.period) ? `<div style="margin
   let SIG = null, SAT = 0, OPEN = false;
   try{ SIG = JSON.parse(localStorage.getItem('coe.rsig') || 'null'); }catch(e){}
   const isM = () => !!(typeof D !== 'undefined' && D && D.mgr && TOKEN);
-  function loadSig(){ if(!isM() || Date.now() - SAT < 10 * 6e4) return; SAT = Date.now(); post('mgmtRenewSig').then(d => { SIG = d || {}; try{ localStorage.setItem('coe.rsig', JSON.stringify(SIG)); }catch(e){} paintAll(); }).catch(() => { SAT = 0; }); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ SAT = 0; }); function loadSig(){ if(!isM() || Date.now() - SAT < 10 * 6e4) return; SAT = Date.now(); post('mgmtRenewSig').then(d => { SIG = d || {}; try{ localStorage.setItem('coe.rsig', JSON.stringify(SIG)); }catch(e){} paintAll(); }).catch(() => { SAT = 0; }); }
   const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   function risks(){ const A = (typeof AT !== 'undefined' && AT) || (typeof kept === 'function' && kept('active')); if(!A || !A.cols || !SIG) return null;
@@ -14888,7 +14888,7 @@ ${OPEN ? act.map(rowH).join('') + (off.length ? `<details style="margin-top:8px"
   const RULES = 'Solid white background · face lit and centred · headset on · camera at eye level · nothing personal behind you';
   // ── teacher ──
   let ME = null, MEat = 0; try{ ME = JSON.parse(localStorage.getItem('coe.setup.me') || 'null'); }catch(e){}
-  function loadMe(force){ if(!isT() || (!force && Date.now() - MEat < 5 * 6e4)) return; MEat = Date.now(); post('tSetupMe').then(d => { ME = d; if(ME) ME.who = (D.me && D.me.name) || ''; try{ localStorage.setItem('coe.setup.me', JSON.stringify(d)); }catch(e){} card(); }).catch(() => { /* 337: wait before retrying */ }); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MEat = 0; }); function loadMe(force){ if(!isT() || (!force && Date.now() - MEat < 5 * 6e4)) return; MEat = Date.now(); post('tSetupMe').then(d => { ME = d; if(ME) ME.who = (D.me && D.me.name) || ''; try{ localStorage.setItem('coe.setup.me', JSON.stringify(d)); }catch(e){} card(); }).catch(() => { /* 337: wait before retrying */ }); }
   function card(){ const v = $('v-today'); if(!v || !isT()) return; if(ME && ME.who !== undefined && ME.who !== ((D.me && D.me.name) || '')){ ME = null; MEat = 0; setTimeout(() => loadMe(), 0); } if(ME && ME.who === undefined){ ME = null; MEat = 0; setTimeout(() => loadMe(), 0); } let c = $('setupCard'); const cur = ME && (ME.rows || []).find(x => x.ym === ym()), st = cur ? cur.status : '';
     if(!ME || st === 'Approved' || st === 'Waiting'){ if(c) c.remove(); return; }   /* 2257: sent = off Today until Operations asks for a fix */
     const h = st === 'Waiting' ? `<b>📷 Teaching setup · ${esc(mName(ym()))}</b> <span class="chip amber">Waiting for Operations</span><div class="small mute" style="margin-top:4px">Sent ${esc(new Date(cur.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} · you can send a better one any time</div><button type="button" class="btn sm ghost" style="margin-top:8px" onclick="setupCam()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Take a new picture</button><label class="small" style="display:inline-block;margin:8px 0 0 10px;color:var(--teal);cursor:pointer;text-decoration:underline">or upload a screenshot<input type="file" accept="image/*" hidden onchange="setupUp(this)"></label>`
@@ -14906,7 +14906,7 @@ ${OPEN ? act.map(rowH).join('') + (off.length ? `<details style="margin-top:8px"
   const _rt = window.renderToday; if(_rt) window.renderToday = function(){ const x = _rt.apply(this, arguments); try{ card(); loadMe(); }catch(e){} return x; };
   // ── management ──
   let ALL = null, ALLat = 0; const URLS = {};
-  function loadAll(force){ if(!isM() || (!force && Date.now() - ALLat < 2 * 6e4)) return; ALLat = Date.now(); post('mgmtSetupAll', [ym()]).then(d => { ALL = d || []; mPanel(); }).catch(() => { /* 337: wait before retrying */ }); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ ALLat = 0; }); function loadAll(force){ if(!isM() || (!force && Date.now() - ALLat < 2 * 6e4)) return; ALLat = Date.now(); post('mgmtSetupAll', [ym()]).then(d => { ALL = d || []; mPanel(); }).catch(() => { /* 337: wait before retrying */ }); }
   function thumb(path, el){ if(URLS[path]){ el.src = URLS[path]; return; } call({ op: 'setupUrl', path }).then(r => { if(r && r.ok){ URLS[path] = r.url; el.src = r.url; } }); }
   window.setupView = function(path, who){ openSheet(`<h1>Teaching setup · ${esc(who)}</h1><div class="small mute">${RULES}</div><img id="setupBig" style="width:100%;border-radius:12px;margin-top:10px;background:#eee;min-height:200px">`); thumb(path, $('setupBig')); };
   window.setupDo = function(t, st){ let note = ''; if(st === 'Fix needed'){ note = prompt('What should ' + t + ' fix? (she sees this)', 'Please use a solid white background.'); if(note == null) return; }
@@ -14963,7 +14963,7 @@ ${L.map(x => `<tr style="border-top:1px solid var(--line)"><td style="padding:6p
     if(!x || x.days > 120){ if(c) c.remove(); return; }
     if(!c){ c = document.createElement('section'); c.id = 'first90Me'; c.className = 'card'; c.style.cssText = 'padding:14px 16px;margin:0 0 14px'; const k = $('kxCard') || v.querySelector('.lead'); if(k) k.after(c); else v.prepend(c); }
     c.innerHTML = `<div class="small mute" style="letter-spacing:.06em;text-transform:uppercase">My first 90 days · day ${x.days}${x.days > 90 ? ' · past day 90' + (x.done < x.total ? ' · ' + (x.total - x.done) + ' step' + (x.total - x.done === 1 ? '' : 's') + ' still open' : '') : ''}</div><div class="row" style="align-items:center;gap:10px;margin:6px 0 8px"><b style="font-size:22px">${x.done} of ${x.total}</b> ${bar(x.done, x.total)}<span class="small mute">${x.done === x.total ? 'All done · well done! 🎉' : 'steps done'}</span></div>${itemsH(x)}<div class="small mute" style="margin-top:6px">Your start at CupOfEnglish, step by step. Ask Operations if anything is unclear.</div>`; }
-  function loadT(){ if(!isT() || Date.now() - MEat < 10 * 6e4) return; MEat = Date.now(); post('tFirst90').then(d => { ME = d || []; try{ localStorage.setItem('coe.first90', JSON.stringify(ME)); }catch(e){} mine(); }).catch(() => { /* 337: wait before retrying */ }); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MEat = 0; }); function loadT(){ if(!isT() || Date.now() - MEat < 10 * 6e4) return; MEat = Date.now(); post('tFirst90').then(d => { ME = d || []; try{ localStorage.setItem('coe.first90', JSON.stringify(ME)); }catch(e){} mine(); }).catch(() => { /* 337: wait before retrying */ }); }
   const _pg = window.paintGrowth; if(_pg) window.paintGrowth = function(){ const x = _pg.apply(this, arguments); try{ mine(); loadT(); }catch(e){} return x; };
   setTimeout(() => { if(isT()) loadT(); }, 5000);
 })();
@@ -15038,7 +15038,7 @@ ${L.map(x => `<tr style="border-top:1px solid var(--line)"><td style="padding:6p
     if(!s){ const k = await call({ op: 'key' }); if(!k || !k.key) return false; s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k8(k.key) }); first = true; }
     const r = await call({ op: 'sub', sub: s.toJSON() }); if(r && r.ok && first) call({ op: 'test' }).catch(() => {}); return !!(r && r.ok); }
   let PR = null, PRat = 0;
-  function loadPr(force){ if(!isM() || (!force && Date.now() - PRat < 5 * 6e4)) return; PRat = Date.now(); call({ op: 'prefs' }).then(d => { if(d && d.ok){ PR = d; home(); } }).catch(() => { /* 337: wait before retrying */ }); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ PRat = 0; }); function loadPr(force){ if(!isM() || (!force && Date.now() - PRat < 5 * 6e4)) return; PRat = Date.now(); call({ op: 'prefs' }).then(d => { if(d && d.ok){ PR = d; home(); } }).catch(() => { /* 337: wait before retrying */ }); }
   function home(){ const v = $('v-home'); if(!v || !isM()) return; let c = $('pushAl'); if(!c){ c = document.createElement('div'); c.id = 'pushAl'; c.className = 'card small'; c.style.cssText = 'padding:8px 14px;margin:0 0 12px;cursor:pointer;display:flex;align-items:center;gap:10px';
       const lead = v.querySelector('.lead'); if(lead) lead.after(c); else v.prepend(c); c.onclick = () => window.pushAlSheet(); }
     const on = can() && Notification.permission === 'granted' && PR && PR.phones > 0, n = (PR && PR.kinds || []).length;
@@ -16400,7 +16400,7 @@ window.invFile = fl => new Promise(res => { const rd = new FileReader(); rd.onlo
   window.NAMEFIX = window.NAMEFIX || {}; let BAD = [], at = 0;
   const up = s => String(s || '').toUpperCase();
   (window.__kick3185 = window.__kick3185 || []).push(function(){ at = 0; load(); });   /* 3185: a save anywhere reaches To do / Overview at once */
-  async function load(){ if(!D || !D.mgr || !TOKEN || Date.now() - at < 5 * 6e4) return; at = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); async function load(){ if(!D || !D.mgr || !TOKEN || Date.now() - at < 5 * 6e4) return; at = Date.now();
     try{ const r = await fetch(FAST_URL + '-trials', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, names: true }) }).then(x => x.json());
       if(!r || !r.ok || !Array.isArray(r.bad)) return; BAD = r.bad;
       BAD.forEach(b => { const c = up(b.code); NAMEFIX[c] = b.db.en; NAMEFIX['cn:' + c] = b.db.cn || ''; });
@@ -16429,7 +16429,7 @@ window.invFile = fl => new Promise(res => { const rd = new FileReader(); rd.onlo
   let R = null, at = 0, busy = false, IMG = '';
   const call = (action, o) => fetch(U, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN, action }, o || {})) }).then(x => x.json());
   const hm = s => String(s || '').slice(11, 16), day = s => { try{ return new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); }catch(x){ return ''; } };
-  async function load(force){ if(busy || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || (!force && Date.now() - at < 5 * 6e4)) return; busy = true;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); async function load(force){ if(busy || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || (!force && Date.now() - at < 5 * 6e4)) return; busy = true;
     try{ const r = await call('mine'); if(r && r.ok){ R = r; at = Date.now(); paint(); } }catch(e){} finally{ busy = false; } }
   function paint(){ const v = $('v-home'); if(!v) return; let el = $('slt1887');
     const L = (R && R.staff && R.rows || []).filter(x => x.kind === 'Late' && x.day >= '2026-11-08');
@@ -16513,12 +16513,12 @@ window.invFile = fl => new Promise(res => { const rd = new FileReader(); rd.onlo
       let n = 0; const t = setInterval(() => { const a = AC && AC.rows && AC.rows.find(r => r.id === id); if((a && /^Waived/.test(a.action || '')) || ++n > 80){ clearInterval(t); if(a && /^Waived/.test(a.action || '')){ CS1917 = CS1917.filter(c => c.id !== id); at = 0; try{ card(); }catch(x){} } } }, 1500);
     }catch(e){ toast('Open Cases to waive ' + id); } };
   /* 3176 (Misty 10:53): a case waived or kept on another device leaves this card within 30 seconds · the open-cases list refreshes on every open and when the tab comes back */
-  let cat = 0; async function cases(){ if(!TOKEN || Date.now() - cat < 3e4) return; cat = Date.now();
+  let cat = 0; (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ cat = 0; }); async function cases(){ if(!TOKEN || Date.now() - cat < 3e4) return; cat = Date.now();
     try{ const cs = await fetch(FAST_URL + '-cases', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(x => x.json());
       if(cs && cs.ok && cs.data && Array.isArray(cs.data.rows)){ const a = JSON.stringify(CS1917.map(c => c.id + (c.action || '') + (c.kept ? 1 : 0))); CS1917 = cs.data.rows; if(a !== JSON.stringify(CS1917.map(c => c.id + (c.action || '') + (c.kept ? 1 : 0)))) card(); } }catch(e){ cat = 0; } }
   try{ window.addEventListener('coe-stamp', ev => { const k = ev.detail || []; if(k.indexOf('cases') > -1 || k.indexOf('classes') > -1){ cat = 0; cases(); } if(k.indexOf('classes') > -1){ at = 0; load(); } }); }catch(e){}
   try{ document.addEventListener('visibilitychange', () => { if(!document.hidden && typeof VIEW !== 'undefined' && VIEW === 'mtoday') cases(); }); setInterval(() => { if(!document.hidden && typeof VIEW !== 'undefined' && VIEW === 'mtoday') cases(); }, 6e4); }catch(e){}
-  async function load(){ if(!busy && TOKEN && typeof D !== 'undefined' && D && D.mgr && Date.now() - at < 10 * 6e4 && V) cases(); if(busy || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 10 * 6e4) return; busy = true; cat = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); async function load(){ if(!busy && TOKEN && typeof D !== 'undefined' && D && D.mgr && Date.now() - at < 10 * 6e4 && V) cases(); if(busy || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 10 * 6e4) return; busy = true; cat = Date.now();
     try{ const [r, cs] = await Promise.all([fetch(FAST_URL + '-stuvid', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, vidsum: true }) }).then(x => x.json()),
       fetch(FAST_URL + '-cases', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(x => x.json()).catch(() => null)]);
     if(cs && cs.ok && cs.data && Array.isArray(cs.data.rows)) CS1917 = cs.data.rows;
@@ -18236,7 +18236,7 @@ nav .dot,#navIn .dot{background:#3FA3A9!important;color:#fff!important;box-shado
 @media(max-width:1000px){.ovc .sf24{grid-template-columns:1fr}}`;
   document.head.appendChild(css);
   let OPS = null, AT0 = 0, busy = 0;
-  async function load(){ if(busy || Date.now() - AT0 < 10 * 6e4) return; busy = 1; AT0 = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT0 = 0; }); async function load(){ if(busy || Date.now() - AT0 < 10 * 6e4) return; busy = 1; AT0 = Date.now();
     try{ const r = await fetch(FAST_URL + '-trials', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, ops: true }) }).then(x => x.json()); if(r && r.ok){ OPS = r; try{ localStorage.setItem('coe.ops24', JSON.stringify(r)); }catch(e){} if(VIEW === 'home') paint(); } }catch(e){} busy = 0; }
   try{ OPS = JSON.parse(localStorage.getItem('coe.ops24') || 'null'); }catch(e){}
   const mo = m => new Date(m + '-15').toLocaleDateString('en-US', { month: 'short' });
@@ -21893,7 +21893,7 @@ body:not(.mgr) #v-pay{background:none!important;border:0!important;box-shadow:no
         L.forEach(li => { const amt = li.querySelector('b.num'), plus = amt && amt.classList.contains('plus'); li.insertAdjacentHTML('afterbegin', `<span class="sg ${plus ? 'p' : 'm'}">${plus ? '+' : '−'}</span>`);
           const sm = li.querySelector('.grow .small.mute'); if(sm && sm.firstChild && sm.firstChild.nodeType === 3) sm.firstChild.textContent = sm.firstChild.textContent.replace(/^\d{4}-\d{2}-\d{2}/, m => day(m)); box.appendChild(li); }); } } }
   let PAYALL = (() => { try{ const o = JSON.parse(store('get', 'coe.payall') || 'null'); return o && o.who === String((D && D.me && D.me.name) || '').toLowerCase() ? o : null; }catch(e){ return null; } })(), payAllAt = 0;
-  let payAllBusy = 0; function payAllLoad(){ if(!TOKEN || !D || D.mgr || payAllBusy || Date.now() - payAllAt < 30 * 6e4) return; payAllBusy = 1;   /* 517: every paid month since the start (PAYROLL), not only the months on this screen */
+  let payAllBusy = 0; (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ payAllAt = 0; }); function payAllLoad(){ if(!TOKEN || !D || D.mgr || payAllBusy || Date.now() - payAllAt < 30 * 6e4) return; payAllBusy = 1;   /* 517: every paid month since the start (PAYROLL), not only the months on this screen */
     fetch(FAST_URL + '-payall', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(x => x.json()).then(r => { if(!r || !r.ok || !r.months) return; payAllAt = Date.now();
       r.who = String((D.me && D.me.name) || '').toLowerCase(); const ch = JSON.stringify(r) !== JSON.stringify(PAYALL); PAYALL = r; try{ store('set', 'coe.payall', JSON.stringify(r)); }catch(e){} if(ch && VIEW === 'pay') allTime(); }).catch(() => {}).finally(() => { payAllBusy = 0; }); }
   function allTime(){ const v = $('v-pay'); if(!v || !D || D.mgr) return; payAllLoad(); const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : n; };
@@ -23505,7 +23505,7 @@ go();
   const rowOf = docId => MY && (MY.rows || []).find(r => r.doc_id === docId);
   const docOf = id => MY && (MY.docs || []).find(d => d.id === id);
   const pending = () => !MY ? [] : (MY.docs || []).filter(d => d.needs_sign).map(d => ({ d, r: rowOf(d.id) })).filter(x => x.r && /^(sent|opened|question)$/.test(x.r.status));
-  async function loadMy(force){ if(isMgmt()) return null; if(MY && !force && Date.now() - MYT < 5 * 60e3) return MY;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MYT = 0; }); async function loadMy(force){ if(isMgmt()) return null; if(MY && !force && Date.now() - MYT < 5 * 60e3) return MY;
     try{ MY = await call('my'); MYT = Date.now(); try{ localStorage.setItem('coe.ct.my', JSON.stringify({ t: MYT, d: MY })); }catch(x){} }catch(x){ if(!MY){ try{ const k = JSON.parse(localStorage.getItem('coe.ct.my') || 'null'); if(k) MY = k.d; }catch(y){} } }
     paintBanner(); return MY; }
 
@@ -23860,7 +23860,7 @@ go();
   const ntSaved1484 = () => { try{ const c = JSON.parse(localStorage.getItem(NTK1484) || 'null'); return c && c.who && c.who === ntWho1484() && Array.isArray(c.list) ? c.list : null; }catch(x){ return null; } };
   const openN = () => (NT || ntSaved1484() || []).filter(n => !n.decided_at && !n.explain_at);
   window.loadNT3155 = f => loadNT(f);
-  async function loadNT(force){ if(isMgmt()) return; if(NT && !force && Date.now() - NTT < 5 * 60e3) return NT;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ NTT = 0; }); async function loadNT(force){ if(isMgmt()) return; if(NT && !force && Date.now() - NTT < 5 * 60e3) return NT;
     try{ NT = (await call('list')).notices; NTT = Date.now(); try{ if(Array.isArray(NT) && ntWho1484()) localStorage.setItem(NTK1484, JSON.stringify({ who: ntWho1484(), list: NT.filter(n => !n.decided_at && !n.explain_at).slice(0, 5) })); }catch(y){} }catch(x){} paintNBan(); paintNBox(); return NT; }
   function paintNBan(){ if(isMgmt()) return; const v = $('v-today'); if(!v) return; let b = v.querySelector('.nt-ban'); const o = openN();
     if(!o.length){ if(b) b.remove(); return; } const n = o[0], d = left(n.due_at);
@@ -24070,7 +24070,7 @@ go();
     return out; }
 
   (window.__kick3185 = window.__kick3185 || []).push(function(){ load(1); });   /* 3185: a save anywhere reaches To do / Overview at once */
-  async function load(force){ if(!isMgmt() || busy || (!force && CEL && students() && dbx() && Date.now() - at < 10 * 6e4)) return; busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); async function load(force){ if(!isMgmt() || busy || (!force && CEL && students() && dbx() && Date.now() - at < 10 * 6e4)) return; busy = 1;
     try{ const jobs = [call('cel_list').then(j => { CEL = { marks: j.marks || [], books: j.books || {}, next: j.next || {} }; })];
       if(!students()) jobs.push(api('mgmtStudents', TOKEN).then(v => { STU_L = Array.isArray(v) ? v : (v && (v.students || v.rows)) || null; }));
       if(!dbx()) jobs.push(api('mgmtDatabase', TOKEN).then(v => { if(v && v.rows) DBX = v; }));
@@ -24455,7 +24455,7 @@ go();
   /* ── Teacher: Video checks on Today ── */
   let TF = (() => { try{ return JSON.parse(localStorage.getItem('coe.vflags') || '[]') || []; }catch(e){ return []; } })(), tAt = 0, tBusy = false;
   const stTxt = x => x.st === 'ok' ? ['#1E7A55', 'Reviewed · OK'] : x.st === 'action' ? ['#B03A2E', 'Needs action · management will contact you'] : ['#9A6A12', x.why ? 'Waiting for review' : 'Explain this video'];
-  async function tLoad(force){ if(tBusy || !TOKEN || !D || D.mgr || (!force && Date.now() - tAt < 10 * 6e4)) return; tBusy = true; tAt = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ tAt = 0; }); async function tLoad(force){ if(tBusy || !TOKEN || !D || D.mgr || (!force && Date.now() - tAt < 10 * 6e4)) return; tBusy = true; tAt = Date.now();
     try{ const r = await api('tVidFlags', TOKEN); if(r && r.ok){ if(JSON.stringify(r.list || []) === JSON.stringify(TF)) return; TF = r.list || []; try{ localStorage.setItem('coe.vflags', JSON.stringify(TF)); }catch(e){} tPaint(); } }catch(e){} finally{ tBusy = false; } }
   function tPaint(){ const root = document.getElementById('v-today'); if(!root || !D || D.mgr) return; let box = document.getElementById('vcBox');
     const L = TF.filter(x => x.st !== 'ok' || Date.now() - (x.dat || 0) < 3 * 864e5).slice(0, 10);
@@ -24563,7 +24563,7 @@ go();
   const call = (action, x) => fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN, action }, x || {})) }).then(r => r.json()).then(j => { if(!j || !j.ok) throw new Error((j && j.error) || 'Not saved'); return j; });
   const key = b => String(b || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   let BB = (() => { try{ return JSON.parse(localStorage.getItem('coe.bbuy') || 'null'); }catch(e){ return null; } })(), bAt = 0, CUR = null, PICB = null;
-  async function load(force){ if(!force && BB && Date.now() - bAt < 5 * 6e4) return BB; try{ const j = await call('book_buy_list'); BB = j.list || []; bAt = Date.now(); try{ localStorage.setItem('coe.bbuy', JSON.stringify(BB)); }catch(e){} }catch(e){} return BB || []; }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ bAt = 0; }); async function load(force){ if(!force && BB && Date.now() - bAt < 5 * 6e4) return BB; try{ const j = await call('book_buy_list'); BB = j.list || []; bAt = Date.now(); try{ localStorage.setItem('coe.bbuy', JSON.stringify(BB)); }catch(e){} }catch(e){} return BB || []; }
   const rowOf = code => (BB || []).find(x => x.code === key(code));
   const mgr = () => typeof D !== 'undefined' && D && D.mgr;
   const img = u => new Promise(ok => { if(!u) return ok(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
@@ -24999,8 +24999,8 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   const triesQ = (d, t, p) => (d.quiz || []).filter(q => q.teacher === t && q.part_id === p.id && q.ver === p.ver).length;
   const partDone = (d, t, p) => { const g = progOf(d, t, p); return !!(g && g.done_at && (!p.approve || g.approved_at)); };
   function myRank(){ const c = (typeof GR !== 'undefined' && GR && GR.career) || ((typeof kept === 'function' && kept('growth')) || {}).career || null; return c ? { ix: c.index, rank: c.rank, life: c.lifetime, next: c.next } : null; }
-  async function loadMy(force){ if(!force && MY && Date.now() - MYT < 60000) return MY; MY = await call('my'); MYT = Date.now(); setTimeout(txUp, 0); return MY; }
-  async function loadAll(force){ if(!force && AL && Date.now() - ALT < 60000) return AL; AL = await call('all'); ALT = Date.now(); return AL; }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MYT = 0; }); async function loadMy(force){ if(!force && MY && Date.now() - MYT < 60000) return MY; MY = await call('my'); MYT = Date.now(); setTimeout(txUp, 0); return MY; }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ ALT = 0; }); async function loadAll(force){ if(!force && AL && Date.now() - ALT < 60000) return AL; AL = await call('all'); ALT = Date.now(); return AL; }
 
   /* status of each mandatory training for one teacher → [{t, st: done|next|open|lock|assigned, rec, gi}] */
   function statusList(d, who, ix){
@@ -26147,7 +26147,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   const URL = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-fixedpay';
   let FX = null, at = 0, busy = 0;
   const who = () => (typeof D !== 'undefined' && D && D.me && D.me.name) ? String(D.me.name).trim().toLowerCase() + (D.mgr ? '|m' : '|t') : '';
-  function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || (typeof LIVE !== 'undefined' && !LIVE)) return; const w = who(); if(!w || (FX && FX.who === w && Date.now() - at < 10 * 6e4)) return; busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || (typeof LIVE !== 'undefined' && !LIVE)) return; const w = who(); if(!w || (FX && FX.who === w && Date.now() - at < 10 * 6e4)) return; busy = 1;
     fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(x => x.json())
       .then(r => { if(r && r.ok && who() === w){ FX = { list: Array.isArray(r.list) ? r.list : null, me: r.me || null, who: w }; at = Date.now(); apply(); } }).catch(() => {}).finally(() => { busy = 0; }); }
   const fixedOf = name => { if(!FX || FX.who !== who()) return null; const n = String(name || '').trim().toLowerCase().replace(/^teacher\s+/, '');
@@ -27018,7 +27018,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
 (function(){
   if(window.__809) return; window.__809 = 1;
   let AT = 0, BUSY = 0;
-  async function load(force){ if(typeof D === 'undefined' || !D || D.mgr || !TOKEN || BUSY) return; if(!force && Date.now() - AT < 3 * 6e4) return;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); async function load(force){ if(typeof D === 'undefined' || !D || D.mgr || !TOKEN || BUSY) return; if(!force && Date.now() - AT < 3 * 6e4) return;
     const L = (D.students || []).map(x => x.code).filter(Boolean); if(!L.length) return; BUSY = 1; AT = Date.now();
     try{ const r = await fetch(FAST_URL + '-notes', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, codes: L }) }).then(x => x.json());
       if(r && r.ok && r.notes){ let ch = 0; const me0 = String((D.me || {}).name || '').trim().toLowerCase();
@@ -27236,7 +27236,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
       if(add.length) row.insertAdjacentHTML('beforeend', add.join('')); }); }
   // today, before noon: yesterday's open items in one tap
   let YD = null, YDAT = 0;
-  async function ydLoad(){ if(Date.now() - YDAT < 10 * 6e4) return; YDAT = Date.now(); try{ const day = new Date(Date.now() + 8 * 3600e3 - 864e5).toISOString().slice(0, 10);
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ YDAT = 0; }); async function ydLoad(){ if(Date.now() - YDAT < 10 * 6e4) return; YDAT = Date.now(); try{ const day = new Date(Date.now() + 8 * 3600e3 - 864e5).toISOString().slice(0, 10);
       const r = await fetch(FAST_URL + '-monitor', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, day }) }).then(x => x.json()); if(r && r.ok) YD = r; }catch(e){} }
   function ydCount(r){ const T = get(); let n = 0; (r.teachers || []).forEach(t => t.classes.forEach(c => { if(c.cancelled) return; const nd = c.code && c.type !== 'Trial';
       if(!c.ci && !T[c.id + '|late']) n++; if(c.code && !c.vid && !T[c.id + '|video']) n++; if(nd && !c.hw) n++; if(nd && !c.note) n++; })); return n; }
@@ -30292,7 +30292,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   if(window.__993) return; window.__993 = 1;
   var URL_ = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-subs', CACHE = null, AT0 = 0, P = null;
   var n1 = function(x){ return Math.round(x * 10) / 10; };
-  function subs(){ if(CACHE && Date.now() - AT0 < 120000) return Promise.resolve(CACHE); if(P) return P;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT0 = 0; }); function subs(){ if(CACHE && Date.now() - AT0 < 120000) return Promise.resolve(CACHE); if(P) return P;
     P = fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(function(x){ return x.json(); })
       .then(function(r){ P = null; if(r && r.ok && Array.isArray(r.rows)){ CACHE = r; AT0 = Date.now(); return r; } return null; }, function(){ P = null; return null; }); return P; }
   function apply(A, S){ try{ if(!A || !A.cols || !A.rows || !S) return A; var C = {}; A.cols.forEach(function(c, k){ C[c] = k; }); if(C.row == null || C.sub == null || C.finished == null) return A;
@@ -32441,7 +32441,7 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
   if(typeof _sr === 'function') window.stuRender = function(){ var r = _sr.apply(this, arguments); try{ if(typeof STU !== 'undefined' && STU && STU.code) one(STU.code); }catch(e){} return r; };
   /* Students list (management): the same level */
   function applyLv(){ try{ if(!LV.lv || typeof MS === 'undefined' || !Array.isArray(MS)) return 0; var n = 0; MS.forEach(function(x){ var v = x && LV.lv[x.code]; if(v && x.cefr !== v){ x.cefr = v; n++; } }); return n; }catch(e){ return 0; } }
-  async function list(){ if(LV.busy || Date.now() - LV.at < 6e5 || typeof TOKEN === 'undefined' || !TOKEN || typeof D === 'undefined' || !D || !D.mgr) return; LV.busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ LV.at = 0; }); async function list(){ if(LV.busy || Date.now() - LV.at < 6e5 || typeof TOKEN === 'undefined' || !TOKEN || typeof D === 'undefined' || !D || !D.mgr) return; LV.busy = 1;
     try{ var r = await fetch(FAST_URL + '-cj', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'list' }) }).then(function(y){ return y.json(); });
       if(r && r.ok && r.lv){ LV.lv = r.lv; LV.at = Date.now(); if(applyLv() && typeof VIEW !== 'undefined' && VIEW === 'astudents') renderAStudents(); } }catch(e){} finally{ LV.busy = 0; } }
   var _ra = window.renderAStudents;
@@ -32618,7 +32618,7 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
   const H = x => (typeof esc === 'function' ? esc(x) : String(x == null ? '' : x));
   let ME = null, AT = 0;
   const myName = () => String((typeof D !== 'undefined' && D && D.me && D.me.name) || '').trim();
-  async function load(force){ if(!TOKEN || !myName() || (typeof D !== 'undefined' && D && D.mgr)) return null; if(!force && ME && Date.now() - AT < 10 * 6e4) return ME;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); async function load(force){ if(!TOKEN || !myName() || (typeof D !== 'undefined' && D && D.mgr)) return null; if(!force && ME && Date.now() - AT < 10 * 6e4) return ME;
     try{ const k = 'me:tunits:' + myName().toLowerCase(), r = await fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: [k] }) }).then(x => x.json());
       ME = r && r.ok && r.docs && r.docs[k] ? r.docs[k].data : { on: false }; AT = Date.now(); }catch(e){} return ME; }
   function button(){ const el = document.getElementById('v-pay'); if(!el || !ME || !ME.on || el.querySelector('#lc1718')) return; const lead = el.querySelector('.lead');
@@ -32890,7 +32890,7 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
   function build(d){ const S = {}, out = {}; (d.sales || []).forEach(x => { if(x && x.row) S[x.row] = x.d || ''; });
     (d.act || []).forEach(a => { if(!a || !a.c) return; const k = String(a.c).toUpperCase() + '|' + String(a.t || '').trim().toLowerCase(); (out[k] = out[k] || []).push({ st: a.aw ? ymdM(a.aw) : '', paid: a.link && S[a.link] ? String(S[a.link]).slice(0, 10) : '' }); });
     return out; }
-  function load(){ if(busy || !TOKEN || !(D && D.mgr) || Date.now() - at < 120000) return; busy = true;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ if(busy || !TOKEN || !(D && D.mgr) || Date.now() - at < 120000) return; busy = true;
     fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:pkglink'] }) }).then(x => x.json())
       .then(r => { const d = r && r.ok && r.docs && r.docs['sys:pkglink'] && r.docs['sys:pkglink'].data; if(!d) return; const first = !M; M = build(d); at = Date.now();
         if(first) try{ if(VIEW === 'active' && typeof renderActive === 'function') renderActive(); else if(VIEW === 'astudents' && typeof renderAStudents === 'function') renderAStudents(); }catch(e){} })
@@ -33567,7 +33567,7 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
 
   /* ── teacher: what the database knows (ticked on another device, a redo request) ── */
   var MINE = null, MINEAT = 0, MINEBUSY = 0;
-  function mine(force){ if(MINEBUSY || typeof D === 'undefined' || !D || D.mgr || D.shift || !D.timeIn || !D.timeIn.time) return; if(!force && Date.now() - MINEAT < 60000) return; MINEBUSY = 1; MINEAT = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MINEAT = 0; }); function mine(force){ if(MINEBUSY || typeof D === 'undefined' || !D || D.mgr || D.shift || !D.timeIn || !D.timeIn.time) return; if(!force && Date.now() - MINEAT < 60000) return; MINEBUSY = 1; MINEAT = Date.now();
     call('mine').then(function(r){ MINEBUSY = 0; if(!r || !r.ok) return; var sig = JSON.stringify(MINE || {}); MINE = r; var k = key(today(), me());
       if(r.posted) POSTED[k] = { day: today(), time: r.posted.time || '', sent: 1 };
       var ti = D.timeIn; if(ti && r.redone && r.redone.speed){ if(ti.speed0 == null) ti.speed0 = ti.speed || ''; ti.speed = r.redone.speed; }
@@ -35812,7 +35812,7 @@ window.selfShot1497 = function(b64){ return new Promise(function(z){ if(!b64) re
   var tgt = function(P, t){ return (P.measure === 'Band' ? 'Band ' : 'CEFR ') + t.target; };
 
   /* ── data: docs sys:pricing_ph (the one source) ── */
-  function load(force){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || typeof FAST_URL === 'undefined') return; if(!force && PHD && Date.now() - at < 5 * 6e4) return; busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(force){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || typeof FAST_URL === 'undefined') return; if(!force && PHD && Date.now() - at < 5 * 6e4) return; busy = 1;
     fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:pricing_ph'] }) }).then(function(r){ return r.json(); })
       .then(function(j){ var d = j && j.ok && j.docs && j.docs['sys:pricing_ph']; if(d && d.data && Array.isArray(d.data.programs)){ var ch = JSON.stringify(d.data) !== JSON.stringify(PHD); PHD = d.data; at = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(PHD)); }catch(x){} if(ch) repaint(); } })
       .catch(function(){}).finally(function(){ busy = 0; }); }
@@ -36286,7 +36286,7 @@ window.selfShot1497 = function(b64){ return new Promise(function(z){ if(!b64) re
   function line(Q){ const c = n1(Q.carry), u = n1(Q.used), o = n1(Q.other);
     return (c ? c + ' carried over + ' : '') + n1(Q.tot) + ' new' + (o ? ' + ' + o + ' other' : '') + (u ? ' − ' + u + ' used' : '') + ' · ' + (c ? '结转 ' + c + ' + ' : '') + '新购 ' + n1(Q.tot) + ' 课时' + (u ? ' − 已上 ' + u : ''); }
   let DOC = null, DAT = 0, BUSY = null;
-  function doc(force){ if(!force && DOC && Date.now() - DAT < 60e3) return Promise.resolve(DOC); if(BUSY) return BUSY;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ DAT = 0; }); function doc(force){ if(!force && DOC && Date.now() - DAT < 60e3) return Promise.resolve(DOC); if(BUSY) return BUSY;
     if(typeof TOKEN === 'undefined' || !TOKEN || typeof FAST_URL === 'undefined') return Promise.resolve(DOC);
     BUSY = fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:renewcheck'] }) }).then(x => x.json())
       .then(r => { const d = r && r.ok && r.docs && r.docs['sys:renewcheck'] && r.docs['sys:renewcheck'].data; if(d){ DOC = d; DAT = Date.now(); } return DOC; })
@@ -36461,7 +36461,7 @@ window.selfShot1497 = function(b64){ return new Promise(function(z){ if(!b64) re
   var D = function(){ return window.phPricing1530 ? phPricing1530() : null; };
   window.phCxHours = function(){ var d = D(), h = d && +d.cancel_hours; return h > 0 && h <= 48 ? h : 4; };
   window.phBcLine = function(){ var d = D(); return (d && String(d.bc_line || '').trim()) || 'CupOfEnglish assists eligible candidates with IELTS registration through its partnership with the British Council Philippines.'; };
-  function load(force){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || typeof FAST_URL === 'undefined') return; if(!force && Date.now() - at < 5 * 6e4) return; busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(force){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || typeof FAST_URL === 'undefined') return; if(!force && Date.now() - at < 5 * 6e4) return; busy = 1;
     fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:ph_learners'] }) }).then(function(r){ return r.json(); })
       .then(function(j){ if(!(j && j.ok && j.docs)) return; var d = j.docs['sys:ph_learners']; PHL = (d && d.data && d.data.codes) || {}; at = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(PHL)); }catch(x){} })
       .catch(function(){}).finally(function(){ busy = 0; }); }
@@ -37977,7 +37977,7 @@ html body #sheet .seg{border-radius:0!important;overflow:visible!important;flex-
   let SL = null, VM1880 = null;   /* 1880: { k: 'teacher|YYYY-MM', m: { 'CODE|YYYY-MM-DD': [rows] } } */
   try{ if(!document.getElementById('css1880')) document.head.insertAdjacentHTML('beforeend', '<style id="css1880">.vc1880{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.v1880{font-size:12px;border-radius:8px;padding:3px 7px;text-decoration:none;white-space:nowrap;line-height:1.5}.v1880.ok{background:#E6F4F1;color:#0E6B5C}.v1880.pf{background:#EEF2FF;color:#3949AB}.v1880.no{background:#FDECEA;color:#B42318;font-weight:600}.v1880.old{background:#F2F1F5;color:#8A84A0}.v1880 .lt{color:#B54708;font-weight:600}.vs1880{display:flex;gap:6px;margin:8px 0 4px}.vs1880 div{flex:1;background:#F7F5FC;border-radius:10px;padding:6px 4px;text-align:center}.vs1880 b{display:block;font-size:17px}.vs1880 span{font-size:11px;color:#6B6585}.vs1880 .r b{color:#B42318}.vs1880 .o b{color:#B54708}.has1880{display:none}</style>'); }catch(e){}
   const vk1880 = S => String((S && S.person && S.person.name) || '').toLowerCase() + '|' + String((S && S.month) || '');
-  async function vload1880(S){ const k = vk1880(S); if(VM1880 && VM1880.k === k && Date.now() - VM1880.t < 120000) return false;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ VM1880.t = 0; }); async function vload1880(S){ const k = vk1880(S); if(VM1880 && VM1880.k === k && Date.now() - VM1880.t < 120000) return false;
     let r = null; try{ r = await fetch(FAST_URL + '-stuvid', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, month: S.month, teacher: (S.person && S.person.name) || '' }) }).then(x => x.json()); }catch(e){}
     if(!r || !r.ok) return false; const m = {};
     (r.rows || []).forEach(x => { const key = String(x.code || '').toUpperCase() + '|' + x.d; (m[key] = m[key] || []).push(x); });
@@ -38387,7 +38387,7 @@ html body #sheet .seg{border-radius:0!important;overflow:visible!important;flex-
 /* 1765 · management Home: rank-ups waiting for trainings (units reached) and new ranks — from the database (coe_rank_cur) */
 (function(){
   if(window.__1765) return; window.__1765 = 1; let at = 0;
-  async function rw(force){ try{ if(typeof D === 'undefined' || !D || !D.mgr || typeof TOKEN === 'undefined' || !TOKEN) return; if(!force && Date.now() - at < 120000) return; at = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); async function rw(force){ try{ if(typeof D === 'undefined' || !D || !D.mgr || typeof TOKEN === 'undefined' || !TOKEN) return; if(!force && Date.now() - at < 120000) return; at = Date.now();
     const r = await fetch(FAST_URL + '-payedit', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'rankwait' }) }).then(x => x.json());
     if(r && r.ok){ const k = JSON.stringify([r.waiting, r.ups]), ch = k !== window.__rw1765k; window.RW1765 = r; window.__rw1765k = k; if(ch){ try{ if(typeof VIEW !== 'undefined' && VIEW === 'home') renderHome(); hmBadge(); }catch(e){} } } }catch(e){} }
   window.rw1765 = rw;
@@ -39095,7 +39095,7 @@ html body #sheet .seg{border-radius:0!important;overflow:visible!important;flex-
   const isM = () => typeof D !== 'undefined' && D && D.mgr && typeof TOKEN !== 'undefined' && !!TOKEN;
   const post = b => fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(r => r.json());
   (window.__kick3185 = window.__kick3185 || []).push(function(){ at = 0; });   /* 3185: a save anywhere reaches To do / Overview at once */
-  function load(force){ if(!isM()) return Promise.resolve(L); if(!force && L && Date.now() - at < 60000) return Promise.resolve(L); if(busy) return busy;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(force){ if(!isM()) return Promise.resolve(L); if(!force && L && Date.now() - at < 60000) return Promise.resolve(L); if(busy) return busy;
     busy = post({ op: 'list' }).then(r => { if(r && r.ok && Array.isArray(r.rows)){ L = r.rows; at = Date.now(); } return L; }).catch(() => L).finally(() => { busy = null; }); return busy; }
   const fD = s => { const d = new Date(String(s || '').slice(0, 10) + 'T00:00:00'); return isNaN(d) ? String(s || '') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   const codes = x => [x.code, x.pkg, x.owner && x.owner.code].concat((x.kids || []).map(k => k.code)).filter(Boolean).map(up);
@@ -39592,7 +39592,7 @@ body:not(.role-t) #v-home > .ovc{display:contents}
 (function(){
   let R = null, RT = null, at = 0; try{ R = JSON.parse(localStorage.getItem('coe.ret1969') || 'null'); RT = JSON.parse(localStorage.getItem('coe.ret1974') || 'null'); }catch(e){}
   window.retTot1974 = function(G, C, code){ if(!RT) return 0; const up = x => String(x || '').trim().toUpperCase(), ks = new Set(); ((G && G.members) ? G.members.concat(G.owner ? [G.owner] : []) : []).forEach(x => ks.add(up(x[C.code]))); if(code) ks.add(up(code)); let t = 0; ks.forEach(k => { t += +RT[k] || 0; }); return Math.round(t * 10) / 10; };
-  function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 120000) return; at = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 120000) return; at = Date.now();
     fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:returned'] }) }).then(x => x.json())
       .then(r => { const d = r && r.ok && r.docs && r.docs['sys:returned'] && r.docs['sys:returned'].data; if(d && d.by){ R = d.by; RT = d.ret || {}; try{ localStorage.setItem('coe.ret1969', JSON.stringify(R)); localStorage.setItem('coe.ret1974', JSON.stringify(RT)); }catch(e){} } }).catch(() => {}); }catch(e){} }
   setTimeout(load, 4000); setInterval(load, 180000); window.addEventListener('focus', load);
@@ -40530,7 +40530,7 @@ window.pr2059 = function(){ try{ const P = (typeof D !== 'undefined' && D && !D.
     if(old){ if(old.outerHTML !== h) old.outerHTML = h; return; }
     var lead = v.querySelector('.lead'); if(lead) lead.insertAdjacentHTML('afterend', h); else v.insertAdjacentHTML('afterbegin', h); }
   (window.__kick3185 = window.__kick3185 || []).push(function(){ FX.at = 0; loadFix(true); });   /* 3185: a save anywhere reaches To do / Overview at once */
-  function loadFix(force){ if(!mgr() || FX.busy || (!force && FX.items && Date.now() - FX.at < 5 * 6e4)) return; FX.busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ FX.at = 0; }); function loadFix(force){ if(!mgr() || FX.busy || (!force && FX.items && Date.now() - FX.at < 5 * 6e4)) return; FX.busy = 1;
     Promise.all([post({ op: 'check' }), post({ op: 'week' }).catch(function(){ return null; })]).then(function(a){ FX.busy = 0; if(a[0] && a[0].ok){ FX.items = a[0].items || []; FX.at = Date.now(); } if(a[1] && a[1].ok) FX.weeks = a[1].weeks || [];
       try{ if(typeof VIEW !== 'undefined' && VIEW === 'mtoday') putFix(); }catch(e){} }).catch(function(){ FX.busy = 0; }); }
   window.o2091go = function(i){ var x = (FX.items || [])[i]; if(!x) return; if(/^sale-/.test(x.kind || '') && x.key && typeof window.fxTx === 'function'){ return window.fxTx('sale', encodeURIComponent(x.key)); }   /* 2118: straight to the payment */
@@ -40551,7 +40551,7 @@ window.pr2059 = function(){ try{ const P = (typeof D !== 'undefined' && D && !D.
   function putBrief(){ var v = $i('v-finbrief'); if(!v || !pres()) return; var col = v.querySelector('.bz-cols > div:last-child'); if(!col) return;
     var old = col.querySelector('.o91-br'); if(!BR.h){ if(old) old.remove(); return; } if(old){ if(old.innerHTML !== BR.h) old.innerHTML = BR.h; return; }
     col.insertAdjacentHTML('afterbegin', '<div class="o91-br">' + BR.h + '</div>'); }
-  function loadBrief(){ if(!pres() || Date.now() - BR.at < 10 * 6e4) return; BR.at = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ BR.at = 0; }); function loadBrief(){ if(!pres() || Date.now() - BR.at < 10 * 6e4) return; BR.at = Date.now();
     post({ op: 'week' }).then(function(r){ if(!r || !r.ok) return; var w = r.weeks || [];
       /* 2929 (mock): the Operations card as tiles, not a paragraph; test accounts left out */
       var ICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2F2752" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>';
@@ -41935,7 +41935,7 @@ window.att2180 = function(p){ try{
   const keep = m => { window.PZ2214 = m; try{ localStorage.setItem('coe.pz2214', JSON.stringify(m)); }catch(e){} };
   const from = L => { const m = {}; (L || []).forEach(x => { if(x && x.kind === 'riskp' && x.code && x.until) m[String(x.code).toUpperCase()] = String(x.until).slice(0, 10); }); return m; };
   let at = 0;
-  function load(){ if(typeof D === 'undefined' || !D || !D.mgr || typeof TOKEN === 'undefined' || !TOKEN || Date.now() - at < 10 * 6e4) return; at = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ if(typeof D === 'undefined' || !D || !D.mgr || typeof TOKEN === 'undefined' || !TOKEN || Date.now() - at < 10 * 6e4) return; at = Date.now();
     fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'check' }) })
       .then(r => r.json()).then(r => { if(r && r.ok) keep(from(r.items)); }).catch(() => { at = 0; }); }
   setTimeout(load, 4000); setInterval(load, 60e3);
@@ -42162,7 +42162,7 @@ html body #v-schedule .s2-wk a.s2-d.on:not(#z2222):not(#y2222):not(#x2222) :is(s
   const K = 'coe.mt2225.' + new Date().toISOString().slice(0, 10);
   let SRV = (() => { try{ return JSON.parse(localStorage.getItem(K + '.srv') || '{}') || {}; }catch(e){ return {}; } })(), srvAt = 0;   /* 3108: last server list first, so the To do count does not flash 1 then 0 */
   const got = () => { let o = {}; try{ o = JSON.parse(localStorage.getItem(K) || '{}') || {}; }catch(e){} return Object.assign({}, SRV, o); };
-  function srv(){ if(Date.now() - srvAt < 60e3 || typeof TOKEN === 'undefined' || !TOKEN) return; srvAt = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ srvAt = 0; }); function srv(){ if(Date.now() - srvAt < 60e3 || typeof TOKEN === 'undefined' || !TOKEN) return; srvAt = Date.now();
     fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-cal', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, action: 'meetReminded' }) })
       .then(r => r.json()).then(r => { if(!r || !r.ok || !r.by) return; const ch = JSON.stringify(r.by) !== JSON.stringify(SRV); SRV = r.by; try{ localStorage.setItem(K + '.srv', JSON.stringify(SRV)); }catch(e){} if(!ch) return; try{ if(window.fx3108Put) window.fx3108Put(); }catch(e){}
         document.querySelectorAll('.mt14 .rw').forEach(rw => { const t = rw.dataset.t, b = rw.querySelector('.rm'); if(t && b && !b.classList.contains('ok') && SRV[t.toLowerCase()]) b.outerHTML = window.mt2225Btn(t); });
@@ -43404,7 +43404,7 @@ window.hwOpenCE2309 = function(){ try{ const e = typeof CE !== 'undefined' && CE
   let IDS = new Set(), idAt = 0;
   function mark(){ document.querySelectorAll('button[onclick^="hwOpen2308("], a[onclick*="hwOpenEv2310("]').forEach(b => { const m = (b.getAttribute('onclick') || '').match(/hwOpen(?:2308|Ev2310)\('([^']+)'\)/); if(!m) return; const id = m[1].replace(/&#39;/g, "'");
       if(IDS.has(id) && !b.classList.contains('hw2319ok')){ b.classList.add('hw2319ok'); b.textContent = 'Homework checked'; b.title = 'A check is saved for this class · open it again'; } }); }
-  async function ids(){ if(typeof TOKEN === 'undefined' || !TOKEN || Date.now() - idAt < 60000) return mark(); idAt = Date.now(); const r = await call('ids'); if(r && r.ok){ IDS = new Set(r.ids || []); } mark(); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ idAt = 0; }); async function ids(){ if(typeof TOKEN === 'undefined' || !TOKEN || Date.now() - idAt < 60000) return mark(); idAt = Date.now(); const r = await call('ids'); if(r && r.ok){ IDS = new Set(r.ids || []); } mark(); }
   setTimeout(ids, 4000); setInterval(ids, 120000); window.addEventListener('focus', () => { idAt = 0; ids(); });
   /* 2 · student page */
   const HC2795 = {}, RC2795 = {};
@@ -43465,7 +43465,7 @@ window.hwOpenCE2309 = function(){ try{ const e = typeof CE !== 'undefined' && CE
     box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { DAY = +b.dataset.d; at = 0; load(true); });
     box.querySelectorAll('[data-r]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await call({ op: 'readReview', id: b.dataset.id, verdict: b.dataset.r });
       if(r && r.ok){ toast(b.dataset.r === 'misread' ? 'Marked as misread · if the teacher was flagged, unlock them in Wi-Fi checks above' : 'Thanks · reading confirmed'); at = 0; load(true); } else { b.disabled = false; toast('Not saved · try again'); } }); }
-  async function load(force){ if(busy || (!force && Date.now() - at < 120000 && R)) return paint(); busy = true; at = Date.now(); paint(); const r = await call({ op: 'reads', day: dayStr(DAY) }); busy = false; if(r && r.ok){ R = r; } paint(); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); async function load(force){ if(busy || (!force && Date.now() - at < 120000 && R)) return paint(); busy = true; at = Date.now(); paint(); const r = await call({ op: 'reads', day: dayStr(DAY) }); busy = false; if(r && r.ok){ R = r; } paint(); }
   function place(){ try{ if(typeof D === 'undefined' || !D || !D.mgr) return; const fx = document.getElementById('o91fix'); if(!fx || document.getElementById('sr2320')) return;
       const box = document.createElement('div'); box.id = 'sr2320'; fx.after(box); load(false); }catch(e){} }
   let q = 0; new MutationObserver(() => { if(q) return; q = requestAnimationFrame(() => { q = 0; place(); }); }).observe(document.body, { childList: true, subtree: true });
@@ -43591,7 +43591,7 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
     if(!sun && h >= 17 && h < 21) return { lim: 0, why: 'classes are live' };
     return { lim: 30, why: '' }; }
 
-  function load(force){ if(!ops() || BUSY) return Promise.resolve(DK); if(!force && DK && Date.now() - DKat < 60e3) return Promise.resolve(DK);
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ DKat = 0; }); function load(force){ if(!ops() || BUSY) return Promise.resolve(DK); if(!force && DK && Date.now() - DKat < 60e3) return Promise.resolve(DK);
     BUSY = 1; return call({ op: 'desk' }).then(function(r){ BUSY = 0; if(r && r.ok){ DK = r; DKat = Date.now(); paint(); } return DK; }).catch(function(){ BUSY = 0; return DK; }); }
 
   function checksLeft(){ if(!DK) return 0; var c = DK.checks || {}, done = {}; (DK.done || []).forEach(function(r){ done[r] = 1; });
@@ -43681,7 +43681,7 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
 
   /* ── the President's Overview: Operations today ── */
   var PD = null, PDat = 0, PB = 0, PH = '';
-  function pload(force){ if(!pres() || PB) return; if(!force && PD && Date.now() - PDat < 120e3) return; PB = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ PDat = 0; }); function pload(force){ if(!pres() || PB) return; if(!force && PD && Date.now() - PDat < 120e3) return; PB = 1;
     call({ op: 'deskday' }).then(function(r){ PB = 0; if(r && r.ok){ PD = r; PDat = Date.now(); ppaint(); } }).catch(function(){ PB = 0; }); }
   function phtml(){ if(!PD) return ''; var d = PD.day || {}, who = PD.who || 'Operations', h = '<div class="card" id="pd2341" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h2 style="margin:0">' + E(who) + ' today</h2><span class="small mute">' + (d.timein ? 'Timed in ' + E(d.timein) : 'Not timed in yet') + ' · Ops Desk</span></div>';
     h += '<div class="stats" style="margin-top:10px"><div class="stat"><b class="num">' + (d.done || 0) + '</b><span>done</span></div><div class="stat"><b class="num minus">' + (d.found || 0) + '</b><span>problems found</span></div><div class="stat"><b class="num plus">' + (d.fixed || 0) + '</b><span>fixed</span></div><div class="stat"><b class="num">' + (d.saves || 0) + '</b><span>saves in the app</span></div></div>';
@@ -43769,7 +43769,7 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
     if(er.length) h += '<div class="cd"><h2>Saves that did not go through · last 7 days</h2><div class="small mute" style="margin-bottom:6px">Read why, so it does not happen again.</div>' + er.map(function(x){ return '<div class="er"><b>' + E(FN[x.fn] || x.fn) + '</b> <span class="mute small">' + E(x.at) + '</span><div>' + E(x.fn === 'mgmtTaskStatus' && /^not found/i.test(String(x.error)) ? 'That task was no longer there (already done or removed), so there was nothing to save.' : x.error) + '</div></div>'; }).join('') + '</div>';
     return h + '</div>'; }
   function paint(){ var v = document.getElementById('v-home'); if(!v || !ops()) return; var x = html(); var o = document.getElementById('om2344'); if(o && o.outerHTML === x) return; v.innerHTML = x; }
-  function load(force){ if(!ops() || MB) return; if(!force && M && Date.now() - Mat < 120e3) return; MB = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ Mat = 0; }); function load(force){ if(!ops() || MB) return; if(!force && M && Date.now() - Mat < 120e3) return; MB = 1;
     fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'me' }) }).then(function(r){ return r.json(); })
       .then(function(r){ MB = 0; if(r && r.ok){ M = r; Mat = Date.now(); if(typeof VIEW === 'undefined' || VIEW === 'home') paint(); } }).catch(function(){ MB = 0; }); }
   var _h = window.renderHome; if(typeof _h === 'function') window.renderHome = function(){ if(ops()){ try{ paint(); load(); }catch(e){ console.warn('om2344', e); return _h.apply(this, arguments); } return; } return _h.apply(this, arguments); };
@@ -43840,7 +43840,7 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
 
   /* ── Operations: Management's answers + end of shift ── */
   var MR = null, MRat = 0, MB = 0;
-  function mload(force){ if(!ops() || MB) return; if(!force && MR && Date.now() - MRat < 90e3) return; MB = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ MRat = 0; }); function mload(force){ if(!ops() || MB) return; if(!force && MR && Date.now() - MRat < 90e3) return; MB = 1;
     call({ op: 'myreports' }).then(function(r){ MB = 0; if(r && r.ok){ MR = r.reports || []; MRat = Date.now(); mpaint(); } }).catch(function(){ MB = 0; }); }
   function shiftEnd(){ var d = new Date(Date.now() + 8 * 36e5), w = d.getUTCDay(); if(w === 3) return null; var e = new Date(d); e.setUTCHours(w === 0 ? 19 : 22, 0, 0, 0); return e; }
   function eodSent(){ var k = 'eod2360:' + new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); try{ return !!localStorage.getItem(k); }catch(e){ return false; } }
@@ -43879,7 +43879,7 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
 
   /* ── Management (President): From Operations ── */
   var PD = null, PDat = 0, PB = 0;
-  function pload(force){ if(!pres() || PB) return; if(!force && PD && Date.now() - PDat < 20e3) return; PB = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ PDat = 0; }); function pload(force){ if(!pres() || PB) return; if(!force && PD && Date.now() - PDat < 20e3) return; PB = 1;
     call({ op: 'deskday' }).then(function(r){ PB = 0; if(r && r.ok){ PD = r; PDat = Date.now(); ppaint(); } }).catch(function(){ PB = 0; }); }
   function phtml(){ if(!PD) return ''; var d = PD.day || {}, who = PD.who || 'Operations', R = PD.reports || [], dec = R.filter(function(x){ return x.type === 'decision'; }).length, ev = (PD.eod || [])[0];
     var h = '<div class="c2360" id="pd2360"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3>From Operations · ' + E(who) + '</h3><span class="small mute">' + (d.timein ? 'Timed in ' + E(d.timein) : 'Not timed in yet') + ' · idle ' + ((d.idle || 0) >= 60 ? Math.floor(d.idle / 60) + ' h ' + (d.idle % 60) + ' min' : (d.idle || 0) + ' min') + ' · <a class="link" href="#" onclick="return pd2469(\'all\')">full activity log</a>' + (window.__pd2469 = d, '') + '</span></div>'
@@ -44086,7 +44086,7 @@ window.pass2375 = function(i){ try{ var x = (window.DK2341q || [])[i] || null; i
   const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const st = document.createElement('style'); st.textContent = '#mb2378{margin-top:14px}#mb2378 .mbm{font-weight:700;color:#2B2253;margin:12px 0 4px;display:flex;justify-content:space-between}#mb2378 .mbr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #F0EEF5}#mb2378 .amt{font-weight:700;color:#0E6F68;white-space:nowrap}'; document.head.appendChild(st);
-  function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || (B && Date.now() - at < 300e3)) return; busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || (B && Date.now() - at < 300e3)) return; busy = 1;
     fetch(HW, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'bonuses', token: TOKEN }) }).then(r => r.json()).then(r => { busy = 0; if(r && r.ok){ B = r.bonuses || []; at = Date.now(); try{ localStorage.setItem('coe.b2378', JSON.stringify({ who: (D && D.me && D.me.name) || '', b: B })); }catch(e){} paint(); } }).catch(() => { busy = 0; }); }
   function paint(){ try{ if(typeof D === 'undefined' || !D || D.mgr || typeof VIEW === 'undefined' || VIEW !== 'pay' || !B) return; const v = document.getElementById('v-pay'); if(!v) return;
     const by = {}; B.forEach(x => { const k = x.day.slice(0, 7); (by[k] = by[k] || []).push(x); });
@@ -44325,7 +44325,7 @@ window.pass2375 = function(i){ try{ var x = (window.DK2341q || [])[i] || null; i
   function tok(){ try{ return (typeof TOKEN !== 'undefined' && TOKEN) || localStorage.getItem('coe.token') || ''; }catch(e){ return ''; } }
   function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function lb(t, c){ return '<span style="display:inline-block;background:' + c[0] + ';color:' + c[1] + ';border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;line-height:1.6">' + t + '</span>'; }
-  function load(){ if(busy || Date.now() - at < 5 * 60e3) return; var k = tok(); if(!k) return; busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(){ if(busy || Date.now() - at < 5 * 60e3) return; var k = tok(); if(!k) return; busy = 1;
     fetch(URL_, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'list', token: k }) }).then(function(r){ return r.json(); })
       .then(function(j){ if(j && j.ok){ T = j; at = Date.now(); paint(); } }).catch(function(){}).then(function(){ busy = 0; }); }
   var ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00838C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>';
@@ -45361,7 +45361,7 @@ window.dots2471 = function(done, total, label){ try{ done = Math.max(0, +done ||
   var dl = function(d){ var x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   var ml = function(ym){ var x = new Date(ym + '-15T12:00:00'); return isNaN(x) ? ym : x.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
   (window.__kick3185 = window.__kick3185 || []).push(function(){ load(1); });   /* 3185: a save anywhere reaches To do / Overview at once */
-  function load(f){ if(!mgr() || busy || (!f && R && Date.now() - at < 5 * 6e4)) return; busy = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); function load(f){ if(!mgr() || busy || (!f && R && Date.now() - at < 5 * 6e4)) return; busy = 1;
     fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'firstmonth' }) }).then(function(r){ return r.json(); })
       .then(function(r){ busy = 0; if(r && r.ok){ R = r.rows || []; at = Date.now(); paint(); } }).catch(function(){ busy = 0; }); }
   function html(){ var A = (R || []).filter(function(x){ return !done[x.code + '|' + x.ym]; }), SH = A.filter(function(x){ return x.kind === 'shown'; }).length, L = A.filter(function(x){ return x.kind !== 'shown'; }); if(!L.length) return '';
@@ -45547,7 +45547,7 @@ window.dots2471 = function(done, total, label){ try{ done = Math.max(0, +done ||
   const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   let R = null, busy = false, AT = 0;
   async function call(body){ const r = await fetch(URL0, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ token: tok() }, body)) }); const j = await r.json().catch(() => ({ ok: false, error: 'No answer. Try again.' })); if(!j.ok) throw new Error(j.error || 'Not saved'); return j; }
-  async function load(force){ if(!mgr()) return null; if(!force && R && Date.now() - AT < 60000) return R; if(busy) return R; busy = true;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); async function load(force){ if(!mgr()) return null; if(!force && R && Date.now() - AT < 60000) return R; if(busy) return R; busy = true;
     try{ R = await call({ op: 'get', staff: STAFF }); AT = Date.now(); }catch(x){} busy = false; return R; }
   const NOTICE = 'We have repeatedly addressed the same operational concerns through formal memoranda, direct reminders, and corrective instructions. Unfortunately, despite these efforts, the same lapses continue to occur and affect our daily operations.\n\nYour promotion and salary increase were given in recognition of the responsibilities entrusted to you and our expectation that you would demonstrate greater independence, accountability, and sound judgment.\n\nHowever, the recurring mistakes have continued to require unnecessary management intervention. This is no longer simply a matter of correcting isolated errors, but of evaluating whether the responsibilities of your position are being consistently fulfilled.\n\nWe cannot continue operating under circumstances where the same concerns must be addressed almost daily despite previous corrective measures.\n\nWe will therefore be conducting a formal review of your performance and responsibilities under your Regular Employment Contract of 3 July 2025 (Clause 5 and Annex A) and the Addendum of 22 March 2026. The documented concerns are listed below this notice, each with its date and what was expected. You will be given an opportunity to respond to the documented concerns before any further action is determined.\n\nWe expect you to take this matter seriously and demonstrate meaningful, consistent, and sustained improvement.';
   const DUTIES = [
@@ -46050,7 +46050,7 @@ window.chk2523 = function(code, chk){ try{ if(!chk || chk.now == null || typeof 
   function paint(){ if(!mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; var h = html(), o = document.getElementById('bf2547');
     if(!h){ if(o) o.remove(); return; } if(o){ if(o.outerHTML !== h) o.outerHTML = h; return; } v.insertAdjacentHTML('beforeend', h); }
   (window.__kick3185 = window.__kick3185 || []).push(function(){ AT = 0; load(); });   /* 3185: a save anywhere reaches To do / Overview at once */
-  function load(){ if(!mgr() || BUSY || Date.now() - AT < 120e3) return paint(); BUSY = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); function load(){ if(!mgr() || BUSY || Date.now() - AT < 120e3) return paint(); BUSY = 1;
     fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'fails', token: TOKEN, hours: 24 }) }).then(function(r){ return r.json(); })
       .then(function(r){ BUSY = 0; AT = Date.now(); if(r && r.ok){ R = r.rows || []; paint(); } }).catch(function(){ BUSY = 0; }); }
   var _r = window.renderMToday; if(typeof _r === 'function') window.renderMToday = function(){ var x = _r.apply(this, arguments); try{ load(); }catch(e){} return x; };
@@ -46092,7 +46092,7 @@ body.pres2630 #app #v-home #be2501{display:none!important}
   var pres = function(){ return typeof D !== 'undefined' && D && D.mgr && D.pres; };
   var PD = null, AT = 0, BUSY = 0, CH = null, SHOWDONE = 0; try{ CH = localStorage.getItem('coe.fy2630') || null; }catch(e){}
   var call = function(b){ return fetch(FAST_URL + '-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(function(r){ return r.json(); }); };
-  function load(force){ if(!pres() || BUSY || (!force && Date.now() - AT < 8e3)) return; BUSY = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); function load(force){ if(!pres() || BUSY || (!force && Date.now() - AT < 8e3)) return; BUSY = 1;
     call({ op: 'presdec' }).then(function(r){ BUSY = 0; if(r && r.ok){ PD = r; AT = Date.now();
       /* 2852: a new or answered validity review reaches Needs your decision at once (it reads the review list, which only loaded with the page) */
       var kv = (r.validity || []).map(function(x){ return x.code + '@' + x.dl + '@' + (x.at || x.note || ''); }).join(','); if(LASTV !== null && kv !== LASTV){ try{ window.vr2588Reload(); }catch(e){} } LASTV = kv;
@@ -46230,7 +46230,7 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
   var N = null, AT = 0, BUSY = 0;
   var call = function(b){ return fetch(FAST_URL + '-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(function(r){ return r.json(); }); };
   var hm = function(at){ try{ var d = new Date(at); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }); }catch(e){ return ''; } };
-  function load(){ if(!ops() || BUSY || Date.now() - AT < 8e3) return; BUSY = 1; call({ op: 'decnotes' }).then(function(r){ BUSY = 0; AT = Date.now(); if(r && r.ok){ N = r.notes || []; paint(); } }).catch(function(){ BUSY = 0; }); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); function load(){ if(!ops() || BUSY || Date.now() - AT < 8e3) return; BUSY = 1; call({ op: 'decnotes' }).then(function(r){ BUSY = 0; AT = Date.now(); if(r && r.ok){ N = r.notes || []; paint(); } }).catch(function(){ BUSY = 0; }); }
   function html(){ if(!N || !N.length) return ''; var open = N.filter(function(x){ return !x.opsDone; }), dn = N.filter(function(x){ return x.opsDone; });
     var row = function(x){ return '<div class="fpr' + (x.opsDone ? ' fpd' : '') + '"><div class="fpg"><b>' + E(x.t || x.k) + '</b>' + (x.s ? '<small>' + E(x.s) + '</small>' : '')
       + cm3101('Misty', x.at, x.note || 'Followed this up.', { pres: true })
@@ -46266,7 +46266,7 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
   var mgr = function(){ return typeof D !== 'undefined' && D && D.mgr; }, R = null, AT = 0, BUSY = 0, OPEN = {};
   var d = function(s){ try{ return new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }catch(e){ return s; } };
   (window.__kick3185 = window.__kick3185 || []).push(function(){ AT = 0; load(); });   /* 3185: a save anywhere reaches To do / Overview at once */
-  function load(){ if(!mgr() || BUSY || Date.now() - AT < 300e3) return; BUSY = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); function load(){ if(!mgr() || BUSY || Date.now() - AT < 300e3) return; BUSY = 1;
     fetch(FAST_URL + '-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'pkgfirst' }) }).then(function(r){ return r.json(); })
       .then(function(r){ BUSY = 0; AT = Date.now(); if(r && r.ok){ R = r.rows || []; paint(); } }).catch(function(){ BUSY = 0; }); }
   function st(x){ var L = (window.vr2588Rows && vr2588Rows(x.code, x.now)) || [], s = L[0]; return !s ? '' : s.kind === 'review' ? 'sent to the President' : s.kind === 'date_error' ? 'date to correct' : s.kind === 'extend' ? 'extension approved' : s.kind === 'exception' ? 'exception approved' : s.kind === 'closed' ? 'package closed' : s.kind === 'other' ? 'decided' : s.kind; }
@@ -46385,7 +46385,7 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
   function paint(){ if(!mgr()) return; try{ ov(); }catch(e){} var v = host(); if(!v) return; ['wa2609', 'vr2609'].forEach(function(id){ var o = document.getElementById(id); if(o && o.parentElement !== v) o.remove(); }); put('wa2609', whoHtml(), v); try{ put('vr2609', valHtml(), v); }catch(e){}
     try{ var dc = document.getElementById('dc2849'); if(!(dc && dc.contains(document.activeElement))) put('dc2849', decHtml(), v); }catch(e){} }   /* 2853: its place comes from the stylesheet (order 2), like the other cards */
   (window.__kick3185 = window.__kick3185 || []).push(function(){ AT = 0; load(); });   /* 3185: a save anywhere reaches To do / Overview at once */
-  function load(){ if(!mgr() || BUSY || Date.now() - AT < 120e3) return paint(); BUSY = 1;
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); function load(){ if(!mgr() || BUSY || Date.now() - AT < 120e3) return paint(); BUSY = 1;
     ops({ op: 'clsbylist' }).then(function(r){ BUSY = 0; AT = Date.now(); if(r && r.ok){ W = r.rows || []; } paint(); }).catch(function(){ BUSY = 0; paint(); }); }
   window.wa2609 = function(btn, id, who){ var row = btn.closest('.li'); if(row) row.style.opacity = '.4';
     ops({ op: 'clsby', id: id, who: who }).then(function(r){ if(!r || !r.ok) throw r; W = (W || []).filter(function(x){ return x.id !== id; }); paint(); toast('✓ Saved'); })
@@ -47436,7 +47436,7 @@ body.pres2630 #app #v-mtoday > #dc2849,body.pres2630 #app #v-home > #dc2849{orde
   window.sb2856 = function(c, en){ try{ if(!c || c.cancelled || !teach()) return ''; var y = c.day || String(c.start || '').slice(0, 10); if(!sbDay56(y)) return ''; var a = sbAmt56(c); if(!a) return '';
       var done = en ? Date.now() >= +en : new Date(c.end) <= new Date(); return done ? '<span class="sb56 got">+₱' + a + '</span>' : '<span class="sb56">+₱' + a + ' when done</span>'; }catch(e){ return ''; } };
   window.sbMonth56 = function(ym){ try{ return DOC && DOC.months && DOC.months[ym] || null; }catch(e){ return null; } };
-  function load(){ if(!teach() || Date.now() - AT < 10 * 6e4 || typeof sbDoc !== 'function') return; AT = Date.now();
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); function load(){ if(!teach() || Date.now() - AT < 10 * 6e4 || typeof sbDoc !== 'function') return; AT = Date.now();
     sbDoc(String(D.me.name).toLowerCase() + ':sunday').then(function(d){ DOC = d && d.data ? d.data : null; }).catch(function(){}); }
   function banner(){ var v = document.getElementById('v-today'), o = document.getElementById('sb56ban'); if(!v || !teach() || !sbDay56(tdy())){ if(o) o.remove(); return; }
     var L = ((D && D.schedule) || []).filter(function(c){ return (c.day || String(c.start || '').slice(0, 10)) === tdy() && !c.cancelled && c.code; });
@@ -51268,7 +51268,7 @@ body.is-mgr #app #v-trials #tpList .rp-row:last-child{border-bottom:0!important}
    filled in, for the President to read and press Send. The card hides once a memo with that subject exists. */
 (function(){
   let DR = null, AT = 0;
-  async function get(){ if(Date.now() - AT < 60000) return DR; AT = Date.now(); try{ const d = await sbDoc('pres:memodraft3137'); DR = d && d.data && d.data.text ? d.data : null; }catch(x){ DR = null; } return DR; }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); async function get(){ if(Date.now() - AT < 60000) return DR; AT = Date.now(); try{ const d = await sbDoc('pres:memodraft3137'); DR = d && d.data && d.data.text ? d.data : null; }catch(x){ DR = null; } return DR; }
   const sent = d => { try{ return ((typeof MSG !== 'undefined' && MSG && MSG.threads) || []).some(t => t && t.root && t.root.kind === 'memo' && String(t.root.subject || '').trim() === String(d.subject || '').trim()); }catch(x){ return false; } };
   async function paint(){ try{ if(typeof D === 'undefined' || !D || !D.pres) return; const v = document.getElementById('v-msgs'); if(!v || v.classList.contains('hide')) return;
       const d = await get(); let c = document.getElementById('md3137'); if(!d || sent(d)){ if(c) c.remove(); return; }
@@ -51462,7 +51462,7 @@ body.is-mgr #app #v-trials #tpList .rp-row:last-child{border-bottom:0!important}
       + get.map(s => '<div class="trm-it"><span><b>' + esc3(s.note || 'Coaching') + '</b><small>' + hm(s.starts_at) + ' · coached by ' + esc3(nm(s.facilitator)) + ' · ' + (s.mins || 60) + ' min</small></span>' + (s.meet_url ? '<a class="btn sm teal" href="' + esc3(s.meet_url) + '" target="_blank" rel="noopener">Join</a>' : '<span class="small mute">booked</span>') + '</div>').join('')
       + '</section>';
     if(el){ if(el.outerHTML !== h) el.outerHTML = h; } else v.insertAdjacentHTML('afterbegin', h); }
-  async function load(){ if(busy || (typeof D !== 'undefined' && D && D.mgr) || typeof window.cg1826Get !== 'function') return; if(G && Date.now() - at < 120000){ paint(); return; } busy = 1; try{ const g = await window.cg1826Get(); if(g && g.ok){ G = g; at = Date.now(); } }finally{ busy = 0; } paint(); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ at = 0; }); async function load(){ if(busy || (typeof D !== 'undefined' && D && D.mgr) || typeof window.cg1826Get !== 'function') return; if(G && Date.now() - at < 120000){ paint(); return; } busy = 1; try{ const g = await window.cg1826Get(); if(g && g.ok){ G = g; at = Date.now(); } }finally{ busy = 0; } paint(); }
   const _rt = window.renderToday; if(_rt) window.renderToday = function(){ const r = _rt.apply(this, arguments); try{ setTimeout(paint, 0); load(); }catch(e){} return r; };
   setTimeout(load, 2500); setInterval(() => { if(typeof VIEW !== 'undefined' && VIEW === 'today') paint(); }, 60000);
 })();
@@ -51505,6 +51505,29 @@ body.is-mgr #app #v-trials #tpList .rp-row:last-child{border-bottom:0!important}
     try{ if(VIEW === 'home' && typeof window.renderHome === 'function') window.renderHome(); }catch(e){} }catch(e){} }
   addEventListener('coe-stamp', function(){ if(!T) T = setTimeout(kick, 300); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && !T) T = setTimeout(kick, 300); });
+})();
+</script>
+<script id="b3186">
+/* 3186 (Misty 29 Nov 14:44 "we need to centralise things: once click, change happens instantly, vice versa"): one place for "something changed".
+   The database pushes a stamp the moment anything is saved, by anyone (3177; 3186 adds every app save through the writes table and the
+   remaining tables). Here, on every push:
+   1. every card's "loaded recently" timer is reset, so whatever draws next fetches fresh numbers instead of a copy up to 30 minutes old;
+   2. the screen that is open reloads (management: on any save; teachers: on the saves that concern them, as before);
+   3. the To do / Overview cards reload (3185).
+   Never while someone is typing, at most once every 2 seconds, and only quiet redraws (nothing moves: 3184). */
+(function(){ if(window.__b3186) return; window.__b3186 = 1; var T = 0, LAST = 0, KINDS = {};
+  var typing = function(){ var a = document.activeElement; return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)); };
+  function run(){ T = 0; if(document.hidden) return; if(typing()){ T = setTimeout(run, 1500); return; }
+    var wait = 2000 - (Date.now() - LAST); if(wait > 0){ T = setTimeout(run, wait); return; } LAST = Date.now();
+    var k = Object.keys(KINDS); KINDS = {};
+    (window.__ttl3186 || []).forEach(function(f){ try{ f(); }catch(e){} });
+    var mgr = typeof D !== 'undefined' && D && D.mgr; if(!mgr) return;   /* teachers: their own screens already follow their kinds */
+    try{ var v = typeof VIEW !== 'undefined' ? VIEW : ''; if(v && ['mtoday', 'home', 'todo', 'monitor'].indexOf(v) < 0 && typeof go === 'function'){   /* the open screen, as if opened again, without moving */
+      try{ SEEN[v] = 0; }catch(e){} try{ if(v === 'schedule' && SC) SC._t = 0; }catch(e){}
+      var y = window.scrollY || 0; window.__live3186 = 1; try{ go(v); }finally{ window.__live3186 = 0; } window.scrollTo(0, y); } }catch(e){}
+    try{ if(typeof DOCV !== 'undefined' && DOCV && DOCV.key === 'SHPKG' && DOCV.pick && document.getElementById('sheet').classList.contains('on') && typeof shSummary === 'function' && !(window.__sh3186 && Date.now() - window.__sh3186 < 10e3)){ window.__sh3186 = Date.now(); shSummary(DOCV.pick, true, 1); } }catch(e){} }
+  addEventListener('coe-stamp', function(ev){ (ev.detail || []).forEach(function(x){ KINDS[x] = 1; }); if(!T) T = setTimeout(run, 400); });
+  window.coeLiveNow = function(){ KINDS.writes = 1; if(!T) T = setTimeout(run, 50); };
 })();
 </script>
 </body>
