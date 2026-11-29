@@ -7586,7 +7586,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2767;
+const COE_V = 2768;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -25813,7 +25813,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
         + ((m || r.proof) ? '<div class="small" style="margin-top:2px">' + (r.proof ? '<a class="link" href="' + E(r.proof) + '" target="_blank" rel="noopener">Screenshot</a>' : '') + (r.proof && m ? ' · ' : '') + (m ? '<a class="link" href="' + E(m) + '" target="_blank" rel="noopener">Map' + (r.acc ? ' (±' + Math.round(r.acc) + ' m)' : '') + '</a>' : '') + '</div>' : '')
         + '<div class="al-ref">Ref #' + r.id + '</div></div></div>'; }).join('') + '</div>'
       + '<label class="small mute" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox"' + (window._alAll ? ' checked' : '') + ' onchange="window._alAll=this.checked;actLogPaint()"> Also show "Opened messages"</label>'
-      + '<button class="btn teal block" style="margin-top:12px" onclick="actLogCopy()">Copy as proof · paste in WeChat</button>';
+      + '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn teal" style="flex:1" onclick="actLogPic()">Copy as picture</button><button class="btn ghost" style="flex:1" onclick="actLogCopy()">Copy as text</button></div>';   /* 3204 */
     if(s.el){ s.el.innerHTML = '<div class="al-page">' + h + '</div>'; return; } if($('sheet').classList.contains('on') && $('sheetBody').querySelector('#alBox')) $('sheetBody').querySelector('#alBox').innerHTML = h; else openSheet('<div id="alBox">' + h + '</div>'); }
   window.actLog = (name, day) => load(name || '', day || today());
   window.actLogDay = n => { if(!ST) return; const d = shift(ST.day, n); if(d > today()) return; load(ST.name, d, ST.el); };
@@ -25823,6 +25823,27 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
     const t = 'CupOfEnglish · activity log\nTeacher ' + who + ' · ' + dayLab(ST.day) + '\nTimes are from the CupOfEnglish server (Philippine time). Kept permanently; cannot be edited or deleted.\n\n'
       + L.map(r => { const m = map(r); return hms(r.at) + ' · ' + what(r) + ' · ' + res(r)[0] + (where(r) ? '\n   ' + where(r) : '') + (m ? '\n   ' + m : '') + (r.proof ? '\n   Screenshot: ' + r.proof : '') + '\n   Ref #' + r.id; }).join('\n') + (L.length ? '' : 'Nothing saved from the app on this day.');
     try{ await navigator.clipboard.writeText(t); toast('Copied ✓ · paste it in WeChat'); }catch(e){ openSheet('<h1>Copy as proof</h1><textarea style="width:100%;height:60vh">' + E(t) + '</textarea>'); } };
+  /* 3204 (Misty 29 Nov 20:01 "this copy as proof can be in picture too"): the same proof as a picture for WeChat · server times, the result,
+     the device and place, the screenshot and map on record, and the reference number, one row per save */
+  window.actLogPic = function(){ if(!ST || !ST.rows) return; const who = ST.who || ST.name || ((D && D.me && D.me.name) || ''), L = ST.rows.filter(r => window._alAll || r.fn !== 'tMsgSeen');
+    const W = 1100, F = w => w + ' "COE Card Inter",Inter,sans-serif', pad = 40, X1 = 150, TW = W - X1 - pad, tmp = document.createElement('canvas').getContext('2d');
+    const wrap = (txt, font, max, lines) => { tmp.font = font; const out = []; let line = ''; String(txt || '').split(/(\s+)/).forEach(w => { if(tmp.measureText(line + w).width > max && line.trim()){ out.push(line.trim()); line = w.trimStart(); } else line += w; }); if(line.trim()) out.push(line.trim()); return out.slice(0, lines || 9); };
+    const rows = L.map(r => { const [t, c] = res(r), m = map(r), a = wrap(what(r), F('600 18px'), TW), b = wrap(t, F('700 15px'), TW, 2), w = wrap([where(r), r.place, r.flag ? 'Flag: ' + r.flag : ''].filter(Boolean).join(' · '), F('400 14px'), TW, 3),
+      ex = [r.proof ? 'Screenshot on record' : '', m ? 'Map on record' + (r.acc ? ' (±' + Math.round(r.acc) + ' m)' : '') : '', 'Ref #' + r.id].filter(Boolean).join(' · ');
+      return { r, a, b, c, w, ex, h: 18 + a.length * 26 + b.length * 22 + w.length * 20 + 24 + 14 }; });
+    const H = 150 + rows.reduce((x, y) => x + y.h, 0) + (rows.length ? 0 : 60) + 70, cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'); g.scale(2, 2);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#2F2752'; g.font = F('700 30px'); g.fillText((typeof tName === 'function' ? tName(who) : 'Teacher ' + who) + ' · ' + dayLab(ST.day), pad, 58);
+    g.fillStyle = '#6F6B85'; g.font = F('400 16px'); g.fillText('CupOfEnglish activity log · every save, timed by the CupOfEnglish server (Philippine time) · cannot be edited or deleted', pad, 92);
+    let y = 124; if(!rows.length){ g.fillStyle = '#6F6B85'; g.font = F('400 18px'); g.fillText('Nothing saved from the app on this day.', pad, y + 30); }
+    rows.forEach(o => { g.fillStyle = '#ECEAF1'; g.fillRect(pad, y, W - 2 * pad, 1); let yy = y + 30;
+      g.fillStyle = '#2B2253'; g.font = F('700 17px'); g.fillText(hms(o.r.at), pad, yy);
+      g.fillStyle = '#2F2752'; g.font = F('600 18px'); o.a.forEach(t => { g.fillText(t, X1, yy); yy += 26; });
+      g.fillStyle = o.c; g.font = F('700 15px'); o.b.forEach(t => { g.fillText(t, X1, yy - 4); yy += 22; });
+      g.fillStyle = '#6F6B85'; g.font = F('400 14px'); o.w.forEach(t => { g.fillText(t, X1, yy - 4); yy += 20; });
+      g.fillStyle = '#9A97AE'; g.font = F('400 13px'); g.fillText(o.ex, X1, yy); y += o.h; });
+    g.fillStyle = '#6F6B85'; g.font = F('400 14px'); g.fillText('Kept by the CupOfEnglish server. The screenshots and maps are kept with each reference number.', pad, H - 28);
+    cv.toBlob(async bl => { try{ await navigator.clipboard.write([new ClipboardItem({ 'image/png': bl })]); toast('Picture copied ✓ · paste it in WeChat'); }
+      catch(e){ const u = URL.createObjectURL(bl); openSheet('<h1>Activity log picture</h1><img src="' + u + '" style="width:100%;border:1px solid #ECEAF1;border-radius:12px"><div class="small mute" style="margin-top:8px">Press and hold (or right-click) the picture to copy or save it.</div>'); } }, 'image/png'); };
   const st = document.createElement('style'); st.textContent = '.al-it{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F0EFF5;font-size:13.5px}.al-it:last-child{border-bottom:0}.al-t{font-variant-numeric:tabular-nums;min-width:66px;color:#2B2253}.al-ref{font-size:10.5px;color:#B3B0C2;margin-top:2px}'
     + '.al-my{display:flex;gap:12px;align-items:center;margin:12px 0;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #ECEAF1}'; document.head.appendChild(st);
   /* teacher: Pay › My activity log */
