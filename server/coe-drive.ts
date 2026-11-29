@@ -426,6 +426,7 @@ async function rec8Run() {
 // steps so no single run is too long: a folder "coe-database-YYYY-MM-DD" in "CupOfEnglish database backups", one gzipped JSON file per
 // table (big tables in parts of 20,000 rows), _about.json last. Every upload's size is checked against what was sent (the read-back check).
 // Finished → docs sys:backup (coe-health / the uptime alarm) and sys:backupcheck. Backups older than 30 days go to the Drive trash.
+const SBURL = Deno.env.get("SUPABASE_URL")!, SBKEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 async function gz(s: string) { const st = new Blob([s]).stream().pipeThrough(new CompressionStream("gzip")); return new Uint8Array(await new Response(st).arrayBuffer()); }
 async function upMulti(name: string, parent: string, bytes: Uint8Array, mime: string) {
   const bd = "coe" + crypto.randomUUID().replace(/-/g, "");
@@ -452,7 +453,8 @@ async function backupStep() {
     job = { day, root, folder, tables: L.map((x: any) => String(x.t)), i: 0, off: 0, part: 1, rows: {}, failed: [], files: 0, bytes: 0, start: new Date().toISOString() };
   }
   job.lock = Date.now(); await save();
-  while (job.i < job.tables.length && Date.now() - t0 < 95e3) {
+  let run = 0;   // text handled in this run (CPU budget)
+  while (job.i < job.tables.length && Date.now() - t0 < 95e3 && run < 14e6) {
     const t = job.tables[job.i];
     // a table that stopped the run twice (e.g. too big for memory) is skipped and named in the check, so the night still finishes
     if (job.cur === t && (job.curTries || 0) >= 2) { job.failed.push(t + ": stopped the backup twice, skipped"); job.i++; job.off = 0; job.part = 1; job.cur = ""; job.curTries = 0; await save(); continue; }
@@ -461,13 +463,17 @@ async function backupStep() {
       // 3180b: memory-safe · pages shrink when rows are big; a part is written at ~6 MB of text or 20,000 rows
       const parts: string[] = []; let len = 0, n = 0, off = job.off, more = false, lim = t === "docs" ? 100 : 500;
       for (;;) {
-        const asked = lim, { data: rows, error } = await db.rpc("coe_backup_rows", { p_t: t, p_off: off, p_lim: asked }); if (error) throw new Error(error.message);
-        const L: any[] = Array.isArray(rows) ? rows : [];
-        if (t === "writes") L.forEach((w) => { if (w && Array.isArray(w.args) && w.args.length) w.args[0] = null; });   // never the sign-in
-        if (L.length) { const sj = JSON.stringify(L); parts.push((parts.length ? "," : "") + sj.slice(1, -1)); len += sj.length; if (sj.length > 3e6 && lim > 50) lim = Math.max(50, Math.floor(lim / 4)); }
-        n += L.length; off += L.length;
+        // 3180d: the rows come as text and go into the file as text (no parse + stringify, which ran out of CPU); only writes is parsed, to drop the sign-in
+        const asked = lim, rr = await fetch(SBURL + "/rest/v1/rpc/coe_backup_rows", { method: "POST", headers: { "Content-Type": "application/json", apikey: SBKEY, Authorization: "Bearer " + SBKEY }, body: JSON.stringify({ p_t: t, p_off: off, p_lim: asked }) });
+        let sj = await rr.text(); if (!rr.ok) throw new Error("rows " + rr.status + " " + sj.slice(0, 120));
+        let cnt = 0;
+        if (t === "writes") { const L: any[] = JSON.parse(sj); L.forEach((w) => { if (w && Array.isArray(w.args) && w.args.length) w.args[0] = null; }); cnt = L.length; sj = JSON.stringify(L); }   // never the sign-in
+        else { const inner = sj.trim(); cnt = inner === "[]" ? 0 : -1; }
+        if (cnt === -1) { let c = 0, d = 0, q2 = false, e = false; for (let i = 0; i < sj.length; i++) { const ch = sj.charCodeAt(i); if (q2) { if (e) e = false; else if (ch === 92) e = true; else if (ch === 34) q2 = false; continue; } if (ch === 34) q2 = true; else if (ch === 123 || ch === 91) { if (d === 1 && ch === 123) c++; d++; } else if (ch === 125 || ch === 93) d--; } cnt = c; }
+        if (cnt) { const inner = sj.trim().slice(1, -1); parts.push((parts.length ? "," : "") + inner); len += sj.length; if (sj.length > 3e6 && lim > 50) lim = Math.max(50, Math.floor(lim / 4)); }
+        run += sj.length; n += cnt; off += cnt; const L = { length: cnt };
         if (L.length < asked) break;
-        if (len >= 6e6 || n >= 20000) { more = true; break; }
+        if (len >= 6e6 || n >= 20000 || run >= 14e6) { more = true; break; }
       }
       const name = t + (more || job.part > 1 ? ".part" + job.part : "") + ".json.gz";
       const st = new Blob(["[", ...parts, "]"]).stream().pipeThrough(new CompressionStream("gzip")), b = new Uint8Array(await new Response(st).arrayBuffer());
