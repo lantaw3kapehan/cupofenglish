@@ -7585,7 +7585,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2736;
+const COE_V = 2737;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -16501,7 +16501,12 @@ window.invFile = fl => new Promise(res => { const rd = new FileReader(); rd.onlo
   window.cw1917 = async id => { try{ if(typeof AC === 'undefined' || !AC || !AC.rows || !AC.rows.find(r => r.id === id)){ AC = await api('mgmtActions', TOKEN); } caseView(id);
       let n = 0; const t = setInterval(() => { const a = AC && AC.rows && AC.rows.find(r => r.id === id); if((a && /^Waived/.test(a.action || '')) || ++n > 80){ clearInterval(t); if(a && /^Waived/.test(a.action || '')){ CS1917 = CS1917.filter(c => c.id !== id); at = 0; try{ card(); }catch(x){} } } }, 1500);
     }catch(e){ toast('Open Cases to waive ' + id); } };
-  async function load(){ if(busy || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 10 * 6e4) return; busy = true;
+  /* 3176 (Misty 10:53): a case waived or kept on another device leaves this card within 30 seconds · the open-cases list refreshes on every open and when the tab comes back */
+  let cat = 0; async function cases(){ if(!TOKEN || Date.now() - cat < 3e4) return; cat = Date.now();
+    try{ const cs = await fetch(FAST_URL + '-cases', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(x => x.json());
+      if(cs && cs.ok && cs.data && Array.isArray(cs.data.rows)){ const a = JSON.stringify(CS1917.map(c => c.id + (c.action || '') + (c.kept ? 1 : 0))); CS1917 = cs.data.rows; if(a !== JSON.stringify(CS1917.map(c => c.id + (c.action || '') + (c.kept ? 1 : 0)))) card(); } }catch(e){ cat = 0; } }
+  try{ document.addEventListener('visibilitychange', () => { if(!document.hidden && typeof VIEW !== 'undefined' && VIEW === 'mtoday') cases(); }); setInterval(() => { if(!document.hidden && typeof VIEW !== 'undefined' && VIEW === 'mtoday') cases(); }, 6e4); }catch(e){}
+  async function load(){ if(!busy && TOKEN && typeof D !== 'undefined' && D && D.mgr && Date.now() - at < 10 * 6e4 && V) cases(); if(busy || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 10 * 6e4) return; busy = true; cat = Date.now();
     try{ const [r, cs] = await Promise.all([fetch(FAST_URL + '-stuvid', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, vidsum: true }) }).then(x => x.json()),
       fetch(FAST_URL + '-cases', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN }) }).then(x => x.json()).catch(() => null)]);
     if(cs && cs.ok && cs.data && Array.isArray(cs.data.rows)) CS1917 = cs.data.rows;
