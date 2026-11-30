@@ -72,15 +72,16 @@ body.isfs #cFs{display:none}
 .st{padding:30px 40px;display:flex;flex-direction:column;gap:20px;margin-top:24px}
 .st h1{margin:0;font:400 40px/1.1 var(--fr);height:46px}
 .st .sub{font-size:18px;color:var(--mute);height:26px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr) minmax(0,1.35fr);gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}
 .fld{display:flex;flex-direction:column;gap:6px}.fld label{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
-.fld select,.fld .who{height:52px;border:1.5px solid #E1E0EA;border-radius:14px;background:#fff;padding:0 14px;font-size:17px;font-weight:600;text-align:left;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld select,.fld .who{height:52px;border:1.5px solid #E1E0EA;border-radius:14px;background:#fff;padding:0 10px;font-size:16px;font-weight:600;text-align:left;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;gap:8px}.seg button{flex:1;height:52px;border-radius:14px;border:1.5px solid #E1E0EA;background:#fff;font-size:17px;font-weight:600}
 .seg button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .seg button small{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:-2px}
 .mix{display:flex;gap:10px;flex-wrap:wrap;height:34px;overflow:hidden}.mix span{font-size:14px;font-weight:600;border-radius:999px;padding:6px 12px;background:#F3F2F8;color:var(--ink2)}
 .go{height:64px;font-size:22px;border-radius:16px;padding:0 40px}
 .hist{font-size:15px;color:var(--mute);height:22px}
+.unote{font-size:15px;font-weight:600;color:#8A5A00;background:var(--ambb);border-radius:12px;padding:10px 14px}
 /* results */
 .rs{display:grid;grid-template-columns:400px 1fr;gap:22px;margin-top:24px}
 .big{padding:28px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -172,7 +173,14 @@ var S = { screen: 'start', book: '', unit: '', lesson: '', len: 10, mode: '', qs
 (function(){ var b = QP.get('b') || ''; S.book = BOOKS.some(function(x){ return x[0] === b; }) ? b : ''; if(!S.book){ try{ S.book = localStorage.getItem('coe.quiz.book') || 'ref'; }catch(e){ S.book = 'ref'; } }
   S.unit = QP.get('u') || ''; S.lesson = (QP.get('l') || '').toUpperCase(); try{ var L = +localStorage.getItem('coe.quiz.len'); if(L === 5 || L === 8 || L === 10) S.len = L; }catch(e){} })();
 function bk(){ return (window.QZB || {})[S.book]; }
-function loadBook(cb){ if(!READY[S.book]){ cb(); return; } if(bk()){ cb(); return; } var s = document.createElement('script'); s.src = 'quiz/' + S.book + '.js?v=' + V; s.onload = cb; s.onerror = cb; document.head.appendChild(s); }
+/* 3225 (Misty 17:19, fix 2): a class note can say "Unit 15" for a book with 12 units, because some teachers count lessons (A/B) as units.
+   Lesson 15 of a two-lesson book is Unit 8A; the start screen says what it opened so the teacher can change it. Never a silent jump to the last unit. */
+var UNOTE = '';
+function fixUnit(){ var b = bk(), want = +S.unit || 0; if(!b || !want) return; var max = b.units.length, has = b.units.some(function(u){ return u.n === String(want); });
+  if(has) return; var two = b.units[0] && b.units[0].l.length === 2;
+  if(two && want <= max * 2){ S.unit = String(Math.ceil(want / 2)); S.lesson = want % 2 ? 'A' : 'B'; UNOTE = 'The class notes say Unit ' + want + '. This book has ' + max + ' units with Lessons A and B, so this is Unit ' + S.unit + S.lesson + '. Change it below if needed.'; }
+  else { S.unit = ''; UNOTE = 'The class notes say Unit ' + want + ', but this book has ' + max + ' units. Please choose the unit below.'; } }
+function loadBook(cb){ if(!READY[S.book]){ cb(); return; } if(bk()){ fixUnit(); cb(); return; } var s = document.createElement('script'); s.src = 'quiz/' + S.book + '.js?v=' + V; s.onload = function(){ fixUnit(); cb(); }; s.onerror = cb; document.head.appendChild(s); }
 function unitObj(){ var b = bk(); if(!b) return null; var u = b.units.filter(function(x){ return x.n === String(S.unit); })[0];
   if(!u){ var n = +S.unit || 1; for(var k = n; k >= 1 && !u; k--) u = b.units.filter(function(x){ return x.n === String(k); })[0]; u = u || b.units[0]; S.unit = u.n; } return u; }
 function lessons(){ var u = unitObj(); if(!u) return []; var L = u.l.filter(function(l){ return l.id === S.lesson; }); return L.length ? L : u.l; }
@@ -210,6 +218,11 @@ function fitText(e){ if(!e || !e.offsetWidth) return; var fs = parseFloat(e.getA
   while((e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && fs > 11 && n++ < 60){ fs -= 1; e.style.fontSize = fs + 'px'; } }
 function fitAll(){ [].forEach.call(document.querySelectorAll('#pl .ft'), fitText); }
 window.coeQuizOverflow = function(){ return [].slice.call(document.querySelectorAll('#pl .ft, .chd .r span, .cbar .shr, .b')).filter(function(e){ return e.offsetWidth && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1); }).map(function(e){ return (e.className || e.tagName) + ': ' + e.textContent.slice(0, 40); }); };
+/* selects: the chosen option must fit (a native select cuts long text with "…") */
+function selFit(){ var m = document.createElement('canvas').getContext('2d'), out = [];
+  [].forEach.call(document.querySelectorAll('#pl select'), function(e){ var o = e.options[e.selectedIndex]; if(!o) return; var cs = getComputedStyle(e); m.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    if(m.measureText(o.text).width > e.clientWidth - 40) out.push('select: ' + o.text); }); return out; }
+var OV0 = window.coeQuizOverflow; window.coeQuizOverflow = function(){ return OV0().concat(selFit()); };
 /* scale the 1100-wide stage to the screen, leaving room for the drawing tools on the left */
 function fit(){ var f = $('pl'), h = $('plh'); if(!f || !h) return; var W = h.clientWidth - 220, H = h.clientHeight - 24, nh = f.scrollHeight || 1, k = Math.max(.45, Math.min(1.5, W / 1100, H / nh));
   f.style.transform = 'translateX(-50%) scale(' + k + ')'; f.style.top = Math.max(0, Math.round((h.clientHeight - nh * k) / 2) - 6) + 'px'; }
@@ -230,9 +243,10 @@ function draw(){ var pl = $('pl'); head();
 function startHtml(){ var b = bk(), ready = READY[S.book] && b, u = ready ? unitObj() : null;
   var units = ready ? b.units.map(function(x){ return '<option value="' + E(x.n) + '"' + (u && x.n === u.n ? ' selected' : '') + '>Unit ' + E(x.n) + ' · ' + E(x.t) + '</option>'; }).join('') : '<option>Coming soon</option>';
   var less = u ? (u.l.length > 1 ? '<option value="">Both lessons</option>' : '') + u.l.map(function(l){ return '<option value="' + E(l.id) + '"' + (S.lesson === l.id ? ' selected' : '') + '>' + (l.id ? l.id + ' · ' : '') + E(l.t) + '</option>'; }).join('') : '<option>–</option>';
-  var plan = S.len >= 10 ? ['4 Vocabulary', '3 Reading', '2 Grammar & usage', '1 Speaking'] : S.len >= 8 ? ['3 Vocabulary', '2 Reading', '2 Grammar & usage', '1 Speaking'] : ['2 Vocabulary', '1 Reading', '1 Grammar & usage', '1 Speaking'];
+  var P0 = S.len >= 10 ? [4, 3, 2] : S.len >= 8 ? [3, 2, 2] : [2, 1, 1], dk = /^dk/.test(S.book), RL = S.book === 'pw1' ? ' Listening' : ' Reading';
+  var plan = dk ? [P0[0] + ' Vocabulary', (P0[1] + P0[2]) + ' Grammar & usage', '1 Speaking'] : [P0[0] + ' Vocabulary', P0[1] + RL, P0[2] + ' Grammar & usage', '1 Speaking'];
   return '<div class="card st"><h1 class="ft">Quiz time' + (WHO ? ', ' + E(WHO) : '') + '!</h1><div class="sub ft">' + (ready ? 'Questions from today’s unit: words, the reading, grammar and speaking.' : 'Questions for this book are being written. All the books are ready.') + '</div>' +
-    '<div class="row"><div class="fld"><label>Student</label><button class="who" id="sWho">' + (WHO ? E(WHO) : 'Choose the student ›') + '</button></div>' +
+    (UNOTE ? '<div class="unote">' + E(UNOTE) + '</div>' : '') + '<div class="row"><div class="fld"><label>Student</label><button class="who" id="sWho">' + (WHO ? E(WHO) : 'Choose the student ›') + '</button></div>' +
     '<div class="fld"><label>Book</label><select id="sBook">' + BOOKS.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === S.book ? ' selected' : '') + '>' + E(SHORT[x[0]]) + (READY[x[0]] ? '' : ' (soon)') + '</option>'; }).join('') + '</select></div>' +
     '<div class="fld"><label>Unit</label><select id="sUnit"' + (ready ? '' : ' disabled') + '>' + units + '</select></div>' +
     '<div class="fld"><label>Lesson</label><select id="sLes"' + (u && u.l.length > 1 ? '' : ' disabled') + '>' + less + '</select></div></div>' +
@@ -279,7 +293,7 @@ function bind(){ var x;
   if(S.screen === 'start'){
     $('sWho').onclick = pickStudent;
     $('sBook').onchange = function(){ S.book = this.value; S.unit = ''; S.lesson = ''; S.mode = ''; try{ localStorage.setItem('coe.quiz.book', S.book); }catch(e){} loadBook(draw); };
-    if(x = $('sUnit')) x.onchange = function(){ S.unit = this.value; S.lesson = ''; draw(); };
+    if(x = $('sUnit')) x.onchange = function(){ UNOTE = ''; S.unit = this.value; S.lesson = ''; draw(); };
     if(x = $('sLes')) x.onchange = function(){ S.lesson = this.value; draw(); };
     [].forEach.call(document.querySelectorAll('#sLen button'), function(b){ b.onclick = function(){ S.len = +b.getAttribute('data-n'); try{ localStorage.setItem('coe.quiz.len', S.len); }catch(e){} draw(); }; });
     [].forEach.call(document.querySelectorAll('#sMode button'), function(b){ b.onclick = function(){ S.mode = b.getAttribute('data-m'); draw(); }; });
