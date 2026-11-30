@@ -155,6 +155,29 @@ h2{margin:0;font-size:20px;font-weight:600}
 .jar{width:340px;min-height:230px;border-radius:34px 34px 44px 44px;border:4px solid #CFE0F5;border-top-width:14px;background:#fff;padding:18px;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:4px}
 .jar>div{animation:coeIn .4s both}
 .note{font-size:15px;color:var(--ink2);background:#F7F8FA;border-radius:12px;padding:10px 16px}
+/* Word Card */
+.wcd{position:relative;display:flex;flex-direction:column;gap:22px;padding:8px 0}
+.bgf{position:absolute;inset:-30px 0;z-index:0;pointer-events:none;overflow:hidden}
+.bgf i{position:absolute;border-radius:50%;opacity:.35;animation:coeBob 5s ease-in-out infinite}
+.bgf i:nth-child(1){width:120px;height:120px;background:#FDE68A;left:2%;top:4%}.bgf i:nth-child(2){width:80px;height:80px;background:#BFDBFE;right:6%;top:10%;animation-delay:1s}
+.bgf i:nth-child(3){width:150px;height:150px;background:#FBCFE8;left:8%;bottom:6%;animation-delay:2s}.bgf i:nth-child(4){width:60px;height:60px;background:#BBF7D0;right:20%;bottom:20%;animation-delay:.5s}
+.bgf i:nth-child(5){width:90px;height:90px;background:#DDD6FE;left:45%;top:-2%;animation-delay:1.5s}.bgf i:nth-child(6){width:70px;height:70px;background:#FED7AA;right:3%;bottom:4%;animation-delay:2.5s}
+.wcd>*:not(.bgf){position:relative;z-index:1}
+.wtop{display:flex;align-items:center;justify-content:center;gap:26px}
+.mun{display:flex;flex-direction:column;align-items:center;gap:6px}.mun svg{animation:coeBob 2.4s ease-in-out infinite}
+.mb{background:#fff;border-radius:16px;padding:6px 14px;font:400 20px var(--fr);box-shadow:0 4px 0 #E3DAFF;white-space:nowrap}
+.tiles{display:flex;gap:12px}
+.lt{width:130px;height:150px;border:none;border-radius:26px;font:400 104px/1 var(--fr);color:#2F2752;animation:coeIn .5s both}
+.lt.hp{animation:coeBounce .5s}.lt.lit{outline:6px solid #FACC15;outline-offset:3px}
+.wbt{display:flex;gap:14px;justify-content:center}
+.wsen{display:flex;align-items:center;justify-content:center;gap:20px}
+.wpic img{animation:coeWig 2.8s ease-in-out infinite}
+.wtx{font-size:46px}
+.kw{border-radius:12px;padding:0 6px;transition:background .15s}.kw.me{color:#6D28D9;text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}.kw.on{background:#FFF1A8}
+.wfind{display:flex;align-items:center;justify-content:center;gap:20px;background:rgba(255,255,255,.7);border-radius:24px;padding:14px 20px}
+.fb{display:flex;gap:16px}
+.fbb{width:120px;height:120px;border-radius:50%;border:3px solid #fff;font:400 34px var(--fr);color:#2F2752;box-shadow:inset -8px -10px 0 rgba(47,39,82,.08);animation:coeFloat 3s ease-in-out infinite}
+.fbb.pop{animation:coePop .4s forwards;pointer-events:none}.fbb.wob{animation:coeWob .4s}
 /* Wonders K */
 .wrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;min-height:100px}
 .wslot{min-width:110px;height:92px;padding:0 18px;border-radius:16px;background:#fff;border:3px dashed #9DB4E0;display:flex;align-items:center;justify-content:center;font:400 48px var(--fr);color:#2F2752}
@@ -212,7 +235,7 @@ body.isfs #cFs{display:none}
   <span class="sp"></span>
   <span class="chip" id="who"></span>
   <span class="chip stars" id="stars"></span>
-  <button class="b" id="vc" title="The recorded voice says the words. In VooV, tick &quot;Share computer sound&quot; so the student hears it."></button>
+  <button class="b" id="vc" title="The voice and game sounds. In VooV, tick &quot;Share computer sound&quot; so the student hears it."></button>
   <button class="b bp" id="give">+ Give a Star</button>
   <a class="b" id="back" href="../">‹ Back to the App</a>
 </div></div>
@@ -325,14 +348,16 @@ function nameOf(id){ if(id === 'card') return S.book === 'wk' ? 'Word Card' : 'S
 function img(code, size, word){ return '<img src="pics/' + code + '.svg" width="' + size + '" height="' + size + '" alt="' + (word || '') + '" draggable="false">'; }
 /* No sound effects (Misty 10:03). Voice (Misty 10:14–10:17): one natural female voice (Voice A), recorded once for every word,
    action, question and cheer (games/voice/*.mp3, Kokoro af_heart, Apache-2.0), so every laptop plays the same standard voice. */
-function fx(){}
+/* Sound effects (Misty 10:45): real recorded cartoon effects, CC0 (Wubble community catalog, "rubber" set; games/sfx). The wheel spin is a real click repeated slower and slower. */
+var FXF = { pop:'snap', yes:'reward', no:'invalid-drop', chomp:'drop', star:'achievement', whoosh:'swipe', tick:'press', click:'select', spin:'spin', freeze:'stop', hint:'unlock', done:'level-up' };
+function fx(k){ if(!VOICE || !FXF[k]) return; try{ var a = new Audio('sfx/' + FXF[k] + '.mp3'); a.volume = k === 'spin' ? .8 : .55; var p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
 var VOICE = true; try{ VOICE = localStorage.getItem('coe.games.voice') !== '0'; }catch(e){}
 var AU = null;
 function slug(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function say(t){ if(!VOICE || !t) return; try{ if(AU) AU.pause(); AU = new Audio('voice/' + slug(t) + '.mp3'); var p = AU.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
 var MIC = function(on){ return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>' + (on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>' : '<path d="M22 9l-6 6M16 9l6 6"/>') + '</svg>'; };
-function voiceBtns(){ ['vc', 'cVc'].forEach(function(id){ var b = $(id); if(b) b.innerHTML = MIC(VOICE) + (VOICE ? 'Voice On' : 'Voice Off'); }); }
-function toggleVoice(){ VOICE = !VOICE; try{ localStorage.setItem('coe.games.voice', VOICE ? '1' : '0'); }catch(e){} if(!VOICE && AU) AU.pause(); voiceBtns(); if(VOICE) say('apple'); }
+function voiceBtns(){ ['vc', 'cVc'].forEach(function(id){ var b = $(id); if(b) b.innerHTML = MIC(VOICE) + (VOICE ? 'Sound On' : 'Sound Off'); }); }
+function toggleVoice(){ VOICE = !VOICE; try{ localStorage.setItem('coe.games.voice', VOICE ? '1' : '0'); }catch(e){} if(!VOICE && AU) AU.pause(); voiceBtns(); if(VOICE) fx('yes'); }
 function wpic(word, size){ return PICS[word] ? img(PICS[word], size, word) : ''; }
 
 var P = {
@@ -402,7 +427,7 @@ function draw(){
   $('cG').onclick = function(){ star(1); }; $('cB').onclick = board; $('cVc').onclick = toggleVoice; voiceBtns(); $('cFs').onclick = goFs; $('cX').onclick = exitClass;
   head(); HINT = null;
   ({ sight:sight, sentence:sentence, talk:talk, story:story, card:card, move:move, reveal:reveal, monster:feed, pop:pop, build:build, missing:missing, spin:spin, memory:memory, rescue:rescue, reward:reward })[S.screen]($('pl'));
-  [$('hG'), $('cHn')].forEach(function(x){ if(!x) return; x.style.display = HINT ? '' : 'none'; x.onclick = function(){ if(HINT) HINT(); }; });
+  [$('hG'), $('cHn')].forEach(function(x){ if(!x) return; x.style.display = HINT ? '' : 'none'; x.onclick = function(){ if(HINT){ fx('hint'); HINT(); } }; });
   if(document.body.classList.contains('cls')) classPage();
 }
 var BULB = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>';
@@ -416,7 +441,7 @@ function confetti(){
   var h = '<div class="cbig">' + pic('star', 220) + '<b>' + cheer + '</b></div>';
   for(var j = 0; j < 130; j++){ var d = (1.8 + Math.random() * 1.4).toFixed(2), dl = (Math.random() * .7).toFixed(2);
     h += '<i class="rain' + (j % 3 ? '' : ' c') + '" style="left:' + Math.round(Math.random() * W) + 'px;background:' + C2[j % C2.length] + ';--x:' + Math.round(Math.random() * 160 - 80) + 'px;--r:' + Math.round(Math.random() * 900 - 450) + 'deg;animation-duration:' + d + 's;animation-delay:' + dl + 's"></i>'; }
-  cel.innerHTML = h; document.body.appendChild(cel); setTimeout(function(){ cel.remove(); }, 3800);
+  cel.innerHTML = h; document.body.appendChild(cel); setTimeout(function(){ cel.remove(); }, 3800); fx('star');
   var C = ['#FACC15','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C'], x = window.innerWidth / 2, y = window.innerHeight / 2.4;
   for(var i = 0; i < 46; i++){ var c = document.createElement('i'); c.className = 'conf'; var a = Math.random() * Math.PI * 2, d = 160 + Math.random() * 320;
     c.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + C[i % C.length] + ';--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d + 140) + 'px;--r:' + Math.round(Math.random() * 720 - 360) + 'deg;animation-delay:' + (Math.random() * .12) + 's';
@@ -476,16 +501,45 @@ function drawHome(r){
 var SC = '';
 function card(el){
   var u = unitObj(), L = sounds(u); if(L.indexOf(SC) < 0) SC = L[0];
-  if(u.sight){ var ex = WKX[SC] || '';
-    el.innerHTML = '<div class="scd"><span class="sbig pin" style="text-transform:none">' + SC + '</span><button class="frame fr" id="wcS">' + ex.replace(new RegExp('\\b(' + SC + ')\\b', 'i'), '<span style="color:#6D28D9;text-decoration:underline;text-decoration-thickness:4px">$1</span>') + '</button>' +
-      (L.length > 1 ? '<button class="cta" style="background:#6D28D9" id="scN">Next Word ›</button>' : '') + '</div>';
-    $('wcS').onclick = function(){ say(ex); }; setTimeout(function(){ say(SC); }, 300);
-    HINT = function(){ say(ex); tip(el, 'Listen, then read it together!'); };
-    if($('scN')) $('scN').onclick = function(){ SC = L[(L.indexOf(SC) + 1) % L.length]; card(el); }; return; }
+  if(u.sight) return wordCard(el, u, L);
   var W = u.w.filter(function(w){ return w[2] === SC; });
   el.innerHTML = '<div class="scd"><span class="sbig pin">' + (SC.length > 1 ? '-' + SC : SC) + '</span><div class="ws stg">' + W.map(function(w, i){ return '<button class="w" data-i="' + i + '">' + img(w[1], 110, w[0]) + '<span>' + w[0] + '</span></button>'; }).join('') + '</div>' +
     (L.length > 1 ? '<button class="cta" style="background:#6D28D9" id="scN">Next Sound ›</button>' : '') + '</div>';
-  [].forEach.call(el.querySelectorAll('.w'), function(b){ b.onclick = function(){ say(W[+b.getAttribute('data-i')][0]); b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); }; });
+  [].forEach.call(el.querySelectorAll('.w'), function(b){ b.onclick = function(){ fx('click'); say(W[+b.getAttribute('data-i')][0]); b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); }; });
+  if($('scN')) $('scN').onclick = function(){ SC = L[(L.indexOf(SC) + 1) % L.length]; card(el); };
+}
+
+/* Word Card (Wonders K): rainbow letter tiles, Spell It, a picture sentence read word by word, and a Find the Word bubble game */
+var WKP = { I:'1f3c0', can:'1f6b2', a:'1f5fa', like:'1f355', we:'1f578', see:'1f578', the:'26fa', to:'1fa91', and:'1f4a6', go:'1f3ea', you:'1f95b', 'do':'1f91d', my:'1f3a9', are:'1f9d1-200d-1f91d-200d-1f9d1', he:'1f34e', 'with':'1f69c', is:'1f342', little:'1f41e', she:'26bd', was:'1f975', 'for':'1f3c3', have:'1f418', they:'1f3de', of:'1f41f', said:'1fa7a', want:'1f4e6', here:'1f68c', me:'2708', 'this':'1f6e3', what:'1f993', help:'1f342', too:'1f91d', play:'1f3ae', has:'1f43e', where:'1f339', look:'1f989', who:'1f3a8', good:'1f3c6', come:'1f331', does:'1f68c' };
+var TILE = ['#FDE68A','#FBCFE8','#BFDBFE','#BBF7D0','#FED7AA','#DDD6FE'], TILE2 = ['#E9B949','#E7A2C4','#8DB6EE','#7FD3A0','#F0A868','#B9A7F2'];
+function wordCard(el, u, L){
+  var w = SC, ex = WKX[w] || '', pc = WKP[w], others = [];
+  bookObj().units.forEach(function(x){ x.sight.forEach(function(v){ if(v !== w && others.indexOf(v) < 0) others.push(v); }); });
+  var find = shuffle([w].concat(shuffle(others).slice(0, 2)));
+  var tiles = w.split('').map(function(c, i){ return '<button class="lt" data-c="' + c + '" style="background:' + TILE[i % 6] + ';box-shadow:inset 0 -10px 0 ' + TILE2[i % 6] + ';animation-delay:' + (i * .12) + 's">' + c + '</button>'; }).join('');
+  var sent = ex.split(' ').map(function(x){ var bare = x.replace(/[^A-Za-z']/g, ''); return '<span class="kw' + (bare.toLowerCase() === w.toLowerCase() ? ' me' : '') + '">' + x + '</span>'; }).join(' ');
+  el.innerHTML = '<div class="wcd">' +
+    '<div class="bgf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+    '<div class="wtop"><div class="mun">' + monster(120) + '<span class="mb pin">Can you read it?</span></div><div class="tiles" id="wtl">' + tiles + '</div></div>' +
+    '<div class="wbt"><button class="cta" style="background:#6D28D9" id="wSp">Spell It</button><button class="cta" style="background:#00707A" id="wRd">Read It</button></div>' +
+    '<div class="wsen"><div class="wpic">' + (pc ? img(pc, 120, '') : '') + '</div><button class="frame fr wtx" id="wTx">' + sent + '</button></div>' +
+    '<div class="wfind"><span class="fr" style="font-size:28px">Find the word!</span><div class="fb">' + find.map(function(x, i){ return '<button class="fbb" data-w="' + x + '" style="background:' + TILE[(i + 2) % 6] + ';animation-delay:' + (i * .4) + 's">' + x + '</button>'; }).join('') + '</div></div>' +
+    (L.length > 1 ? '<button class="cta2" id="scN" style="align-self:center">Next Word ›</button>' : '') + '</div>';
+  var mb = el.querySelector('.mb'), talk = function(t){ mb.textContent = t; mb.classList.remove('pin'); void mb.offsetWidth; mb.classList.add('pin'); };
+  var hop = function(b){ b.classList.remove('hp'); void b.offsetWidth; b.classList.add('hp'); fx('click'); };
+  [].forEach.call(el.querySelectorAll('.lt'), function(b){ b.onclick = function(){ hop(b); say('letter ' + b.getAttribute('data-c').toLowerCase()); }; });
+  var spell = function(){ var T = el.querySelectorAll('.lt'); talk('Spell it with me!');
+    [].forEach.call(T, function(b, i){ setTimeout(function(){ hop(b); b.classList.add('lit'); say('letter ' + b.getAttribute('data-c').toLowerCase()); setTimeout(function(){ b.classList.remove('lit'); }, 700); }, i * 800); });
+    setTimeout(function(){ [].forEach.call(T, hop); say(w); talk(w + '!'); }, T.length * 800 + 200); };
+  var read = function(){ var K = el.querySelectorAll('.kw'); say(ex); talk('Read with me!');
+    [].forEach.call(K, function(k, i){ setTimeout(function(){ [].forEach.call(K, function(x){ x.classList.remove('on'); }); k.classList.add('on'); }, 150 + i * 420); });
+    setTimeout(function(){ [].forEach.call(K, function(x){ x.classList.remove('on'); }); }, 150 + K.length * 420 + 500); };
+  $('wSp').onclick = spell; $('wRd').onclick = read; $('wTx').onclick = read;
+  [].forEach.call(el.querySelectorAll('.fbb'), function(b){ b.onclick = function(){
+    if(b.getAttribute('data-w') === w){ fx('pop'); b.classList.add('pop'); say(w); talk('Yes! You found ' + w + '!'); star(1); }
+    else { fx('no'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); talk('Not that one. Look again!'); } }; });
+  setTimeout(function(){ say(w); }, 500);
+  HINT = function(){ spell(); };
   if($('scN')) $('scN').onclick = function(){ SC = L[(L.indexOf(SC) + 1) % L.length]; card(el); };
 }
 
@@ -500,9 +554,9 @@ function sight(el){
   setTimeout(function(){ say(t); }, 300);
   HINT = function(){ var b = [].filter.call(el.querySelectorAll('.bub'), function(x){ return !x.classList.contains('pop') && x.getAttribute('data-l') === t; })[0]; if(!b) return; b.classList.add('hl'); setTimeout(function(){ b.classList.remove('hl'); }, 2200); say(t); tip(el, 'Here is one! Find two more.'); };
   [].forEach.call(el.querySelectorAll('.bub'), function(b){ b.onclick = function(){
-    if(b.getAttribute('data-l') === t){ b.classList.add('pop'); found++; say(t); $('ppC').textContent = 'Popped ' + found + ' of 3';
+    if(b.getAttribute('data-l') === t){ fx('pop'); b.classList.add('pop'); found++; say(t); $('ppC').textContent = 'Popped ' + found + ' of 3';
       if(found === 3){ star(1); setTimeout(function(){ var pa = $('pa'); if(!pa) return; pa.insertAdjacentHTML('beforeend', '<div class="pdone"><span class="fr pin" style="font-size:48px">You can read “' + t + '”!</span><button class="cta" style="background:#6D28D9" id="ppN">Next Word ›</button></div>'); $('ppN').onclick = function(){ sight(el); }; }, 380); } }
-    else { b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); setTimeout(function(){ b.classList.remove('wob'); }, 450); } }; });
+    else { fx('no'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); setTimeout(function(){ b.classList.remove('wob'); }, 450); } }; });
 }
 var stI = 0;
 function sentence(el){
@@ -514,10 +568,10 @@ function sentence(el){
   var slots = el.querySelectorAll('.wslot');
   HINT = function(){ var c = el.querySelector('.wcar[data-i="' + next + '"]'); if(!c) return; c.classList.add('hl'); setTimeout(function(){ c.classList.remove('hl'); }, 2200); tip(el, next ? 'What comes next?' : 'Which word comes first? Look for the capital letter!'); };
   [].forEach.call(el.querySelectorAll('.wcar'), function(c){ c.onclick = function(){
-    if(+c.getAttribute('data-i') !== next){ c.classList.remove('wob'); void c.offsetWidth; c.classList.add('wob'); return; }
-    slots[next].textContent = c.textContent; slots[next].classList.add('on'); c.style.visibility = 'hidden'; next++;
+    if(+c.getAttribute('data-i') !== next){ fx('no'); c.classList.remove('wob'); void c.offsetWidth; c.classList.add('wob'); return; }
+    fx('click'); slots[next].textContent = c.textContent; slots[next].classList.add('on'); c.style.visibility = 'hidden'; next++;
     if(next === words.length){ $('stW').innerHTML = '<div class="pin">' + img(n[1], 130, n[0]) + '</div>'; setTimeout(function(){ say(sen); }, 250); star(1); } }; });
-  $('stN').onclick = function(){ stI++; sentence(el); };
+  $('stN').onclick = function(){ fx('whoosh'); stI++; sentence(el); };
 }
 function talk(el){
   var u = unitObj(), parts = u.frame.split('___'), L = u.w.slice(0, 6);
@@ -526,7 +580,7 @@ function talk(el){
     '<span class="note">Your turn! Point to a picture and say the whole sentence.</span></div>';
   var fill = function(w){ var b = $('tb'); b.textContent = w[0]; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'coeIn .45s'; setTimeout(function(){ say(u.frame.replace('___', w[0])); }, 200); };
   HINT = function(){ var w = pick(L); fill(w); tip(el, 'Listen, then say it with me!'); };
-  [].forEach.call(el.querySelectorAll('.food'), function(b){ b.onclick = function(){ fill(L[+b.getAttribute('data-i')]); b.classList.remove('hop'); }; });
+  [].forEach.call(el.querySelectorAll('.food'), function(b){ b.onclick = function(){ fx('pop'); fill(L[+b.getAttribute('data-i')]); }; });
 }
 function story(el){
   var u = unitObj(), T = u.story, sh = shuffle([0, 1, 2]), next = 0; if(sh.join() === '0,1,2') sh = [2, 0, 1];
@@ -537,8 +591,8 @@ function story(el){
   HINT = function(){ var c = el.querySelector('.scard[data-i="' + next + '"]'); if(!c) return; c.classList.add('hl'); setTimeout(function(){ c.classList.remove('hl'); }, 2200); tip(el, ['What happens first?', 'What happens next?', 'What happens last?'][next] || ''); };
   var tell = function(){ T.forEach(function(x, i){ setTimeout(function(){ say(x[1]); var sl = slots[i]; if(sl){ sl.classList.remove('found'); void sl.offsetWidth; sl.classList.add('found'); } }, i * 1900); }); };
   [].forEach.call(el.querySelectorAll('.scard'), function(c){ c.onclick = function(){
-    var i = +c.getAttribute('data-i'); if(i !== next){ c.classList.remove('wob'); void c.offsetWidth; c.classList.add('wob'); tip(el, 'Hmm, not yet! ' + ['What happens first?', 'What happens next?', 'What happens last?'][next]); return; }
-    var sl = slots[next]; sl.className = 'mc found'; sl.style.fontSize = '20px'; sl.innerHTML = img(T[i][0], 96, '') + '<span style="font-size:22px;text-align:center;padding:0 8px">' + T[i][1] + '</span>'; c.style.visibility = 'hidden'; say(T[i][1]); next++;
+    var i = +c.getAttribute('data-i'); if(i !== next){ fx('no'); c.classList.remove('wob'); void c.offsetWidth; c.classList.add('wob'); tip(el, 'Hmm, not yet! ' + ['What happens first?', 'What happens next?', 'What happens last?'][next]); return; }
+    fx('yes'); var sl = slots[next]; sl.className = 'mc found'; sl.style.fontSize = '20px'; sl.innerHTML = img(T[i][0], 96, '') + '<span style="font-size:22px;text-align:center;padding:0 8px">' + T[i][1] + '</span>'; c.style.visibility = 'hidden'; say(T[i][1]); next++;
     if(next === 3){ star(1); $('soW').innerHTML = '<button class="cta" style="background:#B45309" id="soT">Tell the Story ›</button><button class="cta2" id="soN">Play Again</button>'; $('soT').onclick = tell; $('soN').onclick = function(){ story(el); }; } }; });
 }
 
@@ -558,7 +612,7 @@ function move(el){
   HINT = function(){ var im = card.querySelector('img'); if(im){ im.style.animation = 'coeWig .5s ease-in-out 4'; setTimeout(function(){ im.style.animation = ''; }, 2100); }
     tip(el, simon ? 'Listen! Did you hear "Simon says"?' : 'Watch me first, then copy me!'); };
   $('mvS').onchange = function(){ simon = this.checked; next(); };
-  $('mvN').onclick = next;
+  $('mvN').onclick = function(){ fx('whoosh'); next(); };
   $('mvF').onclick = function(){ var c = 3; fx('tick'); card.innerHTML = '<span class="cnt pin">3</span><span class="act">Get ready…</span>';
     var t = setInterval(function(){ if(S.screen !== 'move' || !card.isConnected){ clearInterval(t); return; } c--; if(c > 0){ card.querySelector('.cnt').textContent = c; fx('tick'); } else { clearInterval(t); fx('freeze'); say('Freeze!'); card.innerHTML = img('1f9ca', 150, '') + '<span class="act pin">Freeze!</span>'; } }, 800); };
   next();
@@ -573,7 +627,7 @@ function reveal(el){
     '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="cta" style="background:#2F5BA8" id="rvA">Who\'s Hiding?</button><button class="cta2" id="rvN">Next Picture ›</button></div></div>';
   [].forEach.call(el.querySelectorAll('.tl'), function(b){ b.onclick = function(){ b.classList.add('o'); fx('pop'); }; });
   $('rvA').onclick = function(){ fx('whoosh'); setTimeout(function(){ say(w[0]); }, 350); [].forEach.call(el.querySelectorAll('.tl'), function(b){ b.classList.add('o'); }); $('rvW').style.display = ''; };
-  $('rvN').onclick = function(){ rvI++; reveal(el); };
+  $('rvN').onclick = function(){ fx('whoosh'); rvI++; reveal(el); };
   var hn = 0;
   HINT = function(){ hn++;
     if(hn === 1) tip(el, 'It starts with ' + (w[0].charAt(0)) + '…');
@@ -603,7 +657,7 @@ function feed(el){
       $('fmC').textContent = 'Fed ' + fed + ' of ' + need; bub.textContent = 'Mmm, ' + w[0] + '!';
       if(fed === need){ star(1); setTimeout(function(){ if(!bub.isConnected) return; bub.textContent = 'Burp! Thank you!';
         el.querySelector('.foods').outerHTML = '<div class="col"><span class="fr pin" style="font-size:44px">Munch is full!</span><button class="cta" style="background:#6D28D9" id="fmN">Feed Munch Again ›</button></div>';
-        $('fmN').onclick = function(){ feed(el); }; }, 700); }
+        $('fmN').onclick = function(){ fx('whoosh'); feed(el); }; }, 700); }
     } else {
       fx('no'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); mon.classList.remove('yuck'); void mon.offsetWidth; mon.classList.add('yuck');
       bub.textContent = 'Hmm, not ' + w[0] + '! Try another one!';
@@ -647,7 +701,7 @@ function build(el){
   $('bdB').onclick = function(){ this.disabled = true; fx('whoosh');
     [].forEach.call(el.querySelectorAll('.car'), function(c){ c.querySelector('.sd').textContent = '/' + c.getAttribute('data-l') + '/'; });   /* the sounds stay shown while blending */
     $('tr').classList.add('blend'); setTimeout(function(){ var bw = $('bdW'); if(!bw) return; bw.innerHTML = '<div class="pin">' + wpic(w, 130) + '</div><span class="fr pin" style="font-size:52px">' + w + '</span><span class="pin" style="font:600 22px \'COE Card Inter\',Inter,sans-serif;color:#00707A">' + w.split('').map(function(c){ return '/' + c + '/'; }).join(' ') + ' → ' + w + '</span>'; star(1); setTimeout(function(){ say(w); }, 400); }, 650); };
-  $('bdN').onclick = function(){ bdI++; build(el); };
+  $('bdN').onclick = function(){ fx('whoosh'); bdI++; build(el); };
   HINT = function(){ tip(el, 'Listen and say: ' + w.split('').map(function(c){ return '/' + c + '/'; }).join(' … ') + ' … ' + w + '!');
     [].forEach.call(el.querySelectorAll('.car'), function(c, i){ setTimeout(function(){ c.querySelector('.sd').textContent = '/' + c.getAttribute('data-l') + '/'; c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); }, i * 700); }); };
 }
@@ -671,7 +725,7 @@ function missing(el){
   HINT = function(){ if(ph === 'look'){ tip(el, 'Say them together: ' + items.map(function(w){ return w[0]; }).join(', ') + '!'); return; } if(ph !== 'gap') return; hn++; var g = $('msG'); if(!g) return;
     if(hn === 1){ g.style.fontSize = '64px'; g.textContent = mw[0].charAt(0) + '…'; tip(el, 'It starts with ' + mw[0].charAt(0) + '!'); }
     else { g.innerHTML = '<span style="opacity:.25;filter:grayscale(1)">' + img(mw[1], 110, '') + '</span>'; tip(el, 'Look! Its shadow is here.'); } };
-  $('msB').onclick = function(){ if(ph === 'look'){ G.ph = 'hide'; fx('tick'); } else if(ph === 'gap'){ G.ph = 'show'; fx('yes'); var mw = items[miss][0]; setTimeout(function(){ say(mw); }, 300); } else G = {}; missing(el); };
+  $('msB').onclick = function(){ if(ph === 'look'){ G.ph = 'hide'; fx('tick'); } else if(ph === 'gap'){ G.ph = 'show'; fx('yes'); var mw = items[miss][0]; setTimeout(function(){ say(mw); }, 300); } else { G = {}; fx('whoosh'); } missing(el); };
 }
 
 /* Spin & Speak */
@@ -730,7 +784,7 @@ function rescue(el){
     if(!win) word.split('').forEach(function(l, i){ slots[i].textContent = l; });
     $('rsM').innerHTML = (win ? '<div class="fr pin" style="font-size:34px;color:#166534;text-align:center">You rescued Bear!</div>' : '<div style="font-size:20px;font-weight:600;color:#9A3412;text-align:center">Bear floated down safely. Let\'s try another word!</div>') +
       '<div style="text-align:center;margin-top:12px"><button class="cta" style="background:#2F5BA8" id="rsN">Next Word ›</button></div>';
-    $('rsN').onclick = function(){ rsW++; rescue(el); }; if(win){ star(1); setTimeout(function(){ say(word); }, 500); } else fx('no'); };
+    $('rsN').onclick = function(){ fx('whoosh'); rsW++; rescue(el); }; if(win){ star(1); setTimeout(function(){ say(word); }, 500); } else fx('no'); };
   [].forEach.call(el.querySelectorAll('.key'), function(k){ k.onclick = function(){
     if(over) return; var l = k.getAttribute('data-l'); k.disabled = true; k.style.background = ''; got.push(l);
     if(word.indexOf(l) >= 0){ fx('yes'); k.classList.add('ok'); word.split('').forEach(function(x, i){ if(x === l) slots[i].textContent = l; });
