@@ -130,7 +130,7 @@ var CD = (function(){ try{ return JSON.parse(localStorage.getItem('coe.data') ||
 var BOOKS = [['ref','Reading Explorer Foundation'],['re1','Reading Explorer 1'],['re2','Reading Explorer 2'],['re3','Reading Explorer 3'],['odf1','Oxford Discover Futures 1'],['pw1','Pathways 1'],['pw3','Pathways 3'],['dk1','English for Everyone · Level 1'],['dk2','English for Everyone · Level 2']];
 var SHORT = { ref:'RE Foundation', re1:'RE 1', re2:'RE 2', re3:'RE 3', odf1:'Oxford Discover Futures 1', pw1:'Pathways 1', pw3:'Pathways 3', dk1:'DK English Level 1', dk2:'DK English Level 2' };
 var READY = { ref: 1 };   /* books with questions written so far; the others say "coming soon" */
-var SK = { Vocabulary: '词汇', Reading: '阅读理解', Grammar: '语法', Speaking: '口语' };
+var SK = { Vocabulary: '', Reading: '', Grammar: '', Speaking: '' };   /* 3214 (Misty 15:56): English only for teens and adults */
 function E(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function shuf(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function hdrDate(){ var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], d = new Date(Date.now() + 8 * 3600e3); return d.getUTCDate() + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
@@ -212,7 +212,7 @@ function fsEl(){ return document.fullscreenElement || document.webkitFullscreenE
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev, function(){ document.body.classList.toggle('isfs', !!fsEl()); setTimeout(fit, 120); }); });
 
 /* ── screens ── */
-function head(){ $('hT').textContent = S.screen === 'res' ? 'Quiz Results' : 'After-Class Quiz'; $('hW').textContent = (WHO ? 'For / 学生: ' + WHO + ' · ' : '') + hdrDate();
+function head(){ $('hT').textContent = S.screen === 'res' ? 'Quiz Results' : 'After-Class Quiz'; $('hW').textContent = (WHO ? 'For: ' + WHO + ' · ' : '') + hdrDate();
   var b = bk(), u = b && unitObj(); $('cU').textContent = (b ? b.name.replace('Reading Explorer', 'RE').replace('English for Everyone', 'DK') : (BOOKS.filter(function(x){ return x[0] === S.book; })[0] || ['', ''])[1]) + (u ? ' · Unit ' + u.n + (S.lesson && u.l.length > 1 ? S.lesson : '') : '');
   $('cQ').hidden = S.screen !== 'q'; if(S.screen === 'q') $('cQ').textContent = 'Question ' + (S.i + 1) + ' of ' + S.qs.length;
   $('cBk').textContent = EMB ? '‹ Back to Book' : /\/games\/(index\.html)?(\?|$)/.test(document.referrer) ? '‹ Back to Class Games' : '‹ Back to the App'; $('cNew').hidden = S.screen === 'start'; document.body.classList.toggle('calm', modeNow() === 'adult'); }
@@ -239,15 +239,15 @@ function totalLine(){ return S.total && WHO ? E(WHO) + ' has ' + S.total.points 
 var LET = ['A', 'B', 'C', 'D'];
 function qHtml(){ var q = S.qs[S.i], a = S.ans[S.i], teen = modeNow() === 'teen';
   var dots = '<div class="dots">' + S.qs.map(function(x, j){ var r = S.ans[j]; return '<i class="' + (j === S.i ? 'on' : r == null ? '' : r.ok ? 'y' : 'n') + '"></i>'; }).join('') + '</div>';
-  var top = '<div class="top"><span class="sk ' + q.sk.split(' ')[0] + '">' + E(q.sk) + ' · ' + SK[q.sk.split(' ')[0]] + '</span>' + dots + '<span class="sp"></span>' + (teen ? '<span class="stk' + (S.streak >= 2 ? '' : ' cold') + '" title="Right answers in a row">🔥 ' + S.streak + '</span>' : '') + '<span class="pts" id="qPts">⭐ ' + S.pts + '</span></div>';
+  var top = '<div class="top"><span class="sk ' + q.sk.split(' ')[0] + '">' + E(q.sk) + '</span>' + dots + '<span class="sp"></span>' + (teen ? '<span class="stk' + (S.streak >= 2 ? '' : ' cold') + '" title="Right answers in a row">🔥 ' + S.streak + '</span>' : '') + '<span class="pts" id="qPts">⭐ ' + S.pts + '</span></div>';
   var h = '', lead = q.k === 'tf' ? 'True, false, or not given in the reading?' : q.k === 'def' ? 'Choose the word' : q.k === 'gap' || q.k === 'def2' ? 'Choose the best word for the gap' : q.k === 'sp' ? 'Answer in full sentences · the teacher scores' : 'Choose the right answer';
   var qt = E(q.q).replace('___', '<span class="gap">' + (a ? E(q.a) : '?') + '</span>');
   if(q.k === 'sp'){ var R = a ? a.r : (S.rub || {}), C = [['Fluency', 'Speaks smoothly'], ['Accuracy', 'Grammar is correct'], ['Vocabulary', 'Uses unit words'], ['Pronunciation', 'Clear sounds']], LV = teen ? ['Try again', 'Good', 'Great!'] : ['Developing', 'Good', 'Strong'];
     h = '<div class="rub">' + C.map(function(c){ return '<div class="rb"><div class="h"><b>' + c[0] + '</b><span>' + c[1] + '</span></div><div class="lv">' + [3, 2, 1].map(function(v){ return '<button data-c="' + c[0] + '" data-v="' + v + '"' + (R[c[0]] === v ? ' class="on"' : '') + (a ? ' disabled' : '') + '>' + LV[v - 1] + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
     var full = C.every(function(c){ return R[c[0]]; });
     h += '<div class="fb"><div class="msg ft' + (a ? ' ok' : '') + '">' + (a ? 'Speaking +' + a.p + ' points' : 'Tap one level for each, then Done.') + '</div>' + (a ? nextBtn() : '<button class="b bp nx" id="qSp"' + (full ? '' : ' disabled') + '>Done ›</button>') + '</div>'; }
-  else if(q.k === 'tf'){ var TF = [['T', 'True', '正确'], ['F', 'False', '错误'], ['N', 'Not given', '未提及']];
-    h = '<div class="ops tf">' + TF.map(function(t, j){ var cl = a ? (t[0] === q.a ? ' ok' : a.pick === t[0] ? ' no' : ' dim') : ''; return '<button class="op' + cl + '" data-o="' + t[0] + '"' + (a ? ' disabled' : '') + '><span class="x ft">' + t[1] + '</span><span class="zh">' + t[2] + '</span></button>'; }).join('') + '</div>' + fbHtml(q, a); }
+  else if(q.k === 'tf'){ var TF = [['T', 'True'], ['F', 'False'], ['N', 'Not given']];
+    h = '<div class="ops tf">' + TF.map(function(t, j){ var cl = a ? (t[0] === q.a ? ' ok' : a.pick === t[0] ? ' no' : ' dim') : ''; return '<button class="op' + cl + '" data-o="' + t[0] + '"' + (a ? ' disabled' : '') + '><span class="x ft">' + t[1] + '</span></button>'; }).join('') + '</div>' + fbHtml(q, a); }
   else { h = '<div class="ops">' + q.o.map(function(o, j){ var cl = a ? (o === q.a ? ' ok' : a.pick === o ? ' no' : ' dim') : ''; return '<button class="op' + cl + '" data-o="' + E(o) + '"' + (a ? ' disabled' : '') + '><span class="k">' + LET[j] + '</span><span class="x ft">' + E(o) + '</span></button>'; }).join('') + '</div>' + fbHtml(q, a); }
   return top + '<div class="card qc" id="qc"><div class="qh">' + lead + '</div><div class="qt ft">' + qt + '</div>' + h + '</div>'; }
 function fbHtml(q, a){ if(!a) return '<div class="fb"><div class="msg ft" style="color:#8A869C;font-weight:500">' + (q.k === 'tf' ? 'Keys: T · F · N' : 'Keys: A B C D or 1 2 3 4') + '</div></div>';
@@ -264,9 +264,9 @@ function missed(){ var L = [], rd = 0; S.qs.forEach(function(q, j){ var a = S.an
 function resHtml(){ var o = skills(), r = rightN(), n = choiceN(), pct = n ? r / n : 0, lab = pct >= .9 ? 'Excellent!' : pct >= .7 ? 'Great work!' : pct >= .5 ? 'Good effort!' : 'Keep practising!', M = missed();
   var sv = S.saved == null ? '<div class="sv">Saving…</div>' : S.saved.ok ? '<div class="sv ok">✓ Saved to ' + E(WHO) + '’s profile · ' + S.saved.points + ' points in all</div>' : '<div class="sv no">' + E(S.saved.msg) + '</div>';
   return '<div class="rs"><div class="card big"><div class="lb ft">' + lab + '</div><div class="sc">' + r + '<small> / ' + n + '</small></div><div class="pp">+' + S.pts + ' points</div>' + (modeNow() === 'teen' && S.best >= 2 ? '<div class="lb ft" style="font-size:17px;color:#C2410C">Best streak 🔥 ' + S.best + '</div>' : '') + sv + '</div>' +
-    '<div class="side"><div class="card skl"><h3>Skills · 技能</h3>' + Object.keys(o).map(function(k){ var v = o[k], p = v[1] ? Math.round(v[0] / v[1] * 100) : 0; return '<div class="br"><b class="ft">' + k + ' ' + SK[k] + '</b><span class="t"><i style="width:' + p + '%"></i></span><span>' + (k === 'Speaking' ? v[0] + '/' + v[1] : v[0] + '/' + v[1]) + '</span></div>'; }).join('') + '</div>' +
-    '<div class="card rvw"><h3>To review · 复习</h3>' + (M.length ? '<div class="ws">' + M.slice(0, 6).map(function(w){ return '<span class="ft">' + E(w) + '</span>'; }).join('') + '</div>' : '<div class="none ft">Nothing to review. Every answer was right!</div>') + '</div>' +
-    '<div class="acts"><button class="b bp" id="rPic">Copy Picture</button><button class="b" id="rNote">Copy Notes</button><button class="b" id="rScr">Copy Screen</button><button class="b" id="rAgain">Try New Questions</button></div></div></div>'; }
+    '<div class="side"><div class="card skl"><h3>Skills</h3>' + Object.keys(o).map(function(k){ var v = o[k], p = v[1] ? Math.round(v[0] / v[1] * 100) : 0; return '<div class="br"><b class="ft">' + k + '</b><span class="t"><i style="width:' + p + '%"></i></span><span>' + (k === 'Speaking' ? v[0] + '/' + v[1] : v[0] + '/' + v[1]) + '</span></div>'; }).join('') + '</div>' +
+    '<div class="card rvw"><h3>To review</h3>' + (M.length ? '<div class="ws">' + M.slice(0, 6).map(function(w){ return '<span class="ft">' + E(w) + '</span>'; }).join('') + '</div>' : '<div class="none ft">Nothing to review. Every answer was right!</div>') + '</div>' +
+    '<div class="acts"><button class="b bp" id="rPic">Copy Picture</button><button class="b" id="rAll">Copy All + Notes</button><button class="b" id="rScr">Copy Screen</button><button class="b" id="rAgain">Try New Questions</button></div></div></div>'; }
 
 /* ── actions ── */
 function bind(){ var x;
@@ -277,15 +277,15 @@ function bind(){ var x;
     if(x = $('sLes')) x.onchange = function(){ S.lesson = this.value; draw(); };
     [].forEach.call(document.querySelectorAll('#sLen button'), function(b){ b.onclick = function(){ S.len = +b.getAttribute('data-n'); try{ localStorage.setItem('coe.quiz.len', S.len); }catch(e){} draw(); }; });
     [].forEach.call(document.querySelectorAll('#sMode button'), function(b){ b.onclick = function(){ S.mode = b.getAttribute('data-m'); draw(); }; });
-    $('sGo').onclick = start; return; }
+    $('sGo').onclick = function(){ if(!WHO){ pickStudent(); return; } start(); }; return; }
   if(S.screen === 'q'){ var q = S.qs[S.i];
     [].forEach.call(document.querySelectorAll('.op'), function(b){ b.onclick = function(){ answer(b.getAttribute('data-o'), b); }; });
     [].forEach.call(document.querySelectorAll('.rb .lv button'), function(b){ b.onclick = function(){ S.rub = S.rub || {}; S.rub[b.getAttribute('data-c')] = +b.getAttribute('data-v'); fx('click'); draw(); }; });
     if(x = $('qSp')) x.onclick = function(){ var R = S.rub || {}, p = 0; Object.keys(R).forEach(function(k){ p += R[k]; }); S.ans[S.i] = { ok: true, p: p * 2, raw: p, r: R }; p = p * 2; S.rub = null; S.pts += p; fx('yes'); popPts(p, this); draw(); };
     if(x = $('qNx')) { x.onclick = next; x.focus(); } return; }
   $('rPic').onclick = function(){ var b = this; copyPic(function(t){ b.textContent = t; }); };
-  $('rNote').onclick = function(){ var b = this; copyText(notes(), function(t){ b.textContent = t; }); };
   $('rScr').onclick = function(){ var b = this; copyScreen(function(t){ b.textContent = t; }); };
+  $('rAll').onclick = function(){ var b = this; copyAll(function(t){ b.textContent = t; }); };
   $('rAgain').onclick = start; }
 function start(){ if(!bk()) return; S.qs = makeQs(); S.i = 0; S.ans = []; S.pts = 0; S.streak = 0; S.best = 0; S.saved = null; S.rub = null; S.screen = 'q';
   try{ if(window.CoeInk) CoeInk.open(); }catch(e){} fx('click'); draw(); }
@@ -317,18 +317,18 @@ function copyText(t, done){ try{ navigator.clipboard.writeText(t).then(function(
 function copyCanvas(c, done){ c.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ done('Copied · Paste in WeChat'); }, function(){ done('Copy blocked · Try again'); }); }catch(e){ done('Copy not supported here'); } }, 'image/png'); }
 function notes(){ var b = bk(), u = unitObj(), o = skills(), M = missed(), L = [];
   L.push('CupOfEnglish · ' + (WHO ? WHO + ' · ' : '') + hdrDate());
-  L.push('After-Class Quiz / 课后小测: ' + b.name + ' · Unit ' + u.n + ' ' + u.t + (S.lesson ? ' · ' + b.lw + ' ' + S.lesson : ''));
-  L.push('Score / 得分: ' + rightN() + ' / ' + choiceN() + ' · +' + S.pts + ' points / 积分');
-  Object.keys(o).forEach(function(k){ L.push('· ' + k + ' / ' + SK[k] + ': ' + o[k][0] + ' / ' + o[k][1]); });
-  L.push(M.length ? 'To review / 复习: ' + M.slice(0, 8).join(', ') : 'To review / 复习: nothing, every answer was right! / 全部正确！');
-  L.push('Homework / 作业: Read the unit text again and use 3 of the new words in your own sentences. / 再读一遍课文，并用3个新单词造句。');
-  if(TCH) L.push('Teacher / 老师: ' + TCH); return L.join('\n'); }
+  L.push('After-Class Quiz: ' + b.name + ' · Unit ' + u.n + ' ' + u.t + (S.lesson ? ' · ' + b.lw + ' ' + S.lesson : ''));
+  L.push('Score: ' + rightN() + ' / ' + choiceN() + ' · +' + S.pts + ' points');
+  Object.keys(o).forEach(function(k){ L.push('· ' + k + ': ' + o[k][0] + ' / ' + o[k][1]); });
+  L.push(M.length ? 'To review: ' + M.slice(0, 8).join(', ') : 'To review: nothing, every answer was right!');
+  L.push('Homework: Read the unit text again and use 3 of the new words in your own sentences.');
+  if(TCH) L.push('Teacher: ' + TCH); return L.join('\n'); }
 var FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 function fitFont(g, t, max, w, wt, fam){ var s = max; g.font = wt + ' ' + s + 'px ' + fam; while(g.measureText(t).width > w && s > 12){ s -= 1; g.font = wt + ' ' + s + 'px ' + fam; } return s; }
 function withLogo(cb){ var lg = new Image(); lg.onload = function(){ cb(lg); }; lg.onerror = function(){ cb(null); }; lg.src = '../reader/logo.png'; }
 function rr(g, x, y, w, h, r){ g.beginPath(); if(g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
 function bars(g, x, y, w){ var o = skills(); Object.keys(o).forEach(function(k, j){ var v = o[k], p = v[1] ? v[0] / v[1] : 0, yy = y + j * 62;
-  g.textAlign = 'left'; g.fillStyle = '#2F2752'; fitFont(g, k + ' ' + SK[k], 28, 250, '600', FI); g.fillText(k + ' ' + SK[k], x, yy + 22);
+  g.textAlign = 'left'; g.fillStyle = '#2F2752'; fitFont(g, k, 28, 250, '600', FI); g.fillText(k, x, yy + 22);
   g.fillStyle = '#EEEDF4'; rr(g, x + 270, yy + 6, w - 380, 20, 10); g.fill(); g.fillStyle = '#00707A'; if(p > 0){ rr(g, x + 270, yy + 6, Math.max(20, (w - 380) * p), 20, 10); g.fill(); }
   g.textAlign = 'right'; g.fillStyle = '#2F2752'; g.font = '700 26px ' + FI; g.fillText(v[0] + '/' + v[1], x + w, yy + 25); }); return y + Object.keys(o).length * 62; }
 /* review items on the picture: whole items per line, up to n lines; the last line shrinks if it must */
@@ -340,40 +340,89 @@ function copyPic(done){ var W = 750, H = 1000, c = document.createElement('canva
   g.fillStyle = '#F2FAFA'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; rr(g, 30, 30, W - 60, H - 60, 36); g.fill();
   withLogo(function(lg){ if(lg){ var lw = 260, lh = lw * lg.height / lg.width; g.drawImage(lg, W / 2 - lw / 2, 70, lw, lh); }
     g.textAlign = 'center'; g.fillStyle = '#2F2752'; g.font = '400 50px ' + FR; g.fillText('After-Class Quiz', W / 2, 230); g.fillStyle = '#00707A'; rr(g, W / 2 - 30, 246, 60, 5, 3); g.fill();
-    g.fillStyle = '#5B6170'; g.font = '500 28px ' + FI; g.fillText('课后小测', W / 2, 292);
+    
     var who = (WHO ? WHO + ' · ' : '') + hdrDate(); fitFont(g, who, 30, W - 140, '600', FI); g.fillStyle = '#2F2752'; g.fillText(who, W / 2, 345);
     var bl = b.name + ' · Unit ' + u.n + ' ' + u.t; fitFont(g, bl, 24, W - 140, '500', FI); g.fillStyle = '#5B6170'; g.fillText(bl, W / 2, 385);
     g.fillStyle = '#00707A'; g.font = '400 110px ' + FR; g.fillText(rightN() + ' / ' + choiceN(), W / 2, 510);
-    g.fillStyle = '#B45309'; g.font = '400 40px ' + FR; g.fillText('+' + S.pts + ' points · 积分', W / 2, 568);
+    g.fillStyle = '#B45309'; g.font = '400 40px ' + FR; g.fillText('+' + S.pts + ' points', W / 2, 568);
     var y = bars(g, 90, 610, W - 180);
-    g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('To review / 复习', 90, y + 30);
-    g.fillStyle = M.length ? '#9F1C1C' : '#15803D'; wrapLines(g, M.length ? M.slice(0, 6) : ['Nothing, every answer was right! 全部正确！'], W - 180, 3, 24).forEach(function(t, j){ fitFont(g, t, 24, W - 180, '600', FI); g.fillText(t, 90, y + 68 + j * 34); });
-    g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 22px ' + FI; g.fillText(TCH ? 'Teacher / 老师: ' + TCH : 'CupOfEnglish', W / 2, H - 70);
+    g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('To review', 90, y + 30);
+    g.fillStyle = M.length ? '#9F1C1C' : '#15803D'; wrapLines(g, M.length ? M.slice(0, 6) : ['Nothing, every answer was right!'], W - 180, 3, 24).forEach(function(t, j){ fitFont(g, t, 24, W - 180, '600', FI); g.fillText(t, 90, y + 68 + j * 34); });
+    g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 22px ' + FI; g.fillText(TCH ? 'Teacher: ' + TCH : 'CupOfEnglish', W / 2, H - 70);
     copyCanvas(c, done); }); }
 function copyScreen(done){ var W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), b = bk(), u = unitObj(), M = missed();
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#FAFAFC'; g.fillRect(0, 110, W, H - 110); g.fillStyle = '#E3E1EA'; g.fillRect(0, 109, W, 1);
   withLogo(function(lg){ if(lg){ var lh = 58, lw = lh * lg.width / lg.height; g.drawImage(lg, 48, 26, lw, lh); }
     g.textAlign = 'right'; g.fillStyle = '#2F2752'; g.font = '400 40px ' + FR; g.fillText('Quiz Results', W - 48, 60); g.fillStyle = '#00707A'; rr(g, W - 104, 70, 56, 4, 2); g.fill();
-    g.fillStyle = '#6B6880'; g.font = '500 22px ' + FI; g.fillText((WHO ? 'For / 学生: ' + WHO + ' · ' : '') + hdrDate(), W - 48, 98);
+    g.fillStyle = '#6B6880'; g.font = '500 22px ' + FI; g.fillText((WHO ? 'For: ' + WHO + ' · ' : '') + hdrDate(), W - 48, 98);
     g.fillStyle = '#fff'; rr(g, 60, 150, 560, 690, 30); g.fill(); g.strokeStyle = '#ECEAF2'; g.lineWidth = 2; g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#5B6170'; var bl = b.name + ' · Unit ' + u.n; fitFont(g, bl, 26, 500, '600', FI); g.fillText(bl, 340, 220); fitFont(g, u.t, 24, 500, '500', FI); g.fillText(u.t, 340, 256);
     g.fillStyle = '#00707A'; g.font = '400 150px ' + FR; g.fillText(rightN() + '/' + choiceN(), 340, 460);
     g.fillStyle = '#B45309'; g.font = '400 52px ' + FR; g.fillText('+' + S.pts + ' points', 340, 560);
-    g.fillStyle = '#5B6170'; g.font = '500 24px ' + FI; g.fillText(S.saved && S.saved.ok ? '积分 · saved to the student profile' : '积分', 340, 610);
-    g.fillStyle = '#fff'; rr(g, 660, 150, 880, 400, 30); g.fill(); g.stroke(); g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('SKILLS · 技能', 710, 210);
+    g.fillStyle = '#5B6170'; g.font = '500 24px ' + FI; g.fillText(S.saved && S.saved.ok ? 'Saved to the student profile' : '', 340, 610);
+    g.fillStyle = '#fff'; rr(g, 660, 150, 880, 400, 30); g.fill(); g.stroke(); g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('SKILLS', 710, 210);
     bars(g, 710, 240, 780);
-    g.fillStyle = '#fff'; rr(g, 660, 580, 880, 260, 30); g.fill(); g.stroke(); g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('TO REVIEW · 复习', 710, 640);
-    var L = M.length ? M.slice(0, 6) : ['Nothing, every answer was right! 全部正确！']; g.fillStyle = M.length ? '#9F1C1C' : '#15803D';
+    g.fillStyle = '#fff'; rr(g, 660, 580, 880, 260, 30); g.fill(); g.stroke(); g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('TO REVIEW', 710, 640);
+    var L = M.length ? M.slice(0, 6) : ['Nothing, every answer was right!']; g.fillStyle = M.length ? '#9F1C1C' : '#15803D';
     L.forEach(function(w, j){ var x = 710 + (j % 2) * 400, y = 690 + Math.floor(j / 2) * 46; fitFont(g, w, 26, M.length ? 380 : 780, '600', FI); g.fillText(w, x, y); });
     copyCanvas(c, done); }); }
 
+/* ── pictures of the questions (3214) ── */
+function wrapT(g, t, w){ var words = String(t).split(/\s+/), L = [], cur = ''; words.forEach(function(x){ var tt = cur ? cur + ' ' + x : x; if(g.measureText(tt).width <= w || !cur) cur = tt; else { L.push(cur); cur = x; } }); if(cur) L.push(cur);
+  return L.map(function(l){ if(g.measureText(l).width <= w) return l; var k = l; while(k.length > 3 && g.measureText(k + '…').width > w) k = k.slice(0, -1); return k + '…'; }); }
+function picHead(g, W, lg, title, y0){ if(lg){ var lh = 54, lw = lh * lg.width / lg.height; g.drawImage(lg, 44, y0 + 26, lw, lh); }
+  g.textAlign = 'right'; g.fillStyle = '#2F2752'; g.font = '400 40px ' + FR; g.fillText(title, W - 44, y0 + 62); g.fillStyle = '#00707A'; rr(g, W - 100, y0 + 72, 56, 4, 2); g.fill();
+  g.fillStyle = '#6B6880'; var who = (WHO ? 'For: ' + WHO + ' · ' : '') + hdrDate(); fitFont(g, who, 22, W - 360, '500', FI); g.fillText(who, W - 44, y0 + 100);
+  g.fillStyle = '#E3E1EA'; g.fillRect(0, y0 + 118, W, 2); g.textAlign = 'left'; return y0 + 120; }
+function ansName(q, v){ return q.k === 'tf' ? { T: 'True', F: 'False', N: 'Not given' }[v] : v; }
+/* one question block; returns its height (draw = false only measures) */
+function qBlock(g, q, j, x, y, w, draw){ var a = S.ans[j], h = 0, lab = (j + 1) + '. ' + q.sk;
+  g.font = '700 22px ' + FI; if(draw){ g.fillStyle = '#6B7280'; g.fillText(lab, x, y + 26); } h += 40;
+  g.font = '500 32px ' + FI; var qt = q.k === 'def' ? q.q : q.q.replace('___', a ? '[ ' + q.a + ' ]' : '_____'), L = wrapT(g, qt, w);
+  L.forEach(function(l, k){ if(draw){ g.fillStyle = '#2F2752'; g.fillText(l, x, y + h + 32 + k * 44); } }); h += L.length * 44 + 16;
+  if(q.k === 'sp'){ var R = a ? a.r : {}, LV = modeNow() === 'teen' ? ['Try again', 'Good', 'Great!'] : ['Developing', 'Good', 'Strong'];
+    var t = a ? ['Fluency', 'Accuracy', 'Vocabulary', 'Pronunciation'].map(function(c){ return c + ': ' + (R[c] ? LV[R[c] - 1] : '–'); }).join(' · ') : 'Speaking · the teacher scores fluency, accuracy, vocabulary and pronunciation';
+    g.font = '600 24px ' + FI; var L2 = wrapT(g, t, w); L2.forEach(function(l, k){ if(draw){ g.fillStyle = a ? '#B45309' : '#5B6170'; g.fillText(l, x, y + h + 26 + k * 34); } }); return h + L2.length * 34 + 22; }
+  var opts = q.k === 'tf' ? ['T', 'F', 'N'] : q.o, cols = q.k === 'tf' ? 3 : 2, cw = (w - (cols - 1) * 16) / cols, oh = 64;
+  opts.forEach(function(o, k){ var cx = x + (k % cols) * (cw + 16), cy = y + h + Math.floor(k / cols) * (oh + 12), isA = a && o === q.a, isP = a && !a.ok && a.pick === o;
+    if(draw){ g.fillStyle = isA ? '#ECFDF3' : isP ? '#FEF3F2' : '#fff'; rr(g, cx, cy, cw, oh, 14); g.fill(); g.strokeStyle = isA ? '#4CC07A' : isP ? '#F59E9E' : '#E5E4EE'; g.lineWidth = 2.5; g.stroke();
+      var tag = q.k === 'tf' ? '' : LET[k] + '  ', txt = tag + ansName(q, o) + (isA ? '  ✓' : isP ? '  ✗' : ''); g.fillStyle = isA ? '#15803D' : isP ? '#B42318' : '#2F2752'; fitFont(g, txt, 26, cw - 36, '600', FI); g.fillText(txt, cx + 18, cy + 41); } });
+  h += Math.ceil(opts.length / cols) * (oh + 12) + 6;
+  if(a){ var msg = a.ok ? (WHO || 'Student') + ': right ✓' : (WHO || 'Student') + ' chose “' + ansName(q, a.pick) + '” · Answer: “' + ansName(q, q.a) + '”'; g.font = '600 24px ' + FI; var L3 = wrapT(g, msg, w);
+    L3.forEach(function(l, k){ if(draw){ g.fillStyle = a.ok ? '#15803D' : '#B42318'; g.fillText(l, x, y + h + 26 + k * 34); } }); h += L3.length * 34 + 8; }
+  return h + 16; }
+function copyQuestion(done){ var q = S.qs[S.i]; if(!q){ done('Start the quiz first'); return; } var W = 1280, mg = { getContext: function(){ return document.createElement('canvas').getContext('2d'); } }, m = mg.getContext();
+  var bh = qBlock(m, q, S.i, 70, 0, W - 140, false), H = 120 + 60 + bh + 90, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+  g.fillStyle = '#FAFAFC'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, 120);
+  withLogo(function(lg){ var y = picHead(g, W, lg, 'After-Class Quiz', 0) + 30; g.fillStyle = '#fff'; rr(g, 40, y, W - 80, bh + 40, 24); g.fill(); g.strokeStyle = '#ECEAF2'; g.lineWidth = 2; g.stroke();
+    qBlock(g, q, S.i, 70, y + 20, W - 140, true); var b = bk(), u = unitObj(); g.fillStyle = '#8A869C'; g.font = '500 20px ' + FI; g.textAlign = 'left'; g.fillText(b.name + ' · Unit ' + u.n + ' ' + u.t + ' · Question ' + (S.i + 1) + ' of ' + S.qs.length, 44, H - 30);
+    copyCanvas(c, done); }); }
+function copyAll(done){ if(!S.qs.length){ done('Start the quiz first'); return; } var W = 1080, m = document.createElement('canvas').getContext('2d'), b = bk(), u = unitObj(), x = 64, w = W - 128;
+  var hs = S.qs.map(function(q, j){ return qBlock(m, q, j, x, 0, w, false); }), fin = S.screen === 'res' || S.ans.filter(Boolean).length === S.qs.length;
+  m.font = '500 26px ' + FI; var NL = notes().split('\n').slice(1), nl = []; NL.forEach(function(l){ wrapT(m, l, w - 40).forEach(function(t){ nl.push(t); }); });
+  var H = 120 + 130 + hs.reduce(function(a, h){ return a + h + 24; }, 0) + 70 + nl.length * 38 + 90, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+  g.fillStyle = '#FAFAFC'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, 120);
+  withLogo(function(lg){ var y = picHead(g, W, lg, fin ? 'Quiz Results' : 'After-Class Quiz', 0) + 30;
+    g.fillStyle = '#2F2752'; var bl = b.name + ' · Unit ' + u.n + ' ' + u.t; fitFont(g, bl, 30, w, '700', FI); g.fillText(bl, x, y + 34);
+    g.fillStyle = '#B45309'; g.font = '700 26px ' + FI; g.fillText((fin ? 'Score: ' : 'So far: ') + rightN() + ' / ' + choiceN() + '  ·  +' + S.pts + ' points', x, y + 76); y += 110;
+    S.qs.forEach(function(q, j){ g.fillStyle = '#fff'; rr(g, 40, y, W - 80, hs[j] + 8, 20); g.fill(); g.strokeStyle = '#ECEAF2'; g.lineWidth = 2; g.stroke(); qBlock(g, q, j, x, y + 10, w, true); y += hs[j] + 24; });
+    g.fillStyle = '#F2FAFA'; rr(g, 40, y, W - 80, nl.length * 38 + 70, 20); g.fill(); g.fillStyle = '#00707A'; g.font = '700 24px ' + FI; g.fillText('Notes', x, y + 40);
+    g.fillStyle = '#2F2752'; g.font = '500 26px ' + FI; nl.forEach(function(t, k){ g.fillText(t, x, y + 82 + k * 38); });
+    g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 20px ' + FI; g.fillText('CupOfEnglish', W / 2, H - 30); copyCanvas(c, done); }); }
+
 /* ── copy menu in the bar (works on every screen) ── */
 $('cCp').onclick = function(){ var m = $('cpm'); if(m){ m.remove(); return; } m = document.createElement('div'); m.id = 'cpm'; m.className = 'cpm';
-  var res = S.screen === 'res';
-  m.innerHTML = res ? '<button id="cpP">Copy Picture<small>Score card for the parent · paste in WeChat</small></button><button id="cpN">Copy Notes<small>Score, skills, words to review · paste in WeChat</small></button><button id="cpS">Copy Screen<small>The results screen as a picture</small></button>' : '<button disabled>Copy after the quiz<small>The results picture, notes and screen are ready at the end.</small></button>';
+  /* 3214 (Misty 15:55): Copy gives pictures during the quiz too — this question, or every question with the answers and the notes in one picture */
+  var res = S.screen === 'res', q = S.screen === 'q', it = [];
+  if(q) it.push(['cpQ', 'Copy This Question', 'A picture of question ' + (S.i + 1) + ' · paste in WeChat']);
+  if(q || res) it.push(['cpA', 'Copy All Questions + Notes', 'One picture: every question, ' + (WHO || 'the student') + '’s answers and the notes']);
+  if(res) it.push(['cpP', 'Copy Score Card', 'Bilingual score card for the parent'], ['cpS', 'Copy Screen', 'The results screen as a picture'], ['cpN', 'Copy Notes as Text', 'Score, skills, words to review']);
+  if(!it.length) it.push(['cpX', 'Start the quiz first', 'Pictures of the questions and results are ready once it starts.']);
+  m.innerHTML = it.map(function(x){ return '<button id="' + x[0] + '"' + (x[0] === 'cpX' ? ' disabled' : '') + '>' + x[1] + '<small>' + E(x[2]) + '</small></button>'; }).join('');
   document.body.appendChild(m); var r = this.getBoundingClientRect(); m.style.left = Math.max(10, Math.min(window.innerWidth - 340, r.left + r.width / 2 - 165)) + 'px'; m.style.bottom = (window.innerHeight - r.top + 10) + 'px';
   var dn = function(b){ return function(t){ b.querySelector('small').textContent = t; setTimeout(function(){ if(m.parentNode) m.remove(); }, 1600); }; };
-  if(res){ $('cpP').onclick = function(){ copyPic(dn(this)); }; $('cpN').onclick = function(){ copyText(notes(), dn(this)); }; $('cpS').onclick = function(){ copyScreen(dn(this)); }; }
+  var on = function(id, f){ var b = $(id); if(b) b.onclick = function(){ this.querySelector('small').textContent = 'Making the picture…'; f(dn(this)); }; };
+  on('cpQ', copyQuestion); on('cpA', copyAll); on('cpP', copyPic); on('cpS', copyScreen); on('cpN', function(d){ copyText(notes(), d); });
   setTimeout(function(){ document.addEventListener('mousedown', function off(ev){ if(m.parentNode && !m.contains(ev.target) && ev.target.id !== 'cCp') m.remove(); document.removeEventListener('mousedown', off); }); }, 0); };
 $('cFs').onclick = function(){ try{ var d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d); }catch(e){} };
 $('cBk').onclick = function(){ if(EMB){ try{ parent.postMessage({ coeGames: 'close' }, '*'); }catch(e){} } else location.href = /\/games\/(index\.html)?(\?|$)/.test(document.referrer) ? './' : '../'; };
