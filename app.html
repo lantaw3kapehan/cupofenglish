@@ -7595,7 +7595,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2777;
+const COE_V = 2778;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -51652,11 +51652,15 @@ body.is-mgr #app #v-trials #tpList .rp-row:last-child{border-bottom:0!important}
    2. the screen that is open reloads (management: on any save; teachers: on the saves that concern them, as before);
    3. the To do / Overview cards reload (3185).
    Never while someone is typing, at most once every 2 seconds, and only quiet redraws (nothing moves: 3184). */
-(function(){ if(window.__b3186) return; window.__b3186 = 1; var T = 0, LAST = 0, KINDS = {};
+(function(){ if(window.__b3186) return; window.__b3186 = 1; var T = 0, LAST = 0, KINDS = {}, OWN = 0, ACT = 0;
+  /* 3241 (Misty 30 Nov 20:56 "the app now is lagging"): in the busy evening, other people's saves redrew the open screen every 2 s.
+     Now: your own save → at once; other people's saves → at most every 20 s, and not while you are scrolling or tapping (5 s). */
+  ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function(e){ addEventListener(e, function(){ ACT = Date.now(); }, { passive: true, capture: true }); });
   var typing = function(){ var a = document.activeElement; return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)); };
   function run(){ T = 0; if(document.hidden) return; if(typing()){ T = setTimeout(run, 1500); return; }
-    var mgr = typeof D !== 'undefined' && D && D.mgr, gap = mgr ? 2000 : 10000;   /* 3191: teachers too, at most every 10 s (many teachers, lighter load) */
-    var wait = gap - (Date.now() - LAST); if(wait > 0){ T = setTimeout(run, wait); return; } LAST = Date.now();
+    var mgr = typeof D !== 'undefined' && D && D.mgr, gap = OWN ? 800 : 20000;   /* 3191 teachers every 10 s; 3241 everyone: own saves at once, others every 20 s */
+    if(!OWN && Date.now() - ACT < 5000){ T = setTimeout(run, 5000 - (Date.now() - ACT) + 200); return; }
+    var wait = gap - (Date.now() - LAST); if(wait > 0){ T = setTimeout(run, wait); return; } LAST = Date.now(); OWN = 0;
     var k = Object.keys(KINDS); KINDS = {};
     (window.__ttl3186 || []).forEach(function(f){ try{ f(); }catch(e){} });
     if(!mgr){ try{ var tv = typeof VIEW !== 'undefined' ? VIEW : ''; if(tv && tv !== 'today' && typeof go === 'function' && document.getElementById('sheet') && !document.getElementById('sheet').classList.contains('on')){ try{ SEEN[tv] = 0; }catch(e){} var ty = window.scrollY || 0; go(tv); window.scrollTo(0, ty); } }catch(e){} return; }   /* Today follows its own reload (3155) */
@@ -51666,7 +51670,7 @@ body.is-mgr #app #v-trials #tpList .rp-row:last-child{border-bottom:0!important}
       var y = window.scrollY || 0; window.__live3186 = 1; try{ go(v); }finally{ window.__live3186 = 0; } window.scrollTo(0, y); } }catch(e){}
     try{ if(typeof DOCV !== 'undefined' && DOCV && DOCV.key === 'SHPKG' && DOCV.pick && document.getElementById('sheet').classList.contains('on') && (window.__sh2104 && window.__sh2104.node && window.__sh2104.node.isConnected) && typeof shSummary === 'function' && !(window.__sh3186 && Date.now() - window.__sh3186 < 10e3)){ window.__sh3186 = Date.now(); shSummary(DOCV.pick, true, 1); } }catch(e){} }
   addEventListener('coe-stamp', function(ev){ (ev.detail || []).forEach(function(x){ KINDS[x] = 1; }); if(!T) T = setTimeout(run, 400); });
-  window.coeLiveNow = function(){ KINDS.writes = 1; if(!T) T = setTimeout(run, 50); };
+  window.coeLiveNow = function(){ KINDS.writes = 1; OWN = 1; clearTimeout(T); T = setTimeout(run, 50); };
 })();
 </script>
 <style id="u3188">/* 3189: strong enough to win over the older focus rules that name #app / #sheet (they are !important too) */
