@@ -100,6 +100,11 @@ body.isfs #cFs{display:none}
 /* rewards and board (3227) */
 .rwb{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-weight:700;font-size:18px;max-width:100%}.rwb span{font-size:22px}.rwb b{font-weight:700;white-space:nowrap}
 .rwn{font-size:15px;color:var(--mute);height:24px;width:100%;text-align:center}
+.sgm{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;background:rgba(43,34,83,.35)}
+.sgm>div{background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(47,39,82,.25);padding:24px 26px;width:min(680px,94vw)}
+.sgm h2{margin:0 0 4px;font:400 28px "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.sgm p{margin:0 0 12px;color:#5B5870;font-size:15px}
+.sgm canvas{display:block;width:100%;height:auto;border:1.5px dashed #C9C5D6;border-radius:14px;background:#fff;touch-action:none;cursor:crosshair}
+.sgm .bb{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .cele{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6);animation:fadeIn .2s}
 .cele div{background:#fff;border-radius:28px;box-shadow:0 24px 60px rgba(47,39,82,.25);padding:30px 46px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop 2.6s ease-out forwards}
 .cele span{font-size:80px;color:#D69E2E;line-height:1}.cele b{font:400 38px var(--fr);color:var(--navy)}.cele small{font-size:17px;color:var(--mute)}
@@ -319,6 +324,7 @@ function bind(){ var x;
     if(x = $('qNx')) { x.onclick = next; x.focus(); } return; }
   if(S.screen === 'board'){ if(x = $('bQ')){ x.oninput = function(){ S.bq = this.value; var p0 = this.selectionStart; draw(); var y = $('bQ'); y.focus(); try{ y.setSelectionRange(p0, p0); }catch(e){} }; }
     [].forEach.call(document.querySelectorAll('.gv'), function(bt){ bt.onclick = function(){ var c = bt.getAttribute('data-c'), on = bt.getAttribute('data-g') === '1'; bt.disabled = true; call({ action: 'gift', code: c, given: on }, function(){ loadBoard(); }); }; }); return; }
+  if(x = $('rSig')) x.onclick = function(){ sigPad(function(){}); };
   if(x = $('rCert')) x.onclick = function(){ var b = this; copyCert(function(t){ b.textContent = t; }); };
   $('rPic').onclick = function(){ var b = this; copyPic(function(t){ b.textContent = t; }); };
   $('rScr').onclick = function(){ var b = this; copyScreen(function(t){ b.textContent = t; }); };
@@ -331,7 +337,7 @@ function answer(o, btn){ var q = S.qs[S.i]; if(S.ans[S.i]) return; var ok = o ==
   else { S.streak = 0; fx('no'); }
   S.ans[S.i] = { ok: ok, pick: o, bonus: bonus }; draw(); }
 function popPts(p, el){ try{ var r = el.getBoundingClientRect(), d = document.createElement('div'); d.className = 'pop'; d.textContent = '+' + p; d.style.left = (r.left + r.width / 2 - 30) + 'px'; d.style.top = (r.top - 10) + 'px'; d.style.position = 'fixed'; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 1000); }catch(e){} }
-function next(){ if(S.i + 1 < S.qs.length){ S.i++; fx('click'); draw(); return; } S.screen = 'res'; fx('done'); draw(); save(); }
+function next(){ if(S.i + 1 < S.qs.length){ S.i++; fx('click'); draw(); return; } S.screen = 'res'; fx('done'); draw(); save(); sigLoad(); }
 document.addEventListener('keydown', function(e){ if(S.screen !== 'q' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; var q = S.qs[S.i], k = e.key.toUpperCase();
   if(S.ans[S.i]){ if(e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' '){ e.preventDefault(); next(); } return; }
   if(q.k === 'tf' && /^[TFN]$/.test(k)){ answer(k, document.querySelector('.op[data-o="' + k + '"]')); return; }
@@ -409,26 +415,81 @@ function copyScreen(done){ var W = 1600, H = 900 + footH(1600), c = document.cre
     footer(g, W, H, 0); copyCanvas(c, done); }); }
 
 /* ── rewards (3227): badges from total points, a certificate every few hundred points, a gift for management to give ── */
-var BADGE = { 'Bronze Star':'#B7791F', 'Silver Star':'#7B8794', 'Gold Star':'#D69E2E', 'Diamond Star':'#3182CE', 'Champion':'#805AD5' };
+var BADGE = { 'Bronze Star':'#9C5B1E', 'Silver Star':'#5F6B7A', 'Gold Star':'#B7791F', 'Diamond Star':'#2B6CB0', 'Champion':'#00707A' };   /* 3230: deeper tones so text on the award reads well */
 function rwHtml(R){ if(!R) return ''; var h = '';
   if(R.badge) h += '<div class="rwb" style="--c:' + (BADGE[R.badge.name] || '#00707A') + '"><span>★</span><b class="ft">' + E(R.badge.name) + '</b></div>';
   if(R.next) h += '<div class="rwn ft">' + R.next.need + ' more points to ' + E(R.next.name) + '</div>';
   if(R.newGift) h += '<div class="rwn ft" style="color:#9D174D">Gift earned! Management will arrange it.</div>';
-  if(R.certs) h += '<button class="b" id="rCert" style="height:44px">Copy Certificate</button>';
+  if(R.certs) h += '<button class="b" id="rCert" style="height:44px">Copy Quiz Award</button>' + (sigMine() ? '<button class="b" id="rSig" style="height:34px;font-size:13px;border:0;background:none;color:#00707A;text-decoration:underline">My award signature</button>' : '');
   return h; }
-function celebrate(R){ try{ var d = document.createElement('div'); d.className = 'cele'; d.innerHTML = '<div><span>★</span><b>' + (R.newBadge ? 'New badge: ' + E(R.newBadge.name) + '!' : 'Certificate earned!') + '</b><small>' + E(WHO) + ' · ' + S.total.points + ' points</small></div>'; document.body.appendChild(d); fx('streak'); setTimeout(function(){ d.remove(); }, 2600); }catch(e){} }
-function copyCert(done){ var R = (S.saved && S.saved.rw) || (S.total && S.total.rw); if(!R || !R.badge){ done('No certificate yet'); return; }
-  var W = 1600, H = 1130 + footH(1600), c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), col = BADGE[R.badge.name] || '#00707A';
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = col; g.lineWidth = 10; rr(g, 40, 160, W - 80, 920, 30); g.stroke(); g.lineWidth = 2; rr(g, 64, 184, W - 128, 872, 22); g.stroke();
-  withLogo(function(lg){ picHead(g, W, lg, 'Certificate', 0); g.textAlign = 'center';
-    g.fillStyle = '#5B6170'; g.font = '600 30px ' + FI; g.fillText('CERTIFICATE OF ACHIEVEMENT', W / 2, 290);
-    g.fillStyle = '#2F2752'; g.font = '400 36px ' + FR; g.fillText('This certificate is proudly given to', W / 2, 380);
-    fitFont(g, WHO, 110, W - 300, '400', FR); g.fillStyle = '#00707A'; g.fillText(WHO, W / 2, 520); g.fillStyle = col; rr(g, W / 2 - 160, 545, 320, 6, 3); g.fill();
-    g.fillStyle = '#2F2752'; g.font = '500 34px ' + FI; g.fillText('for reaching the ' + R.badge.name + ' level in the After-Class Quiz', W / 2, 630);
-    g.fillStyle = col; g.font = '400 120px ' + FR; g.fillText('★', W / 2, 800);
-    g.fillStyle = '#B45309'; g.font = '400 52px ' + FR; g.fillText(S.total.points + ' points', W / 2, 880);
-    g.fillStyle = '#6B6880'; g.font = '500 26px ' + FI; g.fillText(hdrDate() + (TCH ? '  ·  Teacher: ' + TCH : ''), W / 2, 960);
-    footer(g, W, H, 0); copyCanvas(c, done); }); }
+function celebrate(R){ try{ var d = document.createElement('div'); d.className = 'cele'; d.innerHTML = '<div><span>★</span><b>' + (R.newBadge ? 'New badge: ' + E(R.newBadge.name) + '!' : 'Quiz Award earned!') + '</b><small>' + E(WHO) + ' · ' + S.total.points + ' points</small></div>'; document.body.appendChild(d); fx('streak'); setTimeout(function(){ d.remove(); }, 2600); }catch(e){} }
+/* 3230 (Misty 30 Nov 17:53 "aim for minimalism like what we did with MILESTONE CERT"): the Quiz Award follows the milestone certificate layout
+   (3151: one thin line in the badge colour, the logo centred, the name in Fredoka, one personal line, a ringed badge, date and teacher at the foot). English only. */
+var AWMSG = { 'Bronze Star': 'Every quiz you finish builds your English, one answer at a time.',
+  'Silver Star': 'Your steady practice after class is starting to show.',
+  'Gold Star': 'Your effort in every quiz shows real commitment to your goals.',
+  'Diamond Star': 'Your hard work and focus keep making your English stronger.',
+  'Champion': 'Your dedication after every class makes you a true Quiz Champion.' };
+function awardCanvas(R, pts, cb){ var W = 1600, H = 1130, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), col = BADGE[R.badge.name] || '#00707A', n = 0, logo = null, cup = null;
+  function go(){ if(++n < 2) return;
+    x.fillStyle = '#FFFDF8'; x.fillRect(0, 0, W, H); x.fillStyle = col; x.globalAlpha = .05; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+    x.strokeStyle = col; x.lineWidth = 4; x.strokeRect(40, 40, W - 80, H - 80); x.textAlign = 'center';
+    if(logo){ var lw = 360, lh = Math.round(logo.height * lw / logo.width); x.imageSmoothingQuality = 'high'; x.drawImage(logo, W / 2 - lw / 2, 88, lw, lh); }
+    function T(t, f, cl, y){ x.font = f; x.fillStyle = cl; x.fillText(t, W / 2, y); }
+    T('Quiz Award', '400 56px ' + FR, '#2B2253', 278);
+    T('Presented to', '400 24px ' + FI, '#6F6B85', 340);
+    fitFont(x, WHO, 80, 1100, '400', FR); x.fillStyle = col; x.fillText(WHO, W / 2, 438);
+    x.strokeStyle = '#E2DFEA'; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 330, 474); x.lineTo(W / 2 + 330, 474); x.stroke();
+    T(Number(pts).toLocaleString('en-US') + ' After-Class Quiz Points', '600 22px ' + FI, '#6F6B85', 516);
+    T(R.badge.name, '700 34px ' + FI, col, 560);
+    T(AWMSG[R.badge.name] || 'Your practice after every class is paying off.', 'italic 400 24px ' + FI, '#2B2253', 630);
+    var by = 790; x.beginPath(); x.arc(W / 2, by, 44, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 5; x.strokeStyle = col; x.stroke();
+    x.fillStyle = col; x.font = '400 52px ' + FI; x.textBaseline = 'middle'; x.fillText('★', W / 2, by + 2); x.textBaseline = 'alphabetic';
+    T(R.badge.name + ' Badge', '700 22px ' + FI, col, by + 80);
+    if(SG.img){ var ink = inkOf(SG.img), sh = 104, sw = Math.min(310, ink.width * sh / ink.height); x.save(); x.translate(W - 295, 978 - sh / 2 + 4); x.rotate(-0.05); x.imageSmoothingQuality = 'high'; x.drawImage(ink, -sw / 2, -sh / 2, sw, sh); x.restore(); }
+    x.strokeStyle = '#CFCBDA'; x.lineWidth = 2; x.beginPath(); x.moveTo(150, 978); x.lineTo(440, 978); x.stroke(); x.beginPath(); x.moveTo(W - 440, 978); x.lineTo(W - 150, 978); x.stroke();
+    x.textAlign = 'left'; x.fillStyle = '#2B2253'; x.font = '600 24px ' + FI; x.fillText(hdrDate(), 150, 1012); x.fillStyle = '#8C88A3'; x.font = '400 20px ' + FI; x.fillText('After-Class Quiz', 150, 1042);
+    x.textAlign = 'right'; x.fillStyle = '#2B2253'; x.font = '600 24px ' + FI; x.fillText(TCH || 'CupOfEnglish', W - 150, 1012); x.fillStyle = '#8C88A3'; x.font = '400 20px ' + FI; x.fillText(TCH ? 'Teacher, CupOfEnglish' : 'Management', W - 150, 1042);
+    cb(c); }
+  var a = new Image(); a.onload = function(){ logo = a; go(); }; a.onerror = go; a.src = '../reader/logo.png';
+  go(); }
+/* 3230 (Misty 17:55 "use the teacher's signature so it's more official"): each teacher draws an award signature once, here in the quiz.
+   It is saved for Quiz Awards only (docs quizsig:<name>, coe-quiz sig / sigset). Contract signatures are never used. No signature → the typed name only. */
+var SG = { done: 0, img: null, png: null };
+function sigMine(){ return !CD.mgr && !!TCH && !!(CD.me && CD.me.name) && norm1(CD.me.name) === norm1(TCH); }
+function norm1(t){ return String(t || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function sigUse(png, cb){ SG.png = png || null; SG.img = null; SG.done = 1; if(!png){ cb && cb(); return; } var i = new Image(); i.onload = function(){ SG.img = i; cb && cb(); }; i.onerror = function(){ cb && cb(); }; i.src = png; }
+function sigLoad(cb){ if(!sigMine()){ SG.done = 1; cb && cb(); return; } if(SG.done){ cb && cb(); return; } call({ action: 'sig' }, function(r){ sigUse(r && r.ok ? r.png : null, cb); }); }
+function inkOf(sg){ var K = 6, c2 = document.createElement('canvas'); c2.width = sg.width * K; c2.height = sg.height * K; var g = c2.getContext('2d');   /* same clean ink as the milestone certificates (3112) */
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c2.width, c2.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; try{ g.filter = 'blur(' + (K * .5) + 'px)'; }catch(e){} g.drawImage(sg, 0, 0, c2.width, c2.height); try{ g.filter = 'none'; }catch(e){}
+  var d = g.getImageData(0, 0, c2.width, c2.height), a = d.data, sm = function(e0, e1, v){ var t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  for(var i = 0; i < a.length; i += 4){ var l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, dk = (255 - l) / 255; a[i] = 26; a[i + 1] = 35; a[i + 2] = 92; a[i + 3] = Math.round(255 * sm(.2, .45, dk)); }
+  g.putImageData(d, 0, 0); return c2; }
+function trimPad(c){ var g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data, x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for(var y = 0; y < c.height; y++) for(var x = 0; x < c.width; x++){ if(d[(y * c.width + x) * 4] < 200){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; } }
+  if(x1 < 0) return null; var p = 12; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(c.width - 1, x1 + p); y1 = Math.min(c.height - 1, y1 + p);
+  var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; var og = o.getContext('2d'); og.fillStyle = '#fff'; og.fillRect(0, 0, o.width, o.height); og.drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
+function sigPad(after){ var m = document.createElement('div'); m.className = 'sgm';
+  m.innerHTML = '<div><h2>Your award signature</h2><p>Sign once. It goes on every Quiz Award you copy, above your name. It is used for Quiz Awards only.</p><canvas width="900" height="300"></canvas>' +
+    '<div class="bb"><button class="b bp" data-k="s" style="height:44px">Save and Copy the Award</button><button class="b" data-k="c" style="height:44px">Clear</button><button class="b" data-k="n" style="height:44px">Skip · name only</button>' + (SG.png ? '<button class="b" data-k="r" style="height:44px">Remove my signature</button>' : '') + '</div><p class="sgt" style="margin:8px 0 0"></p></div>';
+  document.body.appendChild(m); var c = m.querySelector('canvas'), g = c.getContext('2d'), on = 0, last = null, inked = 0;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#1A235C';
+  function pt(e){ var r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }
+  c.onpointerdown = function(e){ on = 1; last = pt(e); c.setPointerCapture(e.pointerId); };
+  c.onpointermove = function(e){ if(!on) return; var q = pt(e); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(q[0], q[1]); g.stroke(); last = q; inked = 1; };
+  c.onpointerup = c.onpointercancel = function(){ on = 0; };
+  var tip = m.querySelector('.sgt'), close = function(){ m.remove(); };
+  m.onclick = function(e){ var k = e.target.dataset && e.target.dataset.k; if(!k) return;
+    if(k === 'c'){ g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); inked = 0; return; }
+    if(k === 'n'){ SG.skip = 1; close(); after(); return; }
+    if(k === 'r'){ tip.textContent = 'Removing…'; call({ action: 'sigset', png: '' }, function(){ sigUse(null); close(); after(); }); return; }
+    var png = inked ? trimPad(c) : null; if(!png){ tip.style.color = '#AE4D41'; tip.textContent = 'Draw your signature in the box first.'; return; }
+    tip.style.color = ''; tip.textContent = 'Saving…'; e.target.disabled = true;
+    call({ action: 'sigset', png: png }, function(r){ if(!r || !r.ok){ e.target.disabled = false; tip.style.color = '#AE4D41'; tip.textContent = 'Not saved: ' + ((r && r.error) || 'try again'); return; } sigUse(png, function(){ close(); after(); }); }); }; }
+window.qzAward = awardCanvas;
+function copyCert(done){ var R = (S.saved && S.saved.rw) || (S.total && S.total.rw); if(!R || !R.badge){ done('No award yet'); return; }
+  var go = function(){ awardCanvas(R, S.total.points, function(c){ copyCanvas(c, done); }); };
+  sigLoad(function(){ if(sigMine() && !SG.png && !SG.skip){ done('Copy Quiz Award'); sigPad(go); } else go(); }); }
 
 /* ── points board for management (3227): quiz.html?board=1 ── */
 function boardHtml(){ if(!CD.mgr) return '<div class="card st"><h1>Quiz Points Board</h1><div class="sub">For management only.</div></div>';

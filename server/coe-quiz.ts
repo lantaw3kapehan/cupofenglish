@@ -5,6 +5,7 @@
 // POST { token, action: "list", code?, student? }   →  { rows (latest 50), points, quizzes, reward }
 // POST { token, action: "board" }                   →  management only: every student's totals, badge and gift state
 // POST { token, action: "gift", code, given }       →  management only: mark a student's gift as given (or not)
+// POST { token, action: "sig" } / { token, action: "sigset", png }  →  3230: the signed-in teacher's own Quiz Award signature (docs "quizsig:<name>"), drawn once in the quiz; never the contract signature
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const ORIGINS = ["https://app.cupofenglishatph.com"];
@@ -87,6 +88,18 @@ Deno.serve(async (req: Request) => {
       const code = s30(b.code, 30); if (!code) return out({ ok: false, error: "code" }, 400);
       if (b.given) { const { error } = await db.from("docs").upsert({ key: "quizgift:" + code, scope: "pres", data: { by: s.name, at: new Date().toISOString(), note: s30(b.note, 120) }, updated_at: new Date().toISOString() }, { onConflict: "key" }); if (error) return out({ ok: false, error: error.message }); }
       else { await db.from("docs").delete().eq("key", "quizgift:" + code); }
+      return out({ ok: true });
+    }
+    if (b.action === "sig") {
+      const { data } = await db.from("docs").select("data").eq("key", "quizsig:" + norm(s.name)).maybeSingle();
+      return out({ ok: true, png: (data && data.data && data.data.png) || null });
+    }
+    if (b.action === "sigset") {
+      const png = String(b.png || "");
+      if (!png) { await db.from("docs").delete().eq("key", "quizsig:" + norm(s.name)); return out({ ok: true }); }
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(png) || png.length > 300000) return out({ ok: false, error: "bad picture" }, 400);
+      const { error } = await db.from("docs").upsert({ key: "quizsig:" + norm(s.name), scope: "pres", data: { png, name: s.name, at: new Date().toISOString() }, updated_at: new Date().toISOString() }, { onConflict: "key" });
+      if (error) return out({ ok: false, error: error.message });
       return out({ ok: true });
     }
     return out({ ok: false, error: "Unknown action" }, 400);

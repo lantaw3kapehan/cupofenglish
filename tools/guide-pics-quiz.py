@@ -37,7 +37,7 @@ SHOTS = [
  ('aq-results', '?b=re1&u=3&t=Kat', ANS, [
    ('.sc', 'Score and points', 'saved to the student’s profile'),
    ('.rwb', 'Badge', 'Bronze 100 · Silver 300 · Gold 600 · Diamond 1000 · Champion 2000'),
-   ('#rCert', 'Copy Certificate', 'every 500 points'),
+   ('#rCert', 'Copy Quiz Award', 'every 500 points · signed by you'),
    ('.rvw', 'To review', 'words and grammar to practise'),
    ('#rAll', 'Copy for WeChat', 'score card, all questions + notes, or the screen')]),
  ('aq-board', '?board=1', "", [
