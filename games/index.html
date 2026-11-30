@@ -161,6 +161,13 @@ h2{margin:0;font-size:20px;font-weight:600}
 .bub.hl{animation:coeWig .5s ease-in-out 4!important}
 @keyframes coeWig{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-7deg) scale(1.08)}75%{transform:rotate(7deg) scale(1.08)}}
 @keyframes coeConf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes coeFall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),112vh) rotate(var(--r))}}
+@keyframes coeStarPop{0%{transform:scale(0) rotate(-40deg);opacity:0}22%{transform:scale(1.18) rotate(8deg);opacity:1}38%{transform:scale(1) rotate(0)}78%{transform:scale(1);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.cel{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
+.cel .cbig{position:absolute;left:50%;top:42%;margin:-150px 0 0 -150px;width:300px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:coeStarPop 1.9s ease-out forwards}
+.cel .cbig b{font:400 64px var(--fr);color:#2F2752;-webkit-text-stroke:2px #fff;paint-order:stroke;white-space:nowrap;text-shadow:0 4px 0 #FACC15}
+.rain{position:absolute;top:-24px;width:12px;height:18px;border-radius:3px;animation:coeFall linear forwards}
+.rain.c{border-radius:50%;width:14px;height:14px}
 .conf{position:fixed;width:12px;height:16px;border-radius:3px;z-index:90;pointer-events:none;animation:coeConf 1.3s cubic-bezier(.2,.7,.4,1) forwards}
 .stg>*{animation:coeIn .45s both}.stg>*:nth-child(2){animation-delay:.08s}.stg>*:nth-child(3){animation-delay:.16s}.stg>*:nth-child(4){animation-delay:.24s}.stg>*:nth-child(5){animation-delay:.32s}.stg>*:nth-child(6){animation-delay:.4s}.stg>*:nth-child(7){animation-delay:.48s}.stg>*:nth-child(8){animation-delay:.56s}.stg>*:nth-child(9){animation-delay:.64s}.stg>*:nth-child(10){animation-delay:.72s}.stg>*:nth-child(11){animation-delay:.8s}.stg>*:nth-child(12){animation-delay:.88s}
 .food img,.mc img,.scd .w img,.cd img,.rvp img{animation:coeBob 2.6s ease-in-out infinite}
@@ -197,6 +204,7 @@ body.isfs #cFs{display:none}
   <span class="sp"></span>
   <span class="chip" id="who"></span>
   <span class="chip stars" id="stars"></span>
+  <button class="b" id="vc" title="The recorded voice says the words. In VooV, tick &quot;Share computer sound&quot; so the student hears it."></button>
   <button class="b bp" id="give">+ Give a Star</button>
   <a class="b" id="back" href="../">‹ Back to the App</a>
 </div></div>
@@ -281,9 +289,16 @@ function $(id){ return document.getElementById(id); }
 function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 function nameOf(id){ if(id === 'card') return 'Sound Card'; var all = GAMES.early.concat(GAMES.yle); for(var i = 0; i < all.length; i++) if(all[i].id === id) return all[i].name; return ''; }
 function img(code, size, word){ return '<img src="pics/' + code + '.svg" width="' + size + '" height="' + size + '" alt="' + (word || '') + '" draggable="false">'; }
-/* No sounds (Misty 30 Nov 10:03): the teacher says the words, sounds and cheers herself. */
+/* No sound effects (Misty 10:03). Voice (Misty 10:14–10:17): one natural female voice (Voice A), recorded once for every word,
+   action, question and cheer (games/voice/*.mp3, Kokoro af_heart, Apache-2.0), so every laptop plays the same standard voice. */
 function fx(){}
-function say(){}
+var VOICE = true; try{ VOICE = localStorage.getItem('coe.games.voice') !== '0'; }catch(e){}
+var AU = null;
+function slug(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function say(t){ if(!VOICE || !t) return; try{ if(AU) AU.pause(); AU = new Audio('voice/' + slug(t) + '.mp3'); var p = AU.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+var MIC = function(on){ return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>' + (on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>' : '<path d="M22 9l-6 6M16 9l6 6"/>') + '</svg>'; };
+function voiceBtns(){ ['vc', 'cVc'].forEach(function(id){ var b = $(id); if(b) b.innerHTML = MIC(VOICE) + (VOICE ? 'Voice On' : 'Voice Off'); }); }
+function toggleVoice(){ VOICE = !VOICE; try{ localStorage.setItem('coe.games.voice', VOICE ? '1' : '0'); }catch(e){} if(!VOICE && AU) AU.pause(); voiceBtns(); if(VOICE) say('Great job!'); }
 function wpic(word, size){ return PICS[word] ? img(PICS[word], size, word) : ''; }
 
 var P = {
@@ -326,6 +341,7 @@ function head(){
 }
 function star(n){ S.stars += (n || 1); head(); confetti(); }
 $('give').onclick = function(){ star(1); };
+$('vc').onclick = toggleVoice; voiceBtns();
 function open(id){ S.screen = id; G = {}; draw(); window.scrollTo(0, 0); }
 function home(){ exitClass(); S.screen = 'home'; S.kit = null; draw(); }
 
@@ -338,17 +354,18 @@ function draw(){
   var early = S.screen === 'card' || GAMES.early.some(function(g){ return g.id === S.screen; });
   var title = S.screen === 'reward' ? 'Star Reward' : nameOf(S.screen), inKit = !!(S.kit && S.screen !== 'reward');
   r.innerHTML = '<div class="ttl" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button class="b" id="allG">‹ All Games</button><h1>' + title + '</h1><span class="sp"></span><button class="b" id="hG">' + BULB + ' Hint</button><button class="b bp" id="fsG">' + FS + ' Full Screen</button></div>' +
+    '<div class="ttl" style="font-size:14px;color:#5B6170;margin-top:-8px">Before you share: in VooV, tick <b>Share computer sound</b> so the student hears the voice.</div>' +
     '<div class="stage">' + kit + '<div class="how"><span>' + HOW[S.screen] + '</span>' + (early && S.screen !== 'move' ? '<span class="u">' + bookObj().name.replace('Oxford Phonics World', 'OPW') + ' · ' + unitObj().label + '</span>' : '') + '</div><div class="pl" id="plh" style="background:' + STAGE[S.screen] + '"><div class="fit" id="pl"></div></div></div>' +
     '<div class="cbar" role="toolbar" aria-label="Class bar"><span class="nm">' + title + '</span><span class="shr">Sharing</span>' + (inKit ? '<span class="shr">Trial Kit · ' + (S.kitStep + 1) + ' of 3</span>' : '') +
       '<span class="t" style="display:flex;gap:8px">' + (inKit ? '<button class="b said" id="cS">Said It (' + S.said + ')</button><button class="b help" id="cH">Needed Help (' + S.help + ')</button>' : '') + '<button class="b bp" id="cG">+ Give a Star</button></span>' +
       '<span class="sp"></span><span class="chip stars" id="cStars" style="height:38px"></span>' + (inKit ? '<button class="b bp" id="cN">' + (S.kitStep < 2 ? 'Next Game ›' : 'Star Reward ›') + '</button>' : '') +
-      '<button class="b" id="cHn">' + BULB + ' Hint</button><button class="b" id="cB">Board</button><span class="t" style="display:flex;gap:8px"><button class="b" id="cFs">' + FS + ' Full Screen</button><button class="b" id="cX">✕ Exit</button></span></div>';
+      '<button class="b" id="cHn">' + BULB + ' Hint</button><button class="b" id="cB">Board</button><span class="t" style="display:flex;gap:8px"><button class="b" id="cVc"></button><button class="b" id="cFs">' + FS + ' Full Screen</button><button class="b" id="cX">✕ Exit</button></span></div>';
   $('allG').onclick = home; $('fsG').onclick = enterClass;
   var said = function(){ S.said++; [$('kS'), $('cS')].forEach(function(x){ if(x) x.textContent = 'Said It (' + S.said + ')'; }); };
   var help = function(){ S.help++; [$('kH'), $('cH')].forEach(function(x){ if(x) x.textContent = 'Needed Help (' + S.help + ')'; }); };
   var nxt = function(){ S.kitStep++; if(S.kitStep < S.kit.length) open(S.kit[S.kitStep]); else open('reward'); };
   if(kit){ $('kS').onclick = said; $('kH').onclick = help; $('kN').onclick = nxt; $('cS').onclick = said; $('cH').onclick = help; $('cN').onclick = nxt; }
-  $('cG').onclick = function(){ star(1); }; $('cB').onclick = board; $('cFs').onclick = goFs; $('cX').onclick = exitClass;
+  $('cG').onclick = function(){ star(1); }; $('cB').onclick = board; $('cVc').onclick = toggleVoice; voiceBtns(); $('cFs').onclick = goFs; $('cX').onclick = exitClass;
   head(); HINT = null;
   ({ card:card, move:move, reveal:reveal, monster:feed, pop:pop, build:build, missing:missing, spin:spin, memory:memory, rescue:rescue, reward:reward })[S.screen]($('pl'));
   [$('hG'), $('cHn')].forEach(function(x){ if(!x) return; x.style.display = HINT ? '' : 'none'; x.onclick = function(){ if(HINT) HINT(); }; });
@@ -358,7 +375,16 @@ var BULB = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="
 var HINT = null;
 function tip(el, text){ var h = el.querySelector('.hnt'); if(!h){ h = document.createElement('div'); h.className = 'hnt'; el.insertBefore(h, el.firstChild); }
   h.innerHTML = BULB.replace('width="17" height="17"', 'width="26" height="26"') + '<span>' + text + '</span>'; h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; }
-function confetti(){ var C = ['#FACC15','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C'], x = window.innerWidth / 2, y = window.innerHeight / 2.4;
+function confetti(){
+  /* Full-screen celebration: confetti rains over the whole screen, a big star pops in the middle with a cheer word. */
+  var W = window.innerWidth, C2 = ['#FACC15','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C','#F87171'], cel = document.createElement('div'); cel.className = 'cel';
+  var cheer = pick(['Great job!', 'Super!', 'Well done!', 'Amazing!', 'You did it!', 'Wonderful!', 'Fantastic!']);
+  var h = '<div class="cbig">' + pic('star', 220) + '<b>' + cheer + '</b></div>';
+  for(var j = 0; j < 130; j++){ var d = (1.8 + Math.random() * 1.4).toFixed(2), dl = (Math.random() * .7).toFixed(2);
+    h += '<i class="rain' + (j % 3 ? '' : ' c') + '" style="left:' + Math.round(Math.random() * W) + 'px;background:' + C2[j % C2.length] + ';--x:' + Math.round(Math.random() * 160 - 80) + 'px;--r:' + Math.round(Math.random() * 900 - 450) + 'deg;animation-duration:' + d + 's;animation-delay:' + dl + 's"></i>'; }
+  cel.innerHTML = h; document.body.appendChild(cel); setTimeout(function(){ cel.remove(); }, 3800);
+  setTimeout(function(){ say(cheer); }, 1100);
+  var C = ['#FACC15','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C'], x = window.innerWidth / 2, y = window.innerHeight / 2.4;
   for(var i = 0; i < 46; i++){ var c = document.createElement('i'); c.className = 'conf'; var a = Math.random() * Math.PI * 2, d = 160 + Math.random() * 320;
     c.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + C[i % C.length] + ';--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d + 140) + 'px;--r:' + Math.round(Math.random() * 720 - 360) + 'deg;animation-delay:' + (Math.random() * .12) + 's';
     document.body.appendChild(c); setTimeout(function(n){ return function(){ n.remove(); }; }(c), 1600); } }
@@ -398,11 +424,11 @@ function drawHome(r){
     '<div class="grid">' + GAMES[S.age].map(function(g){
       var th = g.monster ? monster(104) : g.pic ? img(g.pic, 90) : pic(g.draw, 96);
       return '<button class="gm" data-g="' + g.id + '"' + (g.soon ? ' disabled' : '') + '><div class="th" style="background:' + g.bg + '">' + th + '</div><div class="bd"><span class="nm">' + g.name + '</span><span class="ds">' + g.desc + '</span><div class="al">' + g.al.map(function(a){ return '<span class="sk">' + a + '</span>'; }).join('') + '</div><span class="go">' + (g.soon ? 'Coming Next' : 'Play ›') + '</span></div></button>'; }).join('') + '</div>' +
-    '<div class="card"><div class="row" style="align-items:center"><div><h2 style="font-size:18px">Approved Songs, Videos and Website Games</h2><span>Teachers suggest a link. Management approves it. Then everyone can play it here.</span></div><button class="b">+ Suggest a Link</button></div>' +
+    '<div class="card"><div class="row" style="align-items:center"><div><h2 style="font-size:18px">Approved Songs, Videos and Website Games</h2><span>Teachers suggest a link. Management approves it. Then everyone can play it here.</span></div><button class="b" disabled style="opacity:.55">+ Suggest a Link · Coming Next</button></div>' +
       LINKS[S.age].map(function(l){
         var ic = l[2] ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="#C2410C"/></svg>'
                       : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00707A" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
-        return '<div class="lk">' + ic + '<div class="g"><b>' + l[0] + '</b><span>' + l[1] + '</span></div><button class="b">' + (l[2] ? 'Play' : 'Open') + '</button></div>'; }).join('') + '</div>';
+        return '<div class="lk">' + ic + '<div class="g"><b>' + l[0] + '</b><span>' + l[1] + '</span></div><button class="b" disabled style="opacity:.55">Coming Next</button></div>'; }).join('') + '</div>';
   [].forEach.call(r.querySelectorAll('.tab'), function(x){ x.onclick = function(){ S.age = x.getAttribute('data-age'); draw(); }; });
   [].forEach.call(r.querySelectorAll('.gm'), function(x){ x.onclick = function(){ S.kit = null; open(x.getAttribute('data-g')); }; });
   if(early){
@@ -420,7 +446,7 @@ function card(el){
   var W = u.w.filter(function(w){ return w[2] === SC; });
   el.innerHTML = '<div class="scd"><span class="sbig pin">' + (SC.length > 1 ? '-' + SC : SC) + '</span><div class="ws stg">' + W.map(function(w, i){ return '<button class="w" data-i="' + i + '">' + img(w[1], 110, w[0]) + '<span>' + w[0] + '</span></button>'; }).join('') + '</div>' +
     (L.length > 1 ? '<button class="cta" style="background:#6D28D9" id="scN">Next Sound ›</button>' : '') + '</div>';
-  [].forEach.call(el.querySelectorAll('.w'), function(b){ b.onclick = function(){ b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); }; });
+  [].forEach.call(el.querySelectorAll('.w'), function(b){ b.onclick = function(){ say(W[+b.getAttribute('data-i')][0]); b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); }; });
   if($('scN')) $('scN').onclick = function(){ SC = L[(L.indexOf(SC) + 1) % L.length]; card(el); };
 }
 
@@ -475,7 +501,7 @@ function feed(el){
     '<div class="foods stg">' + opts.map(function(w, i){ return '<button class="food" data-i="' + i + '">' + img(w[1], 96, w[0]) + '<span>' + w[0] + '</span></button>'; }).join('') + '</div></div>';
   var mon = $('mon'), bub = $('say');
   HINT = function(){ var left = [].filter.call(el.querySelectorAll('.food'), function(b){ return !b.classList.contains('eat') && opts[+b.getAttribute('data-i')][2] === s; })[0];
-    if(!left) return; left.classList.remove('hl'); void left.offsetWidth; left.classList.add('hl'); setTimeout(function(){ left.classList.remove('hl'); }, 2200);
+    if(!left){ tip(el, 'Munch is full! Tap Feed Munch Again.'); return; } left.classList.remove('hl'); void left.offsetWidth; left.classList.add('hl'); setTimeout(function(){ left.classList.remove('hl'); }, 2200);
     bub.textContent = s.length > 1 ? 'Listen to the end: ' + opts[+left.getAttribute('data-i')][0] + '!' : 'Listen to the start: /' + s + '/… ' + opts[+left.getAttribute('data-i')][0] + '!'; };
   [].forEach.call(el.querySelectorAll('.food'), function(b){ b.onclick = function(){
     var w = opts[+b.getAttribute('data-i')];
@@ -488,7 +514,7 @@ function feed(el){
         $('fmN').onclick = function(){ feed(el); }; }, 700); }
     } else {
       fx('no'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); mon.classList.remove('yuck'); void mon.offsetWidth; mon.classList.add('yuck');
-      bub.textContent = 'Yuck! "' + w[0] + '" is not ' + sLabel(s) + '!';
+      bub.textContent = 'Hmm, not ' + w[0] + '! Try another one!';
     } }; });
 }
 
@@ -526,7 +552,9 @@ function build(el){
     '<div id="bdW" style="min-height:190px;display:flex;flex-direction:column;align-items:center;gap:6px"></div>' +
     '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="cta" style="background:#00707A" id="bdB">Blend It!</button><button class="cta2" id="bdN">Next Word ›</button></div></div>';
   [].forEach.call(el.querySelectorAll('.car'), function(c){ c.onclick = function(){ fx('click'); c.querySelector('.sd').textContent = '/' + c.getAttribute('data-l') + '/'; c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); }; });
-  $('bdB').onclick = function(){ this.disabled = true; fx('whoosh'); $('tr').classList.add('blend'); setTimeout(function(){ var bw = $('bdW'); if(!bw) return; bw.innerHTML = '<div class="pin">' + wpic(w, 130) + '</div><span class="fr pin" style="font-size:52px">' + w + '</span>'; star(1); setTimeout(function(){ say(w); }, 400); }, 650); };
+  $('bdB').onclick = function(){ this.disabled = true; fx('whoosh');
+    [].forEach.call(el.querySelectorAll('.car'), function(c){ c.querySelector('.sd').textContent = '/' + c.getAttribute('data-l') + '/'; });   /* the sounds stay shown while blending */
+    $('tr').classList.add('blend'); setTimeout(function(){ var bw = $('bdW'); if(!bw) return; bw.innerHTML = '<div class="pin">' + wpic(w, 130) + '</div><span class="fr pin" style="font-size:52px">' + w + '</span><span class="pin" style="font:600 22px \'COE Card Inter\',Inter,sans-serif;color:#00707A">' + w.split('').map(function(c){ return '/' + c + '/'; }).join(' ') + ' → ' + w + '</span>'; star(1); setTimeout(function(){ say(w); }, 400); }, 650); };
   $('bdN').onclick = function(){ bdI++; build(el); };
   HINT = function(){ tip(el, 'Listen and say: ' + w.split('').map(function(c){ return '/' + c + '/'; }).join(' … ') + ' … ' + w + '!');
     [].forEach.call(el.querySelectorAll('.car'), function(c, i){ setTimeout(function(){ c.querySelector('.sd').textContent = '/' + c.getAttribute('data-l') + '/'; c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); }, i * 700); }); };
@@ -546,6 +574,7 @@ function missing(el){
       if(ph === 'gap' && i === miss) return '<div class="mc gap" id="msG">?</div>';
       return '<div class="mc' + (ph === 'show' && i === miss ? ' found' : '') + '">' + img(w[1], 110, w[0]) + '<span>' + w[0] + '</span></div>'; }).join('') + '</div>' +
     '<button class="cta" style="background:#B45309" id="msB">' + (ph === 'look' ? 'Close Your Eyes!' : ph === 'gap' ? 'Show Me' : 'Next Round ›') + '</button></div>';
+  [].forEach.call(el.querySelectorAll('.mc:not(.gap)'), function(c, i){ c.style.cursor = 'pointer'; c.onclick = function(){ var t = c.querySelector('span'); if(t) say(t.textContent); }; });
   var hn = 0, mw = items[miss];
   HINT = function(){ if(ph === 'look'){ tip(el, 'Say them together: ' + items.map(function(w){ return w[0]; }).join(', ') + '!'); return; } if(ph !== 'gap') return; hn++; var g = $('msG'); if(!g) return;
     if(hn === 1){ g.style.fontSize = '64px'; g.textContent = mw[0].charAt(0) + '…'; tip(el, 'It starts with ' + mw[0].charAt(0) + '!'); }
@@ -561,7 +590,7 @@ function spin(el){
     SEG.map(function(c, i){ return '<span class="sg" style="transform:rotate(' + (i * 45 + 22.5) + 'deg) translateY(-120px)">' + (i + 1) + '</span>'; }).join('') +
     '</div><button class="hub" id="sp">SPIN</button></div></div><div class="qc" id="qc"><span class="fr" style="font-size:30px;color:#5B6170">Tap Spin to get a question!</span></div></div>';
   var idx = -1;
-  HINT = function(){ if(busy) return; if(idx < 0){ tip(el, 'Tap SPIN first!'); return; } var q = $('qc'); if(!q || q.querySelector('.ex')) return; q.insertAdjacentHTML('beforeend', '<span class="ex pin" style="font-size:20px;color:#166534;background:#F0FDF4;border-radius:10px;padding:8px 12px">Example: ' + QX[idx] + '</span>'); };
+  HINT = function(){ if(busy) return; if(idx < 0){ tip(el, 'Tap SPIN first!'); return; } var q = $('qc'); if(!q || q.querySelector('.ex')) return; say(QX[idx]); q.insertAdjacentHTML('beforeend', '<span class="ex pin" style="font-size:20px;color:#166534;background:#F0FDF4;border-radius:10px;padding:8px 12px">Example: ' + QX[idx] + '</span>'); };
   $('sp').onclick = function(){
     if(busy) return; busy = true; this.textContent = '…';
     idx = Math.floor(Math.random() * 8);
@@ -617,6 +646,24 @@ function rescue(el){
     else { fx('pop'); k.classList.add('no'); bals[wrong].classList.add('gone'); wrong++; if(wrong >= 6) end(false); } }; });
 }
 
+/* Parent picture: bilingual star card (parents read it on WeChat, on their phones) */
+function copyReward(btn){
+  var who = S.age === 'early' ? 'Lucy' : 'Leo', n = S.stars, W = 750, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+  var FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillStyle = '#FFFBEF'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(30, 30, W - 60, H - 60, 36) : g.rect(30, 30, W - 60, H - 60); g.fill();
+  var finish = function(){
+    g.textAlign = 'center'; g.fillStyle = '#2F2752'; g.font = '400 58px ' + FR; g.fillText('Great job, ' + who + '!', W / 2, 250);
+    g.fillStyle = '#5B6170'; g.font = '500 30px ' + FI; g.fillText('太棒了，' + who + '！', W / 2, 300);
+    var k = Math.max(1, Math.min(n, 15)), per = Math.min(5, k), size = 92, rows = Math.ceil(k / per);
+    for(var i = 0; i < k; i++){ var r = Math.floor(i / per), inRow = Math.min(per, k - r * per), x0 = W / 2 - inRow * (size + 14) / 2 + (i % per) * (size + 14) + 7, y0 = 360 + r * (size + 14);
+      g.save(); g.translate(x0, y0); g.scale(size / 100, size / 100); g.fillStyle = '#FACC15'; g.strokeStyle = '#E0A800'; g.lineWidth = 4; g.lineJoin = 'round'; g.fill(new Path2D('M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z')); g.stroke(new Path2D('M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z')); g.restore(); }
+    var y = 380 + rows * (size + 14) + 40;
+    g.fillStyle = '#2F2752'; g.font = '600 34px ' + FI; g.fillText(n + (n === 1 ? ' star' : ' stars') + ' in class today', W / 2, y); g.fillStyle = '#5B6170'; g.font = '500 28px ' + FI; g.fillText('今天课堂上获得 ' + n + ' 颗星', W / 2, y + 44);
+    var d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); g.font = '500 24px ' + FI; g.fillStyle = '#8A869C'; g.fillText(d, W / 2, H - 80);
+    c.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ btn.textContent = 'Copied · Paste in WeChat'; }, function(){ btn.textContent = 'Copy blocked · Try again'; }); }catch(e){ btn.textContent = 'Copy not supported here'; } }, 'image/png'); };
+  var logo = new Image(); logo.onload = function(){ var w = 300, h = w * logo.height / logo.width; g.drawImage(logo, W / 2 - w / 2, 80, w, h); finish(); }; logo.onerror = finish; logo.src = '../reader/logo.png';
+}
+
 /* Star Reward */
 function reward(el){
   var n = Math.min(S.stars, 24), j = '';
@@ -624,9 +671,9 @@ function reward(el){
   el.innerHTML = '<div class="col" style="gap:18px;text-align:center"><span class="fr pin" style="font-size:46px">Great job, ' + (S.age === 'early' ? 'Lucy' : 'Leo') + '!</span><span style="font-size:18px;color:#4A5060">You earned ' + S.stars + (S.stars === 1 ? ' star' : ' stars') + ' today.</span>' +
     '<div class="jar">' + j + '</div>' +
     (S.kit ? '<span class="note">For the trial report draft: Said It ' + S.said + (S.said === 1 ? ' time' : ' times') + '. Needed Help ' + S.help + (S.help === 1 ? ' time' : ' times') + '.</span>' : '') +
-    '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="b bp big">Copy Picture for Parent</button><button class="b big" id="rwB">Back to Games</button></div></div>';
-  $('rwB').onclick = home;
-  fx('star'); setTimeout(function(){ say('Great job, ' + (S.age === 'early' ? 'Lucy' : 'Leo') + '!'); }, 500);
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="b bp big" id="rwC">Copy Picture for Parent</button><button class="b big" id="rwB">Back to Games</button></div></div>';
+  $('rwB').onclick = home; $('rwC').onclick = function(){ copyReward(this); };
+  confetti();
 }
 
 draw();
