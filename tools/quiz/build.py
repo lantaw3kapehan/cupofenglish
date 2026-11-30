@@ -45,8 +45,8 @@ def build(code):
     for u in units:
         for l in u['l']:
             l['tf'] = l.pop('t2')
-            if len(l['v']) < 4: errs.append(f"U{u['n']}{l['id']}: only {len(l['v'])} words")
-            if len(l['tf']) < 2: errs.append(f"U{u['n']}{l['id']}: few T/F")
+            if len(l['v']) < (3 if code.startswith('dk') else 4): errs.append(f"U{u['n']}{l['id']}: only {len(l['v'])} words")
+            if len(l['tf']) < 2 and not code.startswith('dk'): errs.append(f"U{u['n']}{l['id']}: few T/F")
             if not l['s']: errs.append(f"U{u['n']}{l['id']}: no speaking")
     if errs: print('\n'.join(errs)); sys.exit(1)
     os.makedirs(OUT, exist_ok=True)
