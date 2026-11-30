@@ -100,6 +100,19 @@ window.COE_GUIDES=[
    {h:'Send to parents',p:'Copy › Copy Picture (stars card) or Copy Notes (words, sentences, homework in English and Chinese). Paste in the parent’s WeChat.',img:'img/cg-copy.webp'},
    {h:'Before class',list:['Laptop, not phone','VooV: Share computer sound','Open the student’s book at today’s unit','Something wrong (word, picture, sound)? Send a screenshot to Management']}
   ]},
+ {id:'after-class-quiz',cover:'img/aq-start.webp',title:'After-Class Quiz for Teens and Adults',cat:'Classes',icon:'game',updated:'2026-11-30T18:30',mins:3,
+  sum:'A 4 to 8 minute quiz from today’s unit (words, reading, grammar, speaking). Points go to the student’s profile, with badges, certificates and a gift.',
+  rule:'Laptop only. Quiz at the end of class, on the unit you taught. Check the student’s name before you start.',
+  parts:[
+   {h:'Open the quiz',p:'In the book (RE Foundation, RE 1–3, Oxford Discover Futures 1, Pathways 1 and 3, DK English 1–2) tap Quiz in the top bar. It opens at the unit on screen. No book open? More › After-Class Quiz.'},
+   {h:'Set it up',p:'Check the student’s name, the unit and the lesson. Pick 5, 8 or 10 questions. Game for teens (streaks and points), Calm for adults.',img:'img/aq-start.webp'},
+   {h:'Run the questions',p:'The student answers out loud; you tap the answer (or press A B C D / T F N). Three right in a row gives a +5 bonus in Game style. Copy sends this question, or all questions + notes, as a picture.',img:'img/aq-question.webp'},
+   {h:'Speaking',p:'The last question is speaking. Tap one level for Fluency, Accuracy, Vocabulary and Pronunciation, then Done.',img:'img/aq-speak.webp'},
+   {h:'Results and rewards',p:'Points save to the student’s profile. Badges: Bronze 100, Silver 300, Gold 600, Diamond 1,000, Champion 2,000. A certificate every 500 points (Copy Certificate). Send the score card or all questions + notes to the parent’s WeChat.',img:'img/aq-results.webp'},
+   {h:'Kids’ books',p:'Oxford Discover 1–2 and Wonders 1: Quiz opens the 6-question Unit Quiz. Oxford Phonics World: the animated Phonics Quiz. Wonders K: Quick Check. Their points save too.'},
+   {h:'Management: Quiz Points Board',p:'More › Quiz Points Board lists every student’s points and badge. At 1,000 points a gift is due: tap Mark given when it is handed over. Not in list means the typed name matched no student; the points are saved under that name.',img:'img/aq-board.webp'},
+   {h:'Before you start',list:['Laptop, not phone','The right student’s name (not a nickname)','The unit you taught today','A wrong question or answer? Send a screenshot to Management']}
+  ]},
  {id:'video-checks',cover:'img/g-vcheck.webp',title:'Video Checks: Explain a Flagged Video',cat:'Classes',icon:'video',updated:'2026-11-28T14:30',mins:1,
   sum:'Some uploads are checked. If your video is flagged, explain it on Today before management reviews it.',
   rule:'A check never blocks your upload. It only asks you to explain, so management can mark it OK.',
