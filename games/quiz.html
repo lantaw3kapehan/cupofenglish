@@ -97,6 +97,19 @@ body.isfs #cFs{display:none}
 .rvw .ws{display:flex;flex-wrap:wrap;gap:8px}.rvw .ws span{font-size:16px;font-weight:600;background:#FFF1F0;color:#9F1C1C;border-radius:10px;padding:5px 12px;max-width:100%;height:32px;line-height:22px;white-space:nowrap}
 .rvw .none{font-size:17px;color:var(--ok);font-weight:600}
 .acts{display:flex;gap:12px;flex-wrap:wrap}.acts .b{height:50px;font-size:16px;border-radius:14px;padding:0 18px}
+/* rewards and board (3227) */
+.rwb{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-weight:700;font-size:18px;max-width:100%}.rwb span{font-size:22px}.rwb b{font-weight:700;white-space:nowrap}
+.rwn{font-size:15px;color:var(--mute);height:24px;width:100%;text-align:center}
+.cele{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6);animation:fadeIn .2s}
+.cele div{background:#fff;border-radius:28px;box-shadow:0 24px 60px rgba(47,39,82,.25);padding:30px 46px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop 2.6s ease-out forwards}
+.cele span{font-size:80px;color:#D69E2E;line-height:1}.cele b{font:400 38px var(--fr);color:var(--navy)}.cele small{font-size:17px;color:var(--mute)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.bd input{height:46px;width:300px;border:1.5px solid #E1E0EA;border-radius:12px;padding:0 14px;font-size:16px}
+.bd .sub{height:auto;font-size:15px}
+.bt{display:flex;flex-direction:column;border:1px solid #ECEAF2;border-radius:16px;overflow:hidden}
+.bh,.br2{display:grid;grid-template-columns:50px minmax(0,2.2fr) 90px 80px minmax(0,1.2fr) 100px 150px;gap:10px;align-items:center;padding:0 16px;min-height:50px}
+.bh{background:#F5F4FA;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.br2{border-top:1px solid #F0EEF5;font-size:16px}.br2 .ft{height:24px;white-space:nowrap}.br2 small{color:var(--mute);font-size:13px}.br2 small.warn{color:#B45309}.br2 .b{height:34px;font-size:13px;padding:0 10px}.mu{color:var(--mute);font-size:13px}
 /* menus */
 .cpm{position:fixed;z-index:80;width:330px;background:#fff;border-radius:16px;box-shadow:0 18px 44px rgba(47,39,82,.25);padding:8px;display:flex;flex-direction:column;gap:4px}
 .cpm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:none;background:#fff;border-radius:11px;padding:10px 12px;font:600 16px Inter,sans-serif;color:var(--navy);text-align:left}.cpm button:hover{background:#F2FAFA}.cpm small{font:400 13px Inter,sans-serif;color:var(--mute)}
@@ -231,12 +244,12 @@ function fsEl(){ return document.fullscreenElement || document.webkitFullscreenE
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev, function(){ document.body.classList.toggle('isfs', !!fsEl()); setTimeout(fit, 120); }); });
 
 /* ── screens ── */
-function head(){ $('hT').textContent = S.screen === 'res' ? 'Quiz Results' : 'After-Class Quiz'; $('hW').textContent = whoLine();
+function head(){ $('hT').textContent = S.screen === 'res' ? 'Quiz Results' : S.screen === 'board' ? 'Quiz Points Board' : 'After-Class Quiz'; $('hW').textContent = whoLine();
   var b = bk(), u = b && unitObj(); $('cU').textContent = (b ? b.name.replace('Reading Explorer', 'RE').replace('English for Everyone', 'DK') : (BOOKS.filter(function(x){ return x[0] === S.book; })[0] || ['', ''])[1]) + (u ? ' · Unit ' + u.n + (S.lesson && u.l.length > 1 ? S.lesson : '') : '');
   $('cQ').hidden = S.screen !== 'q'; if(S.screen === 'q') $('cQ').textContent = 'Question ' + (S.i + 1) + ' of ' + S.qs.length;
   $('cBk').textContent = EMB ? '‹ Back to Book' : /\/games\/(index\.html)?(\?|$)/.test(document.referrer) ? '‹ Back to Class Games' : '‹ Back to the App'; $('cNew').hidden = S.screen === 'start'; document.body.classList.toggle('calm', modeNow() === 'adult'); }
 function draw(){ var pl = $('pl'); head();
-  if(S.screen === 'start') pl.innerHTML = startHtml(); else if(S.screen === 'q') pl.innerHTML = qHtml(); else pl.innerHTML = resHtml();
+  if(S.screen === 'board') pl.innerHTML = boardHtml(); else if(S.screen === 'start') pl.innerHTML = startHtml(); else if(S.screen === 'q') pl.innerHTML = qHtml(); else pl.innerHTML = resHtml();
   bind(); requestAnimationFrame(function(){ fitAll(); fit(); requestAnimationFrame(function(){ fitAll(); fit(); }); });
   try{ if(window.CoeInk) CoeInk.page($('plh'), 'quiz:' + S.screen + ':' + S.i); }catch(e){} }
 
@@ -254,7 +267,7 @@ function startHtml(){ var b = bk(), ready = READY[S.book] && b, u = ready ? unit
     '<div class="fld"><label>Style</label><div class="seg" id="sMode"><button data-m="teen"' + (modeNow() === 'teen' ? ' class="on"' : '') + '>Game<small>Teens · streak and points</small></button><button data-m="adult"' + (modeNow() === 'adult' ? ' class="on"' : '') + '>Calm<small>Adults · lesson check</small></button></div></div></div>' +
     '<div class="mix">' + plan.map(function(p){ return '<span>' + p + '</span>'; }).join('') + '</div>' +
     '<div style="display:flex;align-items:center;gap:18px"><button class="b bp go" id="sGo"' + (ready ? '' : ' disabled') + '>Start the Quiz ›</button><span class="hist" id="sHist">' + totalLine() + '</span></div></div>'; }
-function totalLine(){ return S.total && WHO ? E(WHO) + ' has ' + S.total.points + ' quiz points from ' + S.total.quizzes + (S.total.quizzes === 1 ? ' quiz' : ' quizzes') + '.' : ''; }
+function totalLine(){ return S.total && WHO ? E(WHO) + ' has ' + S.total.points + ' quiz points from ' + S.total.quizzes + (S.total.quizzes === 1 ? ' quiz' : ' quizzes') + (S.total.rw && S.total.rw.badge ? ' · ' + E(S.total.rw.badge.name) : '') + '.' : ''; }
 
 var LET = ['A', 'B', 'C', 'D'];
 function qHtml(){ var q = S.qs[S.i], a = S.ans[S.i], teen = modeNow() === 'teen';
@@ -282,7 +295,7 @@ function missed(){ var L = [], rd = 0; S.qs.forEach(function(q, j){ var a = S.an
   L = L.filter(function(x, i){ return L.indexOf(x) === i; });
   if(rd) L.push((/^pw1$/.test(S.book) ? 'Listening: ' : 'Reading: ') + rd + (rd === 1 ? ' statement' : ' statements') + (/^pw1$/.test(S.book) ? ' to listen to again' : ' to read again')); return L; }
 function resHtml(){ var o = skills(), r = rightN(), n = choiceN(), pct = n ? r / n : 0, lab = pct >= .9 ? 'Excellent!' : pct >= .7 ? 'Great work!' : pct >= .5 ? 'Good effort!' : 'Keep practising!', M = missed();
-  var sv = S.saved == null ? '<div class="sv">Saving…</div>' : S.saved.ok ? '<div class="sv ok">✓ Saved to ' + E(WHO) + '’s profile · ' + S.saved.points + ' points in all</div>' : '<div class="sv no">' + E(S.saved.msg) + '</div>';
+  var sv = S.saved == null ? '<div class="sv">Saving…</div>' : S.saved.ok ? '<div class="sv ok">✓ Saved to ' + E(WHO) + '’s profile · ' + S.saved.points + ' points in all</div>' + rwHtml(S.saved.rw) + (S.saved.linked ? '' : '<div class="sv no" style="height:auto">' + E(WHO) + ' is not in the student list, so these points are kept under the name only. Pick the student from the list next time.</div>') : '<div class="sv no">' + E(S.saved.msg) + '</div>';
   return '<div class="rs"><div class="card big"><div class="lb ft">' + lab + '</div><div class="sc">' + r + '<small> / ' + n + '</small></div><div class="pp">+' + S.pts + ' points</div>' + (modeNow() === 'teen' && S.best >= 2 ? '<div class="lb ft" style="font-size:17px;color:#C2410C">Best streak 🔥 ' + S.best + '</div>' : '') + sv + '</div>' +
     '<div class="side"><div class="card skl"><h3>Skills</h3>' + Object.keys(o).map(function(k){ var v = o[k], p = v[1] ? Math.round(v[0] / v[1] * 100) : 0; return '<div class="br"><b class="ft">' + k + '</b><span class="t"><i style="width:' + p + '%"></i></span><span>' + (k === 'Speaking' ? v[0] + '/' + v[1] : v[0] + '/' + v[1]) + '</span></div>'; }).join('') + '</div>' +
     '<div class="card rvw"><h3>To review</h3>' + (M.length ? '<div class="ws">' + M.slice(0, 6).map(function(w){ return '<span class="ft">' + E(w) + '</span>'; }).join('') + '</div>' : '<div class="none ft">Nothing to review. Every answer was right!</div>') + '</div>' +
@@ -303,6 +316,9 @@ function bind(){ var x;
     [].forEach.call(document.querySelectorAll('.rb .lv button'), function(b){ b.onclick = function(){ S.rub = S.rub || {}; S.rub[b.getAttribute('data-c')] = +b.getAttribute('data-v'); fx('click'); draw(); }; });
     if(x = $('qSp')) x.onclick = function(){ var R = S.rub || {}, p = 0; Object.keys(R).forEach(function(k){ p += R[k]; }); S.ans[S.i] = { ok: true, p: p * 2, raw: p, r: R }; p = p * 2; S.rub = null; S.pts += p; fx('yes'); popPts(p, this); draw(); };
     if(x = $('qNx')) { x.onclick = next; x.focus(); } return; }
+  if(S.screen === 'board'){ if(x = $('bQ')){ x.oninput = function(){ S.bq = this.value; var p0 = this.selectionStart; draw(); var y = $('bQ'); y.focus(); try{ y.setSelectionRange(p0, p0); }catch(e){} }; }
+    [].forEach.call(document.querySelectorAll('.gv'), function(bt){ bt.onclick = function(){ var c = bt.getAttribute('data-c'), on = bt.getAttribute('data-g') === '1'; bt.disabled = true; call({ action: 'gift', code: c, given: on }, function(){ loadBoard(); }); }; }); return; }
+  if(x = $('rCert')) x.onclick = function(){ var b = this; copyCert(function(t){ b.textContent = t; }); };
   $('rPic').onclick = function(){ var b = this; copyPic(function(t){ b.textContent = t; }); };
   $('rScr').onclick = function(){ var b = this; copyScreen(function(t){ b.textContent = t; }); };
   $('rAll').onclick = function(){ var b = this; copyAll(function(t){ b.textContent = t; }); };
@@ -325,12 +341,12 @@ var API = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-quiz';
 function token(){ try{ return localStorage.getItem('coe.token') || ''; }catch(e){ return ''; } }
 function call(body, cb){ var t = token(); if(!t){ cb({ ok: false, error: 'AUTH' }); return; } body.token = t;
   fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); }).then(cb, function(){ cb({ ok: false, error: 'net' }); }); }
-function loadTotal(){ S.total = null; if(!WHO) return; call({ action: 'list', code: CODE, student: WHO }, function(r){ if(r && r.ok){ S.total = { points: r.points, quizzes: r.quizzes }; var h = $('sHist'); if(h) h.textContent = totalLine(); } }); }
+function loadTotal(){ S.total = null; if(!WHO) return; call({ action: 'list', code: CODE, student: WHO }, function(r){ if(r && r.ok){ if(r.code) CODE = r.code; S.total = { points: r.points, quizzes: r.quizzes, rw: r.reward }; var h = $('sHist'); if(h) h.textContent = totalLine(); } }); }
 function save(){ if(!WHO){ S.saved = { ok: false, msg: 'Not saved: choose the student first (tap New Quiz).' }; draw(); return; }
   var o = skills(), b = bk(), u = unitObj(), sp = null; S.qs.forEach(function(q, j){ if(q.k === 'sp' && S.ans[j]) sp = { q: q.q, r: S.ans[j].r, p: S.ans[j].p }; });
   call({ action: 'save', row: { code: CODE, student: WHO, book: b.id, unit: u.n, lesson: S.lesson || 'both', mode: modeNow(), right: rightN(), total: choiceN(), points: S.pts, skills: o, review: missed().slice(0, 12), speak: sp } }, function(r){
-    S.saved = r && r.ok ? { ok: true, points: r.points } : { ok: false, msg: r && r.error === 'AUTH' ? 'Not saved: open this from the app while signed in.' : 'Not saved (no connection). Copy the picture for now.' }; S.total = r && r.ok ? { points: r.points, quizzes: r.quizzes } : S.total;
-    if(S.screen === 'res') draw(); }); }
+    if(r && r.ok && r.code){ CODE = r.code; } S.saved = r && r.ok ? { ok: true, points: r.points, rw: r.reward, linked: r.linked } : { ok: false, msg: r && r.error === 'AUTH' ? 'Not saved: open this from the app while signed in.' : 'Not saved (no connection). Copy the picture for now.' }; S.total = r && r.ok ? { points: r.points, quizzes: r.quizzes, rw: r.reward } : S.total;
+    if(S.screen === 'res'){ draw(); if(r && r.ok && r.reward && (r.reward.newBadge || r.reward.newCert)) celebrate(r.reward); } }); }
 
 /* ── copy for WeChat ── */
 function copyText(t, done){ try{ navigator.clipboard.writeText(t).then(function(){ done('Copied · Paste in WeChat'); }, function(){ done('Copy blocked · Try again'); }); }catch(e){ done('Copy not supported here'); } }
@@ -390,6 +406,41 @@ function copyScreen(done){ var W = 1600, H = 900 + footH(1600), c = document.cre
     var L = M.length ? M.slice(0, 6) : ['Nothing, every answer was right!']; g.fillStyle = M.length ? '#9F1C1C' : '#15803D';
     L.forEach(function(w, j){ var x = 710 + (j % 2) * 400, y = 690 + Math.floor(j / 2) * 46; fitFont(g, w, 26, M.length ? 380 : 780, '600', FI); g.fillText(w, x, y); });
     footer(g, W, H, 0); copyCanvas(c, done); }); }
+
+/* ── rewards (3227): badges from total points, a certificate every few hundred points, a gift for management to give ── */
+var BADGE = { 'Bronze Star':'#B7791F', 'Silver Star':'#7B8794', 'Gold Star':'#D69E2E', 'Diamond Star':'#3182CE', 'Champion':'#805AD5' };
+function rwHtml(R){ if(!R) return ''; var h = '';
+  if(R.badge) h += '<div class="rwb" style="--c:' + (BADGE[R.badge.name] || '#00707A') + '"><span>★</span><b class="ft">' + E(R.badge.name) + '</b></div>';
+  if(R.next) h += '<div class="rwn ft">' + R.next.need + ' more points to ' + E(R.next.name) + '</div>';
+  if(R.newGift) h += '<div class="rwn ft" style="color:#9D174D">Gift earned! Management will arrange it.</div>';
+  if(R.certs) h += '<button class="b" id="rCert" style="height:44px">Copy Certificate</button>';
+  return h; }
+function celebrate(R){ try{ var d = document.createElement('div'); d.className = 'cele'; d.innerHTML = '<div><span>★</span><b>' + (R.newBadge ? 'New badge: ' + E(R.newBadge.name) + '!' : 'Certificate earned!') + '</b><small>' + E(WHO) + ' · ' + S.total.points + ' points</small></div>'; document.body.appendChild(d); fx('streak'); setTimeout(function(){ d.remove(); }, 2600); }catch(e){} }
+function copyCert(done){ var R = (S.saved && S.saved.rw) || (S.total && S.total.rw); if(!R || !R.badge){ done('No certificate yet'); return; }
+  var W = 1600, H = 1130 + footH(1600), c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), col = BADGE[R.badge.name] || '#00707A';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = col; g.lineWidth = 10; rr(g, 40, 160, W - 80, 920, 30); g.stroke(); g.lineWidth = 2; rr(g, 64, 184, W - 128, 872, 22); g.stroke();
+  withLogo(function(lg){ picHead(g, W, lg, 'Certificate', 0); g.textAlign = 'center';
+    g.fillStyle = '#5B6170'; g.font = '600 30px ' + FI; g.fillText('CERTIFICATE OF ACHIEVEMENT', W / 2, 290);
+    g.fillStyle = '#2F2752'; g.font = '400 36px ' + FR; g.fillText('This certificate is proudly given to', W / 2, 380);
+    fitFont(g, WHO, 110, W - 300, '400', FR); g.fillStyle = '#00707A'; g.fillText(WHO, W / 2, 520); g.fillStyle = col; rr(g, W / 2 - 160, 545, 320, 6, 3); g.fill();
+    g.fillStyle = '#2F2752'; g.font = '500 34px ' + FI; g.fillText('for reaching the ' + R.badge.name + ' level in the After-Class Quiz', W / 2, 630);
+    g.fillStyle = col; g.font = '400 120px ' + FR; g.fillText('★', W / 2, 800);
+    g.fillStyle = '#B45309'; g.font = '400 52px ' + FR; g.fillText(S.total.points + ' points', W / 2, 880);
+    g.fillStyle = '#6B6880'; g.font = '500 26px ' + FI; g.fillText(hdrDate() + (TCH ? '  ·  Teacher: ' + TCH : ''), W / 2, 960);
+    footer(g, W, H, 0); copyCanvas(c, done); }); }
+
+/* ── points board for management (3227): quiz.html?board=1 ── */
+function boardHtml(){ if(!CD.mgr) return '<div class="card st"><h1>Quiz Points Board</h1><div class="sub">For management only.</div></div>';
+  if(!S.board) return '<div class="card st"><h1>Quiz Points Board</h1><div class="sub">Loading…</div></div>';
+  var L = S.board.rows || [], q = (S.bq || '').toLowerCase(), F = L.filter(function(x){ return !q || x.student.toLowerCase().indexOf(q) >= 0 || (x.code || '').toLowerCase().indexOf(q) >= 0; });
+  var due = L.filter(function(x){ return x.reward.giftDue && !x.gift; }).length;
+  return '<div class="card st bd"><div style="display:flex;align-items:center;gap:14px"><h1 class="ft" style="flex:1">Quiz Points Board</h1><input id="bQ" placeholder="Search a student" value="' + E(S.bq || '') + '"></div>' +
+    '<div class="sub ft">' + L.length + ' students · ' + L.reduce(function(a, x){ return a + x.quizzes; }, 0) + ' quizzes · ' + due + ' gift' + (due === 1 ? '' : 's') + ' to give · Badges: ' + S.board.rules.badges.map(function(b){ return b[1] + ' ' + b[0]; }).join(', ') + ' · Gift at ' + S.board.rules.giftAt + '</div>' +
+    '<div class="bt"><div class="bh"><span>#</span><span>Student</span><span>Points</span><span>Quizzes</span><span>Badge</span><span>Last quiz</span><span>Gift</span></div>' +
+    F.map(function(x, i){ var g = x.reward.giftDue ? (x.gift ? '<button class="b gv" data-c="' + E(x.code) + '" data-g="0" title="Given by ' + E(x.gift.by || '') + '">✓ Given</button>' : (x.code ? '<button class="b bp gv" data-c="' + E(x.code) + '" data-g="1">Mark given</button>' : '<span class="mu">Link student</span>')) : '<span class="mu">' + (x.reward.giftAt - x.points) + ' to go</span>';
+      return '<div class="br2"><span>' + (i + 1) + '</span><span class="ft"><b>' + E(x.student) + '</b>' + (x.code ? ' <small>' + E(x.code) + '</small>' : ' <small class="warn">name only</small>') + '</span><span><b>' + x.points + '</b></span><span>' + x.quizzes + '</span><span class="ft">' + (x.reward.badge ? E(x.reward.badge.name) : '–') + '</span><span>' + new Date(x.last).toLocaleDateString('en-GB', { timeZone:'Asia/Manila', day:'numeric', month:'short' }) + '</span><span>' + g + '</span></div>'; }).join('') +
+    (F.length ? '' : '<div class="sub" style="padding:20px">No quizzes yet.</div>') + '</div></div>'; }
+function loadBoard(){ call({ action: 'board' }, function(r){ S.board = r && r.ok ? r : { rows: [], rules: { badges: [], giftAt: 0 } }; if(S.screen === 'board') draw(); }); }
 
 /* ── pictures of the questions (3214) ── */
 function wrapT(g, t, w){ var words = String(t).split(/\s+/), L = [], cur = ''; words.forEach(function(x){ var tt = cur ? cur + ' ' + x : x; if(g.measureText(tt).width <= w || !cur) cur = tt; else { L.push(cur); cur = x; } }); if(cur) L.push(cur);
@@ -452,7 +503,7 @@ $('cFs').onclick = function(){ try{ var d = document.documentElement; (d.request
 $('cBk').onclick = function(){ if(EMB){ try{ parent.postMessage({ coeGames: 'close' }, '*'); }catch(e){} } else location.href = /\/games\/(index\.html)?(\?|$)/.test(document.referrer) ? './' : '../'; };
 $('cNew').onclick = function(){ if(S.screen === 'q' && S.ans.length && !confirmNew()) return; S.screen = 'start'; S.qs = []; S.i = 0; draw(); };
 function confirmNew(){ return window.confirm('Stop this quiz and start again? The points so far are not saved.'); }
-loadBook(function(){ draw(); loadTotal(); });
+if(QP.get('board') === '1'){ S.screen = 'board'; draw(); loadBoard(); } else loadBook(function(){ draw(); loadTotal(); });
 })();
 </script>
 </body>
