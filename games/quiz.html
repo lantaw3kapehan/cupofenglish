@@ -320,12 +320,18 @@ function notes(){ var b = bk(), u = unitObj(), o = skills(), M = missed(), L = [
   L.push('After-Class Quiz: ' + b.name + ' · Unit ' + u.n + ' ' + u.t + (S.lesson ? ' · ' + b.lw + ' ' + S.lesson : ''));
   L.push('Score: ' + rightN() + ' / ' + choiceN() + ' · +' + S.pts + ' points');
   Object.keys(o).forEach(function(k){ L.push('· ' + k + ': ' + o[k][0] + ' / ' + o[k][1]); });
-  L.push(M.length ? 'To review: ' + M.slice(0, 8).join(', ') : 'To review: nothing, every answer was right!');
+  L.push(M.length ? 'To review: ' + M.slice(0, 8).join(' · ') : 'To review: nothing, every answer was right!');
   L.push('Homework: Read the unit text again and use 3 of the new words in your own sentences.');
   if(TCH) L.push('Teacher: ' + TCH); return L.join('\n'); }
 var FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 function fitFont(g, t, max, w, wt, fam){ var s = max; g.font = wt + ' ' + s + 'px ' + fam; while(g.measureText(t).width > w && s > 12){ s -= 1; g.font = wt + ' ' + s + 'px ' + fam; } return s; }
-function withLogo(cb){ var lg = new Image(); lg.onload = function(){ cb(lg); }; lg.onerror = function(){ cb(null); }; lg.src = '../reader/logo.png'; }
+/* 3215 (Misty 16:12): every picture ends with our template footer — a hairline and the "Learn with the best" tagline, as on the homework pictures */
+var TAG = null;
+function withLogo(cb){ var n = 2, lg = new Image(), tg = new Image(), end = function(){ if(--n === 0) cb(lg.width ? lg : null); };
+  lg.onload = end; lg.onerror = function(){ lg = { width: 0 }; end(); }; tg.onload = function(){ TAG = tg; end(); }; tg.onerror = end; lg.src = '../reader/logo.png'; tg.src = '../homework/tagline.png'; }
+function footH(W){ return Math.round(Math.min(W, 1100) * 0.11); }
+function footer(g, W, H, inset){ var fh = footH(W), fy = H - inset - fh, x0 = inset + 40; g.save(); if(!inset){ g.fillStyle = '#fff'; g.fillRect(0, fy, W, fh); } g.fillStyle = '#EEF0F4'; g.fillRect(x0, fy + 14, W - 2 * x0, 2);
+  if(TAG){ var tw = Math.round(Math.min(W, 1100) * 0.21), th = tw * TAG.height / TAG.width; g.drawImage(TAG, (W - tw) / 2, fy + 16 + (fh - 16 - th) / 2, tw, th); } g.restore(); }
 function rr(g, x, y, w, h, r){ g.beginPath(); if(g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
 function bars(g, x, y, w){ var o = skills(); Object.keys(o).forEach(function(k, j){ var v = o[k], p = v[1] ? v[0] / v[1] : 0, yy = y + j * 62;
   g.textAlign = 'left'; g.fillStyle = '#2F2752'; fitFont(g, k, 28, 250, '600', FI); g.fillText(k, x, yy + 22);
@@ -336,21 +342,20 @@ function wrapLines(g, items, w, n, size){ g.font = '600 ' + size + 'px ' + FI; v
   items.forEach(function(it){ var t = cur ? cur + ' · ' + it : it; if(g.measureText(t).width <= w || !cur){ cur = t; } else { L.push(cur); cur = it; } }); if(cur) L.push(cur);
   if(L.length > n){ L = L.slice(0, n); } var last = L[L.length - 1]; if(last && g.measureText(last).width > w){ var s2 = size; while(g.measureText(last).width > w && s2 > 14){ s2--; g.font = '600 ' + s2 + 'px ' + FI; } }
   g.font = '600 ' + size + 'px ' + FI; return L; }
-function copyPic(done){ var W = 750, H = 1000, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), b = bk(), u = unitObj(), M = missed();
-  g.fillStyle = '#F2FAFA'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; rr(g, 30, 30, W - 60, H - 60, 36); g.fill();
-  withLogo(function(lg){ if(lg){ var lw = 260, lh = lw * lg.height / lg.width; g.drawImage(lg, W / 2 - lw / 2, 70, lw, lh); }
-    g.textAlign = 'center'; g.fillStyle = '#2F2752'; g.font = '400 50px ' + FR; g.fillText('After-Class Quiz', W / 2, 230); g.fillStyle = '#00707A'; rr(g, W / 2 - 30, 246, 60, 5, 3); g.fill();
-    
-    var who = (WHO ? WHO + ' · ' : '') + hdrDate(); fitFont(g, who, 30, W - 140, '600', FI); g.fillStyle = '#2F2752'; g.fillText(who, W / 2, 345);
-    var bl = b.name + ' · Unit ' + u.n + ' ' + u.t; fitFont(g, bl, 24, W - 140, '500', FI); g.fillStyle = '#5B6170'; g.fillText(bl, W / 2, 385);
-    g.fillStyle = '#00707A'; g.font = '400 110px ' + FR; g.fillText(rightN() + ' / ' + choiceN(), W / 2, 510);
-    g.fillStyle = '#B45309'; g.font = '400 40px ' + FR; g.fillText('+' + S.pts + ' points', W / 2, 568);
-    var y = bars(g, 90, 610, W - 180);
-    g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('To review', 90, y + 30);
-    g.fillStyle = M.length ? '#9F1C1C' : '#15803D'; wrapLines(g, M.length ? M.slice(0, 6) : ['Nothing, every answer was right!'], W - 180, 3, 24).forEach(function(t, j){ fitFont(g, t, 24, W - 180, '600', FI); g.fillText(t, 90, y + 68 + j * 34); });
-    g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 22px ' + FI; g.fillText(TCH ? 'Teacher: ' + TCH : 'CupOfEnglish', W / 2, H - 70);
-    copyCanvas(c, done); }); }
-function copyScreen(done){ var W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), b = bk(), u = unitObj(), M = missed();
+function copyPic(done){ var W = 750, m = document.createElement('canvas').getContext('2d'), b = bk(), u = unitObj(), M = missed(), nb = Object.keys(skills()).length;
+  /* 3215: the score card uses our letterhead (logo left, title right, For: name · date) and the template footer; its height follows the content, so nothing overlaps */
+  var RL = wrapLines(m, M.length ? M.slice(0, 6) : ['Nothing, every answer was right!'], W - 180, 4, 24), y0 = 120 + 40, yB = y0 + 250, yR = yB + nb * 62 + 20, yT = yR + 50 + RL.length * 34 + (TCH ? 50 : 0), H = yT + 20 + footH(W);
+  var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  withLogo(function(lg){ picHead(g, W, lg, 'After-Class Quiz', 0);
+    g.textAlign = 'center'; var bl = b.name + ' · Unit ' + u.n + ' ' + u.t; g.fillStyle = '#5B6170'; fitFont(g, bl, 24, W - 120, '500', FI); g.fillText(bl, W / 2, y0 + 10);
+    g.fillStyle = '#00707A'; g.font = '400 110px ' + FR; g.fillText(rightN() + ' / ' + choiceN(), W / 2, y0 + 140);
+    g.fillStyle = '#B45309'; g.font = '400 40px ' + FR; g.fillText('+' + S.pts + ' points', W / 2, y0 + 200);
+    bars(g, 90, yB, W - 180);
+    g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('To review', 90, yR + 20);
+    g.fillStyle = M.length ? '#9F1C1C' : '#15803D'; RL.forEach(function(t, j){ fitFont(g, t, 24, W - 180, '600', FI); g.fillText(t, 90, yR + 58 + j * 34); });
+    if(TCH){ g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 22px ' + FI; g.fillText('Teacher: ' + TCH, W / 2, yT - 6); }
+    footer(g, W, H, 0); copyCanvas(c, done); }); }
+function copyScreen(done){ var W = 1600, H = 900 + footH(1600), c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), b = bk(), u = unitObj(), M = missed();
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#FAFAFC'; g.fillRect(0, 110, W, H - 110); g.fillStyle = '#E3E1EA'; g.fillRect(0, 109, W, 1);
   withLogo(function(lg){ if(lg){ var lh = 58, lw = lh * lg.width / lg.height; g.drawImage(lg, 48, 26, lw, lh); }
     g.textAlign = 'right'; g.fillStyle = '#2F2752'; g.font = '400 40px ' + FR; g.fillText('Quiz Results', W - 48, 60); g.fillStyle = '#00707A'; rr(g, W - 104, 70, 56, 4, 2); g.fill();
@@ -365,7 +370,7 @@ function copyScreen(done){ var W = 1600, H = 900, c = document.createElement('ca
     g.fillStyle = '#fff'; rr(g, 660, 580, 880, 260, 30); g.fill(); g.stroke(); g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('TO REVIEW', 710, 640);
     var L = M.length ? M.slice(0, 6) : ['Nothing, every answer was right!']; g.fillStyle = M.length ? '#9F1C1C' : '#15803D';
     L.forEach(function(w, j){ var x = 710 + (j % 2) * 400, y = 690 + Math.floor(j / 2) * 46; fitFont(g, w, 26, M.length ? 380 : 780, '600', FI); g.fillText(w, x, y); });
-    copyCanvas(c, done); }); }
+    footer(g, W, H, 0); copyCanvas(c, done); }); }
 
 /* ── pictures of the questions (3214) ── */
 function wrapT(g, t, w){ var words = String(t).split(/\s+/), L = [], cur = ''; words.forEach(function(x){ var tt = cur ? cur + ' ' + x : x; if(g.measureText(tt).width <= w || !cur) cur = tt; else { L.push(cur); cur = x; } }); if(cur) L.push(cur);
@@ -392,15 +397,15 @@ function qBlock(g, q, j, x, y, w, draw){ var a = S.ans[j], h = 0, lab = (j + 1) 
     L3.forEach(function(l, k){ if(draw){ g.fillStyle = a.ok ? '#15803D' : '#B42318'; g.fillText(l, x, y + h + 26 + k * 34); } }); h += L3.length * 34 + 8; }
   return h + 16; }
 function copyQuestion(done){ var q = S.qs[S.i]; if(!q){ done('Start the quiz first'); return; } var W = 1280, mg = { getContext: function(){ return document.createElement('canvas').getContext('2d'); } }, m = mg.getContext();
-  var bh = qBlock(m, q, S.i, 70, 0, W - 140, false), H = 120 + 60 + bh + 90, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+  var bh = qBlock(m, q, S.i, 70, 0, W - 140, false), H = 120 + 60 + bh + 90 + footH(1280), c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
   g.fillStyle = '#FAFAFC'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, 120);
   withLogo(function(lg){ var y = picHead(g, W, lg, 'After-Class Quiz', 0) + 30; g.fillStyle = '#fff'; rr(g, 40, y, W - 80, bh + 40, 24); g.fill(); g.strokeStyle = '#ECEAF2'; g.lineWidth = 2; g.stroke();
-    qBlock(g, q, S.i, 70, y + 20, W - 140, true); var b = bk(), u = unitObj(); g.fillStyle = '#8A869C'; g.font = '500 20px ' + FI; g.textAlign = 'left'; g.fillText(b.name + ' · Unit ' + u.n + ' ' + u.t + ' · Question ' + (S.i + 1) + ' of ' + S.qs.length, 44, H - 30);
+    qBlock(g, q, S.i, 70, y + 20, W - 140, true); var b = bk(), u = unitObj(); g.fillStyle = '#8A869C'; g.font = '500 20px ' + FI; g.textAlign = 'left'; g.fillText(b.name + ' · Unit ' + u.n + ' ' + u.t + ' · Question ' + (S.i + 1) + ' of ' + S.qs.length, 44, H - footH(W) - 20); footer(g, W, H, 0);
     copyCanvas(c, done); }); }
 function copyAll(done){ if(!S.qs.length){ done('Start the quiz first'); return; } var W = 1080, m = document.createElement('canvas').getContext('2d'), b = bk(), u = unitObj(), x = 64, w = W - 128;
   var hs = S.qs.map(function(q, j){ return qBlock(m, q, j, x, 0, w, false); }), fin = S.screen === 'res' || S.ans.filter(Boolean).length === S.qs.length;
   m.font = '500 26px ' + FI; var NL = notes().split('\n').slice(1), nl = []; NL.forEach(function(l){ wrapT(m, l, w - 40).forEach(function(t){ nl.push(t); }); });
-  var H = 120 + 130 + hs.reduce(function(a, h){ return a + h + 24; }, 0) + 70 + nl.length * 38 + 90, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+  var H = 120 + 130 + hs.reduce(function(a, h){ return a + h + 24; }, 0) + 70 + nl.length * 38 + 40 + footH(1080), c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
   g.fillStyle = '#FAFAFC'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, 120);
   withLogo(function(lg){ var y = picHead(g, W, lg, fin ? 'Quiz Results' : 'After-Class Quiz', 0) + 30;
     g.fillStyle = '#2F2752'; var bl = b.name + ' · Unit ' + u.n + ' ' + u.t; fitFont(g, bl, 30, w, '700', FI); g.fillText(bl, x, y + 34);
@@ -408,7 +413,7 @@ function copyAll(done){ if(!S.qs.length){ done('Start the quiz first'); return; 
     S.qs.forEach(function(q, j){ g.fillStyle = '#fff'; rr(g, 40, y, W - 80, hs[j] + 8, 20); g.fill(); g.strokeStyle = '#ECEAF2'; g.lineWidth = 2; g.stroke(); qBlock(g, q, j, x, y + 10, w, true); y += hs[j] + 24; });
     g.fillStyle = '#F2FAFA'; rr(g, 40, y, W - 80, nl.length * 38 + 70, 20); g.fill(); g.fillStyle = '#00707A'; g.font = '700 24px ' + FI; g.fillText('Notes', x, y + 40);
     g.fillStyle = '#2F2752'; g.font = '500 26px ' + FI; nl.forEach(function(t, k){ g.fillText(t, x, y + 82 + k * 38); });
-    g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 20px ' + FI; g.fillText('CupOfEnglish', W / 2, H - 30); copyCanvas(c, done); }); }
+    g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 20px ' + FI; footer(g, W, H, 0); copyCanvas(c, done); }); }
 
 /* ── copy menu in the bar (works on every screen) ── */
 $('cCp').onclick = function(){ var m = $('cpm'); if(m){ m.remove(); return; } m = document.createElement('div'); m.id = 'cpm'; m.className = 'cpm';
