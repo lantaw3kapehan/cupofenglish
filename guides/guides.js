@@ -86,6 +86,19 @@ window.COE_GUIDES=[
    {h:'Official memos',p:'An official memo has the CupOfEnglish memo layout, a memo number and a signature. It is part of your records, like your contract.'},
    {h:'Reply or ask',p:'If a notice asks for a reply, reply under it. For a new question, tap New message.'}
   ]},
+ {id:'class-games',cover:'img/cg-pick.webp',title:'Class Games Inside the Books',cat:'Classes',icon:'game',updated:'2026-11-30T15:00',mins:3,
+  sum:'Open the games for the unit on screen, play them in full screen, quiz right after teaching, reward the student and send the notes to parents.',
+  rule:'Laptop only. In VooV tick Share computer sound. Short games (2–5 minutes), full-sentence answers, and a reward often.',
+  parts:[
+   {h:'Open the games from the book',p:'In the book (OPW 1–2, Wonders K, Oxford Discover 1–2, Wonders 1), go to the unit and tap Games in the top bar (or in the bottom bar while presenting). The games for that unit open over the book, with the student’s name.',img:'img/cg-pick.webp'},
+   {h:'The bottom bar',p:'Games lists every game of the unit; ‹ › go to the previous or next one. Hint gives a clue in every game. Copy is for WeChat. Back to Book returns to the same page.',img:'img/cg-bar.webp'},
+   {h:'Change the game or the unit',p:'Tap Games: pick another game, tap a word to open its word card, or change the unit. You stay in full screen.',img:'img/cg-tray.webp'},
+   {h:'Quiz right after you teach',p:'Taught the page? Tap Just taught it? Unit Quiz (Wonders K: Quick Check). Six quick questions: hear a word, name a picture, finish a sentence. Missed words are kept for practice and come back next lesson.',img:'img/cg-quiz.webp'},
+   {h:'25-minute Lesson Path',p:'One tap runs the whole class step by step: Big Question, New Words, listening, matching, Fill the Gap, Sentence Builder, Spin & Speak, Exit Check, Reward and Homework. The timer turns orange when time is up but never moves on by itself: tap Next Step.',img:'img/cg-path.webp'},
+   {h:'Give a reward',p:'+ Reward opens 8 rewards, each with its own celebration. Every reward counts as a star. You say the praise; the screen only celebrates.',img:'img/cg-reward.webp'},
+   {h:'Send to parents',p:'Copy › Copy Picture (stars card) or Copy Notes (words, sentences, homework in English and Chinese). Paste in the parent’s WeChat.',img:'img/cg-copy.webp'},
+   {h:'Before class',list:['Laptop, not phone','VooV: Share computer sound','Open the student’s book at today’s unit','Something wrong (word, picture, sound)? Send a screenshot to Management']}
+  ]},
  {id:'video-checks',cover:'img/g-vcheck.webp',title:'Video Checks: Explain a Flagged Video',cat:'Classes',icon:'video',updated:'2026-11-28T14:30',mins:1,
   sum:'Some uploads are checked. If your video is flagged, explain it on Today before management reviews it.',
   rule:'A check never blocks your upload. It only asks you to explain, so management can mark it OK.',
