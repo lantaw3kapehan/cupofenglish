@@ -39,7 +39,7 @@ SHOTS = [
    ('.rwb', 'Badge', 'Bronze 100 · Silver 300 · Gold 600 · Diamond 1000 · Champion 2000'),
    ('#rCert', 'Copy Quiz Award', 'every 500 points · signed by you'),
    ('.rvw', 'To review', 'words and grammar to practise'),
-   ('#rAll', 'Copy for WeChat', 'score card, all questions + notes, or the screen')]),
+   ('#rAll', 'Copy for WeChat', 'all questions + notes, or the score card')]),
  ('aq-board', '?board=1', "", [
    ('#bQ', 'Find a student', ''),
    ('.bh', 'Every student’s points', 'badge and last quiz'),
