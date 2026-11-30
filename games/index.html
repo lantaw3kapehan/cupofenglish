@@ -209,6 +209,12 @@ h2{margin:0;font-size:20px;font-weight:600}
 .pkv{padding:14px 26px}.pkv b{font-size:21px}
 .qbar{display:flex;gap:8px}.qbar i{width:34px;height:10px;border-radius:5px;background:#E5E7EB}.qbar i.on{background:#00707A}.qbar i.y{background:#7FD3A0}.qbar i.n{background:#FDBA74}
 .vmc .fc b{display:block;max-width:100%;padding:0 10px;box-sizing:border-box;white-space:nowrap}
+/* Student picker */
+.spk{position:fixed;inset:0;z-index:90;background:rgba(31,28,56,.38);display:flex;align-items:flex-start;justify-content:center;padding-top:90px}
+.spi{width:min(760px,92vw);max-height:calc(100vh - 140px);overflow:auto;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(47,39,82,.3);padding:18px 20px 22px;animation:gtIn2 .18s ease-out}
+.sph{display:flex;align-items:center;justify-content:space-between}.sph b{font-size:20px;color:#2F2752}.spl{font:600 13px Inter,sans-serif;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.spg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.spg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid #ECEAF2;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left}
+.spg button:hover{border-color:#9AD3D6;background:#F2FAFA}.spg b{font-size:17px;color:#2F2752}.spg span{font-size:13px;color:#6B7280}.spg em{font-style:normal;background:#DCFCE7;color:#166534;border-radius:999px;padding:0 7px;font-weight:600;margin-right:2px}
 /* Rewards */
 .cel .cbig{width:auto!important;min-width:340px;max-width:min(640px,92vw)}.cel .cbig b{white-space:normal!important;text-align:center;font-size:50px!important}
 .rwm button span{white-space:nowrap;font-size:13px}
@@ -533,7 +539,30 @@ S.age = (BOOKS.filter(function(b){ return b.id === S.book; })[0] || {}).age || '
 var QP = new URLSearchParams(location.search), EMB = QP.get('embed') === '1', WHO = (QP.get('s') || '').trim(), TCH = (QP.get('t') || '').trim(), LES = +(QP.get('l') || 0) || 0;
 try{ if(!WHO) WHO = sessionStorage.getItem('coe.games.who') || ''; }catch(e){}
 /* 3211: a teacher opening Class Games from the menu types the student's name once (tap the name chip); no sample names in a real class */
-var MGRP = (function(){ try{ var d = JSON.parse(localStorage.getItem('coe.data') || 'null'); return !!(d && d.mgr); }catch(e){ return false; } })();
+var CD = (function(){ try{ return JSON.parse(localStorage.getItem('coe.data') || 'null') || {}; }catch(e){ return {}; } })(), MGRP = !!CD.mgr;
+/* 3212 (Misty 14:55: the name should be automatic, to avoid mistakes): the teacher's own class list on this device */
+function bookFor(t){ t = String(t || ''); var M = [[/OD\s*1\b|Discover\s*1/i, 'od1'], [/OD\s*2\b|Discover\s*2/i, 'od2'], [/Wonders\s*G?K\b|\bWK\b|Wonders\s*Kinder/i, 'wk'], [/Wonders\s*G?1\b/i, 'w1'], [/Alphabet|OPW\s*1\b|Phonics\s*(World\s*)?1\b/i, 'opw1'], [/Short\s*Vowels|OPW\s*2\b|Phonics\s*(World\s*)?2\b/i, 'opw2']];
+  for(var i = 0; i < M.length; i++) if(M[i][0].test(t)) return M[i][1]; return ''; }
+function myClasses(){ var today = CD.today || '', now = Date.now(), seen = {}, out = [];
+  (CD.schedule || []).filter(function(c){ return c && c.day === today && !c.cancelled && c.student; }).sort(function(a, b){ return String(a.start).localeCompare(String(b.start)); }).forEach(function(c){
+    var st = Date.parse(c.start), en = Date.parse(c.end), k = (c.code || c.student) + '|' + c.start; if(seen[k]) return; seen[k] = 1;
+    out.push({ name: String(c.student).trim(), code: c.code || '', book: c.book || '', time: (function(){ try{ return new Date(c.start).toLocaleTimeString('en-GB', { timeZone:'Asia/Manila', hour:'2-digit', minute:'2-digit' }); }catch(e){ return String(c.start || '').slice(11, 16); } })(), now: st - 10 * 60e3 <= now && now <= en, trial: /\bTC\b|trial/i.test((c.title || '') + ' ' + (c.code || '')) }); });
+  return out; }
+function myStudents(){ var out = [], seen = {}; (CD.students || []).concat(CD.special || []).forEach(function(x){ var n = String(x.name || x.student || '').trim(); if(!n || seen[n.toLowerCase()]) return; seen[n.toLowerCase()] = 1; out.push({ name: n, code: x.code || '', book: x.book || '' }); }); return out.sort(function(a, b){ return a.name.localeCompare(b.name); }); }
+function useStudent(x){ WHO = x.name; try{ sessionStorage.setItem('coe.games.who', WHO); }catch(e){}
+  var bk = bookFor(x.book), b = bk && BOOKS.filter(function(y){ return y.id === bk; })[0];
+  if(b && !EMB && S.book !== b.id){ S.book = b.id; S.age = b.age || 'early'; S.unit = b.units[0].id; save(); } }
+if(!WHO){ var nowC = myClasses().filter(function(c){ return c.now; })[0]; if(nowC){ WHO = nowC.name; if(!QP.get('b')) useStudent(nowC); } }
+function pickStudent(){ var C = myClasses(), L = myStudents(), old = $('spk'); if(old) old.remove();
+  if(!C.length && !L.length){ var n = prompt('Student’s name (shows on the screen and on the pictures you copy):', WHO || ''); if(n === null) return; WHO = n.trim().slice(0, 30); try{ sessionStorage.setItem('coe.games.who', WHO); }catch(e){} draw(); return; }
+  var m = document.createElement('div'); m.id = 'spk'; m.className = 'spk';
+  var row = function(x, i, sub){ return '<button data-i="' + i + '"><b>' + E2(x.name) + '</b><span>' + sub + '</span></button>'; };
+  m.innerHTML = '<div class="spi"><div class="sph"><b>Who is the class with?</b><button class="b" id="spX">Close</button></div>' +
+    (C.length ? '<div class="spl">Today’s classes</div><div class="spg">' + C.map(function(c, i){ return row(c, 'c' + i, (c.now ? '<em>Now</em> ' : '') + c.time + (c.trial ? ' · Trial' : '') + (c.book ? ' · ' + E2(c.book) : '')); }).join('') + '</div>' : '') +
+    (L.length ? '<div class="spl">All my students</div><div class="spg">' + L.map(function(x, i){ return row(x, 's' + i, E2(x.book || x.code)); }).join('') + '</div>' : '') + '</div>';
+  document.body.appendChild(m); $('spX').onclick = function(){ m.remove(); }; m.onclick = function(e){ if(e.target === m) m.remove(); };
+  [].forEach.call(m.querySelectorAll('.spg button'), function(b){ b.onclick = function(){ var k = b.getAttribute('data-i'), x = k[0] === 'c' ? C[+k.slice(1)] : L[+k.slice(1)]; useStudent(x); m.remove(); fx('click'); draw(); }; }); }
+function E2(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function who(){ return WHO || (EMB || !MGRP ? '' : S.age === 'early' ? 'Lucy' : 'Leo'); }
 if(QP.get('b')){ var qb = BOOKS.filter(function(b){ return b.id === QP.get('b'); })[0]; if(qb){ S.book = qb.id; S.age = qb.age || 'early'; var qn = +(QP.get('u') || 1) || 1, ql = +(QP.get('l') || 1) || 1, byId = function(id){ return qb.units.filter(function(u){ return u.id === id; })[0]; };
     /* 3210: Wonders 1 is by week (u3l2); a book unit the games join with the one before (OPW 2 Unit 5 is in "Units 4–5") opens the nearest unit at or before it, never Unit 1 */
@@ -547,7 +576,7 @@ function cvcOf(u){ return (u.cvc || u.w.map(function(w){ return w[0]; }).filter(
 function sLabel(s){ return S.book === 'wk' || isV() ? s : s.length > 1 ? '-' + s : '/' + s + '/'; }
 
 function head(){
-  $('who').title = 'Tap to type the student’s name'; $('who').style.cursor = 'pointer'; $('who').onclick = function(){ var n = prompt('Student’s name (shows on the screen and on the pictures you copy):', WHO || ''); if(n === null) return; WHO = n.trim().slice(0, 30); try{ sessionStorage.setItem('coe.games.who', WHO); }catch(e){} draw(); };
+  $('who').title = 'Tap to type the student’s name'; $('who').style.cursor = 'pointer'; $('who').onclick = pickStudent; $('who').title = 'Tap to choose the student';
   $('who').innerHTML = (who() ? 'Playing with <b style="font-weight:600">' + who() + '</b>' : '<b style="font-weight:600;color:#00707A">+ Student name</b>') + '<span style="color:#5B6170">· ' + (S.kit ? 'Trial Class · ' : '') + (S.age === 'early' ? 'Early Years' : 'YLE') + '</span>';
   $('stars').innerHTML = pic('star', 20) + ' ' + S.stars + (S.stars === 1 ? ' Star' : ' Stars');
   if($('cStars')) $('cStars').innerHTML = $('stars').innerHTML;
