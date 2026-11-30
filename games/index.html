@@ -532,7 +532,9 @@ S.age = (BOOKS.filter(function(b){ return b.id === S.book; })[0] || {}).age || '
 /* Opened from a book in the reader (Misty 11:48): ?embed=1&b=<book>&u=<unit no.>&l=<lesson no.>&s=<student>&t=<teacher> */
 var QP = new URLSearchParams(location.search), EMB = QP.get('embed') === '1', WHO = (QP.get('s') || '').trim(), TCH = (QP.get('t') || '').trim(), LES = +(QP.get('l') || 0) || 0;
 function who(){ return WHO || (EMB ? '' : S.age === 'early' ? 'Lucy' : 'Leo'); }
-if(QP.get('b')){ var qb = BOOKS.filter(function(b){ return b.id === QP.get('b'); })[0]; if(qb){ S.book = qb.id; S.age = qb.age || 'early'; var qu = qb.units.filter(function(u){ return u.id === 'u' + QP.get('u'); })[0]; S.unit = qu ? qu.id : qb.units[0].id; } }
+if(QP.get('b')){ var qb = BOOKS.filter(function(b){ return b.id === QP.get('b'); })[0]; if(qb){ S.book = qb.id; S.age = qb.age || 'early'; var qn = +(QP.get('u') || 1) || 1, ql = +(QP.get('l') || 1) || 1, byId = function(id){ return qb.units.filter(function(u){ return u.id === id; })[0]; };
+    /* 3210: Wonders 1 is by week (u3l2); a book unit the games join with the one before (OPW 2 Unit 5 is in "Units 4–5") opens the nearest unit at or before it, never Unit 1 */
+    var qu = byId('u' + qn + 'l' + ql) || byId('u' + qn + 'l1') || byId('u' + qn); if(!qu){ for(var k = qn; k >= 1 && !qu; k--) qu = byId('u' + k) || byId('u' + k + 'l1'); } S.unit = qu ? qu.id : qb.units[0].id; } }
 if(EMB) document.documentElement.classList.add('emb');
 function save(){ try{ localStorage.setItem('coe.games', JSON.stringify({ book:S.book, unit:S.unit })); }catch(e){} }
 function bookObj(){ return BOOKS.filter(function(b){ return b.id === S.book; })[0] || BOOKS[0]; }
