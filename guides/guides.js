@@ -91,6 +91,7 @@ window.COE_GUIDES=[
   rule:'Laptop only. In VooV tick Share computer sound. Short games (2–5 minutes), full-sentence answers, and a reward often.',
   parts:[
    {h:'Open the games from the book',p:'In the book (OPW 1–2, Wonders K, Oxford Discover 1–2, Wonders 1), go to the unit and tap Games in the top bar (or in the bottom bar while presenting). The games for that unit open over the book, with the student’s name.',img:'img/cg-pick.webp'},
+   {h:'Trial class or no book open?',p:'Use Class Games in the app menu (on a phone: More › Class Games). Pick the book and unit, tap + Student name at the top, then Start Trial Kit or a Lesson Path.'},
    {h:'The bottom bar',p:'Games lists every game of the unit; ‹ › go to the previous or next one. Hint gives a clue in every game. Copy is for WeChat. Back to Book returns to the same page.',img:'img/cg-bar.webp'},
    {h:'Change the game or the unit',p:'Tap Games: pick another game, tap a word to open its word card, or change the unit. You stay in full screen.',img:'img/cg-tray.webp'},
    {h:'Quiz right after you teach',p:'Taught the page? Tap Just taught it? Unit Quiz (Wonders K: Quick Check). Six quick questions: hear a word, name a picture, finish a sentence. Missed words are kept for practice and come back next lesson.',img:'img/cg-quiz.webp'},
