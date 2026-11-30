@@ -36,7 +36,7 @@ body.isfs #cFs{display:none}
 .ft{overflow:hidden}
 .top{display:flex;align-items:center;gap:12px;height:44px;margin:22px 0 16px}
 .top .sk{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--teal2);color:var(--teal)}
-.top .sk.Reading{background:#EEF2FF;color:#3730A3}.top .sk.Grammar{background:#FDF2F8;color:#9D174D}.top .sk.Speaking{background:var(--ambb);color:var(--amb)}
+.top .sk.Listening,.top .sk.Reading{background:#EEF2FF;color:#3730A3}.top .sk.Grammar{background:#FDF2F8;color:#9D174D}.top .sk.Speaking{background:var(--ambb);color:var(--amb)}
 .dots{display:flex;gap:6px}.dots i{width:26px;height:8px;border-radius:4px;background:#E5E7EB}.dots i.on{background:var(--teal)}.dots i.y{background:#86D7A5}.dots i.n{background:#FCA5A5}
 .top .sp{flex:1}
 .pts{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;font-weight:700;font-size:18px;background:var(--ambb);color:#8A5A00}
@@ -132,8 +132,8 @@ if(CD.mgr) TCH = ''; else if(!TCH) TCH = String((CD.me || {}).name || '').trim()
 function whoLine(){ return [TCH ? 'Teacher: ' + TCH : '', WHO ? 'For: ' + WHO : '', hdrDate()].filter(Boolean).join(' · '); }
 var BOOKS = [['ref','Reading Explorer Foundation'],['re1','Reading Explorer 1'],['re2','Reading Explorer 2'],['re3','Reading Explorer 3'],['odf1','Oxford Discover Futures 1'],['pw1','Pathways 1'],['pw3','Pathways 3'],['dk1','English for Everyone · Level 1'],['dk2','English for Everyone · Level 2']];
 var SHORT = { ref:'RE Foundation', re1:'RE 1', re2:'RE 2', re3:'RE 3', odf1:'Oxford Discover Futures 1', pw1:'Pathways 1', pw3:'Pathways 3', dk1:'DK English Level 1', dk2:'DK English Level 2' };
-var READY = { ref: 1, re1: 1, re2: 1, re3: 1, odf1: 1 };   /* books with questions written so far; the others say "coming soon" */
-var SK = { Vocabulary: '', Reading: '', Grammar: '', Speaking: '' };   /* 3214 (Misty 15:56): English only for teens and adults */
+var READY = { ref: 1, re1: 1, re2: 1, re3: 1, odf1: 1, pw1: 1 };   /* books with questions written so far; the others say "coming soon" */
+var SK = { Vocabulary: '', Reading: '', Listening: '', Grammar: '', Speaking: '' };   /* 3214 (Misty 15:56): English only for teens and adults */
 function E(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function shuf(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function hdrDate(){ var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], d = new Date(Date.now() + 8 * 3600e3); return d.getUTCDate() + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
@@ -191,7 +191,8 @@ function makeQs(){ var Ls = lessons(), V2 = [], D = [], T = [], M = [], SP = [],
     out.push({ k: 'gap', sk: 'Vocabulary', q: v[2], a: ans, o: opts, w: v[0] }); });
   shuf(D.filter(function(d){ return !out.some(function(q){ return q.w === d[0]; }); })).slice(0, plan.d).forEach(function(d){ var opts = shuf([d[0]].concat(shuf(allW.filter(function(w){ return w !== d[0]; })).slice(0, 3)));
     out.push({ k: 'def', sk: 'Vocabulary', q: 'Which word means “' + d[1] + '”?', a: d[0], o: opts, w: d[0] }); });
-  shuf(T).slice(0, plan.t).forEach(function(t){ out.push({ k: 'tf', sk: 'Reading', q: t[1], a: t[0], o: ['T', 'F', 'N'] }); });
+  var TS = /^pw1$/.test(S.book) ? 'Listening' : 'Reading';   /* Pathways 1 is Listening & Speaking: its statements are about the listening */
+  shuf(T).slice(0, plan.t).forEach(function(t){ out.push({ k: 'tf', sk: TS, q: t[1], a: t[0], o: ['T', 'F', 'N'] }); });
   shuf(M).slice(0, plan.m).forEach(function(m){ out.push({ k: 'mc', sk: m[0], q: m[1], a: m[2], o: shuf([m[2]].concat(m[3].slice(0, 3))) }); });
   /* fill up to the length if a lesson is short */
   var extra = shuf(V2.filter(function(x){ return !out.some(function(q){ return q.w === x.v[0]; }); }));
@@ -227,7 +228,7 @@ function startHtml(){ var b = bk(), ready = READY[S.book] && b, u = ready ? unit
   var units = ready ? b.units.map(function(x){ return '<option value="' + E(x.n) + '"' + (u && x.n === u.n ? ' selected' : '') + '>Unit ' + E(x.n) + ' · ' + E(x.t) + '</option>'; }).join('') : '<option>Coming soon</option>';
   var less = u ? (u.l.length > 1 ? '<option value="">Both lessons</option>' : '') + u.l.map(function(l){ return '<option value="' + E(l.id) + '"' + (S.lesson === l.id ? ' selected' : '') + '>' + (l.id ? l.id + ' · ' : '') + E(l.t) + '</option>'; }).join('') : '<option>–</option>';
   var plan = S.len >= 10 ? ['4 Vocabulary', '3 Reading', '2 Grammar & usage', '1 Speaking'] : S.len >= 8 ? ['3 Vocabulary', '2 Reading', '2 Grammar & usage', '1 Speaking'] : ['2 Vocabulary', '1 Reading', '1 Grammar & usage', '1 Speaking'];
-  return '<div class="card st"><h1 class="ft">Quiz time' + (WHO ? ', ' + E(WHO) : '') + '!</h1><div class="sub ft">' + (ready ? 'Questions from today’s unit: words, the reading, grammar and speaking.' : 'Questions for this book are being written. Reading Explorer Foundation to 3 and ODF 1 are ready now.') + '</div>' +
+  return '<div class="card st"><h1 class="ft">Quiz time' + (WHO ? ', ' + E(WHO) : '') + '!</h1><div class="sub ft">' + (ready ? 'Questions from today’s unit: words, the reading, grammar and speaking.' : 'Questions for this book are being written. Reading Explorer, ODF 1 and Pathways 1 are ready now.') + '</div>' +
     '<div class="row"><div class="fld"><label>Student</label><button class="who" id="sWho">' + (WHO ? E(WHO) : 'Choose the student ›') + '</button></div>' +
     '<div class="fld"><label>Book</label><select id="sBook">' + BOOKS.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === S.book ? ' selected' : '') + '>' + E(SHORT[x[0]]) + (READY[x[0]] ? '' : ' (soon)') + '</option>'; }).join('') + '</select></div>' +
     '<div class="fld"><label>Unit</label><select id="sUnit"' + (ready ? '' : ' disabled') + '>' + units + '</select></div>' +
@@ -242,7 +243,7 @@ var LET = ['A', 'B', 'C', 'D'];
 function qHtml(){ var q = S.qs[S.i], a = S.ans[S.i], teen = modeNow() === 'teen';
   var dots = '<div class="dots">' + S.qs.map(function(x, j){ var r = S.ans[j]; return '<i class="' + (j === S.i ? 'on' : r == null ? '' : r.ok ? 'y' : 'n') + '"></i>'; }).join('') + '</div>';
   var top = '<div class="top"><span class="sk ' + q.sk.split(' ')[0] + '">' + E(q.sk) + '</span>' + dots + '<span class="sp"></span>' + (teen ? '<span class="stk' + (S.streak >= 2 ? '' : ' cold') + '" title="Right answers in a row">🔥 ' + S.streak + '</span>' : '') + '<span class="pts" id="qPts">⭐ ' + S.pts + '</span></div>';
-  var h = '', lead = q.k === 'tf' ? 'True, false, or not given in the reading?' : q.k === 'def' ? 'Choose the word' : q.k === 'gap' || q.k === 'def2' ? 'Choose the best word for the gap' : q.k === 'sp' ? 'Answer in full sentences · the teacher scores' : 'Choose the right answer';
+  var h = '', lead = q.k === 'tf' ? 'True, false, or not given in the ' + (q.sk === 'Listening' ? 'listening?' : 'reading?') : q.k === 'def' ? 'Choose the word' : q.k === 'gap' || q.k === 'def2' ? 'Choose the best word for the gap' : q.k === 'sp' ? 'Answer in full sentences · the teacher scores' : 'Choose the right answer';
   var qt = E(q.q).replace(/___([a-z]*)/, function(m0, suf){ return '<span class="gap' + (suf ? ' tight' : '') + '">' + (a ? E(q.a) : '?') + '</span>' + suf; });
   if(q.k === 'sp'){ var R = a ? a.r : (S.rub || {}), C = [['Fluency', 'Speaks smoothly'], ['Accuracy', 'Grammar is correct'], ['Vocabulary', 'Uses unit words'], ['Pronunciation', 'Clear sounds']], LV = teen ? ['Try again', 'Good', 'Great!'] : ['Developing', 'Good', 'Strong'];
     h = '<div class="rub">' + C.map(function(c){ return '<div class="rb"><div class="h"><b>' + c[0] + '</b><span>' + c[1] + '</span></div><div class="lv">' + [3, 2, 1].map(function(v){ return '<button data-c="' + c[0] + '" data-v="' + v + '"' + (R[c[0]] === v ? ' class="on"' : '') + (a ? ' disabled' : '') + '>' + LV[v - 1] + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
@@ -262,7 +263,7 @@ function rightN(){ return S.qs.filter(function(q, j){ return q.k !== 'sp' && S.a
 function choiceN(){ return S.qs.filter(function(q){ return q.k !== 'sp'; }).length; }
 function missed(){ var L = [], rd = 0; S.qs.forEach(function(q, j){ var a = S.ans[j]; if(q.k === 'sp' || !a || a.ok) return; if(q.k === 'tf'){ rd++; return; } L.push((q.k === 'mc' ? (q.q.indexOf('___') >= 0 ? q.q.replace('___', q.a) : q.a) : (q.w || q.a)).replace(/\s*\([^)]*\)\s*$/, '')); });
   L = L.filter(function(x, i){ return L.indexOf(x) === i; });
-  if(rd) L.push('Reading: ' + rd + (rd === 1 ? ' statement' : ' statements') + ' to read again'); return L; }
+  if(rd) L.push((/^pw1$/.test(S.book) ? 'Listening: ' : 'Reading: ') + rd + (rd === 1 ? ' statement' : ' statements') + (/^pw1$/.test(S.book) ? ' to listen to again' : ' to read again')); return L; }
 function resHtml(){ var o = skills(), r = rightN(), n = choiceN(), pct = n ? r / n : 0, lab = pct >= .9 ? 'Excellent!' : pct >= .7 ? 'Great work!' : pct >= .5 ? 'Good effort!' : 'Keep practising!', M = missed();
   var sv = S.saved == null ? '<div class="sv">Saving…</div>' : S.saved.ok ? '<div class="sv ok">✓ Saved to ' + E(WHO) + '’s profile · ' + S.saved.points + ' points in all</div>' : '<div class="sv no">' + E(S.saved.msg) + '</div>';
   return '<div class="rs"><div class="card big"><div class="lb ft">' + lab + '</div><div class="sc">' + r + '<small> / ' + n + '</small></div><div class="pp">+' + S.pts + ' points</div>' + (modeNow() === 'teen' && S.best >= 2 ? '<div class="lb ft" style="font-size:17px;color:#C2410C">Best streak 🔥 ' + S.best + '</div>' : '') + sv + '</div>' +
