@@ -33,7 +33,9 @@ h2{margin:0;font-size:20px;font-weight:600}
 .unit label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
 .unit select{height:46px;min-width:250px;border-radius:12px;border:1px solid #D9DCE1;background:#fff;padding:0 12px;font-size:16px;font-weight:500;color:var(--navy)}
 .unit .nt{flex:1 1 300px;font-size:14px;color:var(--ink2)}
-.sounds{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sounds span{font:400 20px var(--fr);background:#F1EBFF;border-radius:10px;padding:2px 12px}
+.sounds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.sounds button{font:400 22px var(--fr);background:#F1EBFF;border:1px solid #DDD2FF;border-radius:12px;padding:4px 14px;color:var(--navy)}.sounds button:hover{background:#E6DCFF;border-color:#7C5CFF}.sounds small{font-size:13px;color:var(--mute)}
+.scd{display:flex;flex-direction:column;align-items:center;gap:26px}.scd .sbig{font:400 150px/1 var(--fr);color:#6D28D9;background:#fff;border-radius:36px;padding:20px 60px;box-shadow:0 10px 0 #E3DAFF}
+.scd .ws{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}.scd .w{width:170px;height:190px;border:none;border-radius:24px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:400 28px var(--fr);box-shadow:0 6px 0 #E3DAFF}.scd .w.hop img{animation:coeBounce .6s}
 .kit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
 .kit .t{display:flex;flex-direction:column;gap:10px;flex:1 1 520px;min-width:0}
 .kit p{margin:0;font-size:15px;color:var(--ink2)}
@@ -153,6 +155,27 @@ h2{margin:0;font-size:20px;font-weight:600}
 .jar{width:340px;min-height:230px;border-radius:34px 34px 44px 44px;border:4px solid #CFE0F5;border-top-width:14px;background:#fff;padding:18px;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:4px}
 .jar>div{animation:coeIn .4s both}
 .note{font-size:15px;color:var(--ink2);background:#F7F8FA;border-radius:12px;padding:10px 16px}
+/* Class view (full screen), following our class-screen rules: the class view stays when the browser leaves full screen; a slim bar;
+   teacher-only buttons show when the mouse is on the bar; the game is enlarged to fill the screen; drawing tools and Board as in Speaking Activities. */
+.cbar{display:none}
+body.cls{background:#fff}
+body.cls .bar,body.cls .credit,body.cls .ttl,body.cls .kb,body.cls .how{display:none!important}
+body.cls .wrap{max-width:none;padding:0;gap:0}
+body.cls .stage{border:0;border-radius:0}
+html:has(body.cls){background:#fff}
+body.cls .pl{min-height:100vh!important;padding:18px 0 80px;overflow:hidden;position:relative}
+body.cls .fit{width:1100px;margin:0 auto;transform-origin:top center}
+.cbar{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:50;background:rgba(255,255,255,.96);border-top:1px solid #ECEAF2;align-items:center;gap:10px;padding:0 16px}
+body.cls .cbar{display:flex}
+.cbar .nm{font:400 20px var(--fr);margin-right:6px}
+.cbar .shr{font-size:12px;font-weight:600;color:#6B7280;border:1px solid #E1E4E8;border-radius:999px;padding:2px 9px}
+.cbar .t{opacity:0;transition:opacity .2s;pointer-events:none}
+.cbar:hover .t,.cbar:focus-within .t{opacity:1;pointer-events:auto}
+.cbar .b{height:38px}
+body.isfs #cFs{display:none}
+#bd{position:fixed;inset:0;z-index:70;background:#fff;display:none}#bd.on{display:block}
+#bd iframe{width:100%;height:100%;border:0}
+#bd .bk{position:fixed;right:16px;bottom:14px;z-index:71}
 @media(max-width:700px){.tabs{grid-template-columns:1fr}.keys{grid-template-columns:repeat(7,minmax(0,1fr))}.mg{gap:8px}.cd{height:96px}.rvb{width:300px;height:300px}.unit select{min-width:0;width:100%}.unit label{flex:1 1 100%}.car{width:84px;height:90px;font-size:46px}.train{gap:14px}.eng{display:none}.food{width:140px;height:140px}.mv .act{font-size:36px}.pl{padding:24px 14px 32px}}
 </style>
 </head>
@@ -163,12 +186,13 @@ h2{margin:0;font-size:20px;font-weight:600}
   <span class="sp"></span>
   <span class="chip" id="who"></span>
   <span class="chip stars" id="stars"></span>
-  <button class="b" id="snd" title="Sound effects and the spoken words. In VooV, tick &quot;Share computer sound&quot; so the student hears them."></button>
   <button class="b bp" id="give">+ Give a Star</button>
   <a class="b" id="back" href="../">‹ Back to the App</a>
 </div></div>
 <div class="wrap" id="root"></div>
+<div id="bd"></div>
 <div class="credit">Pictures: Twemoji by Twitter, Inc. and contributors, CC BY 4.0.</div>
+<script src="../talk/ink.js?v=3025"></script>
 <script>
 (function(){
 'use strict';
@@ -221,6 +245,7 @@ var GAMES = {
   ]
 };
 var HOW = {
+  card:'Say the sound together. Then tap each picture and say the word. Next Sound goes to the next sound in this unit.',
   move:'You do the action first. The student copies you, then says it. No "Simon says"? Then nobody moves!',
   reveal:'The student says a number. You tap that cloud. Can they guess the picture?',
   monster:'Say the sound together. The student says which picture to feed. You tap it.',
@@ -232,7 +257,7 @@ var HOW = {
   rescue:'The student says a letter. You tap it. Save Bear before all the balloons pop!',
   reward:'Show the star jar to the student.'
 };
-var STAGE = { move:'#E9F8EE', reveal:'#EAF2FF', monster:'#F1EBFF', pop:'#EAF6FF', build:'#E6F5F6', missing:'#FFF4E0', spin:'#E9F6F1', memory:'#EAF2FF', rescue:'#FFF0F0', reward:'#FFFBEF' };
+var STAGE = { card:'#F1EBFF', move:'#E9F8EE', reveal:'#EAF2FF', monster:'#F1EBFF', pop:'#EAF6FF', build:'#E6F5F6', missing:'#FFF4E0', spin:'#E9F6F1', memory:'#EAF2FF', rescue:'#FFF0F0', reward:'#FFFBEF' };
 var KITS = { early:['move','reveal','monster'], yle:['spin','memory','rescue'] };
 var LINKS = {
   early: [['Hello Song','YouTube · Approved by Management',1],['Phonics Song: Letter B','YouTube · Approved by Management',1],['Body Parts Game','gamestolearnenglish.com · Opens in a class window',0]],
@@ -242,35 +267,11 @@ var LINKS = {
 function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function $(id){ return document.getElementById(id); }
 function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
-function nameOf(id){ var all = GAMES.early.concat(GAMES.yle); for(var i = 0; i < all.length; i++) if(all[i].id === id) return all[i].name; return ''; }
+function nameOf(id){ if(id === 'card') return 'Sound Card'; var all = GAMES.early.concat(GAMES.yle); for(var i = 0; i < all.length; i++) if(all[i].id === id) return all[i].name; return ''; }
 function img(code, size, word){ return '<img src="pics/' + code + '.svg" width="' + size + '" height="' + size + '" alt="' + (word || '') + '" draggable="false">'; }
-/* Sounds: short effects made in the browser (no files) and the device's own English voice for words. */
-var SND = true; try{ SND = localStorage.getItem('coe.games.snd') !== '0'; }catch(e){}
-var AC = null;
-function ac(){ try{ if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); } if(AC && AC.state === 'suspended') AC.resume(); }catch(e){} return AC; }
-function tone(f, t0, dur, type, vol, f2){ var a = ac(); if(!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
-  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05); }
-var FX = {
-  pop: function(){ tone(500, 0, .12, 'sine', .35, 1500); },
-  yes: function(){ tone(660, 0, .14, 'triangle', .25); tone(880, .12, .22, 'triangle', .25); },
-  no: function(){ tone(260, 0, .18, 'triangle', .22, 180); tone(200, .16, .26, 'triangle', .22, 130); },
-  chomp: function(){ tone(200, 0, .08, 'square', .12, 90); tone(200, .15, .08, 'square', .12, 90); tone(200, .3, .08, 'square', .12, 90); },
-  star: function(){ [784, 988, 1175, 1568].forEach(function(f, i){ tone(f, i * .08, .3, 'triangle', .2); }); },
-  whoosh: function(){ tone(250, 0, .4, 'sine', .18, 1000); },
-  tick: function(){ tone(1000, 0, .07, 'square', .07); },
-  click: function(){ tone(520, 0, .08, 'triangle', .18); },
-  spin: function(){ var t = 0; for(var i = 0; i < 18; i++){ tone(1100, t, .03, 'square', .05); t += .05 + i * .012; } },
-  freeze: function(){ tone(1400, 0, .5, 'sine', .15, 500); }
-};
-function fx(k){ if(SND) try{ FX[k](); }catch(e){} }
-function say(text){ if(!SND || !window.speechSynthesis) return; try{ speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().filter(function(x){ return /^en[-_](GB|US)/i.test(x.lang); });
-  var best = v.filter(function(x){ return /Natural|Google|Sonia|Libby|Aria|Jenny|Samantha|Daniel/i.test(x.name); })[0] || v[0];
-  if(best) u.voice = best; u.lang = best ? best.lang : 'en-GB'; u.rate = .85; u.pitch = 1.05; speechSynthesis.speak(u); }catch(e){} }
-try{ if(window.speechSynthesis) speechSynthesis.getVoices(); }catch(e){}
-function sndBtn(){ $('snd').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>' + (SND ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>' : '<path d="M22 9l-6 6M16 9l6 6"/>') + '</svg>' + (SND ? 'Sound On' : 'Sound Off'); }
+/* No sounds (Misty 30 Nov 10:03): the teacher says the words, sounds and cheers herself. */
+function fx(){}
+function say(){}
 function wpic(word, size){ return PICS[word] ? img(PICS[word], size, word) : ''; }
 
 var P = {
@@ -309,12 +310,12 @@ function sLabel(s){ return s.length > 1 ? '-' + s : '/' + s + '/'; }
 function head(){
   $('who').innerHTML = 'Playing with <b style="font-weight:600">' + (S.age === 'early' ? 'Lucy' : 'Leo') + '</b><span style="color:#5B6170">· ' + (S.kit ? 'Trial Class · ' : '') + (S.age === 'early' ? 'Early Years' : 'YLE') + '</span>';
   $('stars').innerHTML = pic('star', 20) + ' ' + S.stars + (S.stars === 1 ? ' Star' : ' Stars');
+  if($('cStars')) $('cStars').innerHTML = $('stars').innerHTML;
 }
 function star(n){ S.stars += (n || 1); head(); fx('star'); }
 $('give').onclick = function(){ star(1); };
-sndBtn(); $('snd').onclick = function(){ SND = !SND; try{ localStorage.setItem('coe.games.snd', SND ? '1' : '0'); }catch(e){} if(!SND && window.speechSynthesis) speechSynthesis.cancel(); sndBtn(); if(SND) fx('yes'); };
 function open(id){ S.screen = id; G = {}; draw(); window.scrollTo(0, 0); }
-function home(){ S.screen = 'home'; S.kit = null; draw(); }
+function home(){ exitClass(); S.screen = 'home'; S.kit = null; draw(); }
 
 function draw(){
   head();
@@ -322,24 +323,48 @@ function draw(){
   if(S.screen === 'home') return drawHome(r);
   var kit = S.kit && S.screen !== 'reward'
     ? '<div class="kb"><b>Trial Class Kit · Step ' + (S.kitStep + 1) + ' of 3</b><div><button class="b said" id="kS">Said It (' + S.said + ')</button><button class="b help" id="kH">Needed Help (' + S.help + ')</button><button class="b bp" id="kN">' + (S.kitStep < 2 ? 'Next Game ›' : 'Star Reward ›') + '</button></div></div>' : '';
-  var early = GAMES.early.some(function(g){ return g.id === S.screen; });
-  r.innerHTML = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button class="b" id="allG">‹ All Games</button><h1>' + (S.screen === 'reward' ? 'Star Reward' : nameOf(S.screen)) + '</h1></div>' +
-    '<div class="stage">' + kit + '<div class="how"><span>' + HOW[S.screen] + '</span>' + (early && S.screen !== 'move' ? '<span class="u">' + bookObj().name.replace('Oxford Phonics World', 'OPW') + ' · ' + unitObj().label + '</span>' : '') + '</div><div class="pl" id="pl" style="background:' + STAGE[S.screen] + '"></div></div>';
-  $('allG').onclick = home;
-  if(kit){
-    $('kS').onclick = function(){ S.said++; this.textContent = 'Said It (' + S.said + ')'; };
-    $('kH').onclick = function(){ S.help++; this.textContent = 'Needed Help (' + S.help + ')'; };
-    $('kN').onclick = function(){ S.kitStep++; if(S.kitStep < S.kit.length) open(S.kit[S.kitStep]); else open('reward'); };
-  }
-  ({ move:move, reveal:reveal, monster:feed, pop:pop, build:build, missing:missing, spin:spin, memory:memory, rescue:rescue, reward:reward })[S.screen]($('pl'));
+  var early = S.screen === 'card' || GAMES.early.some(function(g){ return g.id === S.screen; });
+  var title = S.screen === 'reward' ? 'Star Reward' : nameOf(S.screen), inKit = !!(S.kit && S.screen !== 'reward');
+  r.innerHTML = '<div class="ttl" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button class="b" id="allG">‹ All Games</button><h1>' + title + '</h1><span class="sp"></span><button class="b bp" id="fsG">' + FS + ' Full Screen</button></div>' +
+    '<div class="stage">' + kit + '<div class="how"><span>' + HOW[S.screen] + '</span>' + (early && S.screen !== 'move' ? '<span class="u">' + bookObj().name.replace('Oxford Phonics World', 'OPW') + ' · ' + unitObj().label + '</span>' : '') + '</div><div class="pl" id="plh" style="background:' + STAGE[S.screen] + '"><div class="fit" id="pl"></div></div></div>' +
+    '<div class="cbar" role="toolbar" aria-label="Class bar"><span class="nm">' + title + '</span><span class="shr">Sharing</span>' + (inKit ? '<span class="shr">Trial Kit · ' + (S.kitStep + 1) + ' of 3</span>' : '') +
+      '<span class="t" style="display:flex;gap:8px">' + (inKit ? '<button class="b said" id="cS">Said It (' + S.said + ')</button><button class="b help" id="cH">Needed Help (' + S.help + ')</button>' : '') + '<button class="b bp" id="cG">+ Give a Star</button></span>' +
+      '<span class="sp"></span><span class="chip stars" id="cStars" style="height:38px"></span>' + (inKit ? '<button class="b bp" id="cN">' + (S.kitStep < 2 ? 'Next Game ›' : 'Star Reward ›') + '</button>' : '') +
+      '<button class="b" id="cB">Board</button><span class="t" style="display:flex;gap:8px"><button class="b" id="cFs">' + FS + ' Full Screen</button><button class="b" id="cX">✕ Exit</button></span></div>';
+  $('allG').onclick = home; $('fsG').onclick = enterClass;
+  var said = function(){ S.said++; [$('kS'), $('cS')].forEach(function(x){ if(x) x.textContent = 'Said It (' + S.said + ')'; }); };
+  var help = function(){ S.help++; [$('kH'), $('cH')].forEach(function(x){ if(x) x.textContent = 'Needed Help (' + S.help + ')'; }); };
+  var nxt = function(){ S.kitStep++; if(S.kitStep < S.kit.length) open(S.kit[S.kitStep]); else open('reward'); };
+  if(kit){ $('kS').onclick = said; $('kH').onclick = help; $('kN').onclick = nxt; $('cS').onclick = said; $('cH').onclick = help; $('cN').onclick = nxt; }
+  $('cG').onclick = function(){ star(1); }; $('cB').onclick = board; $('cFs').onclick = goFs; $('cX').onclick = exitClass;
+  head();
+  ({ card:card, move:move, reveal:reveal, monster:feed, pop:pop, build:build, missing:missing, spin:spin, memory:memory, rescue:rescue, reward:reward })[S.screen]($('pl'));
+  if(document.body.classList.contains('cls')) classPage();
 }
+
+/* ── Class view (full screen) ── */
+var FS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+var RO = null;
+function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function goFs(){ try{ var d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d); }catch(e){} }
+function enterClass(){ document.body.classList.add('cls'); goFs(); try{ if(window.CoeInk) CoeInk.open(); }catch(e){} classPage(); }
+function exitClass(){ document.body.classList.remove('cls'); try{ if(window.CoeInk) CoeInk.close(); }catch(e){} if(RO){ RO.disconnect(); RO = null; } var f = $('pl'); if(f){ f.style.transform = ''; f.style.marginTop = ''; f.style.marginBottom = ''; }
+  try{ if(fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); }catch(e){} $('bd').classList.remove('on'); }
+function fit(){ var f = $('pl'), h = $('plh'); if(!f || !h || !document.body.classList.contains('cls')) return;
+  var w = 1100, nh = f.scrollHeight || 1, W = h.clientWidth - 240, H = window.innerHeight - 62 - 36;   /* 120 px each side stays clear for the drawing tools */
+  var k = Math.max(.5, Math.min(1.6, W / w, H / nh)); f.style.transform = 'scale(' + k + ')'; f.style.marginTop = Math.max(0, Math.round((H - nh * k) / 2)) + 'px'; f.style.marginBottom = Math.round(nh * (k - 1)) + 'px'; }
+function classPage(){ try{ if(window.CoeInk) CoeInk.page($('plh'), 'games:' + S.screen); }catch(e){} if(RO) RO.disconnect(); if(window.ResizeObserver){ RO = new ResizeObserver(fit); RO.observe($('pl')); } fit(); }
+window.addEventListener('resize', fit);
+['fullscreenchange', 'webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev, function(){ document.body.classList.toggle('isfs', !!fsEl()); setTimeout(fit, 120); }); });
+function board(){ var b = $('bd'); if(!b.firstChild){ b.innerHTML = '<iframe aria-label="Board" allow="clipboard-write; fullscreen" src="../reader/?board=1&s=' + encodeURIComponent(S.age === 'early' ? 'Lucy' : 'Leo') + '"></iframe><button class="b bp bk" type="button">‹ Back to Games</button>';
+    b.querySelector('.bk').onclick = function(){ b.classList.remove('on'); }; } b.classList.add('on'); }
 
 function drawHome(r){
   var early = S.age === 'early', kitList = KITS[S.age], b = bookObj(), u = unitObj();
   var picker = early ? '<div class="card"><div class="unit">' +
       '<label>Book<select id="bk">' + BOOKS.map(function(x){ return '<option value="' + x.id + '"' + (x.id === b.id ? ' selected' : '') + '>' + x.name + '</option>'; }).join('') + '</select></label>' +
       '<label>Unit<select id="un">' + b.units.map(function(x){ return '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + x.label + '</option>'; }).join('') + '</select></label>' +
-      '<div class="nt">The games use this unit\'s sounds and words. In the app, the student\'s current unit will be chosen for you.<div class="sounds">' + sounds(u).map(function(s){ return '<span>' + sLabel(s) + '</span>'; }).join('') + '</div></div></div></div>' : '';
+      '<div class="nt">The games use this unit\'s sounds and words. In the app, the student\'s current unit will be chosen for you.<div class="sounds">' + sounds(u).map(function(s){ return '<button type="button" data-s="' + s + '" title="Show the ' + sLabel(s) + ' sound card">' + sLabel(s) + '</button>'; }).join('') + '<small>Tap a sound to show its sound card.</small></div></div></div></div>' : '';
   r.innerHTML =
     '<h1>Class Games</h1>' +
     '<div class="tabs"><button class="tab' + (early ? ' on' : '') + '" data-age="early"><b>Early Years</b><span>Ages 2–6 · CEFR Pre-A1 · EYFS-aligned</span></button><button class="tab' + (!early ? ' on' : '') + '" data-age="yle"><b>YLE</b><span>Ages 7–12 · Cambridge Starters, Movers, Flyers</span></button></div>' +
@@ -362,8 +387,20 @@ function drawHome(r){
   if(early){
     $('bk').onchange = function(){ S.book = this.value; S.unit = bookObj().units[0].id; save(); draw(); };
     $('un').onchange = function(){ S.unit = this.value; save(); draw(); };
+    [].forEach.call(r.querySelectorAll('.sounds button'), function(x){ x.onclick = function(){ S.kit = null; SC = x.getAttribute('data-s'); open('card'); }; });
   }
   $('kit').onclick = function(){ S.kit = kitList; S.kitStep = 0; S.said = 0; S.help = 0; S.stars = 0; open(kitList[0]); };
+}
+
+/* Sound Card: one sound of the unit with its picture words (from the sound chips on the Book and Unit card) */
+var SC = '';
+function card(el){
+  var u = unitObj(), L = sounds(u); if(L.indexOf(SC) < 0) SC = L[0];
+  var W = u.w.filter(function(w){ return w[2] === SC; });
+  el.innerHTML = '<div class="scd"><span class="sbig pin">' + (SC.length > 1 ? '-' + SC : SC) + '</span><div class="ws">' + W.map(function(w, i){ return '<button class="w" data-i="' + i + '">' + img(w[1], 110, w[0]) + '<span>' + w[0] + '</span></button>'; }).join('') + '</div>' +
+    (L.length > 1 ? '<button class="cta" style="background:#6D28D9" id="scN">Next Sound ›</button>' : '') + '</div>';
+  [].forEach.call(el.querySelectorAll('.w'), function(b){ b.onclick = function(){ b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); }; });
+  if($('scN')) $('scN').onclick = function(){ SC = L[(L.indexOf(SC) + 1) % L.length]; card(el); };
 }
 
 /* Move & Say: TPR warm-up with "Simon says" */
