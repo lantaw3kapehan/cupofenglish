@@ -4209,10 +4209,19 @@ const many = up.length && (new Date(up[up.length - 1].start) - new Date(up[0].st
 const W = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], Z = '一二三四五六日';
 const slots = Object.keys(by).filter(k => !many || by[k].length > 1 || Object.keys(by).length === 1).sort().map(k => { const [w, s, en, t] = k.split('|'); const m = Math.round((new Date(by[k][0].end) - new Date(by[k][0].start)) / 6e4); return { w: +w, s, e: en, t, m, first: by[k][0], en: W[w] + ' · ' + s + ' – ' + en + ' · ' + m + ' min', zh: '每周' + Z[w] + ' ' + s + '–' + en + ' · ' + m + '分钟' }; });
 return { slots, up }; }
+/* 3207 (Misty 30 Nov 11:30): a trial or new student is not on the students list yet, so pictures printed the code as the name (ST-2026-124 twice).
+   The name now comes from: the students list, ACTIVE, the class records, then the class title ST-YYYY-NNN-Name-Book-Teacher. The code is the last resort. */
+function stuNm3207(code, s, cls){ const C = String(code || '').trim().toUpperCase(), ok = v => v && String(v).trim() && String(v).trim().toUpperCase() !== C && !/^ST-\d{4}-\d+/i.test(String(v).trim());
+  try{ if(s && ok(s.name)) return String(s.name).trim(); }catch(e){}
+  try{ const m = (window.MS || []).find(x => x && String(x.code).toUpperCase() === C && ok(x.name)); if(m) return String(m.name).trim(); }catch(e){}
+  try{ if(typeof AT !== 'undefined' && AT && AT.cols){ const C2 = {}; AT.cols.forEach((c, i) => C2[c] = i); const x = AT.rows.find(y => String(y[C2.code]).toUpperCase() === C && ok(y[C2.name])); if(x) return String(x[C2.name]).trim(); } }catch(e){}
+  try{ const L = cls || []; const a = L.find(x => x && ok(x.student)); if(a) return String(a.student).trim();
+    for(const x of L){ const t = String((x && x.title) || ''), m = t.match(/^ST-\d{4}-\d+\s*-\s*([^-]+?)\s*-/i); if(m && ok(m[1])) return m[1].trim(); } }catch(e){}
+  return String(code || ''); }
 function wkPic(){
 if(!STU || !STU.cls) return; const K = wkSlots(STU.cls); if(!K.slots.length) return toast('No upcoming weekly classes on the calendar');
 const f = K.slots.map(x => x.first).sort((a, b) => a.start.localeCompare(b.start))[0], tt = [...new Set(K.slots.map(x => x.t))];
-CXP = { kind: 'class', week: { slots: K.slots, from: f.start, multi: tt.length > 1 }, e: { student: STU.s.name || STU.code, code: STU.code, teacher: tt.join(', '), start: f.start, end: f.end, book: f.book || '', meet: (K.up.find(x => x.meet) || {}).meet || '', title: '' }, why: '', by: '', zh: '', cn: cxCnOf(STU.code), url: '' };
+CXP = { kind: 'class', week: { slots: K.slots, from: f.start, multi: tt.length > 1 }, e: { student: stuNm3207(STU.code, STU.s, STU.cls), code: STU.code, teacher: tt.join(', '), start: f.start, end: f.end, book: f.book || '', meet: (K.up.find(x => x.meet) || {}).meet || '', title: '' }, why: '', by: '', zh: '', cn: cxCnOf(STU.code), url: '' };
 cxSheet(); }
 async function pkgCheck(){
 $('sheet').classList.add('wide'); openSheet('<h1>Package check</h1><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div>');
@@ -4251,7 +4260,7 @@ ${D.mgr && wkSlots(L).slots.length ? `<button class="btn teal block noprint" sty
 ${past.length ? `<details class="fbold noprint" style="margin-top:10px"><summary class="small" style="color:#2F6F77;font-weight:700">Last 45 days · ${past.length} class${past.length === 1 ? '' : 'es'}${cx.filter(e=>new Date(e.end)<now).length?' · '+cx.filter(e=>new Date(e.end)<now).length+' cancelled':''}</summary>${past.slice().reverse().map(item).join('')}</details>` : ''}</section>`;
 }
 function printProfile(){
-if(!STU) return; const nm = (STU.s.name || STU.code) + ' – student profile';
+if(!STU) return; const nm = (stuNm3207(STU.code, STU.s, STU.cls)) + ' – student profile';
 let pa = $('printArea'); if(!pa){ pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
 const logo = (document.querySelector('#login img')||{}).src || '', now = new Date();
 pa.innerHTML = `<div class="ph">${logo?`<img src="${logo}" alt="">`:''}<div class="grow"><b>Student profile</b><span>${now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · ${now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})}</span></div></div>
@@ -7586,7 +7595,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2770;
+const COE_V = 2771;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -25873,8 +25882,8 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   const _td = window.tdCopy; if(typeof _td === 'function') window.tdCopy = function(i){ const r = _td.apply(this, arguments); try{ const n = (window.TDN || [])[i];
       if(n){ const g = wxGroup(n[0], n[1]), t = $('toast'); t.innerHTML = 'Reminder copied · paste it in <b>' + esc(g) + '</b><br><span style="opacity:.8">WeChat search: ' + esc(String(n[1]).toUpperCase()) + '</span>'; clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 6000); } }catch(e){} return r; };
   const _sr = window.stuRender; if(typeof _sr === 'function') window.stuRender = function(){ const r = _sr.apply(this, arguments); try{ if(typeof D === 'undefined' || !D || !D.mgr || !STU) return r;
-      const b = $('sheetBody'), h = b && b.querySelector('h1'); if(!h || b.querySelector('#wxG')) return r; const g = wxGroup(STU.s && STU.s.name || STU.code, STU.code);
-      h.insertAdjacentHTML('afterend', '<div id="wxG" class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px;color:#5E5A75">WeChat group: <b style="color:#2B2253">' + esc(g) + '</b><button type="button" class="btn ghost sm" style="padding:3px 10px" onclick="wxCopy(\'' + esc(STU.s && STU.s.name || STU.code).replace(/\\/g, '') + '\',\'' + esc(STU.code) + '\')">Copy</button></div>'); }catch(e){} return r; };
+      const b = $('sheetBody'), h = b && b.querySelector('h1'); if(!h || b.querySelector('#wxG')) return r; const g = wxGroup(STU.s && stuNm3207(STU.code, STU.s, STU.cls), STU.code);
+      h.insertAdjacentHTML('afterend', '<div id="wxG" class="small" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px;color:#5E5A75">WeChat group: <b style="color:#2B2253">' + esc(g) + '</b><button type="button" class="btn ghost sm" style="padding:3px 10px" onclick="wxCopy(\'' + esc(STU.s && stuNm3207(STU.code, STU.s, STU.cls)).replace(/\\/g, '') + '\',\'' + esc(STU.code) + '\')">Copy</button></div>'); }catch(e){} return r; };
 })();
 </script>
 
