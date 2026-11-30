@@ -5,6 +5,7 @@
 // POST { token, action: "list", code?, student? }   →  { rows (latest 50), points, quizzes, reward }
 // POST { token, action: "board" }                   →  management only: every student's totals, badge and gift state
 // POST { token, action: "gift", code, given }       →  management only: mark a student's gift as given (or not)
+// POST { token, action: "recent" }  →  3242: own quizzes of the last 14 days with the whole quiz, to reopen and copy
 // POST { token, action: "sig" } / { token, action: "sigset", png }  →  3230: the signed-in teacher's own Quiz Award signature (docs "quizsig:<name>"), drawn once in the quiz; never the contract signature
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -55,11 +56,20 @@ Deno.serve(async (req: Request) => {
       if (JSON.stringify({ skills, review, speak: r.speak || null }).length > 8000) return out({ ok: false, error: "too big" }, 400);
       const before = (await totals(code, student)).points;
       const row = { code, student, teacher: s30(s.name), book: s30(r.book, 30), unit: s30(r.unit, 30), lesson: s30(r.lesson, 30), mode: s30(r.mode, 10),
-        right_n: int(r.right, 50), total_n: int(r.total, 50), points: int(r.points, 2000), skills, review, speak: r.speak && typeof r.speak === "object" ? r.speak : null };
+        right_n: int(r.right, 50), total_n: int(r.total, 50), points: int(r.points, 2000), skills, review, speak: r.speak && typeof r.speak === "object" ? r.speak : null,
+        whole: r.whole && typeof r.whole === "object" && JSON.stringify(r.whole).length < 60000 ? r.whole : null };   // 3242: reopen after class to copy
       const { data, error } = await db.from("coe_quiz_points").insert(row).select("id").single();
       if (error) return out({ ok: false, error: error.message });
       const t = await totals(code, student);
       return out({ ok: true, id: data.id, code, student, linked: !!code, ...t, reward: reward(t.points, await rules(), before) });
+    }
+    // 3242: the teacher's own quizzes of the last 14 days (management: everyone's), to reopen and copy after class
+    if (b.action === "recent") {
+      let q = db.from("coe_quiz_points").select("id,at,student,teacher,book,unit,lesson,right_n,total_n,points,whole").not("whole", "is", null)
+        .gte("at", new Date(Date.now() - 14 * 864e5).toISOString()).order("at", { ascending: false }).limit(60);
+      if (s.mode !== "mgmt") q = q.ilike("teacher", s.name);
+      const { data, error } = await q; if (error) return out({ ok: false, error: error.message });
+      return out({ ok: true, rows: data || [] });
     }
     if (b.action === "list") {
       let code = s30(b.code, 30), student = s30(b.student); if (!code && !student) return out({ ok: false, error: "who" }, 400);
