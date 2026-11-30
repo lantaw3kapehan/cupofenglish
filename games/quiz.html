@@ -125,8 +125,11 @@ body.calm .stk{display:none}body.calm .pop{color:var(--teal)}body.calm .op{borde
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var QP = new URLSearchParams(location.search), EMB = QP.get('embed') === '1', TCH = (QP.get('t') || '').trim(), V = '3213';
+var QP = new URLSearchParams(location.search), EMB = QP.get('embed') === '1', TCH = (QP.get('t') || '').trim(), V = '3216';
 var CD = (function(){ try{ return JSON.parse(localStorage.getItem('coe.data') || 'null') || {}; }catch(e){ return {}; } })();
+/* 3216 (Misty 16:24): the teacher's name follows our picture template — it sits in the header ("Teacher: name · For: student · date"), only for teachers; management names never show */
+if(CD.mgr) TCH = ''; else if(!TCH) TCH = String((CD.me || {}).name || '').trim().slice(0, 30);
+function whoLine(){ return [TCH ? 'Teacher: ' + TCH : '', WHO ? 'For: ' + WHO : '', hdrDate()].filter(Boolean).join(' · '); }
 var BOOKS = [['ref','Reading Explorer Foundation'],['re1','Reading Explorer 1'],['re2','Reading Explorer 2'],['re3','Reading Explorer 3'],['odf1','Oxford Discover Futures 1'],['pw1','Pathways 1'],['pw3','Pathways 3'],['dk1','English for Everyone · Level 1'],['dk2','English for Everyone · Level 2']];
 var SHORT = { ref:'RE Foundation', re1:'RE 1', re2:'RE 2', re3:'RE 3', odf1:'Oxford Discover Futures 1', pw1:'Pathways 1', pw3:'Pathways 3', dk1:'DK English Level 1', dk2:'DK English Level 2' };
 var READY = { ref: 1 };   /* books with questions written so far; the others say "coming soon" */
@@ -212,7 +215,7 @@ function fsEl(){ return document.fullscreenElement || document.webkitFullscreenE
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev, function(){ document.body.classList.toggle('isfs', !!fsEl()); setTimeout(fit, 120); }); });
 
 /* ── screens ── */
-function head(){ $('hT').textContent = S.screen === 'res' ? 'Quiz Results' : 'After-Class Quiz'; $('hW').textContent = (WHO ? 'For: ' + WHO + ' · ' : '') + hdrDate();
+function head(){ $('hT').textContent = S.screen === 'res' ? 'Quiz Results' : 'After-Class Quiz'; $('hW').textContent = whoLine();
   var b = bk(), u = b && unitObj(); $('cU').textContent = (b ? b.name.replace('Reading Explorer', 'RE').replace('English for Everyone', 'DK') : (BOOKS.filter(function(x){ return x[0] === S.book; })[0] || ['', ''])[1]) + (u ? ' · Unit ' + u.n + (S.lesson && u.l.length > 1 ? S.lesson : '') : '');
   $('cQ').hidden = S.screen !== 'q'; if(S.screen === 'q') $('cQ').textContent = 'Question ' + (S.i + 1) + ' of ' + S.qs.length;
   $('cBk').textContent = EMB ? '‹ Back to Book' : /\/games\/(index\.html)?(\?|$)/.test(document.referrer) ? '‹ Back to Class Games' : '‹ Back to the App'; $('cNew').hidden = S.screen === 'start'; document.body.classList.toggle('calm', modeNow() === 'adult'); }
@@ -344,7 +347,7 @@ function wrapLines(g, items, w, n, size){ g.font = '600 ' + size + 'px ' + FI; v
   g.font = '600 ' + size + 'px ' + FI; return L; }
 function copyPic(done){ var W = 750, m = document.createElement('canvas').getContext('2d'), b = bk(), u = unitObj(), M = missed(), nb = Object.keys(skills()).length;
   /* 3215: the score card uses our letterhead (logo left, title right, For: name · date) and the template footer; its height follows the content, so nothing overlaps */
-  var RL = wrapLines(m, M.length ? M.slice(0, 6) : ['Nothing, every answer was right!'], W - 180, 4, 24), y0 = 120 + 40, yB = y0 + 250, yR = yB + nb * 62 + 20, yT = yR + 50 + RL.length * 34 + (TCH ? 50 : 0), H = yT + 20 + footH(W);
+  var RL = wrapLines(m, M.length ? M.slice(0, 6) : ['Nothing, every answer was right!'], W - 180, 4, 24), y0 = 120 + 40, yB = y0 + 250, yR = yB + nb * 62 + 20, yT = yR + 50 + RL.length * 34, H = yT + 20 + footH(W);
   var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   withLogo(function(lg){ picHead(g, W, lg, 'After-Class Quiz', 0);
     g.textAlign = 'center'; var bl = b.name + ' · Unit ' + u.n + ' ' + u.t; g.fillStyle = '#5B6170'; fitFont(g, bl, 24, W - 120, '500', FI); g.fillText(bl, W / 2, y0 + 10);
@@ -353,13 +356,12 @@ function copyPic(done){ var W = 750, m = document.createElement('canvas').getCon
     bars(g, 90, yB, W - 180);
     g.textAlign = 'left'; g.fillStyle = '#5B6170'; g.font = '600 24px ' + FI; g.fillText('To review', 90, yR + 20);
     g.fillStyle = M.length ? '#9F1C1C' : '#15803D'; RL.forEach(function(t, j){ fitFont(g, t, 24, W - 180, '600', FI); g.fillText(t, 90, yR + 58 + j * 34); });
-    if(TCH){ g.textAlign = 'center'; g.fillStyle = '#8A869C'; g.font = '500 22px ' + FI; g.fillText('Teacher: ' + TCH, W / 2, yT - 6); }
     footer(g, W, H, 0); copyCanvas(c, done); }); }
 function copyScreen(done){ var W = 1600, H = 900 + footH(1600), c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), b = bk(), u = unitObj(), M = missed();
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#FAFAFC'; g.fillRect(0, 110, W, H - 110); g.fillStyle = '#E3E1EA'; g.fillRect(0, 109, W, 1);
   withLogo(function(lg){ if(lg){ var lh = 58, lw = lh * lg.width / lg.height; g.drawImage(lg, 48, 26, lw, lh); }
     g.textAlign = 'right'; g.fillStyle = '#2F2752'; g.font = '400 40px ' + FR; g.fillText('Quiz Results', W - 48, 60); g.fillStyle = '#00707A'; rr(g, W - 104, 70, 56, 4, 2); g.fill();
-    g.fillStyle = '#6B6880'; g.font = '500 22px ' + FI; g.fillText((WHO ? 'For: ' + WHO + ' · ' : '') + hdrDate(), W - 48, 98);
+    g.fillStyle = '#6B6880'; fitFont(g, whoLine(), 22, W - 420, '500', FI); g.fillText(whoLine(), W - 48, 98);
     g.fillStyle = '#fff'; rr(g, 60, 150, 560, 690, 30); g.fill(); g.strokeStyle = '#ECEAF2'; g.lineWidth = 2; g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#5B6170'; var bl = b.name + ' · Unit ' + u.n; fitFont(g, bl, 26, 500, '600', FI); g.fillText(bl, 340, 220); fitFont(g, u.t, 24, 500, '500', FI); g.fillText(u.t, 340, 256);
     g.fillStyle = '#00707A'; g.font = '400 150px ' + FR; g.fillText(rightN() + '/' + choiceN(), 340, 460);
@@ -377,7 +379,7 @@ function wrapT(g, t, w){ var words = String(t).split(/\s+/), L = [], cur = ''; w
   return L.map(function(l){ if(g.measureText(l).width <= w) return l; var k = l; while(k.length > 3 && g.measureText(k + '…').width > w) k = k.slice(0, -1); return k + '…'; }); }
 function picHead(g, W, lg, title, y0){ if(lg){ var lh = 54, lw = lh * lg.width / lg.height; g.drawImage(lg, 44, y0 + 26, lw, lh); }
   g.textAlign = 'right'; g.fillStyle = '#2F2752'; g.font = '400 40px ' + FR; g.fillText(title, W - 44, y0 + 62); g.fillStyle = '#00707A'; rr(g, W - 100, y0 + 72, 56, 4, 2); g.fill();
-  g.fillStyle = '#6B6880'; var who = (WHO ? 'For: ' + WHO + ' · ' : '') + hdrDate(); fitFont(g, who, 22, W - 360, '500', FI); g.fillText(who, W - 44, y0 + 100);
+  g.fillStyle = '#6B6880'; var who = whoLine(); fitFont(g, who, 22, W - 360, '500', FI); g.fillText(who, W - 44, y0 + 100);
   g.fillStyle = '#E3E1EA'; g.fillRect(0, y0 + 118, W, 2); g.textAlign = 'left'; return y0 + 120; }
 function ansName(q, v){ return q.k === 'tf' ? { T: 'True', F: 'False', N: 'Not given' }[v] : v; }
 /* one question block; returns its height (draw = false only measures) */
@@ -404,7 +406,7 @@ function copyQuestion(done){ var q = S.qs[S.i]; if(!q){ done('Start the quiz fir
     copyCanvas(c, done); }); }
 function copyAll(done){ if(!S.qs.length){ done('Start the quiz first'); return; } var W = 1080, m = document.createElement('canvas').getContext('2d'), b = bk(), u = unitObj(), x = 64, w = W - 128;
   var hs = S.qs.map(function(q, j){ return qBlock(m, q, j, x, 0, w, false); }), fin = S.screen === 'res' || S.ans.filter(Boolean).length === S.qs.length;
-  m.font = '500 26px ' + FI; var NL = notes().split('\n').slice(1), nl = []; NL.forEach(function(l){ wrapT(m, l, w - 40).forEach(function(t){ nl.push(t); }); });
+  m.font = '500 26px ' + FI; var NL = notes().split('\n').slice(1).filter(function(l){ return !/^Teacher:/.test(l); }), nl = []; NL.forEach(function(l){ wrapT(m, l, w - 40).forEach(function(t){ nl.push(t); }); });
   var H = 120 + 130 + hs.reduce(function(a, h){ return a + h + 24; }, 0) + 70 + nl.length * 38 + 40 + footH(1080), c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
   g.fillStyle = '#FAFAFC'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, 120);
   withLogo(function(lg){ var y = picHead(g, W, lg, fin ? 'Quiz Results' : 'After-Class Quiz', 0) + 30;
