@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-wq v12 (11 Nov · 2076: a signed agreement's file is kept for the database, not only sent to Google) · v11 (11 Nov · 2073: a teacher's leave answer with files comes here too) · v10 (11 Nov 2026 · 2070: finished by the database when it can; Google only for what the database cannot do yet) · (27 Oct 2026) · slow management saves answered at once (Misty: "Yes I want them made instant").
+// CupOfEnglish · coe-wq v13 (1 Dec 2026 · 3252: no Google) · v12 (11 Nov · 2076: a signed agreement's file is kept for the database, not only sent to Google) · v11 (11 Nov · 2073: a teacher's leave answer with files comes here too) · v10 (11 Nov 2026 · 2070: finished by the database when it can; Google only for what the database cannot do yet) · (27 Oct 2026) · slow management saves answered at once (Misty: "Yes I want them made instant").
 // POST { token, fn, args, rid } → the save is recorded in `writes` straight away (status busy) and the app shows "Saved"; Google's own
 // function is called in the background with the same sign-in and arguments, exactly as the app called it before (same checks, same
 // sheets, same Drive upload). Google's answer is kept on the `writes` row (done / error); the app reads it through coe-mgmt › writeStatus
@@ -14,7 +14,6 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const ORIGINS = ["https://app.cupofenglishatph.com"];
-const GAS_URL = "https://script.google.com/a/cupofenglishatph.com/macros/s/AKfycbyqAYrjEQ3CdeTzogP8mZ8tMRx59nV0vMvOHtoQ0wudTBNNXV7YeE_mJPYcqIRhmRbu/exec";
 // fn → who may send it (Google checks the same again): m = management only, a = anyone signed in (Google limits a teacher to their own)
 const FNS: Record<string, "m" | "a"> = { mgmtAgreeSave: "m", mgmtLeaveInformed: "m", tLeaveInformed: "a", mgmtTagClass: "m", decideLate: "m",
     addCase: "m", mgmtCaseWaive: "m", mgmtTaskStatus: "m", mgmtTrialGroup: "m", mgmtLeaveSave: "m", setActiveTick: "m", mgmtAvailSave: "m", mgmtShiftClose: "m",   // 4 Nov (Misty: "do the rest … in the database"): batch 1
@@ -63,25 +62,8 @@ Deno.serve(async (req: Request) => {
     }
     if (f2.caseId) { caseId = String(f2.caseId); send = [args[0], { ...args[1], caseId }, ...args.slice(2)]; stored = send; }
   }
-  const google = (async () => {
-    let st = "new", result: any = null, err = "";
-    for (let a = 0; a < 2 && st === "new"; a++) {
-      if (a) await new Promise((z) => setTimeout(z, 5000));
-      try {
-        const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 110000);
-        const r = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args: send, rid: "wq" + w.id }), signal: ac.signal, redirect: "follow" }).then((x) => x.json()).finally(() => clearTimeout(tid));
-        if (r && r.ok && r.data && r.data.ok) { st = "done"; result = r.data; }
-        else if (r && r.ok && r.data && r.data.ok === false) { st = "error"; result = r.data; err = String(r.data.msg || r.data.error || "refused").slice(0, 300); }
-        else if (r && r.ok === false && r.error === "AUTH") { st = "error"; err = "Signed out · sign in and save again"; }
-        else if (r && r.ok === false && !BUSY.test(String(r.error || ""))) { st = "error"; err = String(r.error || "refused").slice(0, 300); }
-      } catch (_e) { st = "new"; }
-    }
-    if (st === "new" && hasFile) { st = "error"; err = "Google did not answer · the file was not saved · please save it again"; }
-    if (st === "new") return;   // stays busy: writeStatus turns it to "new" after 3 minutes for Google's minute job
-    if (result && typeof result === "object") { try { const t = JSON.stringify(result); if (t.length > 20000) result = { ok: result.ok, note: result.note, caseId: result.caseId, msg: result.msg }; } catch (_e) { result = null; } }
-    await db.from("writes").update({ status: st, result, error: err || null, done_at: new Date().toISOString(), args: [""].concat(stored.slice(1)) })   // the sign-in is not kept once Google has answered
-     .eq("id", w.id).eq("status", "busy");
-  })();
-  try { (globalThis as any).EdgeRuntime.waitUntil(google); } catch (_e) { await google; }
-  return out({ ok: true, queued: true, id: w.id, caseId });
+  // v13 (1 Dec 2026, 3252, Misty "switch Google off for good"): Google's script is no longer called. Every save in this list is finished by
+  // the database's own handlers (since 28 Nov all were). A save the database leaves open is answered as not saved, so the person knows.
+  await db.from("writes").update({ status: "error", error: "Not saved · the app could not finish this save · please tell Misty", done_at: new Date().toISOString(), args: [""].concat(stored.slice(1)) }).eq("id", w.id).eq("status", "busy");
+  return out({ ok: false, error: "Not saved · the app could not finish this save · please tell Misty", msg: "Not saved · the app could not finish this save · please tell Misty" });
 });
