@@ -2,6 +2,20 @@
    To add or update a guide, edit this list only. `updated` shows a "New" or "Updated" badge for 14 days. */
 window.COE_GUIDES=[
  /* 3159 (Misty 28 Nov 16:42): guides for management only (shown when the app's sign-in on this device is management) */
+ /* 3258 (Misty 1 Dec): class visits are the QA */
+ {id:'m-visits',mgmt:1,title:'Class Visits (QA)',cat:'Management',icon:'check',updated:'2026-12-01T13:00',mins:2,
+  sum:'Join a lesson, rate what you saw and save it. Each visit is the teacher’s QA: it goes to her Growth and counts for Teacher Excellence and Performance.',
+  rule:'A visit counts only after you tap Save Class Visit. Watching without saving leaves the teacher with no QA.',
+  parts:[
+   {h:'Where',p:'Monitor › tap the class › Class visit · quick QA. During a live class, Join VooV is at the top; fill the visit while it is fresh. After the class, use Class visit (QA) · add or view.'},
+   {h:'Rate the 5 areas',list:['Critical Thinking: questions that make the student think, explain and give reasons','Communication: clear instructions and modelling, student talk time, gentle correction','Collaboration: warm rapport; the student responds and takes part','Creativity: pictures, games, props; adapts when the student is stuck','Professionalism: on time, camera, setup (audio, LAN, background), lesson plan followed']},
+   {h:'Ratings',list:['Strong: clearly above what we expect','OK: what we expect (Meets standard)','Needs work: below what we expect; say why in To improve']},
+   {h:'Write two lines',list:['Minutes watched','What went well: one specific moment','What to improve: one clear action for her next class','Under 5 minutes (e.g. a young learner left early): rate Communication and Professionalism and write one note']},
+   {h:'Follow-up',p:'If her last visit had a To improve point, the form asks whether she improved: Improved, Partly or Not yet. Answer it; it counts for her progress.'},
+   {h:'What the teacher sees',p:'The visit appears on her class card and in Growth › Class visits as “by CupOfEnglish”. She taps Got it. You see Read by the teacher in the class panel.'},
+   {h:'Who to visit',p:'Monitor › Class visits today shows your target and who has gone longest without a visit. Performance › Not visited in 30 days lists teachers with no visit in the last 30 days.'},
+   {h:'How it counts',list:['Performance: the last 30 days of visits (Strong 5 · OK 4 · Needs work 2). Below Meets standard or an area mostly Needs work = Needs focus','Teacher Excellence from December 2026: Quality = visits 60%, peer reviews 25%, a formal QA sent that month 15%','Past QA evaluations stay on the teacher’s QA feedback tab']}
+  ]},
  {id:'m-milestone',mgmt:1,title:'Milestone Certificates',cat:'Management',icon:'star',updated:'2026-11-28T17:00',mins:2,
   sum:'Send the time-with-us certificate when a student reaches 3 months, 6 months, 1 year and every year after.',
   rule:'Send only what the app lists. If it says Check the dates first, confirm the dates before you send.',
