@@ -7595,7 +7595,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2780;
+const COE_V = 2781;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -51693,8 +51693,8 @@ body:not(.kbd3188):not(#z1):not(#z2):not(#z3) :focus:not(input):not(textarea):no
     var bw = parseFloat(c.borderLeftWidth) || 0, bg = c.backgroundColor, boxed = (bw >= 1 && c.borderLeftStyle !== 'none' && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.borderLeftColor)) || (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg));
     if(!boxed) return; var r = el.getBoundingClientRect(); if(r.width < 30 || r.height < 14) return;
     /* 3189: set on the element itself (important), so no older screen rule can take the space away again */
-    if((parseFloat(c.paddingLeft) || 0) < 5 && (parseFloat(c.paddingRight) || 0) < 5){ el.classList.add('pd3188'); el.style.setProperty('padding-left', '12px', 'important'); el.style.setProperty('padding-right', '12px', 'important'); }
-    if((parseFloat(c.paddingTop) || 0) < 1 && r.height < 26){ el.style.setProperty('padding-top', '4px', 'important'); el.style.setProperty('padding-bottom', '4px', 'important'); } }
+    if((parseFloat(c.paddingLeft) || 0) < 5 && (parseFloat(c.paddingRight) || 0) < 5) W3248.push(function(){ el.classList.add('pd3188'); el.style.setProperty('padding-left', '12px', 'important'); el.style.setProperty('padding-right', '12px', 'important'); });
+    if((parseFloat(c.paddingTop) || 0) < 1 && r.height < 26) W3248.push(function(){ el.style.setProperty('padding-top', '4px', 'important'); el.style.setProperty('padding-bottom', '4px', 'important'); }); }
   /* 3192: text that cannot be read: a count or label whose colour is too close to what is behind it (white "149" on the light "All" chip)
      gets the dark text colour. Checked on buttons, chips, badges and their inner text. */
   var CSEEN = new WeakSet();
@@ -51705,9 +51705,15 @@ body:not(.kbd3188):not(#z1):not(#z2):not(#z3) :focus:not(input):not(textarea):no
     var out = { r: 255, g: 255, b: 255, a: 1 }; for(var i = L.length - 1; i >= 0; i--) out = mix(L[i], out); return out; }
   function contrast(el){ if(CSEEN.has(el) || !el.offsetParent) return; CSEEN.add(el); var t = (el.textContent || '').trim(); if(!t || el.children.length) return;
     var cs = getComputedStyle(el), fg = rgb(cs.color); if(!fg || fg.a < .2) return; var bg = bgOf(el); fg = mix(fg, bg);
-    var a = lum(fg), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if(r < 2.2) el.style.setProperty('color', b > .5 ? '#1F3F46' : '#FFFFFF', 'important'); }
-  function scan(){ T = 0; try{ document.querySelectorAll(SEL).forEach(check); document.querySelectorAll('button b, button span, button small, .chip, .chip b, .chip span, .badge, .pill, .tag, button').forEach(contrast); }catch(e){}
-    try{ document.querySelectorAll('.num, .plus, .minus, b, strong').forEach(function(el){ if(el.children.length) return; var t = el.textContent.trim(); if(/^[+\u2212-]\s?[\u20B1\u00A5]0(\.00)?$/.test(t)) el.textContent = t.replace(/^[+\u2212-]\s?/, ''); }); }catch(e){} }   /* 3193: no "−₱0" / "+₱0": a zero has no sign */
+    var a = lum(fg), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if(r < 2.2) W3248.push(function(){ el.style.setProperty('color', b > .5 ? '#1F3F46' : '#FFFFFF', 'important'); }); }
+  /* 3248 (Misty 1 Dec 10:25 "management clicking is slow and stiff"): the checks ran over the whole page, hidden screens included (thousands of
+     buttons, each re-measured on every redraw because a hidden one is never marked as done): one pass took up to 2.2 s. Now only what is on
+     screen is checked: the open screen, the open sheet, the side menu and the top bar. */
+  function vis3248(){ var R = [].slice.call(document.querySelectorAll('[id^="v-"]:not(.hide), #sheet.on, nav, header, #svPills, [role="dialog"]')).filter(function(x, i, A){ return !A.some(function(y){ return y !== x && y.contains(x); }); }); return R.length ? R : [document]; }
+  function all3248(sel, fn){ vis3248().forEach(function(r){ r.querySelectorAll(sel).forEach(fn); }); }
+  var W3248 = [];   /* 3248: all measuring first, then all changes (a change between two measurements made the browser lay out the whole page again, for each button) */
+  function scan(){ T = 0; try{ all3248(SEL, check); all3248('button b, button span, button small, .chip, .chip b, .chip span, .badge, .pill, .tag, button', contrast); }catch(e){} try{ W3248.splice(0).forEach(function(f){ f(); }); }catch(e){}
+    try{ all3248('.num, .plus, .minus, b, strong', function(el){ if(el.children.length) return; var t = el.textContent.trim(); if(/^[+\u2212-]\s?[\u20B1\u00A5]0(\.00)?$/.test(t)) el.textContent = t.replace(/^[+\u2212-]\s?/, ''); }); }catch(e){} }   /* 3193: no "−₱0" / "+₱0": a zero has no sign */
   new MutationObserver(function(){ if(!T) T = setTimeout(scan, 400); }).observe(B, { childList: true, subtree: true });
   addEventListener('toggle', function(){ if(!T) T = setTimeout(scan, 100); }, true);
   setTimeout(scan, 1500);
