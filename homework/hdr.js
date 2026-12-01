@@ -66,8 +66,14 @@
      Always "Teacher / 老师: <name>" then "For / 学生: <name>" (English only when o.zh === false), the teacher filled in from the signed-in teacher when a page gives none. */
   const clean = n => String(n || '').replace(/^\s*teacher\s+/i, '').trim().slice(0, 30);
   const me = () => { try{ const d = JSON.parse(localStorage.getItem('coe.data') || 'null'), m = d && d.me; return m && !d.mgr && m.name ? clean(m.name) : ''; }catch(e){ return ''; } };
+  /* 3281 (Misty 1 Dec 19:37, Pam: used it for Hank but the picture said Witty): the class on now (10 min before start to 15 min after the end)
+     beats a student picked earlier in this tab · a pick made during this class still wins */
+  const live = () => { try{ const o = JSON.parse(localStorage.getItem('coe.today.cls') || 'null'), now = Date.now();
+      const L = ((o && o.cls) || []).filter(x => x[2] && now >= x[0] - 10 * 6e4 && now <= x[1] + 15 * 6e4).sort((p, q) => Math.abs(now - p[0]) - Math.abs(now - q[0]));
+      return L[0] ? { name: clean(L[0][2]), code: String(L[0][3] || ''), start: L[0][0] } : null; }catch(e){ return null; } };
+  const fresh = (at, lv) => !lv || (at && at >= lv.start - 15 * 6e4);
   const student = (who, ask) => { let s = clean(who);
-    if(!s) try{ const k = JSON.parse(sessionStorage.getItem('coe.kit.stu') || 'null'); if(k && k.name) s = clean(k.name); }catch(e){}
+    if(!s) try{ const k = JSON.parse(sessionStorage.getItem('coe.kit.stu') || 'null'), lv = live(); if(k && k.name && fresh(k.at, lv)) s = clean(k.name); else if(lv) s = lv.name; }catch(e){}
     if(!s) try{ s = clean(new URLSearchParams(location.search).get('s')); }catch(e){}
     if(!s) try{ const o = JSON.parse(localStorage.getItem('coe.today.cls') || 'null'), now = Date.now(); const c = ((o && o.cls) || []).find(x => x[2] && now >= x[0] - 10 * 6e4 && now <= x[1] + 15 * 6e4); if(c) s = clean(c[2]); }catch(e){}
     if(!s) try{ s = sessionStorage.getItem('coe.copy.stu') || ''; }catch(e){}
@@ -82,5 +88,5 @@
     const zh = o.zh !== false; return [t ? (zh ? 'Teacher / 老师: ' : 'Teacher: ') + t : '', st ? (zh ? 'For / 学生: ' : 'For: ') + st : ''].filter(Boolean).concat(rest); };
   const draw0 = draw;
   const drawStd = (g, W, o) => draw0(g, W, Object.assign({}, o || {}, { meta: people(o || {}) }));
-  window.coeHdr = { height, draw: drawStd, pad: W => Math.round(26 * U(W)), today, people, me, student, clean };
+  window.coeHdr = { height, draw: drawStd, pad: W => Math.round(26 * U(W)), today, people, me, student, clean, live, fresh };
 })();

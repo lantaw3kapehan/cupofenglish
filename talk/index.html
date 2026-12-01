@@ -271,7 +271,7 @@ html.mg .dash .wh > b{font-size:17px;color:#1E1B3A}
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../homework/hdr.js?v=2758"></script>
+<script src="../homework/hdr.js?v=3281"></script>
 <script src="../homework/clock.js?v=2716"></script>
 <script src="../homework/tr.js?v=2736"></script>
 <script src="../homework/snap.js?v=3024"></script>
@@ -457,7 +457,8 @@ async function copyPic(t, lv, who){ try{ await document.fonts.ready; }catch(e){}
   catch(e){ const bl = await blobP, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'talk-of-the-day.png'; a.click(); toast('Saved the picture as a file (copy was blocked).'); } }
 
 /* 2495 · Speaking history: the student chosen on the list page, and saving Teacher notes when the class view closes (internal) */
-const kitStu = () => { try{ const x = JSON.parse(sessionStorage.getItem('coe.kit.stu') || 'null'); return x && x.code ? x : null; }catch(e){ return null; } };
+const kitStu = () => { try{ const x = JSON.parse(sessionStorage.getItem('coe.kit.stu') || 'null'), H = window.coeHdr, lv = H && H.live ? H.live() : null;   /* 3281: the class on now beats an older pick */
+  if(lv && lv.code && !(x && x.code && H.fresh(x.at, lv))) return { code: lv.code, name: lv.name, live: 1 }; return x && x.code ? x : null; }catch(e){ return null; } };
 const LVK = ['', 'needs', 'ok', 'good', 'strong'], MK = ['fluency', 'lexical', 'grammar', 'pron'];
 function notesHtml(RUB, marks, cmt){ const st = kitStu();
   return '<div class="kpanel" id="kNotesP" style="margin-top:16px"><div class="kk">Teacher notes · tap a level for each skill as the student speaks · hide them before you share your screen</div>'
@@ -479,7 +480,7 @@ function askStu(o){ const box = document.createElement('div'); box.className = '
   students().then(L2 => { const s0 = document.getElementById('askS'); if(s0) s0.innerHTML = '<option value="">Student: choose</option>' + (L2 || []).map(x => '<option value="' + esc(x.code) + '">' + esc(x.student) + ' · ' + esc(x.code) + '</option>').join(''); });
   document.getElementById('askNo').onclick = done;
   document.getElementById('askOk').onclick = () => { const s0 = document.getElementById('askS'); if(!s0 || !s0.value){ toast('Choose the student first.'); return; } const op = s0.options[s0.selectedIndex];
-    try{ sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s0.value, name: op.text.split(' · ')[0] })); }catch(e){} done(); saveSpeak(o); const k = document.getElementById('kStu'); if(k) k.value = s0.value; }; }
+    try{ sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s0.value, name: op.text.split(' · ')[0], at: Date.now() })); }catch(e){} done(); saveSpeak(o); const k = document.getElementById('kStu'); if(k) k.value = s0.value; }; }
 /* 2491 · Copy picture for Free talk and IELTS Speaking (same letterhead as Talk of the Day), to paste in the students' WeChat groups */
 function kitPicture(sp, who){
   const W = 1080, P = coeHdr.pad(W), room = W - 2 * P, FT = '"COE Card Fredoka", Fredoka, "Noto Sans SC", sans-serif', FI = '"COE Card Inter", Inter, "Noto Sans SC", "PingFang SC", sans-serif', INK = '#2B2253', ZH = '#8A869C', MUTE = '#6B6880';
@@ -588,7 +589,7 @@ function paintDash(){ FROM = 'dash'; $('hT').textContent = 'Speaking Activities'
   app.querySelectorAll('.dgo').forEach(c => { c.onclick = e => { e.preventDefault(); openTopic(c.dataset.id); }; c.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openTopic(c.dataset.id); } }; });
   if($('bLib')) $('bLib').onclick = () => { history.pushState({}, '', '?lib=1'); paintLib(); window.scrollTo(0, 0); };
   if($('bOpenT')) $('bOpenT').onclick = () => { const t = todayT(); if(t) openTopic(t.id); };
-  app.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { try{ sessionStorage.setItem('coe.talk.stu', b.dataset.use); }catch(e){} const t = todayT(); if(t) openTopic(t.id); });
+  app.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { try{ sessionStorage.setItem('coe.talk.stu', b.dataset.use); sessionStorage.setItem('coe.talk.stu.at', String(Date.now())); }catch(e){} const t = todayT(); if(t) openTopic(t.id); });
   if($('bApAll')) $('bApAll').onclick = approveAllNow; }
 function libHtml(){
   const T = D.topics || [], ap = T.filter(t => t.status !== 'draft' && t.status !== 'retired'), dr = T.filter(t => t.status === 'draft'), rt = T.filter(t => t.status === 'retired');
@@ -671,7 +672,7 @@ function paintTopic(){ const t = CUR, L = CLV, qs = (t.q && t.q[L]) || [], th = 
   if($('bPhX')) $('bPhX').onclick = async () => { if(!confirm('Remove the photo from this topic?')) return; try{ await call('coe-talk', { token: TOKEN, op: 'photo', id: t.id, remove: true }); t.photo = null; toast('Photo removed'); paintTopic(); }catch(e){ toast(String(e.message || e)); } };
   if($('bAp')) $('bAp').onclick = async () => { const b = $('bAp'); b.disabled = true; try{ await call('coe-talk', { token: TOKEN, op: 'approve', id: t.id }); t.status = 'approved'; toast('Approved. Teachers see it now.'); paintTopic(); }catch(e){ b.disabled = false; toast(e.message); } };
   if($('bRet')) $('bRet').onclick = async () => { if(!confirm('Take this topic out of the library?\n\nTeachers will no longer see it. You can put it back from "Taken out" at the bottom of the library.')) return; try{ await call('coe-talk', { token: TOKEN, op: 'retire', id: t.id }); t.status = 'retired'; toast('Taken out of the library.'); history.pushState({}, '', location.pathname); paintLib(); }catch(e){ toast(e.message); } };
-  if($('stuSel')){ students().then(L2 => { const s = $('stuSel'); if(!s) return; s.innerHTML = '<option value="">Choose your student</option>' + L2.map(x => '<option value="' + esc(x.code) + '">' + esc(x.student) + ' · ' + esc(x.code) + '</option>').join(''); const k = sessionStorage.getItem('coe.talk.stu') || (kitStu() || {}).code; if(k) s.value = k; s.onchange = () => { sessionStorage.setItem('coe.talk.stu', s.value); try{ if(s.value) sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s.value, name: s.options[s.selectedIndex].text.split(' · ')[0] })); }catch(e){} }; }); }   /* 2757: one student across Talk of the Day, Free Talk and IELTS */
+  if($('stuSel')){ students().then(L2 => { const s = $('stuSel'); if(!s) return; s.innerHTML = '<option value="">Choose your student</option>' + L2.map(x => '<option value="' + esc(x.code) + '">' + esc(x.student) + ' · ' + esc(x.code) + '</option>').join(''); const H3 = window.coeHdr, lv3 = H3 && H3.live ? H3.live() : null, tAt = +sessionStorage.getItem('coe.talk.stu.at') || 0, k = (sessionStorage.getItem('coe.talk.stu') && (!lv3 || !lv3.code || H3.fresh(tAt, lv3)) ? sessionStorage.getItem('coe.talk.stu') : '') || (kitStu() || {}).code; if(k) s.value = k; if(k && s.value !== k && lv3 && lv3.code === k){ s.insertAdjacentHTML('beforeend', '<option value="' + esc(k) + '">' + esc(lv3.name) + ' · ' + esc(k) + '</option>'); s.value = k; } s.onchange = () => { sessionStorage.setItem('coe.talk.stu', s.value); sessionStorage.setItem('coe.talk.stu.at', String(Date.now())); try{ if(s.value) sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s.value, name: s.options[s.selectedIndex].text.split(' · ')[0], at: Date.now() })); }catch(e){} }; }); }   /* 2757: one student across Talk of the Day, Free Talk and IELTS */
   const pick = () => { const s = $('stuSel'), code = s ? s.value : '', nm = s && s.value ? s.options[s.selectedIndex].text.split(' · ')[0] : ''; if(!code){ const k = kitStu(); if(k) return { code: k.code, nm: k.name }; } return { code, nm }; };
   const mark = p => { if(!p.code) return; call('coe-talk', { token: TOKEN, op: 'use', id: t.id, code: p.code, student: p.nm }).then(() => { if(!usedOf(t.id).some(u => u.code === p.code)){ D.counts = D.counts || {}; const c = D.counts[t.id] || (D.counts[t.id] = { n: 0, t: 0 }); c.n++; if(!c.t) c.t = 1; } D.used = (D.used || []).filter(u => !(u.topic === t.id && u.code === p.code)).concat([{ topic: t.id, code: p.code, student: p.nm, at: new Date().toISOString() }]); }).catch(() => {}); };
   if($('bCopy')) $('bCopy').onclick = async () => { const p = pick(); await copyPic(t, CLV, p.nm); mark(p); };
@@ -749,7 +750,7 @@ function paintKit(kind){ const K = window.KITS; if(!K){ app.innerHTML = '<main><
   bindKN(kind);
   app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { KS('lv', b.dataset.lv); paintKit(kind); });
   students().then(L2 => { const s0 = $('kStu'); if(!s0) return; const cur = kitStu(); s0.innerHTML = '<option value="">Student: choose</option>' + (L2 || []).map(x => '<option value="' + esc(x.code) + '"' + (cur && cur.code === x.code ? ' selected' : '') + '>' + esc(x.student) + ' · ' + esc(x.code) + '</option>').join('');
-    s0.onchange = () => { const o = s0.options[s0.selectedIndex]; try{ if(s0.value) sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s0.value, name: o.text.split(' · ')[0] })); else sessionStorage.removeItem('coe.kit.stu'); }catch(e){} usedFor(kind); }; });
+    s0.onchange = () => { const o = s0.options[s0.selectedIndex]; try{ if(s0.value) sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s0.value, name: o.text.split(' · ')[0], at: Date.now() })); else sessionStorage.removeItem('coe.kit.stu'); }catch(e){} usedFor(kind); }; });
   app.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { KS('len', b.dataset.len); paintKit(kind); });
   app.querySelectorAll('.kr').forEach(c => { if(c.querySelector('.kcp30')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'kcp30'; b.textContent = 'Copy Topic'; b.title = 'The whole topic as one picture for the WeChat group';   /* 3030 (Misty 14:46): copy the full topic from the list */
     b.onclick = e => { e.stopPropagation(); const K = window.KITS, id = c.dataset.k, t = kind === 'ielts' && K.ielts2 ? K.ielts2.find(x => x.id === id) : (kind === 'ielts' ? K.ielts : K.free).find(x => x.id === id); if(!t) return; copyKitPic(kind === 'ielts' && K.ielts2 ? ieltsSpec(t) : freeSpec(t), kind === 'ielts' ? 'ielts-speaking' : 'free-talk'); };
@@ -973,7 +974,7 @@ start();
     let L2 = []; try{ L2 = await students(); }catch(e){}
     s0.innerHTML = '<option value="">Choose the student</option>' + (L2 || []).map(x => '<option value="' + esc(x.code) + '">' + esc(x.student) + '</option>').join('');
     s0.onchange = () => { if(!s0.value) return; const op = s0.options[s0.selectedIndex];
-      try{ sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s0.value, name: op.text })); }catch(e){}
+      try{ sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s0.value, name: op.text, at: Date.now() })); }catch(e){}
       const k = document.getElementById('kStu'); if(k) k.value = s0.value;
       const sub = s0.closest('.sub'); if(sub) sub.innerHTML = 'Saved to <b>' + esc(op.text) + '</b>\'s Speaking history when you close or finish · only teachers and management see it';
       toast('Notes will save to ' + op.text + '\'s Speaking history.'); }; }
