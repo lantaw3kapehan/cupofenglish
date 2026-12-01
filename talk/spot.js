@@ -1,6 +1,6 @@
 /* 3274 (Misty 1 Dec 17:11): Spotlight, like VooV's, on every tool bar (Books, Games, After-Class Quiz, Speaking Activities, homework checking, writing corrections).
    A glowing pointer with a short fading trail follows the mouse so the student can see where the teacher points. Nothing is drawn or saved,
-   and clicks pass straight through (the book, game or quiz works as usual). Colour: a solid gold dot inside a white and a teal ring, with a soft gold glow and a gold-and-teal trail —
+   and clicks pass straight through (the book, game or quiz works as usual). Look (3275): a see-through gold ring edged in teal with a soft glow outside it — the letter or word being pointed at stays readable inside;
    it shows on white pages, pictures and coloured cards alike (VooV's red is easy to mistake for a correction mark).
    Turn on: the Spotlight button on the tool bar, or L. Turn off: the button again, L, Esc, or choosing any drawing tool. */
 (function(){
@@ -19,15 +19,15 @@
     P = P.filter(p => now - p.t < LIFE); x.clearRect(0, 0, innerWidth, innerHeight);
     if(P.length > 1){ x.lineCap = 'round'; x.lineJoin = 'round';
       for(let i = 1; i < P.length; i++){ const a = 1 - (now - P[i].t) / LIFE;
-        x.strokeStyle = 'rgba(' + TEAL + ',' + (a * 0.55).toFixed(3) + ')'; x.lineWidth = 6 + 12 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke();
-        x.strokeStyle = 'rgba(' + GOLD + ',' + (a * 0.95).toFixed(3) + ')'; x.lineWidth = 3 + 8 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke(); } }
+        x.strokeStyle = 'rgba(' + TEAL + ',' + (a * 0.35).toFixed(3) + ')'; x.lineWidth = 4 + 6 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke();
+        x.strokeStyle = 'rgba(' + GOLD + ',' + (a * 0.7).toFixed(3) + ')'; x.lineWidth = 2 + 4 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke(); } }
     const h = P[P.length - 1] || last;
-    if(h && h.x != null){ const g = x.createRadialGradient(h.x, h.y, 10, h.x, h.y, 42);
-      g.addColorStop(0, 'rgba(' + GOLD + ',.55)'); g.addColorStop(1, 'rgba(' + GOLD + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(h.x, h.y, 42, 0, Math.PI * 2); x.fill();   /* soft glow */
-      x.fillStyle = 'rgba(' + TEAL + ',1)'; x.beginPath(); x.arc(h.x, h.y, 17, 0, Math.PI * 2); x.fill();   /* teal edge: shows on light and yellow pages */
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(h.x, h.y, 14, 0, Math.PI * 2); x.fill();   /* white ring: shows on dark pages */
-      const c = x.createRadialGradient(h.x - 3, h.y - 3, 1, h.x, h.y, 11); c.addColorStop(0, '#FFF6CC'); c.addColorStop(0.45, '#FFC21A'); c.addColorStop(1, '#FF9500');
-      x.fillStyle = c; x.beginPath(); x.arc(h.x, h.y, 11, 0, Math.PI * 2); x.fill(); }
+    if(h && h.x != null){ const R = 20;   /* 3275: a see-through ring — the letter under the pointer stays readable inside it */
+      const g = x.createRadialGradient(h.x, h.y, R, h.x, h.y, R + 22);   /* glow only outside the ring */
+      g.addColorStop(0, 'rgba(' + GOLD + ',.5)'); g.addColorStop(1, 'rgba(' + GOLD + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(h.x, h.y, R + 22, 0, Math.PI * 2); x.arc(h.x, h.y, R, 0, Math.PI * 2, true); x.fill('evenodd');
+      x.fillStyle = 'rgba(255,214,90,.16)'; x.beginPath(); x.arc(h.x, h.y, R, 0, Math.PI * 2); x.fill();   /* the faintest warm tint inside: like a highlighter, text stays clear */
+      x.lineWidth = 6; x.strokeStyle = 'rgba(' + GOLD + ',1)'; x.beginPath(); x.arc(h.x, h.y, R, 0, Math.PI * 2); x.stroke();
+      x.lineWidth = 1.5; x.strokeStyle = 'rgba(' + TEAL + ',1)'; x.beginPath(); x.arc(h.x, h.y, R + 3.5, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(h.x, h.y, R - 3.5, 0, Math.PI * 2); x.stroke(); }
     if(P.length) raf = requestAnimationFrame(frame); }
   function move(e){ if(!on) return; last = { x: e.clientX, y: e.clientY }; P.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if(P.length > 80) P.shift(); if(!raf) raf = requestAnimationFrame(frame); }
   function paint(){ document.querySelectorAll('button.spot3274').forEach(b => { b.classList.toggle('on', on); b.title = on ? 'Spotlight is on · click, L or Esc to turn it off' : 'Spotlight (L) · a glowing pointer the student can follow · nothing is drawn'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
