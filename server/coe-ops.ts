@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
     return out({ ok: true });
   }
   if (op === "check") {
-    const [r1, r2] = await Promise.all([db.rpc("coe_ops_check"), db.rpc("coe_ops_check2")]);   // 2910: + cancellation pictures for classes still on, teachers booked twice
+    const [r1, r2] = await Promise.all([memo("ck", () => db.rpc("coe_ops_check"), 30000), memo("ck2", () => db.rpc("coe_ops_check2"), 30000)]);   // 3249 (1 Dec): screens open at the same time share one answer for 30 s   // 2910: + cancellation pictures for classes still on, teachers booked twice
     if (r1.error) return out({ ok: false, error: "db" }, 500);
     const data: any = r1.data, more = (!r2.error && r2.data && (r2.data as any).items) || [];
     return out({ ok: true, items: more.concat((data && data.items) || []), at: data && data.at });
@@ -164,7 +164,7 @@ Deno.serve(async (req: Request) => {
     let who = [me];
     if (pres) { const { data } = await db.from("app_sessions").select("name").eq("mode", "mgmt").ilike("role", "operations"); who = [...new Set((data || []).map((x: any) => String(x.name || "")).filter((n) => n && !/^(zz|claude)/i.test(n)))]; }
     const weeks = []; for (const w of who.slice(0, 3)) { const { data } = await db.rpc("coe_ops_week", { p_who: w }); if (data) weeks.push(data); }
-    const { data: ck } = await db.rpc("coe_ops_check");
+    const { data: ck } = await memo("ck", () => db.rpc("coe_ops_check"), 30000);   // 3249
     return out({ ok: true, weeks, open: (ck && ck.n) || 0 });
   }
   // ── 2341 · Ops Desk (Misty 18 Nov) ─────────────────────────────────────────────────────────────
