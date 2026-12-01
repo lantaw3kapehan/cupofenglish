@@ -1005,6 +1005,12 @@ function fixOut(fn: string, data: any, F: Record<string, any>) {
     const C: Record<string, number> = {}; data.cols.forEach((c: string, i: number) => C[c] = i);
     const yms = data.months.map((lab: string) => { const m = String(lab).match(/^([A-Za-z]{3})\w* (\d{2})$/); const k = m ? MON.findIndex((x: string) => x.slice(0, 3).toLowerCase() === m[1].toLowerCase()) : -1; return k < 0 ? "" : "20" + m![2] + "-" + String(k + 1).padStart(2, "0"); });
     const rows = data.rows.slice(), fixes: any[] = [];
+    // v69 (3262, Myrna): a student whose month corrections only MOVE lessons (the changes add up to 0, none marked "never counted")
+    // keeps her Lessons left as it is · before, a lowered month gave its lessons back while a raised one took none (4 left shown as 15)
+    const mv: Record<string, { n: number; s: number }> = {};
+    keys.forEach((k) => { const f = F[k]; if (!f || typeof f.v !== "number" || f.left || typeof f.was !== "number") { const c0 = k.split("|")[0]; (mv[c0] = mv[c0] || { n: 0, s: 0 }).n = -1e9; return; }
+      const c = k.split("|")[0], o0 = mv[c] = mv[c] || { n: 0, s: 0 }; o0.n++; o0.s = r1(o0.s + f.v - f.was); });
+    const moved = (c: string) => !!(mv[c] && mv[c].n > 1 && Math.abs(mv[c].s) < 0.05);
     keys.forEach((k) => { const [code, ym] = k.split("|"), f = F[k], j = yms.indexOf(ym); if (!f || typeof f.v !== "number" || j < 0) return;
       const up = (x: any) => String(x || "").trim().toUpperCase(), idx: number[] = []; rows.forEach((r: any[], i: number) => { if (up(r[C.code]) === code) idx.push(i); }); if (!idx.length) return;
       const val = (i: number) => Number((rows[i][C.months] || [])[j]) || 0, old = r1(idx.reduce((a, i) => a + val(i), 0)); let d = r1(f.v - old);   // the month for the whole student (all her teachers' rows), as on the summary
@@ -1014,7 +1020,7 @@ function fixOut(fn: string, data: any, F: Record<string, any>) {
         const hasA = (i: number) => rows[i][C.available] !== "" && rows[i][C.available] != null;
         let ai = idx.find(hasA); const used = f.left ? D0 : r1(D0 - d);
         if (ai == null && C.shared != null) { const sc = idx.map((i) => up(rows[i][C.shared])).find((x) => /^ST-\d{4}-\d{3}$/.test(x)); if (sc) { const j = rows.findIndex((r: any[], i: number) => up(r[C.code]) === sc && hasA(i)); if (j > -1) ai = j; } }   // v60 (2525): a shared-package child (Simon) · the remaining sits on the package owner's row (Kiki)   // v59 (2522): left = lessons never counted anywhere, so all of them come off what is left
-        if (ai != null && used) { const r = rows[ai].slice(); r[C.available] = r1(Number(r[C.available]) - used); rows[ai] = r; } }
+        if (ai != null && used && !moved(code)) { const r = rows[ai].slice(); r[C.available] = r1(Number(r[C.available]) - used); rows[ai] = r; } }
       fixes.push({ code, ym, v: f.v, was: old !== f.v ? old : (typeof f.was === "number" ? f.was : old), note: f.note || "", by: f.by || "", at: f.at || "", left: !!f.left }); });
     return Object.assign({}, data, { rows, fixes });
   }
