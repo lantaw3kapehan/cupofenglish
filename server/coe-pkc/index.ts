@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-pkc v7 (26 Nov 2026: + pkgcheck; v6 lessons left from the database renewal) · first 27 Oct 2026 · "Checking the package…" from the database (read-only).
+// CupOfEnglish · coe-pkc v8 (1 Dec 2026: a missing ACTIVE month column no longer blocks a renewal) · v7 (26 Nov 2026: + pkgcheck; v6 lessons left from the database renewal) · first 27 Oct 2026 · "Checking the package…" from the database (read-only).
 // POST { token, op: "renew", code, teacher?, date?, row? }  → the same answer as Google's mgmtRenewPaid({ dry: true })
 // POST { token, op: "enrol", code }                  → the same answer as Google's mgmtEnrolPaid({ dry: true })
 // 2249 (15 Nov): "row" picks one ACTIVE row when a student has two packages with the same teacher (Merlin: Reading / Writing);
@@ -31,8 +31,9 @@ function renewDry(L: any, f: any, nextClassYmd: (code: string, fromYmd: string) 
   const pick = (ti.length ? ti : cand).map((a: any, i: number) => [a, i]).sort((x: any, y: any) => (y[0].aw || 0) - (x[0].aw || 0) || x[1] - y[1])[0][0];
   const ymd = /^\d{4}-\d{2}-\d{2}$/.test(String(f.date || "")) ? String(f.date) : ymdManila(Date.now());
   const ym = ymd.slice(0, 7), mi = (L.hdr || []).indexOf(ym), y = +ymd.slice(0, 4), mo = +ymd.slice(5, 7);
-  if (mi < 0) return { ok: false, msg: "ACTIVE has no " + monthName[mo - 1] + " " + y + " column yet. Add the month column first, then try again." };
-  const avail = num(pick.au), monthSoFar = num((pick.m || [])[mi]);
+  // v8 (1 Dec 2026, 3246): the sheet copy has no month columns after Nov 2026 (Google is off, nobody adds them). The renewal is saved by the
+  // database (coe_renew_db), which does not use these columns, so a missing month no longer stops the form; "this month so far" is then 0.
+  const avail = num(pick.au), monthSoFar = mi < 0 ? 0 : num((pick.m || [])[mi]);
   const s = pick.link ? (L.sales || []).find((x: any) => x.row === pick.link) : null;
   const old = s ? [s.d, s.inv, s.pkg, s.free, s.partner, s.method] : ["", "", "", "", "", ""];
   const pkg = f.pkg === "" || f.pkg == null ? num(old[2]) : num(f.pkg), free = f.free === "" || f.free == null ? num(old[3]) : num(f.free), tot = pkg + free;
