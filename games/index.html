@@ -1516,8 +1516,11 @@ function rescue(el){
    3288 (Misty 1 Dec 20:04: "is this the activity? it could appear unclear"): the card now says what the stars were for —
    the book and unit, the games played in class, the words practised — and who gave them (Teacher / 老师), so a parent can read it on its own. */
 var PLAYED = [];
-(function(){ var o = open; open = function(id){ try{ var nm = ''; Object.keys(GAMES).forEach(function(k){ (GAMES[k] || []).forEach(function(g){ if(g.id === id && !nm) nm = g.name; }); });
-  if(nm && PLAYED.indexOf(nm) < 0) PLAYED.push(nm); }catch(e){} return o.apply(this, arguments); }; })();
+var CURG = '';   /* 3289: a game counts only once the student really plays it (a tap in the game, or a star) */
+(function(){ var o = open; open = function(id){ try{ var nm = ''; Object.keys(GAMES).forEach(function(k){ (GAMES[k] || []).forEach(function(g){ if(g.id === id && !nm) nm = g.name; }); }); CURG = nm; }catch(e){} return o.apply(this, arguments); }; })();
+function playedNow(){ if(CURG && PLAYED.indexOf(CURG) < 0) PLAYED.push(CURG); }
+document.addEventListener('click', function(e){ try{ var p = document.getElementById('plh'); if(CURG && p && p.contains(e.target) && e.target.closest('button,[data-w],[data-s],[data-l],[data-c],.ptile,.kr,.tile,.card,.key,.bub,.seg')) playedNow(); }catch(x){} }, true);
+(function(){ var o = star; star = function(){ playedNow(); return o.apply(this, arguments); }; })();
 function cardWords(){ try{ if(S.path && S.path.words && S.path.words.length) return S.path.words.slice(0, 10);
   if(isRaz()) return rzWords(rz()).slice(0, 10); var u = unitObj();
   if(u.v) return u.v.map(function(x){ return x[0]; }).slice(0, 10); if(u.w) return u.w.map(function(x){ return x[0]; }).slice(0, 10); if(u.sight) return u.sight.slice(0, 10); }catch(e){} return []; }
@@ -1531,7 +1534,8 @@ function copyReward(btn){
   var L = [];   /* the "today in class" panel: [label, lines, colour] */
   if(what) L.push(['Today in class / 今日课堂', wrap(what, F2, IW), '#2F2752']);
   if(games.length) L.push(['Games / 课堂游戏', wrap(games.join(' · '), F2, IW), '#2F2752']);
-  if(words.length) L.push(['Words practised / 练习单词', wrap(words.join(', '), F2, IW), '#00707A']);
+  if(words.length) L.push([S.path && S.path.words && S.path.words.length ? 'Words practised / 练习单词' : (isRaz() ? 'Words from the book / 书中单词' : 'This unit\'s words / 本单元单词'), wrap(words.join(', '), F2, IW), '#00707A']);
+  var hw = ''; try{ hw = hwText(); }catch(e){} if(hw) L.push(['At home / 在家练习', wrap(hw, F2, IW).concat(wrap('把今天的单词和句子读给家人听。', F2, IW)), '#8A5A00']);
   var k = Math.max(1, Math.min(n, 15)), per = Math.min(5, k), size = 92, rows = Math.ceil(k / per);
   var yStars = 360, yCount = 380 + rows * (size + 14) + 40, panelTop = yCount + 80, panelH = L.length ? 36 + L.reduce(function(a, x){ return a + 34 + x[1].length * 34 + 10; }, 0) : 0;
   var H = Math.max(900, panelTop + panelH + (L.length ? 40 : 0) + 140);
