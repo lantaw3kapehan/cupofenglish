@@ -52,6 +52,7 @@ Deno.serve(async (req: Request) => {
   if (s.mode !== "mgmt") return out({ ok: false, error: "Management only" }, 403);
   const me = String(s.name || ""), pres = /pres/i.test(String(s.role || ""));
   const op = String(b.op || "");
+  if (["answer", "decreply", "done", "lessonfix", "ok", "presdec", "presmark", "report", "resolve", "valrev", "valset"].includes(op)) { MEMO.delete("ck"); MEMO.delete("ck2"); }   // 3249: a fix shows at once
   // v23 (21 Nov · 2588, audit QA-07): validity review. valrev → every review row (latest first); valset { code, dl, kind, new_date?, note }
   //   records one. Operations may record 'review'; the decisions (extend · exception · date_error) are the President's. Nothing else changes.
   // v24 (21 Nov · 2609, Misty "easy to check there, and simple"): cancelled classes with no "who asked" (last 45 days) · clsby { id, who } sets it
