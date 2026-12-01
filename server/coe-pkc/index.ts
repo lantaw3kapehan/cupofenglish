@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-pkc v8 (1 Dec 2026: a missing ACTIVE month column no longer blocks a renewal) · v7 (26 Nov 2026: + pkgcheck; v6 lessons left from the database renewal) · first 27 Oct 2026 · "Checking the package…" from the database (read-only).
+// CupOfEnglish · coe-pkc v10 (1 Dec 2026: rebuilds an old copy itself) · v8 (1 Dec 2026: a missing ACTIVE month column no longer blocks a renewal) · v7 (26 Nov 2026: + pkgcheck; v6 lessons left from the database renewal) · first 27 Oct 2026 · "Checking the package…" from the database (read-only).
 // POST { token, op: "renew", code, teacher?, date?, row? }  → the same answer as Google's mgmtRenewPaid({ dry: true })
 // POST { token, op: "enrol", code }                  → the same answer as Google's mgmtEnrolPaid({ dry: true })
 // 2249 (15 Nov): "row" picks one ACTIVE row when a student has two packages with the same teacher (Merlin: Reading / Writing);
@@ -68,14 +68,21 @@ Deno.serve(async (req: Request) => {
   if (!s || new Date(s.exp).getTime() < Date.now() || s.mode !== "mgmt") return out({ ok: false, error: "AUTH" }, 401);
   const op = String(b.op || ""), code = String(b.code || "").trim().toUpperCase();
   if (op !== "renew" && op !== "enrol" && op !== "pkgcheck") return out({ ok: false, error: "op" }, 400);
-  const [{ data: doc }, { data: W }] = await Promise.all([
+  // v10 (1 Dec 2026, 3249): the copy is rebuilt every 2 min (was 1). When it is too old, or a payment was saved after it, the copy is rebuilt
+  // here at once (coe_pkglink_build, ~1 s) instead of answering "fallback" (that asked Google, which is off, so the form showed "Try again").
+  const readAll = () => Promise.all([
     db.from("docs").select("data").eq("key", "sys:pkglink").maybeSingle(),
     db.from("writes").select("fn,status,args,done_at,created_at").in("fn", ["mgmtEnrolPaid", "mgmtRenewPaid"]).gte("created_at", new Date(Date.now() - 2 * MS_DAY).toISOString()).limit(200)]);
-  const L: any = doc && doc.data; const at = L && Date.parse(L.at || "");
-  if (!L || !at || Date.now() - at > 5 * 6e4) return out({ ok: false, fallback: 1, why: "copy" });
-  const late = (W || []).some((w: any) => { const a = (w.args || [])[1] || {}; if (String(a.code || "").trim().toUpperCase() !== code && op === "renew") return false;
+  const isLate = (W: any, at: number) => (W || []).some((w: any) => { const a = (w.args || [])[1] || {}; if (String(a.code || "").trim().toUpperCase() !== code && op === "renew") return false;
     if (w.status === "error" || w.status === "test") return false; if (w.status !== "done") return true; return !w.done_at || Date.parse(w.done_at) > at - 5000; });
-  if (late) return out({ ok: false, fallback: 1, why: "pending" });
+  let [{ data: doc }, { data: W }] = await readAll();
+  let L: any = doc && doc.data; let at = L && Date.parse(L.at || "");
+  if (!L || !at || Date.now() - at > 5 * 6e4 || isLate(W, at)) {
+    try { await db.rpc("coe_pkglink_build"); } catch (_e) { /* keep what we have */ }
+    [{ data: doc }, { data: W }] = await readAll(); L = doc && doc.data; at = L && Date.parse(L.at || "");
+  }
+  if (!L || !at || Date.now() - at > 5 * 6e4) return out({ ok: false, fallback: 1, why: "copy" });
+  if (isLate(W, at)) return out({ ok: false, fallback: 1, why: "pending" });
   if (op === "enrol") return out(Object.assign(enrolDry(L, { code }, Date.now()), { src: "db", at: L.at }));
   if (op === "pkgcheck") {   // v7 (26 Nov · app 3058): Google's mgmtPkgCheck from the database copy — a package whose linked payment is in a later month than its start
     const ym = (t: number) => t ? new Date(t + 8 * 3600e3).toISOString().slice(0, 7) : "", H: string[] = L.hdr || [], rows: any[] = [];
