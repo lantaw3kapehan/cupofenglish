@@ -19,15 +19,15 @@
     P = P.filter(p => now - p.t < LIFE); x.clearRect(0, 0, innerWidth, innerHeight);
     if(P.length > 1){ x.lineCap = 'round'; x.lineJoin = 'round';
       for(let i = 1; i < P.length; i++){ const a = 1 - (now - P[i].t) / LIFE;
-        x.strokeStyle = 'rgba(' + TEAL + ',' + (a * 0.35).toFixed(3) + ')'; x.lineWidth = 4 + 6 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke();
-        x.strokeStyle = 'rgba(' + GOLD + ',' + (a * 0.7).toFixed(3) + ')'; x.lineWidth = 2 + 4 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke(); } }
+        x.strokeStyle = 'rgba(' + TEAL + ',' + (a * 0.22).toFixed(3) + ')'; x.lineWidth = 3 + 4 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke();
+        x.strokeStyle = 'rgba(' + GOLD + ',' + (a * 0.5).toFixed(3) + ')'; x.lineWidth = 2 + 2.5 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke(); } }
     const h = P[P.length - 1] || last;
-    if(h && h.x != null){ const R = 20;   /* 3275: a see-through ring — the letter under the pointer stays readable inside it */
-      const g = x.createRadialGradient(h.x, h.y, R, h.x, h.y, R + 22);   /* glow only outside the ring */
-      g.addColorStop(0, 'rgba(' + GOLD + ',.5)'); g.addColorStop(1, 'rgba(' + GOLD + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(h.x, h.y, R + 22, 0, Math.PI * 2); x.arc(h.x, h.y, R, 0, Math.PI * 2, true); x.fill('evenodd');
-      x.fillStyle = 'rgba(255,214,90,.16)'; x.beginPath(); x.arc(h.x, h.y, R, 0, Math.PI * 2); x.fill();   /* the faintest warm tint inside: like a highlighter, text stays clear */
-      x.lineWidth = 6; x.strokeStyle = 'rgba(' + GOLD + ',1)'; x.beginPath(); x.arc(h.x, h.y, R, 0, Math.PI * 2); x.stroke();
-      x.lineWidth = 1.5; x.strokeStyle = 'rgba(' + TEAL + ',1)'; x.beginPath(); x.arc(h.x, h.y, R + 3.5, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(h.x, h.y, R - 3.5, 0, Math.PI * 2); x.stroke(); }
+    if(h && h.x != null){ const R = 18;   /* 3275b: a thin, half see-through ring — letters inside AND under the edge stay readable */
+      const g = x.createRadialGradient(h.x, h.y, R, h.x, h.y, R + 14);
+      g.addColorStop(0, 'rgba(' + GOLD + ',.28)'); g.addColorStop(1, 'rgba(' + GOLD + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(h.x, h.y, R + 14, 0, Math.PI * 2); x.arc(h.x, h.y, R, 0, Math.PI * 2, true); x.fill('evenodd');
+      x.fillStyle = 'rgba(255,214,90,.12)'; x.beginPath(); x.arc(h.x, h.y, R, 0, Math.PI * 2); x.fill();
+      x.lineWidth = 3.5; x.strokeStyle = 'rgba(' + GOLD + ',.62)'; x.beginPath(); x.arc(h.x, h.y, R, 0, Math.PI * 2); x.stroke();
+      x.lineWidth = 1.2; x.strokeStyle = 'rgba(' + TEAL + ',.75)'; x.beginPath(); x.arc(h.x, h.y, R + 2.4, 0, Math.PI * 2); x.stroke(); }
     if(P.length) raf = requestAnimationFrame(frame); }
   function move(e){ if(!on) return; last = { x: e.clientX, y: e.clientY }; P.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if(P.length > 80) P.shift(); if(!raf) raf = requestAnimationFrame(frame); }
   function paint(){ document.querySelectorAll('button.spot3274').forEach(b => { b.classList.toggle('on', on); b.title = on ? 'Spotlight is on · click, L or Esc to turn it off' : 'Spotlight (L) · a glowing pointer the student can follow · nothing is drawn'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
