@@ -725,7 +725,7 @@ function draw(){
   var early = S.screen === 'card' || GAMES.early.some(function(g){ return g.id === S.screen; });
   var title = S.screen === 'reward' ? 'Star Reward' : nameOf(S.screen), inKit = !!(S.kit && S.screen !== 'reward') || !!(S.path && S.kitStep < S.kit.length - 1);
   r.innerHTML = '<div class="ttl" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button class="b" id="allG">‹ All Games</button><h1>' + title + '</h1><span class="sp"></span><button class="b" id="gmT">' + GRID + ' Games</button><button class="b" id="hG">' + BULB + ' Hint</button><button class="b bp" id="fsG">' + FS + ' Full Screen</button></div>' +
-    '<div class="ttl" style="font-size:14px;color:#5B6170;margin-top:-8px">Before you share: in VooV, tick <b>Share computer sound</b> so the student hears the voice.</div>' +
+    '<div class="ttl" style="font-size:14px;color:#5B6170;margin-top:-8px">Before you share: in VooV, tick <b>Share computer sound</b> so the student hears the voice. Tap any word on the game to hear it.</div>' +
     '<div class="stage"><div class="chd"><img src="../reader/logo.png" alt="CupOfEnglish"><div class="r"><b>' + title + '</b><span>' + (who() ? 'For / 学生: ' + who() + ' · ' : '') + hdrDate() + '</span></div></div>' + kit + '<div class="how"><span>' + (S.screen === 'card' && S.book === 'wk' ? HOW.wcard : HOW[S.screen]) + '</span>' + ((early || isV()) && S.screen !== 'move' ? '<span class="u">' + bookObj().name.replace('Oxford Phonics World', 'OPW') + ' · ' + unitObj().label + '</span>' : '') + '</div><div class="pl" id="plh" style="background:' + STAGE[S.screen] + '"><div class="fit" id="pl"></div></div></div>' +
     '<div class="cbar" role="toolbar" aria-label="Class bar"><span class="nm">' + title + '</span>' + (S.path ? '<span class="shr">' + (S.path.lab || 'L' + S.path.l) + ' · Step ' + (S.kitStep + 1) + '/' + S.kit.length + '</span><span class="shr" id="cPtm"></span>' : inKit ? '<span class="shr kc">Trial Kit · ' + (S.kitStep + 1) + ' of ' + S.kit.length + '</span>' : '') +
       '<button class="b bp" id="cG">+ Reward</button><span class="t" style="display:flex;gap:8px">' + (inKit && !S.path ? '<button class="b said" id="cS" title="Said It">✓ ' + S.said + '</button><button class="b help" id="cH" title="Needed Help">? ' + S.help + '</button>' : '') + '</span>' +
@@ -1546,6 +1546,36 @@ function reward(el){
 }
 
 if(EMB){ var gq = QP.get('g'); S.screen = gq && /^(pquiz|vquiz|check)$/.test(gq) ? gq : "pick"; draw(); enterClass(); } else draw();
+})();
+</script>
+<style id="u3270">::highlight(coe-tap){ background:#CDEDEA; color:#00585F }</style>
+<script id="b3270">
+/* 3270 (Misty 1 Dec 15:15): tap any word in a game to hear it, like a learner's dictionary — American only (same recorded voice, games/voice).
+   Only plain text: buttons, cards and anything a game already reacts to keep their own action. A word without a clip uses the laptop's US English voice. */
+(function(){
+  var SKIP = 'button,a,input,select,textarea,[role=button],[data-w],[data-s],[data-l],[data-c],[contenteditable]';
+  function handled(el, stop){ for(var e = el; e && e !== stop; e = e.parentElement){ if(e.onclick || e.matches && e.matches(SKIP)) return true; } return false; }
+  function wordAt(x, y){ var r = null, n, o;
+    if(document.caretRangeFromPoint){ r = document.caretRangeFromPoint(x, y); if(!r) return null; n = r.startContainer; o = r.startOffset; }
+    else if(document.caretPositionFromPoint){ var c = document.caretPositionFromPoint(x, y); if(!c) return null; n = c.offsetNode; o = c.offset; }
+    if(!n || n.nodeType !== 3) return null;
+    var t = n.data, a = o, b = o, W = /[A-Za-z'’]/;
+    while(a > 0 && W.test(t[a - 1])) a--; while(b < t.length && W.test(t[b])) b++;
+    var w = t.slice(a, b).replace(/’/g, "'").replace(/^'+|'+$/g, ''); if(!/[A-Za-z]/.test(w)) return null;
+    var rg = document.createRange(); rg.setStart(n, a); rg.setEnd(n, b);
+    var bx = rg.getBoundingClientRect(); if(x < bx.left - 2 || x > bx.right + 2 || y < bx.top - 2 || y > bx.bottom + 2) return null;
+    return { w: w, r: rg }; }
+  function us(w){ try{ var u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .9; var v = speechSynthesis.getVoices().filter(function(x){ return x.lang === 'en-US'; })[0]; if(v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+  function play(w){ try{ if(typeof AU !== 'undefined' && AU) AU.pause(); var key = w === 'I' ? 'i' : w; var a = new Audio('voice/' + slug(key) + '.mp3'); a.onerror = function(){ us(w); }; AU = a; var p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){ us(w); } }
+  function mark(rg){ try{ if(window.CSS && CSS.highlights && window.Highlight){ CSS.highlights.set('coe-tap', new Highlight(rg)); clearTimeout(mark.t); mark.t = setTimeout(function(){ CSS.highlights.delete('coe-tap'); }, 900); } }catch(e){} }
+  document.addEventListener('click', function(ev){
+    if(typeof VOICE !== 'undefined' && !VOICE) return;
+    var st = document.getElementById('plh'); if(!st || !st.contains(ev.target)) return;
+    if(handled(ev.target, st)) return;
+    var sel = window.getSelection && String(window.getSelection()); if(sel && sel.length > 1) return;
+    var hit = wordAt(ev.clientX, ev.clientY); if(!hit) return;
+    mark(hit.r); play(hit.w);
+  });
 })();
 </script>
 </body>
