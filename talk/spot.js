@@ -49,8 +49,36 @@
   window.addEventListener('pointermove', move, { capture: true, passive: true });
   window.addEventListener('resize', size);
   document.addEventListener('mouseleave', () => { if(on){ last = 0; P = []; if(x) x.clearRect(0, 0, innerWidth, innerHeight); } });
-  const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(place, 60); });
-  function start(){ place(); mo.observe(document.body, { childList: true, subtree: true }); }
+
+  /* 3278 (Misty 1 Dec 18:17): every tool shows its key on the button (one letter, no Ctrl/Shift — same on Windows and Mac),
+     C = next colour, and on the homework-checking picture the tools get keys too. The letters are small and grey so the bar stays calm. */
+  const KEYS = { hand: 'V', pen: 'P', hl: 'H', text: 'T', erase: 'E', shape: 'S', tick: 'K', cross: 'X', circle: 'O', stamp: 'S' };
+  const HWK = { v: 'hand', p: 'pen', t: 'text', k: 'tick', x: 'cross', o: 'circle', s: 'stamp', e: 'erase' };
+  function kcss(){ if(document.getElementById('key3278css')) return; const s = document.createElement('style'); s.id = 'key3278css';
+    s.textContent = '.kb3278{position:absolute;right:3px;bottom:2px;font:600 9.5px/1 system-ui,-apple-system,Segoe UI,sans-serif;color:#8A8799;letter-spacing:0;pointer-events:none;text-transform:uppercase}'
+      + '.tb.on .kb3278,button.spot3274.on .kb3278{color:#00707A}'
+      + '.kc3278{font:600 10px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;color:#8A8799;text-align:center;margin:2px 0 4px;letter-spacing:.01em}'
+      + '.kc3278 b{display:inline-block;min-width:14px;padding:1px 3px;border:1px solid #D9D6E3;border-radius:4px;background:#fff;color:#4A4566;font-weight:700}';
+    document.head.appendChild(s); }
+  function badge(b, k){ if(!b || b.querySelector('.kb3278')) return; if(getComputedStyle(b).position === 'static') b.style.position = 'relative'; const i = document.createElement('span'); i.className = 'kb3278'; i.textContent = k; b.appendChild(i);
+    if(b.title && b.title.indexOf('(' + k + ')') < 0 && b.title.indexOf('(' + k + ' ') < 0) b.title = b.title.replace(/\s*$/, '') + ' · key ' + k; }
+  function bars(){ return [...document.querySelectorAll('#tools, .ink-t, .pic .rail')]; }
+  function keysPaint(){ kcss(); bars().forEach(B => {
+      B.querySelectorAll('[data-t]').forEach(b => { const k = KEYS[b.dataset.t]; if(k) badge(b, k); });
+      const sp = B.querySelector('.spot3274'); if(sp) badge(sp, 'L');
+      const dots = B.querySelector('.dots') || (B.classList.contains('rail') ? null : null);
+      if(dots && !B.querySelector('.kc3278')){ const c = document.createElement('div'); c.className = 'kc3278'; c.innerHTML = '<b>C</b> next colour'; dots.insertAdjacentElement('afterend', c); }
+      if(B.classList.contains('rail') && !B.querySelector('.kc3278')){ const d = B.querySelector('.dot'); if(d){ const c = document.createElement('div'); c.className = 'kc3278'; c.innerHTML = '<b>C</b> colour'; c.style.width = '100%'; d.insertAdjacentElement('beforebegin', c); } }
+    }); }
+  function quizBusy(){ return !!document.querySelector('.op') && /quiz\.html/.test(location.pathname); }   /* the quiz uses A–D / 1–4 / T F N for answers */
+  document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const tg = e.target; if(tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
+    const k = String(e.key).toLowerCase();
+    if(k === 'c' && !quizBusy()){ const B = bars().find(b => b.offsetParent); if(!B) return; const D = [...B.querySelectorAll('.dot')]; if(!D.length) return;
+      const i = D.findIndex(d => d.classList.contains('on')); D[(i + 1) % D.length].click(); e.preventDefault(); return; }
+    const R = document.querySelector('.pic .rail'); if(R && R.offsetParent && HWK[k]){ const b = R.querySelector('[data-t="' + HWK[k] + '"]'); if(b){ b.click(); e.preventDefault(); } }   /* homework checking picture */
+  });
+  const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(() => { place(); keysPaint(); }, 60); });
+  function start(){ place(); keysPaint(); mo.observe(document.body, { childList: true, subtree: true }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.CoeSpot = { on: () => set(true), off: () => set(false), toggle: () => set(!on), isOn: () => on };
 })();
