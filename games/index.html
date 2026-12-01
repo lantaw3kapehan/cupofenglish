@@ -1553,7 +1553,7 @@ if(EMB){ var gq = QP.get('g'); S.screen = gq && /^(pquiz|vquiz|check)$/.test(gq)
 /* 3270 (Misty 1 Dec 15:15): tap any word in a game to hear it, like a learner's dictionary — American only (same recorded voice, games/voice).
    Only plain text: buttons, cards and anything a game already reacts to keep their own action. A word without a clip uses the laptop's US English voice. */
 (function(){
-  var SKIP = 'button,a,input,select,textarea,[role=button],[data-w],[data-s],[data-l],[data-c],[contenteditable]';
+  var SKIP = 'button,a,input,select,textarea,label,[role=button],[data-w],[data-s],[data-l],[data-c],[contenteditable]';
   function handled(el, stop){ for(var e = el; e && e !== stop; e = e.parentElement){ if(e.onclick || e.matches && e.matches(SKIP)) return true; } return false; }
   function wordAt(x, y){ var r = null, n, o;
     if(document.caretRangeFromPoint){ r = document.caretRangeFromPoint(x, y); if(!r) return null; n = r.startContainer; o = r.startOffset; }
@@ -1566,10 +1566,11 @@ if(EMB){ var gq = QP.get('g'); S.screen = gq && /^(pquiz|vquiz|check)$/.test(gq)
     var bx = rg.getBoundingClientRect(); if(x < bx.left - 2 || x > bx.right + 2 || y < bx.top - 2 || y > bx.bottom + 2) return null;
     return { w: w, r: rg }; }
   function us(w){ try{ var u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .9; var v = speechSynthesis.getVoices().filter(function(x){ return x.lang === 'en-US'; })[0]; if(v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
-  function play(w){ try{ if(typeof AU !== 'undefined' && AU) AU.pause(); var key = w === 'I' ? 'i' : w; var a = new Audio('voice/' + slug(key) + '.mp3'); a.onerror = function(){ us(w); }; AU = a; var p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){ us(w); } }
+  var A1 = null, sl = function(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+  function play(w){ try{ if(A1) A1.pause(); var a = new Audio('voice/' + sl(w) + '.mp3'); a.onerror = function(){ us(w); }; A1 = a; var p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){ us(w); } }
   function mark(rg){ try{ if(window.CSS && CSS.highlights && window.Highlight){ CSS.highlights.set('coe-tap', new Highlight(rg)); clearTimeout(mark.t); mark.t = setTimeout(function(){ CSS.highlights.delete('coe-tap'); }, 900); } }catch(e){} }
   document.addEventListener('click', function(ev){
-    if(typeof VOICE !== 'undefined' && !VOICE) return;
+    try{ if(localStorage.getItem('coe.games.voice') === '0') return; }catch(e){}
     var st = document.getElementById('plh'); if(!st || !st.contains(ev.target)) return;
     if(handled(ev.target, st)) return;
     var sel = window.getSelection && String(window.getSelection()); if(sel && sel.length > 1) return;
