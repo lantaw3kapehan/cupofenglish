@@ -111,6 +111,10 @@ Deno.serve(async (req: Request) => {
       if (b.code) q = q.eq("code", str(b.code, 20));
       const { data, error } = await q; return out(error ? { ok: false, error: error.message } : { ok: true, refunds: data || [] });
     }
+    if (a === "refund_dry") {   // 3256 (1 Dec 2026): the refund look-up from the database (Google's mgmtRefund dry run is off)
+      const code = str(b.code, 20); if (!/^ST-\d{4}-\d{3}$/.test(code)) return out({ ok: false, error: "No student code." });
+      const { data, error } = await db.rpc("coe_refund_dry", { p_code: code }); return out(error ? { ok: false, error: error.message } : data);
+    }
     if (a === "refund_issue" || a === "refund_void") {
       if (!/president/i.test(String((s as any).role || ""))) return out({ ok: false, error: "Only the President can record refunds." }, 403);
       if (a === "refund_void") {
