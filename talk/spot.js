@@ -91,7 +91,7 @@
   let farT = 0, flashT = 0;
   function nearBar(x0, y0){ return bars().some(B => { const r = B.getBoundingClientRect(); if(!r.width) return false; return x0 > r.left - 90 && x0 < r.right + 90 && y0 > r.top - 60 && y0 < r.bottom + 60; }); }
   function far(v){ document.body.classList.toggle('far3279', v); }
-  window.addEventListener('pointermove', e => { if(Date.now() < flashT) return; const n = nearBar(e.clientX, e.clientY); clearTimeout(farT);
+  window.addEventListener('pointermove', e => { if(Date.now() < flashT) return; if(e.buttons && !bars().some(B => B.contains(e.target))) return;   /* 3279b: drawing near the bar does not light it up */ const n = nearBar(e.clientX, e.clientY); clearTimeout(farT);
     if(n) far(false); else farT = setTimeout(() => far(true), 1500); }, { capture: true, passive: true });
   document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey) return; const k = String(e.key).toLowerCase(); if(!/^[vphtesklcxo]$/.test(k) && k !== 'escape') return;
     far(false); flashT = Date.now() + 1200; clearTimeout(farT); farT = setTimeout(() => { flashT = 0; far(true); }, 1200); }, true);
