@@ -73,9 +73,9 @@
   function quizBusy(){ return !!document.querySelector('.op') && /quiz\.html/.test(location.pathname); }   /* the quiz uses A–D / 1–4 / T F N for answers */
   document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const tg = e.target; if(tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
     const k = String(e.key).toLowerCase();
-    if(k === 'c' && !quizBusy()){ const B = bars().find(b => b.offsetParent); if(!B) return; const D = [...B.querySelectorAll('.dot')]; if(!D.length) return;
+    if(k === 'c' && !quizBusy()){ const B = bars().find(b => b.getClientRects().length); if(!B) return; const D = [...B.querySelectorAll('.dot')]; if(!D.length) return;
       const i = D.findIndex(d => d.classList.contains('on')); D[(i + 1) % D.length].click(); e.preventDefault(); return; }
-    const R = document.querySelector('.pic .rail'); if(R && R.offsetParent && HWK[k]){ const b = R.querySelector('[data-t="' + HWK[k] + '"]'); if(b){ b.click(); e.preventDefault(); } }   /* homework checking picture */
+    const R = document.querySelector('.pic .rail'); if(R && R.getClientRects().length && HWK[k]){ const b = R.querySelector('[data-t="' + HWK[k] + '"]'); if(b){ b.click(); e.preventDefault(); } }   /* homework checking picture */
   });
   const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(() => { place(); keysPaint(); }, 60); });
   function start(){ place(); keysPaint(); mo.observe(document.body, { childList: true, subtree: true }); }
