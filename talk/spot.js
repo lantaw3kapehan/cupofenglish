@@ -5,7 +5,7 @@
    Turn on: the Spotlight button on the tool bar, or L. Turn off: the button again, L, Esc, or choosing any drawing tool. */
 (function(){
   if(window.CoeSpot) return;
-  const GOLD = '255,179,0', TEAL = '0,112,122', LIFE = 420;   /* trail length in ms */
+  const GOLD = '255,179,0', TEAL = '0,112,122', LIFE = 180;   /* 3277: shorter trail */   /* trail length in ms */
   let on = false, cv = null, x = null, raf = 0, P = [], last = 0;
   const IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 9.5-9 9"/><path d="m15.5 4.5 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/><path d="M20 13v1.5M20.75 13.75h-1.5"/><path d="M8 4v1.5M8.75 4.75h-1.5"/></svg>';
   function css(){ if(document.getElementById('spot3274css')) return; const s = document.createElement('style'); s.id = 'spot3274css';
@@ -19,9 +19,9 @@
     P = P.filter(p => now - p.t < LIFE); x.clearRect(0, 0, innerWidth, innerHeight);
     if(P.length > 1){ x.lineCap = 'round'; x.lineJoin = 'round';
       for(let i = 1; i < P.length; i++){ const a = 1 - (now - P[i].t) / LIFE;
-        x.strokeStyle = 'rgba(255,196,0,' + (a * 0.7).toFixed(3) + ')'; x.lineWidth = 6 + 16 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke(); } }
+        x.strokeStyle = 'rgba(255,196,0,' + (a * 0.5).toFixed(3) + ')'; x.lineWidth = 4 + 8 * a; x.beginPath(); x.moveTo(P[i - 1].x, P[i - 1].y); x.lineTo(P[i].x, P[i].y); x.stroke(); } }
     const h = P[P.length - 1] || last;
-    if(h && h.x != null){ const R = 30;   /* 3276: a highlighter-style glow (the canvas multiplies onto the page): the page under it turns gold, letters stay dark and sharp — nothing is covered */
+    if(h && h.x != null){ const R = 17;   /* 3277: half the size — marks one short word */   /* 3276: a highlighter-style glow (the canvas multiplies onto the page): the page under it turns gold, letters stay dark and sharp — nothing is covered */
       const g = x.createRadialGradient(h.x, h.y, 0, h.x, h.y, R);
       g.addColorStop(0, 'rgba(255,196,0,.95)'); g.addColorStop(0.55, 'rgba(255,196,0,.75)'); g.addColorStop(1, 'rgba(255,196,0,0)');
       x.fillStyle = g; x.beginPath(); x.arc(h.x, h.y, R, 0, Math.PI * 2); x.fill(); }
