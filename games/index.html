@@ -1512,23 +1512,46 @@ function rescue(el){
     else { fx('pop'); k.classList.add('no'); bals[wrong].classList.add('gone'); wrong++; if(wrong >= 6) end(false); } }; });
 }
 
-/* Parent picture: bilingual star card (parents read it on WeChat, on their phones) */
+/* Parent picture: bilingual star card (parents read it on WeChat, on their phones)
+   3288 (Misty 1 Dec 20:04: "is this the activity? it could appear unclear"): the card now says what the stars were for —
+   the book and unit, the games played in class, the words practised — and who gave them (Teacher / 老师), so a parent can read it on its own. */
+var PLAYED = [];
+(function(){ var o = open; open = function(id){ try{ var nm = ''; Object.keys(GAMES).forEach(function(k){ (GAMES[k] || []).forEach(function(g){ if(g.id === id && !nm) nm = g.name; }); });
+  if(nm && PLAYED.indexOf(nm) < 0) PLAYED.push(nm); }catch(e){} return o.apply(this, arguments); }; })();
+function cardWords(){ try{ if(S.path && S.path.words && S.path.words.length) return S.path.words.slice(0, 10);
+  if(isRaz()) return rzWords(rz()).slice(0, 10); var u = unitObj();
+  if(u.v) return u.v.map(function(x){ return x[0]; }).slice(0, 10); if(u.w) return u.w.map(function(x){ return x[0]; }).slice(0, 10); if(u.sight) return u.sight.slice(0, 10); }catch(e){} return []; }
+function cardWhat(){ try{ if(isRaz()){ var d = rz(); return 'Raz-Kids · ' + d.t; } var b = bookObj(), u = unitObj(); return String(b.name).replace(/^Oxford Phonics World/, 'Oxford Phonics World') + ' · ' + u.label; }catch(e){ return ''; } }
 function copyReward(btn){
-  var nm = who(), n = S.stars, W = 750, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-  var FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  var nm = who(), n = S.stars, W = 750, FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  var m = document.createElement('canvas').getContext('2d');
+  var wrap = function(t, font, maxW){ m.font = font; var out = [], line = ''; String(t).split(' ').forEach(function(w){ var tt = line ? line + ' ' + w : w; if(m.measureText(tt).width > maxW && line){ out.push(line); line = w; } else line = tt; }); if(line) out.push(line); return out; };
+  var what = cardWhat(), games = PLAYED.slice(-6), words = cardWords(), tch = TCH || (window.coeHdr && coeHdr.me ? coeHdr.me() : '');
+  var F1 = '700 26px ' + FI, F2 = '500 25px ' + FI, IW = W - 160;
+  var L = [];   /* the "today in class" panel: [label, lines, colour] */
+  if(what) L.push(['Today in class / 今日课堂', wrap(what, F2, IW), '#2F2752']);
+  if(games.length) L.push(['Games / 课堂游戏', wrap(games.join(' · '), F2, IW), '#2F2752']);
+  if(words.length) L.push(['Words practised / 练习单词', wrap(words.join(', '), F2, IW), '#00707A']);
+  var k = Math.max(1, Math.min(n, 15)), per = Math.min(5, k), size = 92, rows = Math.ceil(k / per);
+  var yStars = 360, yCount = 380 + rows * (size + 14) + 40, panelTop = yCount + 80, panelH = L.length ? 36 + L.reduce(function(a, x){ return a + 34 + x[1].length * 34 + 10; }, 0) : 0;
+  var H = Math.max(900, panelTop + panelH + (L.length ? 40 : 0) + 140);
+  var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
   g.fillStyle = '#FFFBEF'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(30, 30, W - 60, H - 60, 36) : g.rect(30, 30, W - 60, H - 60); g.fill();
   var finish = function(){
     g.textAlign = 'center'; g.fillStyle = '#2F2752'; g.font = '400 58px ' + FR; g.fillText(nm ? 'Great job, ' + nm + '!' : 'Great job!', W / 2, 250);
     g.fillStyle = '#5B6170'; g.font = '500 30px ' + FI; g.fillText(nm ? '太棒了，' + nm + '！' : '太棒了！', W / 2, 300);
-    var k = Math.max(1, Math.min(n, 15)), per = Math.min(5, k), size = 92, rows = Math.ceil(k / per);
-    for(var i = 0; i < k; i++){ var r = Math.floor(i / per), inRow = Math.min(per, k - r * per), x0 = W / 2 - inRow * (size + 14) / 2 + (i % per) * (size + 14) + 7, y0 = 360 + r * (size + 14);
+    for(var i = 0; i < k; i++){ var r = Math.floor(i / per), inRow = Math.min(per, k - r * per), x0 = W / 2 - inRow * (size + 14) / 2 + (i % per) * (size + 14) + 7, y0 = yStars + r * (size + 14);
       g.save(); g.translate(x0, y0); g.scale(size / 100, size / 100); g.fillStyle = '#FACC15'; g.strokeStyle = '#E0A800'; g.lineWidth = 4; g.lineJoin = 'round'; g.fill(new Path2D('M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z')); g.stroke(new Path2D('M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z')); g.restore(); }
-    var y = 380 + rows * (size + 14) + 40;
-    g.fillStyle = '#2F2752'; g.font = '600 34px ' + FI; g.fillText(n + (n === 1 ? ' star' : ' stars') + ' in class today', W / 2, y); g.fillStyle = '#5B6170'; g.font = '500 28px ' + FI; g.fillText('今天课堂上获得 ' + n + ' 颗星', W / 2, y + 44);
-    if(S.path){ g.fillStyle = '#00707A'; g.font = '600 28px ' + FI; g.fillText('Today\'s words / 今日单词: ' + S.path.words.join(', '), W / 2, y + 100); }
-    var d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); g.font = '500 24px ' + FI; g.fillStyle = '#8A869C'; g.fillText(d, W / 2, H - 80);
+    g.fillStyle = '#2F2752'; g.font = '600 34px ' + FI; g.fillText(n + (n === 1 ? ' star' : ' stars') + ' in class today', W / 2, yCount); g.fillStyle = '#5B6170'; g.font = '500 28px ' + FI; g.fillText('今天课堂上获得 ' + n + ' 颗星', W / 2, yCount + 44);
+    if(L.length){ g.fillStyle = '#F3FAF9'; g.beginPath(); g.roundRect ? g.roundRect(64, panelTop, W - 128, panelH, 22) : g.rect(64, panelTop, W - 128, panelH); g.fill();
+      var y = panelTop + 36; g.textAlign = 'left';
+      L.forEach(function(x){ g.fillStyle = '#6B6880'; g.font = F1; g.fillText(x[0], 84, y + 6); y += 38; g.fillStyle = x[2]; g.font = F2; x[1].forEach(function(t){ g.fillText(t, 84, y); y += 34; }); y += 10; });
+      g.textAlign = 'center'; }
+    var d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); g.font = '500 24px ' + FI; g.fillStyle = '#8A869C';
+    g.fillText((tch ? 'Teacher / 老师: ' + tch + '  ·  ' : '') + d, W / 2, H - 80);
     c.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ btn.textContent = 'Copied · Paste in WeChat'; }, function(){ btn.textContent = 'Copy blocked · Try again'; }); }catch(e){ btn.textContent = 'Copy not supported here'; } }, 'image/png'); };
   var logo = new Image(); logo.onload = function(){ var w = 300, h = w * logo.height / logo.width; g.drawImage(logo, W / 2 - w / 2, 80, w, h); finish(); }; logo.onerror = finish; logo.src = '../reader/logo.png';
+  window.__card3288 = c;
 }
 
 /* Star Reward */
