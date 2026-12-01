@@ -78,7 +78,25 @@
     const R = document.querySelector('.pic .rail'); if(R && R.getClientRects().length && HWK[k]){ const b = R.querySelector('[data-t="' + HWK[k] + '"]'); if(b){ b.click(); e.preventDefault(); } }   /* homework checking picture */
   });
   const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(() => { place(); keysPaint(); }, 60); });
-  function start(){ place(); keysPaint(); mo.observe(document.body, { childList: true, subtree: true }); }
+
+  /* 3279 (Misty 1 Dec 18:26): the tool bars fade when the mouse is away from them, so the page is not crowded.
+     Near the bar (or over it) → full strength at once. A tool key → the bar lights up for a moment so the teacher sees what she picked.
+     The tool that is on stays a little brighter than the rest. */
+  function fcss(){ if(document.getElementById('fade3279css')) return; const s = document.createElement('style'); s.id = 'fade3279css';
+    s.textContent = '#tools,.ink-t,.pic .rail,.tmini{transition:opacity .35s ease}'
+      + 'body.far3279 #tools,body.far3279 .ink-t,body.far3279 .pic .rail{opacity:.22!important}'
+      + 'body.far3279 #tools .tb.on,body.far3279 .ink-t .tb.on,body.far3279 .pic .rail .tb.on{opacity:1}'
+      + 'body.far3279 #tools:hover,body.far3279 .ink-t:hover,body.far3279 .pic .rail:hover{opacity:1!important}';
+    document.head.appendChild(s); }
+  let farT = 0, flashT = 0;
+  function nearBar(x0, y0){ return bars().some(B => { const r = B.getBoundingClientRect(); if(!r.width) return false; return x0 > r.left - 90 && x0 < r.right + 90 && y0 > r.top - 60 && y0 < r.bottom + 60; }); }
+  function far(v){ document.body.classList.toggle('far3279', v); }
+  window.addEventListener('pointermove', e => { if(Date.now() < flashT) return; const n = nearBar(e.clientX, e.clientY); clearTimeout(farT);
+    if(n) far(false); else farT = setTimeout(() => far(true), 1500); }, { capture: true, passive: true });
+  document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey) return; const k = String(e.key).toLowerCase(); if(!/^[vphtesklcxo]$/.test(k) && k !== 'escape') return;
+    far(false); flashT = Date.now() + 1200; clearTimeout(farT); farT = setTimeout(() => { flashT = 0; far(true); }, 1200); }, true);
+  document.addEventListener('mouseleave', () => { clearTimeout(farT); farT = setTimeout(() => far(true), 800); });
+  function start(){ fcss(); place(); keysPaint(); mo.observe(document.body, { childList: true, subtree: true }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.CoeSpot = { on: () => set(true), off: () => set(false), toggle: () => set(!on), isOn: () => on };
 })();
