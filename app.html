@@ -7601,7 +7601,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2801;
+const COE_V = 2802;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -51696,6 +51696,40 @@ body.is-mgr #app #v-families .x11-tag.g:not(#q1):not(#q2):not(#q3):not(#q4){back
 body.is-mgr #app #v-families .x11-low:not(#q1):not(#q2):not(#q3):not(#q4){background:#FCF1E3!important;border:0!important;color:#9A5512!important;border-radius:999px!important;min-height:22px;padding:2px 9px!important;font-size:11.5px}
 #app #v-families .f98-lf small{display:inline-block;background:#FCF1E3;color:#9A5512;border-radius:999px;padding:2px 8px;font-weight:600;margin-top:3px}
 </style>
+<script id="b3298">
+/* 3298 (Misty 2 Dec 13:02 "yes I tick it": Yoyo's five weekly days were saved as Mondays only, 136 classes to Jul 2029).
+   Before weekly classes are saved, the sheet shows exactly what will be booked — every day and time, how many classes, first and last date —
+   and the button asks once more. It stops if a ticked day has no time, and warns in red if the classes run more than a year. */
+(function(){ if(window.__b3298) return; window.__b3298 = 1;
+  const WN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ord = d => (d + 6) % 7, E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const fd = x => new Date(x + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  let ARM = '';
+  function wrap(){ const base = window.sendClass; if(!base || base.__w3298) return; const w = function(){
+      try{ const R = document.getElementById('cR'); if(!R || !R.checked || typeof classPlan !== 'function') return base.apply(this, arguments);
+        const on = typeof classDays === 'function' ? classDays() : [], S = (window.classSlots && window.classSlots()) || [];
+        const miss = on.filter(d => !S.some(x => x.d === d)); if(miss.length){ toast('Choose a time for ' + miss.map(d => WN[d]).join(', ')); return; }
+        const P = classPlan(); if(!P.length) return base.apply(this, arguments);
+        const slot = {}; P.forEach(p => { const k = p.d + '|' + p.time; slot[k] = (slot[k] || 0) + 1; });
+        const keys = Object.keys(slot).sort((a, b) => ord(+a.split('|')[0]) - ord(+b.split('|')[0]) || a.localeCompare(b));
+        const unused = on.filter(d => !P.some(p => p.d === d));
+        const sig = keys.join(',') + '#' + P.length + '#' + P[0].day; if(ARM === sig){ ARM = ''; const b0 = document.getElementById('cOk3298'); if(b0) b0.remove(); return base.apply(this, arguments); }
+        const days = (new Date(P[P.length - 1].day) - new Date(P[0].day)) / 864e5, long = days > 366;
+        const box = '<div id="cOk3298" style="margin-top:12px;padding:12px 14px;border-radius:14px;border:1.5px solid ' + (long || unused.length ? '#C0392B' : '#00707A') + ';background:' + (long || unused.length ? '#FFF5F3' : '#F1FAF9') + '">'
+          + '<b>Please check before saving</b><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">' + keys.map(k => { const [d, t] = k.split('|'); return '<span style="background:#fff;border:1px solid #CFE3E1;border-radius:999px;padding:3px 10px;font-weight:600">' + WN[+d] + ' ' + E(t) + ' · ' + slot[k] + '</span>'; }).join('') + '</div>'
+          + '<div class="small" style="margin-top:6px"><b>' + P.length + ' classes</b> · first ' + E(fd(P[0].day)) + ' · last ' + E(fd(P[P.length - 1].day)) + '</div>'
+          + (unused.length ? '<div class="small" style="margin-top:6px;color:#C0392B"><b>' + unused.map(d => WN[d]).join(', ') + ' ticked but no class falls on it</b></div>' : '')
+          + (long ? '<div class="small" style="margin-top:6px;color:#C0392B"><b>These classes run for more than a year.</b> Check that every day is ticked.</div>' : '')
+          + '<div class="small mute" style="margin-top:6px">If this is right, tap the button again.</div></div>';
+        const old = document.getElementById('cOk3298'); if(old) old.remove();
+        const go = document.getElementById('cGo'); if(go){ go.insertAdjacentHTML('beforebegin', box); go.textContent = 'Yes, save these ' + P.length + ' classes'; go.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        ARM = sig; return; }catch(e){ return base.apply(this, arguments); } };
+    w.__w3298 = 1; window.sendClass = w; }
+  document.addEventListener('input', e => { if(e.target && e.target.closest && e.target.closest('#sheet')){ ARM = ''; const b = document.getElementById('cOk3298'); if(b) b.remove(); } }, true);
+  document.addEventListener('click', e => { const t = e.target; if(t && t.closest && t.closest('#cDays, #cSlots') ){ ARM = ''; const b = document.getElementById('cOk3298'); if(b) b.remove(); } }, true);
+  document.addEventListener('change', e => { if(e.target && e.target.closest && e.target.closest('#sheet') && e.target.id !== 'cGo'){ ARM = ''; const b = document.getElementById('cOk3298'); if(b) b.remove(); } }, true);
+  setTimeout(wrap, 0); addEventListener('load', wrap);
+})();
+</script>
 <script id="b3186">
 /* 3186 (Misty 29 Nov 14:44 "we need to centralise things: once click, change happens instantly, vice versa"): one place for "something changed".
    The database pushes a stamp the moment anything is saved, by anyone (3177; 3186 adds every app save through the writes table and the
