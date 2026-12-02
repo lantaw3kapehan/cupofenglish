@@ -7601,7 +7601,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2802;
+const COE_V = 2803;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -51696,6 +51696,67 @@ body.is-mgr #app #v-families .x11-tag.g:not(#q1):not(#q2):not(#q3):not(#q4){back
 body.is-mgr #app #v-families .x11-low:not(#q1):not(#q2):not(#q3):not(#q4){background:#FCF1E3!important;border:0!important;color:#9A5512!important;border-radius:999px!important;min-height:22px;padding:2px 9px!important;font-size:11.5px}
 #app #v-families .f98-lf small{display:inline-block;background:#FCF1E3;color:#9A5512;border-radius:999px;padding:2px 8px;font-weight:600;margin-top:3px}
 </style>
+<script id="b3299">
+/* 3299 (Misty 2 Dec 13:27 "deleting a class has no option to make it convenient… needs to do manually for each"): Delete This Class can now
+   remove several at once — only this class, this and every later class at the same day and time, all the student's classes from this date,
+   or classes ticked from a list. One reason, one in-app check (no browser pop-up), each class goes to Deleted classes as before, and
+   Deleted classes can put a whole batch back with one tap. */
+(function(){ if(window.__b3299) return; window.__b3299 = 1;
+  const H = x => (typeof esc === 'function' ? esc(x) : String(x == null ? '' : x));
+  const TZ = 'Asia/Shanghai', WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const cn = t => { const d = new Date(t); const p = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d); const g = k => (p.find(x => x.type === k) || {}).value || ''; return { wd: g('weekday'), hm: g('hour') + ':' + g('minute') }; };
+  const dd = t => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
+  const yy = t => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' });
+  const S = { e: null, list: [], mode: 'one', pick: {}, arm: '' };
+  const codeOf = e => e.code || ((String(e.title || '').match(/ST-\d{4}-\d{3}/) || [])[0]) || '';
+  const tOf = c => String(c.teacher || ((c.teachers || [])[0]) || '').toLowerCase();
+  function chosen(){ const e = S.e; if(!e) return []; const t0 = Date.parse(e.start), me = cn(e.start), tt = tOf(e) || (String(e.title || '').split('-').pop() || '').toLowerCase();
+    const fut = S.list.filter(c => !c.cancelled && Date.parse(c.start) >= t0).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    if(S.mode === 'one') return [e];
+    if(S.mode === 'series') return fut.filter(c => { const x = cn(c.start); return x.wd === me.wd && x.hm === me.hm && (!tt || tOf(c) === tt); });
+    if(S.mode === 'all') return fut;
+    return fut.filter(c => S.pick[c.id]); }
+  function paint(){ const box = document.getElementById('del3299'); if(!box || !S.e) return; const me = cn(S.e.start), L = chosen(), n = L.length;
+    const cnt = m => { const o = S.mode; S.mode = m; const k = chosen().length; S.mode = o; return k; };
+    const opt = (m, lab) => '<button type="button" class="chip' + (S.mode === m ? ' on' : '') + '" style="margin:0 6px 6px 0" onclick="del3299.mode(\'' + m + '\')">' + lab + '</button>';
+    let h = '<label style="margin-top:12px">Which classes</label><div style="display:flex;flex-wrap:wrap">' + opt('one', 'Only this class')
+      + (S.list.length ? opt('series', 'This and every later ' + me.wd + ' ' + me.hm + ' · ' + cnt('series')) + opt('all', 'All from ' + dd(S.e.start) + ' · ' + cnt('all')) + opt('pick', 'Choose classes') : '<span class="small mute" style="padding:6px 0">Loading the other classes…</span>') + '</div>';
+    if(S.mode === 'pick'){ const fut = S.list.filter(c => !c.cancelled && Date.parse(c.start) >= Date.parse(S.e.start)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+      h += '<div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px">' + fut.map(c => { const x = cn(c.start); return '<label class="check" style="margin:4px 0;display:flex;gap:8px;align-items:center"><input type="checkbox"' + (S.pick[c.id] ? ' checked' : '') + ' onchange="del3299.pick(\'' + H(c.id) + '\',this.checked)"><span>' + H(dd(c.start)) + ' · ' + x.hm + ' · Teacher ' + H(c.teacher || '') + '</span></label>'; }).join('') + '</div>'; }
+    if(n > 1) h += '<div class="small" style="margin-top:8px"><b>' + n + ' classes</b> · first ' + H(yy(L[0].start)) + ' · last ' + H(yy(L[n - 1].start)) + '</div>';
+    box.innerHTML = h; const go = document.getElementById('ceDelGo'); if(go && !go.disabled){ go.textContent = S.arm ? 'Yes, delete ' + (n === 1 ? 'this class' : n + ' classes') : (n === 1 ? 'Delete This Class' : n ? 'Delete ' + n + ' classes' : 'Tick at least one class'); } }
+  window.del3299 = { mode(m){ S.mode = m; S.arm = ''; paint(); }, pick(id, on){ if(on) S.pick[id] = 1; else delete S.pick[id]; S.arm = ''; paint(); } };
+  const baseHtml = window.ceDelHtml;
+  window.ceDelHtml = function(e){ const h = baseHtml ? baseHtml.apply(this, arguments) : ''; if(!h) return h; S.e = e; S.list = []; S.mode = 'one'; S.pick = {}; S.arm = '';
+    const code = codeOf(e); if(code) setTimeout(() => { (typeof CLSM !== 'undefined' && CLSM[code] ? Promise.resolve(CLSM[code]) : api('mgmtStuClasses', TOKEN, code)).then(x => { if(Array.isArray(x) && S.e === e){ S.list = x; paint(); } }).catch(() => {}); }, 0);
+    setTimeout(paint, 0);
+    return h.replace('<label for="ceDelWhy">', '<div id="del3299"></div><label for="ceDelWhy">').replace('Only this one class is removed from the calendar.', 'Choose which classes to remove from the calendar.'); };
+  const one = async (c, why) => { const st = new Date(c.start).toISOString(), rid = String(c.id).indexOf('|') > -1 ? String(c.id) : String(c.id) + '|' + st;
+    try{ return await fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-cal', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, action: 'delClassDb', id: rid, reason: why }) }).then(x => x.json()); }catch(x){ return { ok: false, msg: 'No connection' }; } };
+  window.ceDel = async function(){ const e = S.e || ((typeof CE !== 'undefined' && CE && CE.e) || null); if(!e) return; const why = ((document.getElementById('ceDelWhy') || {}).value || '').trim();
+    if(!why){ toast('Write why (one line)'); const w = document.getElementById('ceDelWhy'); if(w) w.focus(); return; }
+    const L = chosen(); if(!L.length) return toast('Tick at least one class');
+    const sig = S.mode + '|' + L.map(c => c.id).join(','); if(S.arm !== sig){ S.arm = sig; paint(); toast(L.length === 1 ? 'Tap again to delete this class' : 'Tap again to delete these ' + L.length + ' classes'); return; }
+    S.arm = ''; const b = document.getElementById('ceDelGo'), tag = L.length > 1 ? ' ⟨b' + Date.now().toString(36) + '⟩' : '', fail = []; let ok = 0;
+    for(let i = 0; i < L.length; i++){ if(b){ b.disabled = true; b.textContent = 'Deleting ' + (i + 1) + ' of ' + L.length + '…'; } const r = await one(L[i], why + tag); if(r && r.ok) ok++; else fail.push(dd(L[i].start) + ': ' + ((r && r.msg) || 'not deleted')); }
+    toast(fail.length ? ('⚠ ' + ok + ' deleted · ' + fail.length + ' not: ' + fail.slice(0, 2).join('; ')) : ('✓ ' + (ok === 1 ? 'Deleted' : ok + ' classes deleted') + ' · Undo is under Deleted classes'));
+    try{ SC_PEND = 1; }catch(x){} try{ Object.keys(SCC).forEach(k => { SCC[k]._t = 0; }); }catch(x){} closeSheet();
+    try{ const code = codeOf(e); if(code){ delete CLSM[code]; api('mgmtStuClasses', TOKEN, code).then(x => { if(!Array.isArray(x)) return; CLSM[code] = x; if(typeof STU !== 'undefined' && STU && STU.code === code){ STU.cls = x; const el = $('stuSch'); if(el) el.innerHTML = stuSched(x); } }).catch(() => {}); } }catch(x){}
+    try{ if(typeof coeLiveNow === 'function') coeLiveNow(); }catch(x){} };
+  /* Deleted classes: hide the batch tag, and put a whole batch back with one tap */
+  const baseTrash = window.ceTrash;
+  window.ceTrash = async function(){ await baseTrash.apply(this, arguments); try{ const r = await apiNow('mgmtClassTrash', TOKEN); const L = (r && r.list) || [], G = {};
+      L.forEach(x => { const m = String(x.reason || '').match(/⟨(b[0-9a-z]+)⟩/); if(m && !x.restored_at) (G[m[1]] = G[m[1]] || []).push(x); });
+      const body = document.getElementById('sheetBody'); if(!body) return;
+      body.innerHTML = body.innerHTML.replace(/\s*⟨b[0-9a-z]+⟩/g, '');
+      const ks = Object.keys(G).filter(k => G[k].length > 1); if(!ks.length) return;
+      const p = body.querySelector('p'); if(p) p.insertAdjacentHTML('afterend', ks.map(k => { const g = G[k].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)); return '<div class="card" style="margin:10px 0;padding:10px 12px"><b>' + H(String(g[0].title || '')) + '</b><div class="small">' + g.length + ' classes deleted together · ' + H(yy(g[0].starts_at)) + ' – ' + H(yy(g[g.length - 1].starts_at)) + ' · ' + H(String(g[0].reason || '').replace(/\s*⟨b[0-9a-z]+⟩/, '')) + '</div><button class="btn ghost sm" style="margin-top:6px" onclick="del3299.undoAll(\'' + k + '\',this)">Put all ' + g.length + ' back</button></div>'; }).join(''));
+      window.__g3299 = G; }catch(x){} };
+  window.del3299.undoAll = async function(k, btn){ const g = (window.__g3299 || {})[k] || []; let ok = 0; for(let i = 0; i < g.length; i++){ if(btn){ btn.disabled = true; btn.textContent = 'Putting back ' + (i + 1) + ' of ' + g.length + '…'; }
+      try{ let r = await fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-cal', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, action: 'undelClassDb', tid: g[i].id }) }).then(x => x.json()); if(r && r.notDb) r = await apiNow('undelClass', TOKEN, g[i].id); if(r && r.ok) ok++; }catch(x){} }
+    toast('✓ ' + ok + ' of ' + g.length + ' back in the calendar'); try{ SC_PEND = 1; Object.keys(SCC).forEach(x => { SCC[x]._t = 0; }); }catch(x){} window.ceTrash(); };
+})();
+</script>
 <script id="b3298">
 /* 3298 (Misty 2 Dec 13:02 "yes I tick it": Yoyo's five weekly days were saved as Mondays only, 136 classes to Jul 2029).
    Before weekly classes are saved, the sheet shows exactly what will be booked — every day and time, how many classes, first and last date —
