@@ -297,6 +297,9 @@ body.cls .gtr{top:auto;bottom:74px}
 @keyframes coeBadgeIn{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}60%{transform:translate(-50%,-50%) scale(1.08) rotate(3deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
 @keyframes coeScrim{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @keyframes coeSpin{to{transform:rotate(360deg)}}
+.cel.lite .cbig{animation-duration:.45s!important}
+.spk3291{position:absolute;left:50%;top:45%;width:12px;height:12px;border-radius:50%;opacity:0;animation:spk3291 .8s ease-out forwards}
+@keyframes spk3291{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1)}}
 .cel{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
 .cel .scrim{position:absolute;inset:0;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:coeScrim 2.1s ease forwards}
 .cel .cbig{position:absolute;left:50%;top:45%;width:340px;padding:26px 30px 24px;border-radius:36px;background:#fff;box-shadow:0 18px 50px rgba(47,39,82,.22),0 0 0 6px #FFE58A;display:flex;flex-direction:column;align-items:center;gap:4px;animation:coeBadgeIn .45s cubic-bezier(.2,.9,.3,1.2) forwards;transition:transform .6s cubic-bezier(.5,0,.6,1),opacity .6s ease}
@@ -793,12 +796,31 @@ var BULB = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="
 var HINT = null;
 function tip(el, text){ var h = el.querySelector('.hnt'); if(!h){ h = document.createElement('div'); h.className = 'hnt'; el.insertBefore(h, el.firstChild); }
   h.innerHTML = BULB.replace('width="17" height="17"', 'width="26" height="26"') + '<span>' + text + '</span>'; h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; }
-function confetti(kind){
+/* 3291 (Misty 2 Dec 10:30: is confetti best for ages 2–8?): every reward = the chosen reward pops up, a few sparkles, then it flies into the Stars
+   counter (+1) — short, no screen-wide rain over the answers, light on VooV screen share. Full confetti only for big moments:
+   every 5th reward, and the end-of-class Star Reward screen. */
+function confetti(kind, big){
+  if(!big && !(S.stars > 0 && S.stars % 5 === 0)) return popReward(kind);
+  return bigConfetti(kind, !big && S.stars % 5 === 0); }
+function popReward(kind){
+  var cel = document.createElement('div'); cel.className = 'cel lite';
+  var cheer = kind && kind !== 'star' ? RW[kind][1] : pick(['Great job!', 'Super!', 'Well done!', 'Amazing!', 'You did it!', 'Wonderful!', 'Fantastic!']);
+  var h = '<div class="cbig k-' + (kind || 'star') + '"><i class="ray"></i>' + (kind && kind !== 'star' ? '<span class="rwi">' + img(rwPic(kind), 150, '') + '</span>' : pic('star', 150)) + '<b>' + cheer + '</b><span>+1 star</span></div>';
+  var SC = ['#FACC15','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C'];
+  for(var j = 0; j < 12; j++){ var a = j / 12 * Math.PI * 2, d = 150 + (j % 3) * 30; h += '<i class="spk3291" style="--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d * .8) + 'px;background:' + SC[j % SC.length] + ';animation-delay:' + (.1 + (j % 4) * .04).toFixed(2) + 's"></i>'; }
+  cel.innerHTML = h; document.body.appendChild(cel); fx('star');
+  setTimeout(function(){ var bd = cel.querySelector('.cbig'), to = document.body.classList.contains('cls') ? $('cStars') : $('stars'); if(!bd) return;
+    var r = bd.getBoundingClientRect(), t = to ? to.getBoundingClientRect() : { left: window.innerWidth - 80, top: window.innerHeight - 40, width: 0, height: 0 };
+    var dx = (t.left + t.width / 2) - (r.left + r.width / 2), dy = (t.top + t.height / 2) - (r.top + r.height / 2);
+    bd.style.animation = 'none'; bd.style.transition = 'transform .55s cubic-bezier(.5,0,.75,0), opacity .55s'; bd.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.12)'; bd.style.opacity = '.2';
+    if(to){ setTimeout(function(){ to.style.transition = 'transform .25s'; to.style.transform = 'scale(1.3)'; setTimeout(function(){ to.style.transform = ''; }, 260); }, 520); } }, 1000);
+  setTimeout(function(){ cel.remove(); }, 1750); }
+function bigConfetti(kind, five){
   /* Full-screen celebration: confetti rains over the whole screen, a big star pops in the middle with a cheer word. */
   var W = window.innerWidth, C2 = ['#FACC15','#F472B6','#60A5FA','#34D399','#A78BFA','#FB923C','#F87171'], cel = document.createElement('div'); cel.className = 'cel';
-  var cheer = kind && kind !== 'star' ? RW[kind][1] : pick(['Great job!', 'Super!', 'Well done!', 'Amazing!', 'You did it!', 'Wonderful!', 'Fantastic!']);
+  var cheer = five ? S.stars + ' stars!' : kind && kind !== 'star' ? RW[kind][1] : pick(['Great job!', 'Super!', 'Well done!', 'Amazing!', 'You did it!', 'Wonderful!', 'Fantastic!']);
   var h = '<div class="scrim"></div><div class="cbig k-' + (kind || 'star') + '"><i class="ray"></i>' + (kind && kind !== 'star' ? '<span class="rwi">' + img(rwPic(kind), 170, '') + '</span>' : pic('star', 170)) + '<b>' + cheer + '</b><span>+1 star</span></div>';
-  for(var j = 0; j < 130; j++){ var d = (1.8 + Math.random() * 1.4).toFixed(2), dl = (Math.random() * .7).toFixed(2);
+  for(var j = 0; j < 70; j++){ var d = (1.8 + Math.random() * 1.4).toFixed(2), dl = (Math.random() * .7).toFixed(2);
     h += '<i class="rain' + (j % 3 ? '' : ' c') + '" style="left:' + Math.round(Math.random() * W) + 'px;background:' + C2[j % C2.length] + ';--x:' + Math.round(Math.random() * 160 - 80) + 'px;--r:' + Math.round(Math.random() * 900 - 450) + 'deg;animation-duration:' + d + 's;animation-delay:' + dl + 's"></i>'; }
   cel.innerHTML = h; document.body.appendChild(cel); fx('star');
   setTimeout(function(){ var bd = cel.querySelector('.cbig'), to = document.body.classList.contains('cls') ? $('cStars') : $('stars'); if(!bd) return;
@@ -1569,7 +1591,7 @@ function reward(el){
   $('rwB').onclick = home; $('rwC').onclick = function(){ copyReward(this); };
   if(S.path && !S.path.vocab){ var dn = LS('coe.wk.done') || {}; dn[(S.path.ui + 1) + '-' + S.path.l] = hdrDate(); LS('coe.wk.done', dn); }
   if(S.path) $('rwB').textContent = 'End Lesson';
-  confetti();
+  confetti(null, true);
 }
 
 if(EMB){ var gq = QP.get('g'); S.screen = gq && /^(pquiz|vquiz|check)$/.test(gq) ? gq : "pick"; draw(); enterClass(); } else draw();
