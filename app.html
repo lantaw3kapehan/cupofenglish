@@ -5276,7 +5276,11 @@ let H2C = null;
 function h2cFast1690(){ const f = window.html2canvas; if(!f || f.__fast1690) return f;
   const w = function(el, o){ o = Object.assign({}, o || {}); const own = o.ignoreElements, H = document.head, B = document.body, R = document.documentElement;
     o.ignoreElements = n => { try{ if(own && own(n)) return true; if(!el || !el.contains || n === B || n === H || n === R || H.contains(n) || el.contains(n) || n.contains(el)) return false; if(n.tagName === 'STYLE' || n.tagName === 'LINK' || (n.querySelector && n.querySelector('style,link[rel=stylesheet]'))) return false; return B.contains(n); }catch(e){ return false; } };
-    return f.call(this, el, o); };
+    /* 3302 (Misty 2 Dec: Willa's November report, a long Chinese line of quoted English words ran past the edge): every picture lets long text
+       wrap inside its box (only where a line would otherwise overflow; normal text is unchanged) */
+    let st = null; try{ if(el && el.style){ st = el.style.overflowWrap; el.style.overflowWrap = 'anywhere'; } }catch(e){}
+    const back = () => { try{ if(el && el.style) el.style.overflowWrap = st || ''; }catch(e){} };
+    const pr = f.call(this, el, o); if(pr && pr.then) pr.then(back, back); else back(); return pr; };
   w.__fast1690 = 1; window.html2canvas = w; return w; }
 function h2c(){ if(window.html2canvas) return Promise.resolve(h2cFast1690()); if(H2C) return H2C;
 H2C = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = () => ok(h2cFast1690()); s.onerror = () => { H2C = null; no(new Error('load')); }; document.head.appendChild(s); });
@@ -7601,7 +7605,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2804;
+const COE_V = 2805;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
