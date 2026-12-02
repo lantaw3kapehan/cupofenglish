@@ -3363,7 +3363,7 @@ try{ const me = String((D.me && D.me.name) || '').toLowerCase(), fn = new Set(r.
     if(has(/Case/)){ store('del','coe.m.actions'); AC = null; if(VIEW === 'actions') loadActions(); }
     if(has(/Leave/)) loadLeave(true);
     if(has(/Renew|Enrol|Task|SetBook|saveStudent|Avail|Agree|Fix|Pay|Trial|Enq|Case|Leave|decideLate|editClass|addClass/)){ if(window.TDX1996) TDX1996.side = 0;
-      if(Date.now() - (window.__rl2826 || 0) > 15000){ window.__rl2826 = Date.now(); loadMgmt(true); if(typeof tdSide1996 === 'function') tdSide1996(); if(VIEW === 'mtoday') loadMToday(true); if(VIEW === 'astudents' && typeof loadStudents === 'function'){ MS = null; loadStudents(); } } } } }catch(e){}
+      if(Date.now() - (window.__rl2826 || 0) > 60000){   /* 3292: was 15 s */  window.__rl2826 = Date.now(); loadMgmt(true); if(typeof tdSide1996 === 'function') tdSide1996(); if(VIEW === 'mtoday') loadMToday(true); if(VIEW === 'astudents' && typeof loadStudents === 'function'){ MS = null; loadStudents(); } } } } }catch(e){}
 }
 }
 const lt = $('liveTag'); if(lt) lt.innerHTML = '<i></i>Connected · ' + PULSE.time;
@@ -7601,7 +7601,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2797;
+const COE_V = 2798;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -51671,11 +51671,14 @@ body.is-mgr #app #v-trials #tpList .rp-row:last-child{border-bottom:0!important}
   ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function(e){ addEventListener(e, function(){ ACT = Date.now(); }, { passive: true, capture: true }); });
   var typing = function(){ var a = document.activeElement; return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)); };
   function run(){ T = 0; if(document.hidden) return; if(typing()){ T = setTimeout(run, 1500); return; }
-    var mgr = typeof D !== 'undefined' && D && D.mgr, gap = OWN ? 800 : 20000;   /* 3191 teachers every 10 s; 3241 everyone: own saves at once, others every 20 s */
+    var mgr = typeof D !== 'undefined' && D && D.mgr, gap = OWN ? 800 : (mgr ? 60000 : 20000);   /* 3191 teachers every 10 s; 3241 everyone: own saves at once, others every 20 s; 3292 management: others' saves every 60 s */
     if(!OWN && Date.now() - ACT < 5000){ T = setTimeout(run, 5000 - (Date.now() - ACT) + 200); return; }
-    var wait = gap - (Date.now() - LAST); if(wait > 0){ T = setTimeout(run, wait); return; } LAST = Date.now(); OWN = 0;
+    var wait = gap - (Date.now() - LAST); if(wait > 0){ T = setTimeout(run, wait); return; } LAST = Date.now(); if(OWN) KINDS.own = 1; OWN = 0;
     var k = Object.keys(KINDS); KINDS = {};
-    (window.__ttl3186 || []).forEach(function(f){ try{ f(); }catch(e){} });
+    /* 3292 (Misty 2 Dec: Supabase quota, 2.25 M calls of 2 M; ~80% from the two management laptops): on management, other people's saves
+       made every card fetch again every 20 s (about 60 calls each time). Now the cards' "loaded recently" timers are reset at once only for your own
+       saves; for other people's saves at most every 3 minutes. */
+    if(!mgr || k.indexOf('own') >= 0 || Date.now() - (window.__ttlAt3292 || 0) > 180000){ window.__ttlAt3292 = Date.now(); (window.__ttl3186 || []).forEach(function(f){ try{ f(); }catch(e){} }); }
     if(!mgr){ try{ var tv = typeof VIEW !== 'undefined' ? VIEW : ''; if(tv && tv !== 'today' && typeof go === 'function' && document.getElementById('sheet') && !document.getElementById('sheet').classList.contains('on')){ try{ SEEN[tv] = 0; }catch(e){} var ty = window.scrollY || 0; go(tv); window.scrollTo(0, ty); } }catch(e){} return; }   /* Today follows its own reload (3155) */
     try{ if(typeof VIEW !== 'undefined' && VIEW === 'monitor' && window.moLoad) moLoad(); }catch(e){}   /* 3192: Monitor reloads its data in place (its tab stays) */
     try{ var v = typeof VIEW !== 'undefined' ? VIEW : ''; if(v && ['mtoday', 'home', 'todo', 'monitor'].indexOf(v) < 0 && typeof go === 'function'){   /* the open screen, as if opened again, without moving */
