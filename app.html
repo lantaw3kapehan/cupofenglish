@@ -34,6 +34,54 @@
       (Q[b.token] = Q[b.token] || []).push(x); if(Q[b.token].length >= 40){ clearTimeout(T[b.token]); flush(b.token); } else if(!T[b.token]) T[b.token] = setTimeout(function(){ flush(b.token); }, 20); }); };
 }catch(e){} })();
 </script>
+<script id="b3304">
+/* 3304 (Misty 2 Dec 23:45 "Build it"): short memory for repeated reads, to keep the server under 2 million calls a month.
+   The same read sent again within 30 s (2 min while the app is in a hidden tab) gets the answer from a moment ago instead of a new call;
+   the same read already on its way is shared. Any save, tap that changes something, or unknown request clears the whole memory first,
+   so after a save every screen reads fresh. Chat, Wi-Fi time-in, calendar, class-in and clash checks are never remembered.
+   Off switch: localStorage coe.rc = '0'. Counts: window.__rc3304. */
+(function(){ try{
+  if(window.__b3304 || typeof window.fetch !== 'function') return; window.__b3304 = 1;
+  var of = window.fetch, BASE = /^https:\/\/rlxkiahqjsabopmuhern\.supabase\.co\/functions\/v1\/([a-z0-9-]+)$/;
+  var SKIPFN = /^coe-(chat|wifi|cal|cin|clash|push|wq|rq|edit|done|xmas)$/;
+  var READ = /^(docs|screen|books|list|get|trialData|teacherCard|stickers|report|reports|month|growth|week|stuClasses|payready|tpayready|overview|trials|staffdays|staffday|one|myslip|mypay|mine|me|my|deskday|desk|contact|clsby|clsbylist|classinfo|bootstrap|boot|who|whereGet|trialsAhead|trialfus|trialSteps|tmsgs|tleave|leave|tenure|teacher|tavail|avail|availall|tab|students|student|speakList|shots|settings|schedule|reportswait|rankwait|reads|read|qalast|pzList|prrows|profiles|pkgfirst|people|peer|opens|notecomments|night|myreports|mycomments|mgmtmypay|meta|learnmo|info|hwGet|health|gov|gaps|firstmonth|finov|famlinks|family|fails|enqlist|decnotes|decided|deadlines|day|coverFiles|checks|bonuses|agreemap|calc|wx_get|cnGet|mytrials|sList|pList|pRates|refund_list|readers|roster|stuDaily|nextBooks|search|days|ladder|activity_get)$/;
+  var PASS = /^(speed|devlog|glog|log|ping|pulse|presence|online|typing|stulog|poll|event|test)$/;
+  var C = {}, FLY = {}, N = 0, S = window.__rc3304 = { hit: 0, share: 0, miss: 0, clear: 0 };
+  function off(){ try{ return localStorage.getItem('coe.rc') === '0'; }catch(e){ return false; } }
+  function clear(){ C = {}; N = 0; S.clear++; }
+  window.rcClear3304 = clear;
+  function ttl(){ return document.hidden ? 120000 : 30000; }
+  function abortErr(){ try{ return new DOMException('Aborted', 'AbortError'); }catch(e){ var x = new Error('Aborted'); x.name = 'AbortError'; return x; } }
+  function make(e){ return new Response(e.text, { status: e.status, headers: { 'Content-Type': e.ct || 'application/json' } }); }
+  function withSig(p, sig){ if(!sig) return p; if(sig.aborted) return Promise.reject(abortErr());
+    return new Promise(function(ok, no){ try{ sig.addEventListener('abort', function(){ no(abortErr()); }); }catch(e){} p.then(ok, no); }); }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ var now = Date.now(); for(var k in C) if(now - C[k].t > 30000){ delete C[k]; N--; } } });
+  window.fetch = function(u, o){
+    var m, b, v, k;
+    try{
+      if(typeof u !== 'string' || !(m = BASE.exec(u)) || !o || String(o.method || 'GET').toUpperCase() !== 'POST' || typeof o.body !== 'string' || off()) return of.apply(this, arguments);
+      if(SKIPFN.test(m[1])) return of.apply(this, arguments);
+      try{ b = JSON.parse(o.body); }catch(e){ b = null; }
+      v = b && typeof b === 'object' ? String(b.op || b.action || '') : '';
+      if(PASS.test(v)) return of.apply(this, arguments);
+      if(!READ.test(v) || o.keepalive){ clear(); var pw = of.apply(this, arguments); pw.then(clear, clear); return pw; }   /* a save: forget everything, before and after */
+      k = m[1] + '|' + o.body;
+      var e = C[k], now = Date.now();
+      if(e && now - e.t < ttl()){ S.hit++; return withSig(Promise.resolve(make(e)), o.signal); }
+      if(FLY[k]){ S.share++; return withSig(FLY[k].then(make), o.signal); }
+      S.miss++;
+      var gen = S.clear, o2 = {}; for(var p in o) if(p !== 'signal') o2[p] = o[p];
+      var f = of.call(this, u, o2).then(function(r){
+        return r.text().then(function(t){ var x = { t: Date.now(), status: r.status, text: t, ct: r.headers.get('Content-Type') || '' };
+          var good = r.status === 200 && t.length < 400000; if(good){ try{ var j = JSON.parse(t); if(!j || j.ok === false || j.error) good = false; }catch(y){ good = false; } }
+          if(good && gen === S.clear){ if(N > 300) clear(); if(!C[k]) N++; C[k] = x; }
+          return x; }); });
+      FLY[k] = f; var dl = function(){ if(FLY[k] === f) delete FLY[k]; }; f.then(dl, dl);
+      return withSig(f.then(make), o.signal);
+    }catch(err){ return of.apply(this, arguments); }
+  };
+}catch(e){} })();
+</script>
 <script id="mo2025">
 /* 2025 (9 Nov, after teachers' apps froze: a screen arranger kept moving two boxes forever) · safety stop for every page watcher:
    a watcher (MutationObserver) that is woken more than 200 times in 2 seconds (after the first 20 seconds of opening) is paused for 30 seconds instead of freezing the page,
@@ -7610,7 +7658,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2808;
+const COE_V = 2809;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
