@@ -7662,7 +7662,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2812;
+const COE_V = 2813;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52076,6 +52076,33 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   window.cxLateCopy3280 = function(b){ const v = window._cx3280 || ''; const ok = () => { if(b){ const o = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = o; }, 1600); } try{ toast('Copied · paste it in the WeChat group'); }catch(e){} };
     const fb = () => { const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(e){} t.remove(); ok(); };
     try{ navigator.clipboard.writeText(v).then(ok, fb); }catch(e){ fb(); } };
+})();
+</script>
+<script id="b3305">
+/* 3305 (Misty 3 Dec 10:26, Xiaolan's lesson summary): the ACTIVE copy the app keeps (AT) stops at the sheet's last month (Nov 26), so lesson
+   summaries had no December row. When AT has no column for this month, the months are taken once from the database list (coe-lists › active,
+   which adds the missing months from coe_pkg_mon) and matched to AT's rows by sheet row + code + teacher. At most once every 5 minutes. */
+(function(){ if(window.__b3305) return; window.__b3305 = 1;
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const nowLab = () => { const d = new Date(Date.now() + 8 * 3600e3); return MON[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(2); };
+  let busy = 0, at = 0, seen = null;
+  async function fix(){ try{
+    if(typeof AT === 'undefined' || !AT || !Array.isArray(AT.months) || !Array.isArray(AT.rows) || !Array.isArray(AT.cols)) return;
+    if(typeof TOKEN === 'undefined' || !TOKEN || typeof D === 'undefined' || !D || !D.mgr) return;
+    const lab = nowLab(); if(AT.months.indexOf(lab) > -1) return;
+    if(busy || (seen === AT && Date.now() - at < 300000)) return; busy = 1; at = Date.now(); const A = AT; seen = A;
+    const r = await fetch(FAST_URL + '-lists', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'active', token: TOKEN }) }).then(x => x.json()).catch(() => null);
+    busy = 0; const L = r && r.ok && r.data; if(!L || !Array.isArray(L.months) || L.months.indexOf(lab) < 0 || AT !== A) return;
+    const ci = {}, cj = {}; A.cols.forEach((c, i) => ci[c] = i); (L.cols || []).forEach((c, i) => cj[c] = i); if(ci.months == null || cj.months == null) return;
+    const k = (row, c) => [row[c.row], String(row[c.code] || '').toUpperCase(), String(row[c.teacher] || '').trim().toLowerCase()].join('|');
+    const M = {}; L.rows.forEach(x => { M[k(x, cj)] = x[cj.months]; });
+    const n = L.months.length; let hit = 0;
+    A.rows.forEach(x => { const m = M[k(x, ci)]; const old = Array.isArray(x[ci.months]) ? x[ci.months] : [];
+      if(Array.isArray(m) && m.length === n){ x[ci.months] = m.slice(); hit++; } else { const pad = old.slice(); while(pad.length < n) pad.push(0); x[ci.months] = pad; } });
+    A.months = L.months.slice(); window.__b3305n = hit;
+    try{ if(typeof VIEW !== 'undefined' && VIEW === 'active' && typeof renderActive === 'function') renderActive(); }catch(e){}
+  }catch(e){ busy = 0; } }
+  setInterval(fix, 2000); window.fix3305 = fix;
 })();
 </script>
 </body>
