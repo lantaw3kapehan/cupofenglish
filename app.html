@@ -7665,7 +7665,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2816;
+const COE_V = 2817;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8716,7 +8716,17 @@ const t = fxTa('next'), cp = composed(); if(t && t.el && cp && t.el.value.trim()
 return h + `</section>`;
 }
 window.gxSkill = function(gi, s){ FX.plan[gi].skill = s; fxSave(); fxRender(); };
-window.gxPick = function(gi, f, j){ const B = BANK[FX.plan[gi].skill]; if(!B) return; FX.plan[gi][f] = B[f][j]; fxSave(); fxCompose(); fxRender(); };
+window.gxPick = function(gi, f, j){ const B = BANK[FX.plan[gi].skill]; if(!B) return; FX.plan[gi][f] = B[f][j]; fxSave(); fxCompose(); fxRender();
+  /* 3310 (Misty 3 Dec 19:03 "whatever I click there"): a "How we'll know" suggestion is only a start, so after picking one the box is ready
+     to edit: cursor in the box with its first number selected (type to replace it), and a teal note says what to change. */
+  if(f !== 'check') return;
+  setTimeout(() => { try{ const e = $('gx-' + gi + '-check'); if(!e) return; e.focus(); const v = e.value, m = v.match(/\d+(?:\.\d+)?/);
+    if(m) e.setSelectionRange(m.index, m.index + m[0].length); else e.setSelectionRange(v.length, v.length);
+    const id = 'gx-' + gi + '-check-why'; let n = document.getElementById(id); if(!n){ n = document.createElement('div'); n.id = id; e.insertAdjacentElement('afterend', n); }
+    n.style.cssText = 'color:#0E6F68;font-size:13.5px;font-weight:600;margin:6px 2px 0;line-height:1.4';
+    n.textContent = 'Now make it fit ' + (FBF.student || 'this student') + ': type a new number' + (m ? ' (the ' + m[0] + ' is selected)' : '') + ', or add their book or unit, e.g. "… in Unit 4".';
+    const done = () => { if(BANK_CHECK.indexOf(gNorm(e.value)) < 0){ n.remove(); e.classList.remove('gx-bad'); e.removeEventListener('input', done); } }; e.addEventListener('input', done);
+  }catch(x){} }, 60); };
 window.gxType = function(gi, f, el){ FX.plan[gi][f] = el.value; el.classList.remove('gx-bad'); fxSave(); fxCompose(); };
 window.gxAddGoal = function(){ if(FX.plan.length < 2){ FX.plan.push(blankGoal()); fxSave(); fxRender(); } };
 window.gxDel = function(gi){ FX.plan.splice(gi, 1); fxSave(); fxCompose(); fxRender(); };
