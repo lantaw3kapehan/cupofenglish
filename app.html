@@ -52,12 +52,17 @@
   function off(){ try{ return localStorage.getItem('coe.rc') === '0'; }catch(e){ return false; } }
   function clear(){ C = {}; N = 0; S.clear++; }
   window.rcClear3304 = clear;
-  function ttl(){ return document.hidden ? 120000 : 30000; }
+  /* 3312: a hidden tab, or a screen nobody has touched for 5 minutes, re-uses repeated reads for 5 minutes; back in use = anything older than 30 s is fetched again */
+  var lastUse = Date.now(), quiet = () => document.hidden || Date.now() - lastUse > 300000;
+  function ttl(){ return quiet() ? 300000 : 30000; }
+  function fresh30(){ var now = Date.now(); for(var k in C) if(now - C[k].t > 30000){ delete C[k]; N--; } }
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ var was = Date.now() - lastUse > 300000; lastUse = Date.now(); if(was) fresh30(); }, { passive: true, capture: true }); });
+  window.rcQuiet3304 = function(){ return { quiet: quiet(), idleSec: Math.round((Date.now() - lastUse) / 1000) }; };
   function abortErr(){ try{ return new DOMException('Aborted', 'AbortError'); }catch(e){ var x = new Error('Aborted'); x.name = 'AbortError'; return x; } }
   function make(e){ return new Response(e.text, { status: e.status, headers: { 'Content-Type': e.ct || 'application/json' } }); }
   function withSig(p, sig){ if(!sig) return p; if(sig.aborted) return Promise.reject(abortErr());
     return new Promise(function(ok, no){ try{ sig.addEventListener('abort', function(){ no(abortErr()); }); }catch(e){} p.then(ok, no); }); }
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ var now = Date.now(); for(var k in C) if(now - C[k].t > 30000){ delete C[k]; N--; } } });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ lastUse = Date.now(); fresh30(); } });
   window.fetch = function(u, o){
     var m, b, v, k;
     try{
@@ -7665,7 +7670,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2818;
+const COE_V = 2819;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -33374,7 +33379,9 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
       last = s; if(kinds.length){ (window.coeStampApply || apply)(kinds); try{ window.dispatchEvent(new CustomEvent('coe-stamp', { detail: kinds })); }catch(e){} } }catch(e){} finally{ busy = false; if(again){ again = 0; setTimeout(check, 50); } } }
   let again = 0; window.coeStampNow = function(){ if(busy){ again = 1; return; } at = 0; check(); };   /* 3177: pushed by the database the moment anything is saved */
   window.coeStampCheck = check; window.coeStampReg = REG; window.coeStampApply = apply;
-  setInterval(() => { if(!document.hidden && Date.now() - at > 14000) check(); }, 5000);
+  /* 3312 (Misty 3 Dec 23:45, server calls): while the push (3177) is connected, saves arrive at once, so the fallback check runs every 5 min, not every 14 s */
+  const pushOn3312 = () => { try{ const r = window.rt3177 && window.rt3177(); return !!(r && r.connected && r.joined); }catch(e){ return false; } };
+  setInterval(() => { if(!document.hidden && Date.now() - at > (pushOn3312() ? 300000 : 14000)) check(); }, 5000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); }); window.addEventListener('focus', () => check());
   /* a save made here: look again soon (the database-first saves land within seconds, Google's copies within a minute or two) */
   const W = /^(add|edit|save|mgmt(Renew|Enrol)Paid|mgmtRenewal|mgmtSetBook|mgmtAgreeSave|timeIn|timeOut|classIn|tFbSubmit|tPcSubmit|tCancel|mgmtSub|mgmtMsg|tMsg|saveNote|markHomework|mgmtPkgFix|mgmtRefund|addExpense|addSale)/;
