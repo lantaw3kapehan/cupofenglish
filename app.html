@@ -7665,7 +7665,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2815;
+const COE_V = 2816;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8785,14 +8785,18 @@ const gSame = (a, b) => ['goal','cls','home','check'].filter(f => gNorm(a[f]) &&
 function myPlans(){ let L = []; try{ L = JSON.parse(store('get','coe.myplans.' + FBF.monthKey) || '[]'); }catch(e){} return ((FX.data && FX.data.mine) || []).concat(L).filter(x => x.code !== FBF.code); }
 const BANK_CHECK = Object.keys(BANK).reduce((a, k) => a.concat(BANK[k].check.map(gNorm)), []);
 const NUMW = /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|half|unit|book|page|part|lesson|chapter|band)\b/i;
-function gMark(id){ const e = $(id); if(e){ e.classList.add('gx-bad'); e.scrollIntoView({ behavior:'smooth', block:'center' }); } }
+function gMark(id, msg){ const e = $(id); if(e){ e.classList.add('gx-bad'); e.scrollIntoView({ behavior:'smooth', block:'center' });
+  /* 3309 (Misty 3 Dec 19:01): say why under the box itself, not only in a toast that disappears */
+  try{ if(msg){ let n = document.getElementById(id + '-why'); if(!n){ n = document.createElement('div'); n.id = id + '-why'; n.style.cssText = 'color:#B4472F;font-size:13.5px;font-weight:600;margin:6px 2px 0;line-height:1.4'; e.insertAdjacentElement('afterend', n);
+      const clear = () => { e.classList.remove('gx-bad'); n.remove(); e.removeEventListener('input', clear); }; e.addEventListener('input', clear); }
+    n.textContent = msg; } }catch(x){} } }
 function guardPlan(){
 const P = (FX.plan||[]).filter(g => String(g.goal||'').trim()), mine = myPlans(), who = FBF.student || FBF.code;
 for(let i = 0; i < P.length; i++){
 const o = mine.find(x => gSame(P[i], x) === 4);
 if(o){ gMark('gxg' + i); return 'Goal ' + (i+1) + ' is the same as the plan you wrote for ' + (o.student || o.code) + '. Change at least one line so it fits ' + who + '.'; }
 const ck = String(P[i].check||'').trim();
-if(BANK_CHECK.indexOf(gNorm(ck)) > -1 || !NUMW.test(ck)){ gMark('gx-' + i + '-check'); return "Make \"How we'll know\" fit " + who + ': change the number to fit their level, or add their book or unit.'; }
+if(BANK_CHECK.indexOf(gNorm(ck)) > -1 || !NUMW.test(ck)){ gMark('gx-' + i + '-check', BANK_CHECK.indexOf(gNorm(ck)) > -1 ? 'Make this fit ' + who + ': change the number (e.g. 5 → 6) or add their book or unit, e.g. "… from Unit 4". The suggestion as it is can\'t be sent.' : 'Add a number, book or unit so progress can be checked, e.g. "3 of 5", "Unit 4".'); return "Make \"How we'll know\" fit " + who + ': change the number to fit their level, or add their book or unit.'; }
 }
 return '';
 }
