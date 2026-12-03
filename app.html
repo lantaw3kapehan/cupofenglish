@@ -45,6 +45,8 @@
   var of = window.fetch, BASE = /^https:\/\/rlxkiahqjsabopmuhern\.supabase\.co\/functions\/v1\/([a-z0-9-]+)$/;
   var SKIPFN = /^coe-(chat|wifi|cal|cin|clash|push|wq|rq|edit|done|xmas)$/;
   var READ = /^(docs|screen|books|list|get|trialData|teacherCard|stickers|report|reports|month|growth|week|stuClasses|payready|tpayready|overview|trials|staffdays|staffday|one|myslip|mypay|mine|me|my|deskday|desk|contact|clsby|clsbylist|classinfo|bootstrap|boot|who|whereGet|trialsAhead|trialfus|trialSteps|tmsgs|tleave|leave|tenure|teacher|tavail|avail|availall|tab|students|student|speakList|shots|settings|schedule|reportswait|rankwait|reads|read|qalast|pzList|prrows|profiles|pkgfirst|people|peer|opens|notecomments|night|myreports|mycomments|mgmtmypay|meta|learnmo|info|hwGet|health|gov|gaps|firstmonth|finov|famlinks|family|fails|enqlist|decnotes|decided|deadlines|day|coverFiles|checks|bonuses|agreemap|calc|wx_get|cnGet|mytrials|sList|pList|pRates|refund_list|readers|roster|stuDaily|nextBooks|search|days|ladder|activity_get)$/;
+  var READ2 = /^(presdec|valrev|fixignored|vf_decs|tpay|ids|mgmtVidFlags|[a-z]+_list|[a-z]+List)$/;
+  var SAFEK = /^(token|code|as|form|vidsum|release|month|day|date|ds|days|hours|year|name|teacher|scope|since|sum|names|ym|week)$/;
   var PASS = /^(speed|devlog|glog|log|ping|pulse|presence|online|typing|stulog|poll|event|test)$/;
   var C = {}, FLY = {}, N = 0, S = window.__rc3304 = { hit: 0, share: 0, miss: 0, clear: 0, why: {} };
   function off(){ try{ return localStorage.getItem('coe.rc') === '0'; }catch(e){ return false; } }
@@ -64,7 +66,9 @@
       try{ b = JSON.parse(o.body); }catch(e){ b = null; }
       v = b && typeof b === 'object' ? String(b.op || b.action || '') : '';
       if(PASS.test(v)) return of.apply(this, arguments);
-      if(!READ.test(v) || o.keepalive){ try{ var wk = m[1] + ' ' + (v || (b && b.fn ? 'fn:' + b.fn : '?')); S.why[wk] = (S.why[wk] || 0) + 1; }catch(y){} clear(); var pw = of.apply(this, arguments); pw.then(clear, clear); return pw; }   /* a save: forget everything, before and after */
+      var rd = READ.test(v) || READ2.test(v) || (m[1] === 'coe-ops' && v === 'check');
+      if(!v && b && typeof b === 'object' && !('fn' in b)){ rd = true; for(var q in b){ var bv = b[q]; if(!SAFEK.test(q) || (bv && typeof bv === 'object')){ rd = false; break; } } }   /* {token}, {token, code}, {token, vidsum: true}: reads with no op */
+      if(!rd || o.keepalive){ try{ var wk = m[1] + ' ' + (v || (b && b.fn ? 'fn:' + b.fn : '?')); S.why[wk] = (S.why[wk] || 0) + 1; }catch(y){} clear(); var pw = of.apply(this, arguments); pw.then(clear, clear); return pw; }   /* a save: forget everything, before and after */
       k = m[1] + '|' + o.body;
       var e = C[k], now = Date.now();
       if(e && now - e.t < ttl()){ S.hit++; return withSig(Promise.resolve(make(e)), o.signal); }
@@ -7658,7 +7662,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2810;
+const COE_V = 2811;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
