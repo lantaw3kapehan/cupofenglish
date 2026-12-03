@@ -7665,7 +7665,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2814;
+const COE_V = 2815;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52106,6 +52106,41 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
     try{ if(typeof VIEW !== 'undefined' && VIEW === 'active' && typeof renderActive === 'function') renderActive(); }catch(e){}
   }catch(e){ busy = 0; } }
   setInterval(fix, 2000); window.fix3305 = fix;
+})();
+</script>
+<script id="b3308">
+/* 3308 (Misty 3 Dec 14:50 "if we didn't find it we wouldn't know there's that problem"): Overview card from the database's 15-minute check
+   (coe_uncounted_scan, doc mgmt:uncounted|[]). Red card: finished classes that count on no package and could not be fixed automatically
+   (no package · teacher not on the package · teacher starts later · package switched off with classes booked). A quiet line lists
+   what the check fixed by itself in the last 7 days. Management only; nothing shows when there is nothing to say. */
+(function(){ if(window.__b3308) return; window.__b3308 = 1;
+  let doc = null, at = 0, busy = 0;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const day = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : String(s || ''); };
+  const WHY = { no_package: 'No package · the class counts nowhere', teacher_missing: 'Teacher not on the package', teacher_starts_later: 'Teacher starts after this class on the package', package_off: 'Package switched off but classes are booked' };
+  const DID = { 'added teacher to package': 'added teacher', 'teacher start moved to package start': 'teacher start date fixed', 'package switched back on (had a class)': 'package switched back on' };
+  if(!document.getElementById('s3308')){ const st = document.createElement('style'); st.id = 's3308';
+    st.textContent = '.uc3308{border:1.5px solid #E7A08F;background:#FDF3F0;border-radius:14px;padding:14px 16px;margin:0 0 14px}.uc3308 h4{margin:0 0 6px;font-size:15px;color:#B4472F}.uc3308 .r{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;padding:6px 0;border-top:1px solid #F3D5CC;font-size:14px}.uc3308 .r:first-of-type{border-top:0}.uc3308 .w{color:#B4472F;font-weight:600}.uc3308 .m{color:#6B6680}.ucf3308{background:#E3F3F1;color:#0E6F68;border-radius:12px;padding:9px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45}';
+    document.head.appendChild(st); }
+  function html(){ if(!doc) return ''; let h = '';
+    const items = Array.isArray(doc.items) ? doc.items : [];
+    if(items.length){ h += '<div class="uc3308" id="uc3308"><h4>Lessons not counted · ' + items.length + '</h4><div class="m" style="font-size:12.5px;margin-bottom:4px">Checked every 15 minutes. These need a decision; everything else was fixed automatically.</div>' +
+      items.slice(0, 12).map(x => '<div class="r"><b>' + esc(x.student || x.code) + '</b><span class="m">' + esc(x.code) + (x.teacher ? ' · ' + esc(x.teacher) : '') + (x.day ? ' · ' + day(x.day) : '') + '</span><span class="w">' + esc(WHY[x.why] || x.why) + '</span></div>').join('') +
+      (items.length > 12 ? '<div class="m" style="font-size:12.5px">+ ' + (items.length - 12) + ' more</div>' : '') + '</div>'; }
+    const rec = (Array.isArray(doc.recent) ? doc.recent : []).filter(x => Date.now() - Date.parse(x.at) < 3 * 864e5);
+    if(rec.length) h += '<div class="ucf3308" id="ucf3308">✓ Fixed automatically (last 3 days): ' + rec.slice(0, 6).map(x => esc(x.student || x.code) + ' · ' + esc(DID[x.what] || x.what) + (x.detail && x.detail.teacher ? ' (' + esc(x.detail.teacher) + ')' : '')).join(' · ') + (rec.length > 6 ? ' · +' + (rec.length - 6) : '') + '</div>';
+    return h; }
+  function paint(){ try{
+    const v = document.getElementById('v-home'); if(!v || typeof VIEW === 'undefined' || VIEW !== 'home' || typeof D === 'undefined' || !D || !D.mgr) return;
+    const want = html(), box = document.getElementById('box3308');
+    if(!want){ if(box) box.remove(); return; }
+    if(box && box.parentNode === v && box.__h === want) return;
+    const b = box || document.createElement('div'); b.id = 'box3308'; b.style.order = '3';   /* #v-home is a flex column: order 3 = right under "For your decision" (order 2) */ b.innerHTML = want; b.__h = want; if(b.parentNode !== v || v.firstElementChild !== b) v.insertBefore(b, v.firstChild);
+  }catch(e){} }
+  async function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || typeof D === 'undefined' || !D || !D.mgr) return; if(Date.now() - at < 5 * 6e4) return paint();
+    busy = 1; at = Date.now(); try{ const d = await sbDoc('mgmt:uncounted|[]'); if(d && d.data) doc = d.data; }catch(e){} busy = 0; paint(); }
+  setInterval(() => { if(!document.hidden) load(); }, 3000);
 })();
 </script>
 </body>
