@@ -18,12 +18,12 @@
   const A = 13, K = 10;   /* adult and child widths (%) */
   window.COE_SCENES = {
     'sheep-pen': [
-      { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [SH, 18, 24, 11, 0, '', 'b'], [SH, 32, 24, 11, 0, '', 'b'], [SH, 46, 24, 11, 0, '', 'b'], [SH, 60, 24, 11, 0, '', 'b'], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
-      { bg: 'morning', p: ['fenceHole'], i: [[SH, 14, 24, 11, 0, '', 'b'], [SH, 62, 24, 11, 0, '', 'b'], [SH, 76, 24, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
-      { bg: 'night', p: ['fenceHole'], i: [[SH, 62, 24, 11, 0, '', 'b'], [SH, 76, 24, 11, 0, '', 'b'], [WO, 37, 16, 20], [MOON, 8, 72, 10]] },
-      { bg: 'day', p: ['fenceHole'], i: [[SH, 64, 24, 11, 0, '', 'b'], [SH, 78, 24, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [SAY, 54, 66, 8], [P(MAN, 'talk', 'calm'), 10, 2, A], [SAY, 24, 66, 8, 1], [SUN, 84, 76, 8]] },
-      { bg: 'morning', p: ['fenceHole'], i: [[SH, 70, 24, 11, 0, '', 'b'], [P(MAN, 'stand', 'sad'), 20, 2, A], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
-      { bg: 'day', p: ['fenceFixed'], i: [[SH, 62, 24, 11, 0, '', 'b'], [SH, 76, 24, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 24, 2, A], [SPARK, 44, 52, 7], [SUN, 84, 76, 8]] }],
+      { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [SH, 18, 31, 11, 0, '', 'b'], [SH, 32, 31, 11, 0, '', 'b'], [SH, 46, 31, 11, 0, '', 'b'], [SH, 60, 31, 11, 0, '', 'b'], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
+      { bg: 'morning', p: ['fenceHole'], i: [[SH, 14, 31, 11, 0, '', 'b'], [SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
+      { bg: 'night', p: ['fenceHole'], i: [[SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [WO, 37, 16, 20], [MOON, 8, 72, 10]] },
+      { bg: 'day', p: ['fenceHole'], i: [[SH, 64, 31, 11, 0, '', 'b'], [SH, 78, 31, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [SAY, 54, 66, 8], [P(MAN, 'talk', 'calm'), 10, 2, A], [SAY, 24, 66, 8, 1], [SUN, 84, 76, 8]] },
+      { bg: 'morning', p: ['fenceHole'], i: [[SH, 70, 31, 11, 0, '', 'b'], [P(MAN, 'stand', 'sad'), 20, 2, A], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
+      { bg: 'day', p: ['fenceFixed'], i: [[SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 24, 2, A], [SPARK, 44, 52, 7], [SUN, 84, 76, 8]] }],
     'pull-plants': [
       { bg: 'day', p: ['rows', 'seedRow'], i: [[P(FARM, 'stand', 'smile'), 6, 2, A], [SUN, 84, 74, 9]] },
       { bg: 'day', p: ['rows', 'seedRow', 'threeDays'], i: [[P(FARM, 'stand', 'worry'), 8, 2, A], [Q, 20, 56, 6]] },

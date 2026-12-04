@@ -94,7 +94,7 @@
       laugh: '<path d="M46 54q5-5 10 0M64 54q5-5 10 0" stroke="#2E2A33" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 62h20q-2 12-10 12t-10-12z" fill="#2E2A33"/>' };
     const face = (E[mood] || E.smile) + '<circle cx="44" cy="62" r="4" fill="#F4A3A3" opacity=".7"/><circle cx="76" cy="62" r="4" fill="#F4A3A3" opacity=".7"/>' + (o.beard ? '<path d="M44 68q16 22 32 0q-4 14-16 16q-12-2-16-16z" fill="' + (o.beard === 1 ? '#C9C9CF' : o.beard) + '"/>' : '');
     const frontArmCls = pose === 'hammer' ? ' class="pa-ham"' : pose === 'talk' ? ' class="pa-talk"' : pose === 'wave' ? ' class="pa-talk"' : '';
-    return '<svg viewBox="0 0 120 232" class="pp' + (pose === 'pull' ? ' pp-pull' : '') + '" aria-hidden="true"><g' + lean + '>' + legs + '<g>' + arm(44, 90, ang[0], 0) + '</g>' + body + '<rect x="53" y="72" width="14" height="12" fill="' + S + '"/><circle cx="60" cy="54" r="26" fill="' + S + '"/>' + face + hair + '<g' + frontArmCls + ' style="transform-origin:76px 90px">' + arm(76, 90, ang[1], 1) + '</g></g></svg>'; }
+    return '<svg viewBox="0 0 120 232" class="cperson' + (pose === 'pull' ? ' pp-pull' : '') + '" aria-hidden="true"><g' + lean + '>' + legs + '<g>' + arm(44, 90, ang[0], 0) + '</g>' + body + '<rect x="53" y="72" width="14" height="12" fill="' + S + '"/><circle cx="60" cy="54" r="26" fill="' + S + '"/>' + face + hair + '<g' + frontArmCls + ' style="transform-origin:76px 90px">' + arm(76, 90, ang[1], 1) + '</g></g></svg>'; }
   function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
     let h = '<div class="scn" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
     if(bg !== 'indoor' || sc.ground) h += '<div class="sp" style="left:0;right:0;bottom:0;height:' + (bg === 'indoor' ? 22 : 30) + '%;background:' + (GROUND[bg] || GROUND.day) + '"></div>';
@@ -110,7 +110,7 @@
     return h + '</div>'; }
   const CSS = '.scn .sw{position:absolute;display:block;animation:popin .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}.scn .sw>.si{display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.14))}'
     + '.scn .sw>.si{animation:var(--an) var(--t,3s) ease-in-out infinite;animation-delay:calc(var(--d,0s) + .55s)}'
-    + '.scn .pp{display:block;width:100%;height:auto;overflow:visible}.a-person{--an:bob;--t:3.4s}.pa-ham{animation:ham .8s ease-in-out infinite}.pa-talk{animation:talk 1.6s ease-in-out infinite}.pp-pull{animation:pull 1.4s ease-in-out infinite}'
+    + '.scn .cperson{display:block;width:100%;height:auto;overflow:visible}.a-person{--an:bob;--t:3.4s}.pa-ham{animation:ham .8s ease-in-out infinite}.pa-talk{animation:talk 1.6s ease-in-out infinite}.pp-pull{animation:pull 1.4s ease-in-out infinite}'
     + '@keyframes ham{0%,100%{rotate:0deg}50%{rotate:-55deg}}@keyframes talk{0%,100%{rotate:0deg}50%{rotate:-14deg}}@keyframes pull{0%,100%{translate:0 0}50%{translate:-5px 0}}'
     + '.a-bob{--an:bob}.a-zz{--an:zz;--t:2.4s}.a-tw{--an:tw;--t:1.8s}.a-shake{--an:shake;--t:1.6s}.a-dash{--an:dash;--t:1.2s}.a-drift{--an:drift;--t:9s}.a-sun{--an:sun;--t:6s}.a-drop{--an:drop;--t:1.4s}'
     + '.a-hop{--an:hop;--t:1.6s}.a-sneak{--an:sneak;--t:2.6s}.a-fly{--an:fly;--t:2.2s}.a-beat{--an:beat;--t:1.2s}.a-throw{--an:throw;--t:1.8s}.a-pop2{--an:pop2;--t:2.4s}.a-hammer{--an:hammer;--t:.9s}.a-tilt{--an:tilt;--t:2s}'
