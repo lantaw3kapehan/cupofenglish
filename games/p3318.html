@@ -718,7 +718,8 @@ function pickScreen(el){ var b = bookObj(), u = unitObj(), L = gameList(), wk = 
   if($('pkQ')) $('pkQ').onclick = function(){ S.kit = null; open(wk ? 'check' : 'vquiz'); };
   [].forEach.call(el.querySelectorAll('.pkv'), function(x){ x.onclick = function(){ startPathV(+x.getAttribute('data-s')); }; }); }
 /* Same-unit game list (Misty 11:43: switch games without leaving full screen) */
-function gameList(){ var early = S.age === 'early'; if(isRaz()) return GAMES.raz; if(isV()) return GAMES.pri.filter(function(g){ return !g.gram || ((unitObj() || {}).gram || []).length; }); return GAMES[S.age].filter(function(g){ return !g.soon && (!early || (S.book === 'wk' ? !g.opw : !g.wk)); }); }
+function gameList(){ return gameList0().filter(function(g){ return g.id !== 'reward'; }); }   /* 3318 (Misty 4 Dec 11:21): Star Reward is the + Reward button; kits and lesson paths still end on it */
+function gameList0(){ var early = S.age === 'early'; if(isRaz()) return GAMES.raz; if(isV()) return GAMES.pri.filter(function(g){ return !g.gram || ((unitObj() || {}).gram || []).length; }); return GAMES[S.age].filter(function(g){ return !g.soon && (!early || (S.book === 'wk' ? !g.opw : !g.wk)); }); }
 function gThumb(g, z){ return g.monster ? monster(z + 8) : g.pic ? img(g.pic, z) : pic(g.draw, z); }
 function stepGame(d){ var L = gameList(), i = -1; L.forEach(function(g, k){ if(g.id === (S.screen === 'monster' ? 'monster' : S.screen)) i = k; }); if(i < 0) i = d > 0 ? -1 : 0; var n = L[(i + d + L.length) % L.length]; fx('whoosh'); open(n.id); }
 function tray(){
@@ -729,7 +730,7 @@ function tray(){
       (early ? '<span class="gtw">' + sounds(u).map(function(x){ return '<button data-s="' + x + '">' + sLabel(x) + '</button>'; }).join('') + '</span>' : '') +
       '<span class="sp"></span><button class="b" id="gtX">Close</button></div>' +
     (S.path ? '<div class="gtp"><b>' + (S.path.lab || 'Lesson ' + S.path.l) + ':</b>' + S.path.steps.map(function(x, i){ return '<button data-k="' + i + '" class="' + (i === S.kitStep ? 'on' : i < S.kitStep ? 'dn' : '') + '">' + (i + 1) + '. ' + x[1] + '</button>'; }).join('') + '</div>' : '') +
-    '<div class="gtg">' + L.map(function(g){ return '<button class="gti' + (g.id === S.screen ? ' on' : '') + '" data-g="' + g.id + '">' + (g.id === S.screen ? '<i class="tg now">Now</i>' : PLAYED.indexOf(g.name) >= 0 ? '<i class="tg dn">✓ Played</i>' : '') + '<span class="th" style="background:' + g.bg + '">' + gThumb(g, 46) + '</span><span>' + g.name + '</span></button>'; }).join('') +
+    '<div class="gtg">' + L.filter(function(g){ return g.id !== 'reward'; }).map(function(g){ return '<button class="gti' + (g.id === S.screen ? ' on' : '') + '" data-g="' + g.id + '">' + (g.id === S.screen ? '<i class="tg now">Now</i>' : PLAYED.indexOf(g.name) >= 0 ? '<i class="tg dn">✓ Played</i>' : '') + '<span class="th" style="background:' + g.bg + '">' + gThumb(g, 46) + '</span><span>' + g.name + '</span></button>'; }).join('') +
       '<button class="gti" data-g="reward"><span class="th" style="background:#FFF7D6">' + pic('star', 46) + '</span><span>Star Reward</span></button></div>';
   document.body.appendChild(t);
   $('gtX').onclick = function(){ t.remove(); };
@@ -1602,7 +1603,7 @@ function rescue(el){
 var PLAYED = [];
 var CURG = '';   /* 3289: a game counts only once the student really plays it (a tap in the game, or a star) */
 (function(){ var o = open; open = function(id){ try{ var nm = ''; Object.keys(GAMES).forEach(function(k){ (GAMES[k] || []).forEach(function(g){ if(g.id === id && !nm) nm = g.name; }); }); CURG = nm; }catch(e){} return o.apply(this, arguments); }; })();
-function playedNow(){ if(CURG && PLAYED.indexOf(CURG) < 0) PLAYED.push(CURG); }
+function playedNow(){ if(CURG && CURG !== 'Star Reward' && PLAYED.indexOf(CURG) < 0) PLAYED.push(CURG); }
 document.addEventListener('click', function(e){ try{ var p = document.getElementById('plh'); if(CURG && p && p.contains(e.target) && e.target.closest('button,[data-w],[data-s],[data-l],[data-c],.ptile,.kr,.tile,.card,.key,.bub,.seg')) playedNow(); }catch(x){} }, true);
 (function(){ var o = star; star = function(){ playedNow(); return o.apply(this, arguments); }; })();
 function cardWords(){ try{ if(S.path && S.path.words && S.path.words.length) return S.path.words.slice(0, 10);
@@ -1694,7 +1695,7 @@ var fxN, fxW;
   /* full screen hides the top bar, so the class bar gets the same switch, beside Sound */
   function barSw(){ try{ var v = document.getElementById('cVc'); if(!v || document.getElementById('cCup')) return; var c = document.createElement('button'); c.className = 'b'; c.id = 'cCup'; c.innerHTML = '<img src="cuppy/cuppy-happy.png" alt="Cuppy">'; c.onclick = flip; cl(c); v.parentNode.insertBefore(c, v.nextSibling); }catch(e){} }
   var last = 0, t = 0, seen = 0, pend = 0, tapped = null;
-  document.addEventListener('pointerdown', function(e){ try{ tapped = e.target.closest('[data-w],[data-o],.gcar,.vt,.vw,.fbb,.ptile,.gopt'); }catch(x){} }, true);
+  document.addEventListener('pointerdown', function(e){ try{ tapped = e.target.closest('[data-w],[data-o],.gcar,.vt,.vw,.fbb,.ptile,.gopt,.food'); }catch(x){} }, true);
   function A(){ if(!S.a3315 || S.stars < seen){ S.a3315 = { r: 0, w: 0, run: 0, best: 0, miss: [] }; } seen = S.stars; return S.a3315; }
   function wordOf(el){ if(!el) return ''; var w = el.getAttribute('data-w') || el.getAttribute('data-o') || el.textContent || ''; w = String(w).trim().replace(/\s+/g, ' '); return /^[A-Za-z][A-Za-z' -]{1,24}$/.test(w) ? w.toLowerCase() : ''; }
   function show(k, big, small){ if(!on()) return; box.innerHTML = '<img src="cuppy/cuppy-' + k + '.png" alt=""><div><b>' + big + '</b>' + (small ? '<span>' + small + '</span>' : '') + '</div>'; try{ var hd = document.querySelector('.stage .chd'), hr = hd && hd.getBoundingClientRect(); if(hr && hr.height){ box.style.top = Math.round(hr.top + Math.max(2, (hr.height - 66) / 2)) + 'px'; box.style.left = Math.round(hr.left + hr.width / 2) + 'px'; } }catch(e){} box.classList.add('on'); clearTimeout(t); t = setTimeout(function(){ box.classList.remove('on'); }, 1500); }
