@@ -100,7 +100,7 @@ window.COE_GUIDES=[
    {h:'Official memos',p:'An official memo has the CupOfEnglish memo layout, a memo number and a signature. It is part of your records, like your contract.'},
    {h:'Reply or ask',p:'If a notice asks for a reply, reply under it. For a new question, tap New message.'}
   ]},
- {id:'class-games',cover:'img/cg-pick.webp',title:'Class Games Inside the Books',cat:'Classes',icon:'game',updated:'2026-12-04T11:10',mins:4,
+ {id:'class-games',cover:'img/cg-pick.webp',title:'Class Games Inside the Books',cat:'Classes',icon:'game',updated:'2026-12-04T11:50',mins:5,
   sum:'Open the games for the unit on screen, play them in full screen, quiz right after teaching, reward the student and send the notes to parents.',
   rule:'Laptop only. In VooV tick Share computer sound. Short games (2–5 minutes), full-sentence answers, and a reward often.',
   parts:[
@@ -112,6 +112,8 @@ window.COE_GUIDES=[
    {h:'25-minute Lesson Path',p:'One tap runs the whole class step by step: Big Question, New Words, listening, matching, Fill the Gap, Sentence Builder, Spin & Speak, Exit Check, Reward and Homework. The timer turns orange when time is up but never moves on by itself: tap Next Step.',img:'img/cg-path.webp'},
    {h:'Give a reward',p:'+ Reward opens 8 rewards, each with its own celebration. Every reward counts as a star. You say the praise; the screen only celebrates.',img:'img/cg-reward.webp'},
    {h:'Meet Cuppy / 杯杯',p:'Our mascot, made from the CupOfEnglish logo cup. In full screen, Cuppy pops up in the bottom right after each answer: Great! for a right answer, 3 in a row! for a streak, and Try again! after a wrong one. Cuppy never covers the game or the logo. Older or shy student? Turn Cuppy on or off with the Cuppy button (top bar, or beside Sound in the full-screen bar); the app remembers it on this laptop.',img:'img/cg-cuppy.png'},
+   {h:'Rebus / 画谜',p:'A picture puzzle game for every level. Early Years: picture + picture with the words (fire + truck). Young Learners: pictures only (pine + apple). Teens: picture idioms (ring a bell) and word puzzles. Adults: word-placement puzzles (MIND over MATTER, falling PRICES). Tap an answer: green Correct! or red Try again; after a second miss the answer shows. Teens and Adults also see the Chinese meaning and a sentence to say. Change the level in the Games tray (it is hidden from the student in full screen). Teens and adults: Rebus Warm-up on the After-Class Quiz page.'},
+   {h:'Surprise reward',p:'+ Reward › Surprise: the gift box wobbles and opens to a surprise (a teddy bear, a balloon, a cookie…). Every reward counts as one star.'},
    {h:'The progress bar',p:'In full screen, the game’s counter (Word 4 of 6, Popped 2 of 5…) becomes a bar under the header, so the student sees how far they have come.'},
    {h:'Send to parents',p:'Copy › Copy Picture or Copy Notes, then paste in the parent’s WeChat. The picture now holds everything in the notes too: the unit, sounds, words, sentences, games, Words to Practise (words the student got right only after a wrong try) and homework in English and Chinese. After 3 or more answers it also shows answers right and the best run in a row. One picture is usually enough; Copy Notes is there if a parent wants text to copy.',img:'img/cg-copy.webp'},
    {h:'Before class',list:['Laptop, not phone','VooV: Share computer sound','Open the student’s book at today’s unit','Something wrong (word, picture, sound)? Send a screenshot to Management']}
