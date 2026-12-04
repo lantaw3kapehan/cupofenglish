@@ -32,6 +32,10 @@
     stepwell: ['06de75f9-ba1a-4c95-94c9-b922c2722a69.jpg', 'Nizil Shah', 'CC BY-SA 4.0', 'File:Badiyashi_Vav,_a_stepwells_in_Biladi_Bag,_Mehsana.jpg', 'Old well, Mehsana, Gujarat, India'],
     hareIN: ['a7c83a9a-6db8-4d7f-b2aa-589d05fb9fe8.jpg', 'T. R. Shankar Raman', 'CC BY 4.0', 'File:Lepus_nigricollis_206995063.jpg', 'Indian hare, India'],
     shoe: ['e927d32b-d70a-4b86-a156-58322153ad72.jpg', 'Max Liebermann (painting, 1881)', 'Public domain', 'File:1881_Liebermann_Schusterwerkstatt_anagoria.JPG', 'A shoemaker\'s workshop, Germany (painting)'],
+    sparrow: ['ed5f1c02-a886-4add-a5ba-c005e5ab0a09.jpg', 'Sun Jiao', 'CC BY-SA 2.0', 'File:Passer_montanus,_Beijing_(49118834668).jpg', 'Tree sparrow, Beijing, China'],
+    dry: ['75aeb63f-01ef-4283-ac94-b43db428f2dc.jpg', 'riverlet', 'CC BY-SA 3.0', 'File:%E5%B9%B2%E6%97%B1%E7%9A%84%E5%B0%8F%E9%BA%A6%E7%94%B0_-_panoramio.jpg', 'Dried-up wheat field, China'],
+    turnip: ['2f63dd0c-9616-4aeb-b38a-623776924a98.jpg', 'thebittenword.com', 'CC BY 2.0', 'File:Turnip_2622027.jpg', 'A turnip'],
+    shoes: ['e2b9d855-aa9c-40a0-91e2-c13b810f73e0.jpg', 'Eugene Pik', 'CC BY-SA 4.0', 'File:Red_leather_oxford_shoes_by_Eugene_Pik_(2021)_02.jpg', 'Handmade leather shoes'],
     rothen: ['2a0beaf1-f1d4-4acf-a407-4c76a5a046af.jpg', 'Berthold Werner', 'Public domain', 'File:Rothenburg_BW_25.JPG', 'Old town, Rothenburg, Germany']
   };
   const photo = k => { const p = PH[k]; return p ? { url: W + p[0], by: p[1], lic: p[2], page: 'https://commons.wikimedia.org/wiki/' + p[3], place: p[4] } : null; };
@@ -64,7 +68,7 @@
       ['farm', '“I must help them grow!” he said.', '他在田边焦急地转来转去，自言自语地说：“我得想个办法帮它们长。”', 'What can he do? What do you think?'],
       ['farm', 'He *pulled* the plants up a little, one by one, from noon until the sun went down.', '他急忙跑到田里，把禾苗一棵一棵往高里拔，从中午一直忙到太阳落山。', 'Is this a good idea? Why?'],
       ['farm2', 'At home he said, “I am so *tired*! But the plants are much taller now.”', '他回到家里，一边喘气一边说：“今天可把我累坏了！力气总算没白费，禾苗都长高了一大截。”', 'Is he happy? Why?'],
-      ['farm2', 'His son ran to the field to look. All the plants had *dried up*.', '他的儿子跑到田里一看，禾苗都枯死了。', 'Why did the plants dry up?']],
+      ['dry', 'His son ran to the field to look. All the plants had *dried up*.', '他的儿子跑到田里一看，禾苗都枯死了。', 'Why did the plants dry up?']],
     qs: ['What did the man want?', 'What did he do, and what happened to the plants?', 'What do you need to learn slowly, step by step?'],
     retell: ['The plants grew slowly.', 'The man pulled them up.', 'The plants dried up.'] },
 
@@ -90,11 +94,11 @@
     words: [['frog', '青蛙'], ['well', '井'], ['sky', '天'], ['bird', '小鸟'], ['thirsty', '口渴'], ['jump out', '跳出来']],
     pages: [
       ['well', 'A *frog* lived in a *well*. When it looked up, it could see the *sky*.', '青蛙坐在井里，一抬头就能看见天。', 'What can you see in the photo?'],
-      ['frog', 'A little *bird* flew down and sat on the edge of the well.', '小鸟飞来，落在井沿上。', 'Why did the bird come?'],
+      ['sparrow', 'A little *bird* flew down and sat on the edge of the well.', '小鸟飞来，落在井沿上。', 'Why did the bird come?'],
       ['frog', '“Where are you from?” asked the frog. “From the sky. I flew a long way. I am *thirsty*,” said the bird.', '青蛙问小鸟：“你从哪儿来呀？”小鸟回答说：“我从天上来，飞了一百多里，口渴了，下来找点儿水喝。”', 'Where did the bird fly from?'],
       ['well', '“Don’t tell stories! The sky is only as big as the top of the well,” said the frog.', '青蛙说：“朋友，别说大话了！天不过井口那么大，还用飞那么远吗？”', 'Is the frog right?'],
-      ['frog', '“You are wrong. The sky has no end. It is very, very big!” said the bird.', '小鸟说：“你弄错了。天无边无际，大得很哪！”', 'Who is right, the frog or the bird?'],
-      ['well', '“If you don’t believe me, *jump out* of the well and look!” said the bird.', '小鸟笑了，说：“朋友，你是弄错了。不信，你跳出井口来看一看吧。”', 'What will the frog see outside the well?']],
+      ['sparrow', '“You are wrong. The sky has no end. It is very, very big!” said the bird.', '小鸟说：“你弄错了。天无边无际，大得很哪！”', 'Who is right, the frog or the bird?'],
+      ['frog', '“If you don’t believe me, *jump out* of the well and look!” said the bird.', '小鸟笑了，说：“朋友，你是弄错了。不信，你跳出井口来看一看吧。”', 'What will the frog see outside the well?']],
     qs: ['Where does the frog live?', 'Why does the frog think the sky is small?', 'What new thing did you learn this week?'],
     retell: ['The bird sat on the well.', 'The frog said the sky is small.', 'The bird said, “Jump out and look!”'] },
 
@@ -181,12 +185,12 @@
     lesson: ['When we work together, we can do big things.', '团结起来，力量大。'],
     words: [['turnip', '萝卜'], ['pull', '拔'], ['grandfather', '老爷爷'], ['granddaughter', '小孙女'], ['help', '帮忙'], ['together', '一起']],
     pages: [
-      ['rusvil', 'A *grandfather* planted a *turnip*. It grew very, very big.', '老爷爷种了一个萝卜，萝卜长得又大又大。', 'What vegetables do you know?'],
-      ['rusvil', 'He *pulled* and pulled, but it did not come up.', '老爷爷拔呀拔，拔不动。', 'What can he do?'],
+      ['turnip', 'A *grandfather* planted a *turnip*. It grew very, very big.', '老爷爷种了一个萝卜，萝卜长得又大又大。', 'What vegetables do you know?'],
+      ['turnip', 'He *pulled* and pulled, but it did not come up.', '老爷爷拔呀拔，拔不动。', 'What can he do?'],
       ['rusvil2', 'Grandmother came to *help*. They pulled and pulled. No!', '老奶奶来帮忙，他们拔呀拔，还是拔不动。', 'Who can help next?'],
-      ['rusvil2', 'Then the *granddaughter* came, then the dog, then the cat.', '小孙女来了，小狗来了，小猫也来了。', 'How many helpers are there now?'],
-      ['rusvil', 'Last, a little mouse came to help.', '最后，一只小老鼠也来帮忙。', 'Can a little mouse help?'],
-      ['rusvil2', 'They all pulled *together*… and up came the turnip!', '大家一起拔呀拔，萝卜终于拔出来了！', 'What will they do with the turnip?']],
+      ['rusvil', 'Then the *granddaughter* came, then the dog, then the cat.', '小孙女来了，小狗来了，小猫也来了。', 'How many helpers are there now?'],
+      ['rusvil2', 'Last, a little mouse came to help.', '最后，一只小老鼠也来帮忙。', 'Can a little mouse help?'],
+      ['turnip', 'They all pulled *together*… and up came the turnip!', '大家一起拔呀拔，萝卜终于拔出来了！', 'What will they do with the turnip?']],
     qs: ['Who planted the turnip?', 'Who came to help?', 'What do you do together with your family?'],
     retell: ['Grandfather could not pull it.', 'Many helpers came.', 'Up came the turnip!'] },
 
@@ -213,7 +217,7 @@
     pages: [
       ['shoe', 'A poor *shoemaker* had *leather* for only one pair of *shoes*.', '一个穷鞋匠只剩下做一双鞋的皮子了。', 'What does a shoemaker do?'],
       ['shoe', 'At night he cut the leather and went to bed.', '晚上，他把皮子裁好，就去睡觉了。', 'What will happen in the night?'],
-      ['rothen', 'In the morning, the shoes were finished! They were beautiful.', '第二天早上，鞋子已经做好了，又漂亮又结实！', 'Who made the shoes? What do you think?'],
+      ['shoes', 'In the morning, the shoes were finished! They were beautiful.', '第二天早上，鞋子已经做好了，又漂亮又结实！', 'Who made the shoes? What do you think?'],
       ['rothen', 'This happened again and again. The shoemaker was not poor any more.', '一次又一次都是这样，鞋匠再也不穷了。', 'How does the shoemaker feel?'],
       ['shoe', 'One night he and his wife *hid* and watched. Two little *elves* were making the shoes!', '一天晚上，鞋匠和妻子躲起来看，原来是两个小精灵在做鞋！', 'What do the elves look like?'],
       ['rothen', 'The shoemaker and his wife made tiny clothes for the elves to say *thank you*.', '鞋匠和妻子做了小小的衣服送给小精灵，谢谢它们。', 'How can you say thank you to someone?']],
