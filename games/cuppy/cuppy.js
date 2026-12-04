@@ -1,0 +1,39 @@
+/* 3324 · Cuppy everywhere (Misty 4 Dec: "Cuppy can be present in all … when thinking, or others … our trade and branding").
+   One shared helper so Cuppy looks and behaves the same in every page:
+   CoeCuppy.src(face)            → picture path (faces: happy, cheer, think, again)
+   CoeCuppy.toast(face, big, sm) → the pop-up at the top (same as Class Games)
+   CoeCuppy.sign(canvas)         → a copied picture with Cuppy's sign-off line at the bottom (parent pictures)
+   Teachers can switch Cuppy off: localStorage 'coe.cuppy' = '0' (the same switch as Class Games). */
+(function(){
+  if(window.CoeCuppy) return;
+  const me = document.currentScript && document.currentScript.src, base = me ? me.replace(/cuppy\.js.*$/, '') : '/games/cuppy/';
+  const src = f => base + 'sticker-' + (f || 'happy') + '.png';
+  const on = () => { try{ return localStorage.getItem('coe.cuppy') !== '0'; }catch(e){ return true; } };
+  const IM = {}; ['happy', 'cheer', 'think', 'again'].forEach(k => { const i = new Image(); i.src = src(k); IM[k] = i; });
+  let box = null, tm = 0;
+  function style(){ if(document.getElementById('cupS3324')) return; const s = document.createElement('style'); s.id = 'cupS3324';
+    s.textContent = '#cupT3324{position:fixed;left:50%;top:10px;z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E4E2EC;border-radius:22px;padding:6px 18px 6px 8px;box-shadow:0 10px 28px rgba(47,39,82,.14);opacity:0;transform:translate(-50%,-8px) scale(.96);transition:opacity .18s,transform .18s;pointer-events:none;font-family:inherit}'
+      + '#cupT3324.on{opacity:1;transform:translate(-50%,0) scale(1)}#cupT3324 img{width:58px;height:58px;filter:drop-shadow(0 3px 4px rgba(0,112,122,.2))}#cupT3324 b{display:block;font-size:19px;color:#2F2752}#cupT3324 span{display:block;font-size:13px;color:#6B6880}'
+      + '#cupT3324.on img{animation:cupB3324 .5s ease-out}@keyframes cupB3324{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.1) rotate(4deg)}100%{transform:none}}'
+      + '.cupS{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,112,122,.22));flex:none}';
+    document.head.appendChild(s); }
+  function toast(face, big, small){ if(!on()) return; style(); if(!box){ box = document.createElement('div'); box.id = 'cupT3324'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+    box.innerHTML = '<img src="' + src(face) + '" alt=""><div><b></b>' + (small ? '<span></span>' : '') + '</div>'; box.querySelector('b').textContent = big || ''; if(small) box.querySelector('span').textContent = small;
+    box.classList.remove('on'); void box.offsetWidth; box.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => box.classList.remove('on'), 1700); }
+  /* a small Cuppy picture element for pages (img.cupS) */
+  function el(face, size){ style(); const i = document.createElement('img'); i.className = 'cupS'; i.alt = ''; i.src = src(face); if(size){ i.style.width = i.style.height = size + 'px'; } return i; }
+  /* parent pictures: Cuppy's sign-off band at the bottom, right-aligned */
+  function sign(cv, line){ try{ if(!on() || !cv || !cv.width) return cv; const im = IM.cheer; if(!im.complete || !im.naturalWidth) return cv;
+      const W = cv.width, u = W / 1240, H = Math.round(120 * u), out = document.createElement('canvas'); out.width = W; out.height = cv.height + H; const g = out.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, out.height); g.drawImage(cv, 0, 0);
+      const M = Math.round(Math.max(50, W * 0.04)), s = Math.round(92 * u), y0 = cv.height + Math.round(8 * u);
+      g.strokeStyle = '#ECEAF2'; g.lineWidth = Math.max(1, Math.round(2 * u)); g.beginPath(); g.moveTo(M, cv.height + 1); g.lineTo(W - M, cv.height + 1); g.stroke();
+      const t1 = line || 'Great work today! · 今天真棒！', t2 = 'Cuppy · 杯杯';
+      g.font = '700 ' + Math.round(26 * u) + 'px "Fredoka", "Nunito", system-ui, sans-serif'; const w1 = g.measureText(t1).width;
+      const xImg = W - M - s, xT = xImg - Math.round(16 * u);
+      g.drawImage(im, xImg, y0 + Math.round((H - s) / 2) - Math.round(6 * u), s, s);
+      g.textAlign = 'right'; g.fillStyle = '#00707A'; g.fillText(t1, xT, y0 + Math.round(H / 2) - Math.round(4 * u));
+      g.font = '500 ' + Math.round(17 * u) + 'px system-ui, sans-serif'; g.fillStyle = '#8A879C'; g.fillText(t2, xT, y0 + Math.round(H / 2) + Math.round(22 * u)); g.textAlign = 'left';
+      return out; }catch(e){ return cv; } }
+  window.CoeCuppy = { src, on, toast, el, sign };
+})();
