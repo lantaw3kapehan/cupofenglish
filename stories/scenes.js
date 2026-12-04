@@ -56,7 +56,7 @@
     'sima-guang': [
       { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'run', 'laugh'), 4, 2, K], [P(KID2, 'wave', 'smile'), 18, 2, K], [P(SIMA, 'stand', 'smile'), 68, 2, K, 1], [P(KID3, 'run', 'laugh'), 82, 2, K, 1], [SUN, 86, 78, 8]] },
       { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'wave', 'laugh'), 45, 44, 9], [P(KID2, 'stand', 'worry'), 14, 2, K], [P(SIMA, 'stand', 'worry'), 72, 2, K, 1]] },
-      { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'wave', 'wow'), 46, 40, 9, 0, '', 'b'], [SWEAT, 40, 56, 8], [EX, 62, 58, 6], [P(KID2, 'stand', 'wow'), 14, 2, K], [P(SIMA, 'stand', 'wow'), 72, 2, K, 1]] },
+      { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'wave', 'wow'), 46, 33, 9, 0, '', 'b'], [SWEAT, 40, 56, 8], [EX, 62, 58, 6], [P(KID2, 'stand', 'wow'), 14, 2, K], [P(SIMA, 'stand', 'wow'), 72, 2, K, 1]] },
       { bg: 'day', p: ['wall', 'jar'], i: [[P(KID2, 'run', 'wow'), 4, 2, K, 1], [P(KID3, 'run', 'wow'), 84, 2, K], [P(SIMA, 'stand', 'calm'), 68, 2, K, 1]] },
       { bg: 'day', p: ['wall', 'jarBroken'], i: [[P(SIMA, 'throw', 'calm'), 16, 2, K], ['1faa8', 34, 40, 6], ['1f4a5', 44, 30, 9], [SWEAT, 64, 40, 8]] },
       { bg: 'day', p: ['wall', 'jarBroken'], i: [[P(SIMA, 'stand', 'smile'), 14, 2, K], [P(BOY, 'stand', 'laugh'), 72, 2, K, 1], [SWEAT, 84, 46, 6], [SPARK, 50, 62, 8]] }],
@@ -64,7 +64,7 @@
       { bg: 'day', i: [[HARE, 18, 10, 17], [T('You are so slow!'), 22, 46], [TORT, 58, 10, 17], [SUN, 86, 76, 8]] },
       { bg: 'day', p: ['finish'], i: [[TORT, 18, 10, 17], [T("Let's have a race!"), 14, 40], [HARE, 44, 10, 16, 1]] },
       { bg: 'day', p: ['finish'], i: [[TORT, 4, 10, 11, 1], [HARE, 56, 10, 17, 1], [DASH, 44, 16, 7]] },
-      { bg: 'day', p: ['trees', 'finish'], i: [[TREE, 20, 12, 22], [{ draw: 'hareSleep' }, 34, 10, 34], [ZZ, 34, 34, 8], [TORT, 4, 10, 10, 1]] },
+      { bg: 'day', p: ['trees', 'finish'], i: [[TREE, 20, 12, 22], [{ draw: 'hareSleep' }, 34, 10, 34], [ZZ, 44, 30, 8], [TORT, 4, 10, 10, 1]] },
       { bg: 'dusk', p: ['finish'], i: [[TORT, 48, 10, 15, 1], [DASH, 40, 14, 6], [{ draw: 'hareSleep' }, 4, 10, 20], [ZZ, 4, 26, 7]] },
       { bg: 'day', p: ['finish'], i: [[TORT, 74, 10, 15, 1], [SPARK, 80, 42, 8], [HARE, 10, 10, 13, 1], [EX, 22, 36, 6]] }],
     'lion-mouse': [
