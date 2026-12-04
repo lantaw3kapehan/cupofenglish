@@ -731,7 +731,7 @@ function tray(){
       '<span class="sp"></span><button class="b" id="gtX">Close</button></div>' +
     (S.path ? '<div class="gtp"><b>' + (S.path.lab || 'Lesson ' + S.path.l) + ':</b>' + S.path.steps.map(function(x, i){ return '<button data-k="' + i + '" class="' + (i === S.kitStep ? 'on' : i < S.kitStep ? 'dn' : '') + '">' + (i + 1) + '. ' + x[1] + '</button>'; }).join('') + '</div>' : '') +
     '<div class="gtg">' + L.filter(function(g){ return g.id !== 'reward'; }).map(function(g){ return '<button class="gti' + (g.id === S.screen ? ' on' : '') + '" data-g="' + g.id + '">' + (g.id === S.screen ? '<i class="tg now">Now</i>' : PLAYED.indexOf(g.name) >= 0 ? '<i class="tg dn">✓ Played</i>' : '') + '<span class="th" style="background:' + g.bg + '">' + gThumb(g, 46) + '</span><span>' + g.name + '</span></button>'; }).join('') +
-      '<button class="gti" data-g="reward"><span class="th" style="background:#FFF7D6">' + pic('star', 46) + '</span><span>Star Reward</span></button></div>';
+      '</div>';
   document.body.appendChild(t);
   $('gtX').onclick = function(){ t.remove(); };
   [].forEach.call(t.querySelectorAll('.gti'), function(x){ x.onclick = function(){ if(!S.path) S.kit = null; open(x.getAttribute('data-g')); }; });
@@ -1694,7 +1694,7 @@ var fxN, fxW;
   function cl(c){ c.classList.toggle('off', !ON); c.title = 'Cuppy ' + (ON ? 'On' : 'Off') + ' · tap to turn ' + (ON ? 'off' : 'on'); c.setAttribute('aria-pressed', ON ? 'true' : 'false'); }
   /* full screen hides the top bar, so the class bar gets the same switch, beside Sound */
   function barSw(){ try{ var v = document.getElementById('cVc'); if(!v || document.getElementById('cCup')) return; var c = document.createElement('button'); c.className = 'b'; c.id = 'cCup'; c.innerHTML = '<img src="cuppy/cuppy-happy.png" alt="Cuppy">'; c.onclick = flip; cl(c); v.parentNode.insertBefore(c, v.nextSibling); }catch(e){} }
-  var last = 0, t = 0, seen = 0, pend = 0, tapped = null;
+  var last = 0, lk = '', t = 0, seen = 0, pend = 0, tapped = null;   /* 3318: only a repeat of the same kind within 350 ms is a duplicate */
   document.addEventListener('pointerdown', function(e){ try{ tapped = e.target.closest('[data-w],[data-o],.gcar,.vt,.vw,.fbb,.ptile,.gopt,.food'); }catch(x){} }, true);
   function A(){ if(!S.a3315 || S.stars < seen){ S.a3315 = { r: 0, w: 0, run: 0, best: 0, miss: [] }; } seen = S.stars; return S.a3315; }
   function wordOf(el){ if(!el) return ''; var w = el.getAttribute('data-w') || el.getAttribute('data-o') || el.textContent || ''; w = String(w).trim().replace(/\s+/g, ' '); return /^[A-Za-z][A-Za-z' -]{1,24}$/.test(w) ? w.toLowerCase() : ''; }
@@ -1704,10 +1704,10 @@ var fxN, fxW;
     if(a.run >= 3) show('cheer', a.run + ' in a row!', 'Keep going!'); else show('happy', 'Great!', ''); }
   function wrong(){ var a = A(); a.w++; a.run = 0; pend = 1; show('again', 'Try again!', 'You can do it.'); }
   var o = fx; fxN = o;   /* sounds that are not answers (voice on, flashcard taps, spins, reveals) never count */
-  fxW = function(k){ try{ var now = Date.now(); if(now - last > 350){ last = now; wrong(); } }catch(e){} return o.apply(this, arguments); };   /* a wrong answer that plays another sound (Word Rescue) */
+  fxW = function(k){ try{ var now = Date.now(); if(lk !== 'w' || now - last > 350){ last = now; lk = 'w'; wrong(); } }catch(e){} return o.apply(this, arguments); };   /* a wrong answer that plays another sound (Word Rescue) */
   fx = function(k){ try{ var now = Date.now();
-      if((k === 'yes' || k === 'pop' || k === 'chomp') && now - last > 350){ last = now; right(); }
-      else if(k === 'no' && now - last > 350){ last = now; wrong(); }
+      if((k === 'yes' || k === 'pop' || k === 'chomp') && (lk !== 'r' || now - last > 350)){ last = now; lk = 'r'; right(); }
+      else if(k === 'no' && (lk !== 'w' || now - last > 350)){ last = now; lk = 'w'; wrong(); }
     }catch(e){} return o.apply(this, arguments); };
   /* progress: the games already show "Word 4 of 6", "Popped 2 of 5" … ; that count becomes a bar under the header in class */
   var RX = /^(?:[A-Z][a-z]+\s)?(\d{1,2}) of (\d{1,2})$/;
