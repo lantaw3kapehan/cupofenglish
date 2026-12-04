@@ -7680,7 +7680,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2829;
+const COE_V = 2830;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52224,5 +52224,31 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
     var fin = n.querySelector(':scope > .ng37[data-g="fin"]'); if(!fin) return; var d = document.createElement('div'); d.className = fin.className.replace(/\bg37\w*/g, '').trim() + ' ng2908'; d.dataset.g = 'tools'; d.textContent = 'Tools'; n.appendChild(d); }catch(e){} }
   var watched = null; function watch(){ var n = document.getElementById('navIn'); if(!n || n === watched) return; watched = n; try{ new MutationObserver(tools).observe(n, { childList: true }); }catch(e){} }
   watch(); tools(); setInterval(watch, 3000); })();</script>
+<script id="b3344">/* 3344 (Misty 4 Dec 23:44, "yes go ahead"): quiet when idle.
+   Server calls were ~113,700 a day (≈3.4 M a month vs the 2 M limit); about half came from two office screens left open all day (a Windows PC ~27k, the President's Mac ~19k),
+   refreshing on their own every few seconds with nobody using them.
+   When nobody has touched the screen for 5 minutes (or the tab is hidden), the same background read is answered from its last answer for up to 2½ minutes instead of
+   asking the server again. Anything different (a save, a new search, an upload) still goes straight to the server. The moment someone moves the mouse, types,
+   scrolls or touches the screen, the next refreshes are live again and the screen refreshes once at once. */
+(function(){ if(window.__q3344) return; window.__q3344 = 1;
+  var f0 = window.fetch; if(typeof f0 !== 'function') return;
+  var IDLE = 5 * 60e3, TTL = 150e3, last = Date.now(), wasIdle = false, C = new Map();
+  var FN = /^https:\/\/rlxkiahqjsabopmuhern\.supabase\.co\/functions\/v1\/(coe|coe-mgmt|coe-lists|coe-ops|coe-train|coe-chat|coe-stuvid|coe-notice|coe-hw|coe-reads|coe-talk|coe-peer|coe-review|coe-cal|coe-cases|coe-payedit|coe-trials|coe-stupage|coe-books|coe-notes|coe-coach|coe-assess|coe-today|coe-mon|coe-monitor)$/;
+  var SKIP = /"op"\s*:\s*"[^"]*(save|set|add|del|edit|decide|upload|send|write|mark|done|post|update|create|remove|ack|ping|beat|presence|login|logout|start|stop|clock|timein|time_in|checkin|check_in|vid)[^"]*"/i;
+  var idle = function(){ return document.hidden || Date.now() - last > IDLE; };
+  function wake(){ var was = idle(); last = Date.now(); if(was || wasIdle){ wasIdle = false; C.clear(); try{ document.dispatchEvent(new Event('visibilitychange')); }catch(e){} } }
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focus'].forEach(function(t){ addEventListener(t, function(){ if(Date.now() - last > 2000 || idle()) wake(); }, { passive: true, capture: true }); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - last > IDLE){ /* came back to the tab: count as activity */ last = Date.now(); C.clear(); } });
+  window.fetch = function(u, o){
+    try{ var url = typeof u === 'string' ? u : (u && u.url) || ''; var m = FN.exec(url); var body = o && o.body;
+      if(m && typeof body === 'string' && body.length < 4000 && !SKIP.test(body) && (!o.method || /post|get/i.test(o.method))){
+        var k = url + '\n' + body;
+        if(idle()){ wasIdle = true; var c = C.get(k);
+          if(c && Date.now() - c.t < TTL) return Promise.resolve(new Response(c.text, { status: c.status, headers: { 'Content-Type': c.ct } }));
+          return f0.apply(this, arguments).then(function(r){ try{ if(r && r.ok){ r.clone().text().then(function(t){ if(t.length < 2e6){ C.set(k, { t: Date.now(), text: t, status: r.status, ct: r.headers.get('content-type') || 'application/json' }); if(C.size > 120) C.delete(C.keys().next().value); } }).catch(function(){}); } }catch(e){} return r; }); }
+        C.delete(k); } }catch(e){}
+    return f0.apply(this, arguments); };
+  window.q3344 = { idle: idle, size: function(){ return C.size; } };
+})();</script>
 </body>
 </html>
