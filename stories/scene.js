@@ -57,7 +57,7 @@
      pose: stand|talk|point|hammer|pull|run|throw|hold|sit|sleep|wave|carry · mood: smile|worry|sad|wow|sleep|laugh|calm */
   function person(o, pose, mood){ o = o || {}; pose = pose || 'stand'; mood = mood || 'smile';
     const S = o.skin || '#F3CBA5', HC = o.hairCol || '#2E2A33', robe = !!o.robe, top = o.robe || o.shirt || '#4F86C6', pants = o.pants || '#3B4A6B';
-    const ang = { stand: [8, -8], talk: [8, 62], point: [8, 92], hammer: [8, 150], pull: [70, 80], run: [-40, 55], throw: [8, 160], hold: [55, 60], sit: [20, 30], sleep: [8, -8], wave: [8, 165], carry: [60, 65] }[pose] || [8, -8];
+    const ang = { stand: [8, -8], talk: [8, 62], point: [8, 92], hammer: [8, 125], pull: [70, 80], run: [-40, 55], throw: [8, 160], hold: [55, 60], sit: [20, 30], sleep: [8, -8], wave: [8, 165], carry: [60, 65] }[pose] || [8, -8];
     const arm = (x, y, a, front) => { const r = a * Math.PI / 180, L = 50, ex = x + Math.sin(r) * L, ey = y + Math.cos(r) * L;
       let h = '<path d="M' + x + ' ' + y + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" stroke="' + top + '" stroke-width="15" stroke-linecap="round"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="7.5" fill="' + S + '"/>';
       if(front && pose === 'hammer') h += '<g transform="translate(' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ') rotate(' + (-a + 180) + ')"><rect x="-3" y="-2" width="6" height="34" rx="2" fill="#8A5A2B"/><rect x="-13" y="28" width="26" height="12" rx="3" fill="#6E6E78"/></g>';
@@ -66,7 +66,7 @@
       return h; };
     let legs;
     if(pose === 'run') legs = '<path d="M54 160L36 222M66 160L88 216" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="32" cy="226" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="93" cy="219" rx="11" ry="6" fill="#2B2B33"/>';
-    else if(pose === 'sit') legs = '<path d="M54 160L94 166L96 214M66 160L104 164L106 212" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="100" cy="219" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="110" cy="217" rx="11" ry="6" fill="#2B2B33"/>';
+    else if(pose === 'sit') legs = '<rect x="34" y="158" width="44" height="10" rx="4" fill="#9C6B3C"/><path d="M40 168v58M72 168v58" stroke="#7A5230" stroke-width="7" stroke-linecap="round"/>' + '<path d="M54 160L94 166L96 214M66 160L104 164L106 212" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="100" cy="219" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="110" cy="217" rx="11" ry="6" fill="#2B2B33"/>';
     else legs = '<path d="M52 160v58M68 160v58" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="49" cy="224" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="71" cy="224" rx="11" ry="6" fill="#2B2B33"/>';
     let body = robe ? '<path d="M38 82h44l12 128H26z" fill="' + top + '"/><path d="M60 82l-12 34M60 82l12 34" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/><rect x="33" y="126" width="54" height="10" rx="4" fill="' + (o.sash || '#F2C14E') + '"/>'
       : '<rect x="36" y="80" width="48" height="78" rx="14" fill="' + top + '"/>';
@@ -101,6 +101,7 @@
     else h += '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>';
     const IT = (sc.i || []).map((t, k) => [t, k]), back = IT.filter(z => z[0][6] === 'b'), front = IT.filter(z => z[0][6] !== 'b');
     const one = (t, k) => { const [c, x, y, s, flip, css] = t, an = ANIM[c] || 'a-bob';
+      if(c && c.say){ h += '<span class="sw a-say" style="left:' + x + '%;bottom:' + y + '%;--d:' + (k * .12 + .3) + 's"><span class="si sayb' + (flip ? ' sayr' : '') + '">' + String(c.say).replace(/[<>&]/g, '') + '</span></span>'; return; }
       if(c && typeof c === 'object'){ h += '<span class="sw a-person" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + person(c.o, c.pose, c.mood) + '</span></span>'; return; }
       h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; };
     back.forEach(z => one(z[0], z[1]));
@@ -111,7 +112,9 @@
   const CSS = '.scn .sw{position:absolute;display:block;animation:popin .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}.scn .sw>.si{display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.14))}'
     + '.scn .sw>.si{animation:var(--an) var(--t,3s) ease-in-out infinite;animation-delay:calc(var(--d,0s) + .55s)}'
     + '.scn .cperson{display:block;width:100%;height:auto;overflow:visible}.a-person{--an:bob;--t:3.4s}.pa-ham{animation:ham .8s ease-in-out infinite}.pa-talk{animation:talk 1.6s ease-in-out infinite}.pp-pull{animation:pull 1.4s ease-in-out infinite}'
-    + '@keyframes ham{0%,100%{rotate:0deg}50%{rotate:-55deg}}@keyframes talk{0%,100%{rotate:0deg}50%{rotate:-14deg}}@keyframes pull{0%,100%{translate:0 0}50%{translate:-5px 0}}'
+    + '@keyframes ham{0%,100%{rotate:0deg}50%{rotate:45deg}}@keyframes talk{0%,100%{rotate:0deg}50%{rotate:-14deg}}@keyframes pull{0%,100%{translate:0 0}50%{translate:-5px 0}}'
+    + '.a-say{--an:none}.scn .sayb{display:block;position:relative;background:#fff;border:3px solid #2F2752;border-radius:16px;padding:.35em .7em;font:400 clamp(11px,1.45vw,26px)/1.15 \'COE Card Fredoka\',\'Fredoka One\',sans-serif;color:#2F2752;white-space:nowrap;box-shadow:0 4px 0 rgba(47,39,82,.12)}'
+    + '.scn .sayb::after{content:"";position:absolute;left:18%;bottom:-12px;border:9px solid transparent;border-top-color:#2F2752;border-bottom:0}.scn .sayb.sayr::after{left:auto;right:18%}'
     + '.a-bob{--an:bob}.a-zz{--an:zz;--t:2.4s}.a-tw{--an:tw;--t:1.8s}.a-shake{--an:shake;--t:1.6s}.a-dash{--an:dash;--t:1.2s}.a-drift{--an:drift;--t:9s}.a-sun{--an:sun;--t:6s}.a-drop{--an:drop;--t:1.4s}'
     + '.a-hop{--an:hop;--t:1.6s}.a-sneak{--an:sneak;--t:2.6s}.a-fly{--an:fly;--t:2.2s}.a-beat{--an:beat;--t:1.2s}.a-throw{--an:throw;--t:1.8s}.a-pop2{--an:pop2;--t:2.4s}.a-hammer{--an:hammer;--t:.9s}.a-tilt{--an:tilt;--t:2s}'
     + '@keyframes popin{0%{opacity:0;transform:scale(.3) translateY(20px)}100%{opacity:1;transform:none}}'
