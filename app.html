@@ -55,7 +55,14 @@
   /* 3312: a hidden tab, or a screen nobody has touched for 5 minutes, re-uses repeated reads for 5 minutes; back in use = anything older than 30 s is fetched again */
   var lastUse = Date.now(), quiet = () => document.hidden || Date.now() - lastUse > 300000;
   function ttl(){ return quiet() ? 300000 : 30000; }
-  function fresh30(){ var now = Date.now(); for(var k in C) if(now - C[k].t > 30000){ delete C[k]; N--; } }
+  /* 3313 (Misty 4 Dec 10:10): these features keep their last answer until the push says their kind of data changed (10-minute safety refresh).
+     Only while the push is connected; otherwise the normal times above. Chat and Wi-Fi time-in are never kept. */
+  var GATE = { 'coe-hw': ['hw', 'classes'], 'coe-notice': ['notice', 'classes'], 'coe-talk': ['talk', 'classes'], 'coe-peer': ['peer'], 'coe-wct': ['wct'], 'coe-train': ['train'] };
+  function pushOn(){ try{ var r = window.rt3177 && window.rt3177(); return !!(r && r.connected && r.joined); }catch(e){ return false; } }
+  function ttlFor(fn){ return GATE[fn] && pushOn() ? 600000 : ttl(); }
+  window.addEventListener('coe-stamp-push', function(ev){ var k = String(ev.detail || '*'); S.push = (S.push || 0) + 1;
+    for(var key in C){ var fn = key.slice(0, key.indexOf('|')), g = GATE[fn]; if(g && (k === '*' || g.indexOf(k) > -1)){ delete C[key]; N--; } } });
+  function fresh30(){ var now = Date.now(), po = pushOn(); for(var k in C){ var fn = k.slice(0, k.indexOf('|')); if(po && GATE[fn]) continue; if(now - C[k].t > 30000){ delete C[k]; N--; } } }
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ var was = Date.now() - lastUse > 300000; lastUse = Date.now(); if(was) fresh30(); }, { passive: true, capture: true }); });
   window.rcQuiet3304 = function(){ return { quiet: quiet(), idleSec: Math.round((Date.now() - lastUse) / 1000) }; };
   function abortErr(){ try{ return new DOMException('Aborted', 'AbortError'); }catch(e){ var x = new Error('Aborted'); x.name = 'AbortError'; return x; } }
@@ -78,7 +85,7 @@
       var dk = m[1] + '|' + String((b && b.token) || ''), dn = DENY[dk];   /* 3306: a read this sign-in is not allowed to make (403) is not sent again for 30 min (teachers' screens asked coe-cases ~600 times a day) */
       if(dn && Date.now() - dn.t < 1800000){ S.deny = (S.deny || 0) + 1; return withSig(Promise.resolve(make(dn)), o.signal); }
       var e = C[k], now = Date.now();
-      if(e && now - e.t < ttl()){ S.hit++; return withSig(Promise.resolve(make(e)), o.signal); }
+      if(e && now - e.t < ttlFor(m[1])){ S.hit++; return withSig(Promise.resolve(make(e)), o.signal); }
       if(FLY[k]){ S.share++; return withSig(FLY[k].then(make), o.signal); }
       S.miss++;
       var gen = S.clear, o2 = {}; for(var p in o) if(p !== 'signal') o2[p] = o[p];
@@ -7670,7 +7677,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2819;
+const COE_V = 2820;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -33407,9 +33414,9 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
     ws.onopen = () => { wait = 1000; ref++; send({ topic: 'realtime:coe-stamps', event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } }, ref: String(ref), join_ref: String(ref) });
       clearInterval(hb); hb = setInterval(() => { ref++; send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref) }); }, 25000); };
     ws.onmessage = ev => { let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
-      if(m.event === 'phx_reply' && m.topic === 'realtime:coe-stamps' && m.payload && m.payload.status === 'ok' && !joined){ joined = true; fire(); return; }   /* caught up after (re)connecting */
-      if(m.event === 'broadcast' && m.payload && m.payload.event === 'stamp'){ hit = Date.now(); if(!document.hidden) fire(); } };
-    ws.onclose = () => { ws = null; joined = false; clearInterval(hb); later(); };
+      if(m.event === 'phx_reply' && m.topic === 'realtime:coe-stamps' && m.payload && m.payload.status === 'ok' && !joined){ joined = true; try{ window.dispatchEvent(new CustomEvent('coe-stamp-push', { detail: '*' })); }catch(e){} fire(); return; }   /* caught up after (re)connecting · 3313: '*' = forget push-kept answers */
+      if(m.event === 'broadcast' && m.payload && m.payload.event === 'stamp'){ hit = Date.now(); try{ const k = m.payload.payload && m.payload.payload.k; window.dispatchEvent(new CustomEvent('coe-stamp-push', { detail: k ? String(k) : '*' })); }catch(e){} if(!document.hidden) fire(); } };   /* 3313: which kind changed */
+    ws.onclose = () => { ws = null; joined = false; clearInterval(hb); try{ window.dispatchEvent(new CustomEvent('coe-stamp-push', { detail: '*' })); }catch(e){} later(); };
     ws.onerror = () => { try{ ws && ws.close(); }catch(e){} }; }
   function later(){ setTimeout(open, wait); wait = Math.min(wait * 2, 60000); }
   window.rt3177 = () => ({ connected: !!(ws && ws.readyState === 1), joined: joined, lastPush: hit ? new Date(hit).toLocaleTimeString() : '' });
