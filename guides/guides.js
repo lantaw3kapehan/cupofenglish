@@ -100,7 +100,7 @@ window.COE_GUIDES=[
    {h:'Official memos',p:'An official memo has the CupOfEnglish memo layout, a memo number and a signature. It is part of your records, like your contract.'},
    {h:'Reply or ask',p:'If a notice asks for a reply, reply under it. For a new question, tap New message.'}
   ]},
- {id:'class-games',cover:'img/cg-pick.webp',title:'Class Games Inside the Books',cat:'Classes',icon:'game',updated:'2026-11-30T15:00',mins:3,
+ {id:'class-games',cover:'img/cg-pick.webp',title:'Class Games Inside the Books',cat:'Classes',icon:'game',updated:'2026-12-04T11:10',mins:4,
   sum:'Open the games for the unit on screen, play them in full screen, quiz right after teaching, reward the student and send the notes to parents.',
   rule:'Laptop only. In VooV tick Share computer sound. Short games (2–5 minutes), full-sentence answers, and a reward often.',
   parts:[
@@ -111,7 +111,9 @@ window.COE_GUIDES=[
    {h:'Quiz right after you teach',p:'Taught the page? Tap Just taught it? Unit Quiz (Wonders K: Quick Check). Six quick questions: hear a word, name a picture, finish a sentence. Missed words are kept for practice and come back next lesson.',img:'img/cg-quiz.webp'},
    {h:'25-minute Lesson Path',p:'One tap runs the whole class step by step: Big Question, New Words, listening, matching, Fill the Gap, Sentence Builder, Spin & Speak, Exit Check, Reward and Homework. The timer turns orange when time is up but never moves on by itself: tap Next Step.',img:'img/cg-path.webp'},
    {h:'Give a reward',p:'+ Reward opens 8 rewards, each with its own celebration. Every reward counts as a star. You say the praise; the screen only celebrates.',img:'img/cg-reward.webp'},
-   {h:'Send to parents',p:'Copy › Copy Picture (stars card) or Copy Notes (words, sentences, homework in English and Chinese). Paste in the parent’s WeChat.',img:'img/cg-copy.webp'},
+   {h:'Meet Cuppy / 杯杯',p:'Our mascot, made from the CupOfEnglish logo cup. In full screen, Cuppy pops up in the bottom right after each answer: Great! for a right answer, 3 in a row! for a streak, and Try again! after a wrong one. Cuppy never covers the game or the logo. Older or shy student? Tap Cuppy On / Off in the top bar; the app remembers it on this laptop.',img:'img/cg-cuppy.png'},
+   {h:'The progress bar',p:'In full screen, the game’s counter (Word 4 of 6, Popped 2 of 5…) becomes a bar under the header, so the student sees how far they have come.'},
+   {h:'Send to parents',p:'Copy › Copy Picture or Copy Notes, then paste in the parent’s WeChat. After 3 or more answers, the picture also shows answers right, the best run in a row, and Words to Practise (words the student got right only after a wrong try), with Cuppy cheering at the bottom.',img:'img/cg-copy.webp'},
    {h:'Before class',list:['Laptop, not phone','VooV: Share computer sound','Open the student’s book at today’s unit','Something wrong (word, picture, sound)? Send a screenshot to Management']}
   ]},
  {id:'after-class-quiz',cover:'img/aq-start.webp',title:'After-Class Quiz for Teens and Adults',cat:'Classes',icon:'game',updated:'2026-11-30T18:20',mins:3,
