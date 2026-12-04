@@ -40,22 +40,78 @@
     window: () => '<div class="sp" style="right:8%;top:10%;width:18%;height:26%;border-radius:10px;background:#1F2A55;border:8px solid #9C6B3C"></div>',
     windowDay: () => '<div class="sp" style="right:8%;top:10%;width:18%;height:26%;border-radius:10px;background:#BFE6FF;border:8px solid #9C6B3C"></div>',
     finish: () => svg(60, 200, '<rect x="6" y="20" width="8" height="180" fill="#6B6880"/><path d="M14 20h40v26H14z" fill="#fff" stroke="#6B6880" stroke-width="2"/><path d="M14 20h10v13H14zM34 20h10v13H34zM24 33h10v13H24zM44 33h10v13H44z" fill="#2F2752"/>', 'right:6%;bottom:16%;width:7%'),
-    sweat: () => ''
+    sweat: () => '',
+    plough: () => svg(160, 80, '<path d="M10 20l110 30" stroke="#8A5A2B" stroke-width="9" stroke-linecap="round"/><path d="M110 46l30 26h-34z" fill="#6E6E78"/><path d="M118 50v-34" stroke="#8A5A2B" stroke-width="7" stroke-linecap="round"/>', 'left:6%;bottom:12%;width:22%'),
+    waterView: () => '<div class="sp" style="left:0;top:0;right:0;bottom:0;background:radial-gradient(circle at 50% 50%, #3E7FB8 0 34%, #6E6A78 34.5% 37%, #8B8796 37% 100%);background-color:#8B8796"></div>',
+    dryRows: () => svg(400, 70, '<g stroke="#A3803F" stroke-width="5" fill="none" stroke-linecap="round">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 60q2-22 12-30M' + x + ' 60q-4-18-14-22"/>').join('') + '</g>', 'left:0;bottom:6%;width:100%'),
+    tallPlants: () => svg(400, 90, '<g stroke="#5E9E3A" stroke-width="5" fill="none" stroke-linecap="round">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 88v-56"/><path d="M' + x + ' 50q-14-10-18 2M' + x + ' 42q14-12 18 0" fill="#6DBB46" stroke="none"/>').join('') + '</g>', 'left:0;bottom:8%;width:100%'),
+    seedRow: () => svg(400, 50, '<g fill="#6DBB46">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 46v-14" stroke="#5E9E3A" stroke-width="4"/><path d="M' + x + ' 34q-10-8-14 2q8 3 14-2M' + x + ' 30q10-8 14 2q-8 3-14-2"/>').join('') + '</g>', 'left:0;bottom:10%;width:100%'),
+    threeDays: () => '<div class="sp" style="left:52%;top:8%;display:flex;gap:6%;width:40%">' + [1, 2, 3].map(n => '<div style="flex:1;background:#fff;border-radius:10px;text-align:center;font:700 clamp(10px,1.4vw,20px)/1.6 sans-serif;color:#C0392B;box-shadow:0 3px 0 rgba(0,0,0,.08)">Day ' + n + '</div>').join('') + '</div>',
   };
   /* 3329c (Misty 14:52: "more creative, animated or cartoon"): every picture pops in, then moves in its own way */
   const ANIM = { '1f4a4': 'a-zz', '2728': 'a-tw', '2b50': 'a-tw', '2757': 'a-shake', '2753': 'a-shake', '1f4a8': 'a-dash', '2601': 'a-drift', '2600': 'a-sun', '1f319': 'a-sun', '1f4a6': 'a-drop',
     '1f407': 'a-hop', '1f43a': 'a-sneak', '1f426': 'a-fly', '1f438': 'a-hop', '1f410': 'a-hop', '1f42d': 'a-hop', '1f411': 'a-bob', '1f4a1': 'a-tw', '2764': 'a-beat', '1f389': 'a-beat', '1faa8': 'a-throw', '1f4ac': 'a-pop2', '1f528': 'a-hammer', '2696': 'a-tilt' };
+
+  /* 3330 · our own cartoon people (Misty 14:59: the neighbour must not look like the man; "it doesn't look like he's fixing").
+     o: { robe|shirt, pants, sash, hair: top|buns|short|official|straw|scarf|grey|braids|bald, hairCol, skin, beard, apron, kid }
+     pose: stand|talk|point|hammer|pull|run|throw|hold|sit|sleep|wave|carry · mood: smile|worry|sad|wow|sleep|laugh|calm */
+  function person(o, pose, mood){ o = o || {}; pose = pose || 'stand'; mood = mood || 'smile';
+    const S = o.skin || '#F3CBA5', HC = o.hairCol || '#2E2A33', robe = !!o.robe, top = o.robe || o.shirt || '#4F86C6', pants = o.pants || '#3B4A6B';
+    const ang = { stand: [8, -8], talk: [8, 62], point: [8, 92], hammer: [8, 150], pull: [70, 80], run: [-40, 55], throw: [8, 160], hold: [55, 60], sit: [20, 30], sleep: [8, -8], wave: [8, 165], carry: [60, 65] }[pose] || [8, -8];
+    const arm = (x, y, a, front) => { const r = a * Math.PI / 180, L = 50, ex = x + Math.sin(r) * L, ey = y + Math.cos(r) * L;
+      let h = '<path d="M' + x + ' ' + y + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" stroke="' + top + '" stroke-width="15" stroke-linecap="round"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="7.5" fill="' + S + '"/>';
+      if(front && pose === 'hammer') h += '<g transform="translate(' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ') rotate(' + (-a + 180) + ')"><rect x="-3" y="-2" width="6" height="34" rx="2" fill="#8A5A2B"/><rect x="-13" y="28" width="26" height="12" rx="3" fill="#6E6E78"/></g>';
+      if(front && pose === 'throw') h += '<ellipse cx="' + ex.toFixed(1) + '" cy="' + (ey - 8).toFixed(1) + '" rx="11" ry="9" fill="#9A9AA6" stroke="#6F6F7A" stroke-width="3"/>';
+      if(front && pose === 'pull') h += '<g transform="translate(' + (ex + 4).toFixed(1) + ' ' + (ey + 2).toFixed(1) + ')"><path d="M0 0v34" stroke="#5E9E3A" stroke-width="4"/><path d="M0 8q-14-6-16 4q10 4 16-4M0 4q14-8 18 2q-10 6-18-2" fill="#6DBB46"/></g>';
+      return h; };
+    let legs;
+    if(pose === 'run') legs = '<path d="M54 160L36 222M66 160L88 216" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="32" cy="226" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="93" cy="219" rx="11" ry="6" fill="#2B2B33"/>';
+    else if(pose === 'sit') legs = '<path d="M54 160L94 166L96 214M66 160L104 164L106 212" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="100" cy="219" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="110" cy="217" rx="11" ry="6" fill="#2B2B33"/>';
+    else legs = '<path d="M52 160v58M68 160v58" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="49" cy="224" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="71" cy="224" rx="11" ry="6" fill="#2B2B33"/>';
+    let body = robe ? '<path d="M38 82h44l12 128H26z" fill="' + top + '"/><path d="M60 82l-12 34M60 82l12 34" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/><rect x="33" y="126" width="54" height="10" rx="4" fill="' + (o.sash || '#F2C14E') + '"/>'
+      : '<rect x="36" y="80" width="48" height="78" rx="14" fill="' + top + '"/>';
+    if(o.apron) body += '<path d="M42 110h36v46H42z" fill="' + o.apron + '"/>';
+    const lean = pose === 'pull' ? ' transform="rotate(-10 60 220)"' : pose === 'run' ? ' transform="rotate(8 60 220)"' : '';
+    let hair = '';
+    const hh = {
+      top: '<path d="M34 50q0-30 26-30t26 30q-8-14-26-14t-26 14z" fill="' + HC + '"/><circle cx="60" cy="20" r="9" fill="' + HC + '"/><rect x="54" y="24" width="12" height="4" fill="#C0392B"/>',
+      buns: '<path d="M34 50q0-30 26-30t26 30q-8-12-26-12t-26 12z" fill="' + HC + '"/><circle cx="38" cy="28" r="10" fill="' + HC + '"/><circle cx="82" cy="28" r="10" fill="' + HC + '"/>',
+      short: '<path d="M33 52q-2-34 27-34t27 34q-6-16-27-16t-27 16z" fill="' + HC + '"/>',
+      official: '<path d="M34 50q0-30 26-30t26 30q-8-14-26-14t-26 14z" fill="' + HC + '"/><path d="M38 26h44v-12H38z" fill="#1F1F28"/><path d="M38 20h-18v6h18M82 20h18v6H82" fill="#1F1F28"/>',
+      straw: '<path d="M33 52q-2-34 27-34t27 34q-6-16-27-16t-27 16z" fill="' + HC + '"/><path d="M14 36L60 6l46 30z" fill="#E8C468" stroke="#B8922E" stroke-width="3"/>',
+      scarf: '<path d="M30 58q0-40 30-40t30 40q-6-18-30-18t-30 18z" fill="' + (o.scarf || '#D9534F') + '"/><path d="M30 58q-4 16 6 22M90 58q4 16-6 22" stroke="' + (o.scarf || '#D9534F') + '" stroke-width="8" fill="none" stroke-linecap="round"/>',
+      grey: '<path d="M33 52q-2-34 27-34t27 34q-6-16-27-16t-27 16z" fill="#C9C9CF"/>',
+      braids: '<path d="M33 52q-2-34 27-34t27 34q-6-16-27-16t-27 16z" fill="' + HC + '"/><path d="M34 56q-6 24 2 40M86 56q6 24-2 40" stroke="' + HC + '" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="36" cy="98" r="5" fill="#E57373"/><circle cx="84" cy="98" r="5" fill="#E57373"/>',
+      bald: '<path d="M34 54q-2-10 6-16M86 54q2-10-6-16" stroke="#C9C9CF" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    };
+    hair = hh[o.hair || 'short'] || hh.short;
+    const E = { smile: '<circle cx="51" cy="54" r="3.4" fill="#2E2A33"/><circle cx="69" cy="54" r="3.4" fill="#2E2A33"/><path d="M52 64q8 7 16 0" stroke="#2E2A33" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      calm: '<circle cx="51" cy="54" r="3.4" fill="#2E2A33"/><circle cx="69" cy="54" r="3.4" fill="#2E2A33"/><path d="M54 66h12" stroke="#2E2A33" stroke-width="3" stroke-linecap="round"/>',
+      worry: '<path d="M45 46l10 3M75 46l-10 3" stroke="#2E2A33" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="55" r="3.4" fill="#2E2A33"/><circle cx="69" cy="55" r="3.4" fill="#2E2A33"/><path d="M53 68q7-6 14 0" stroke="#2E2A33" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      sad: '<path d="M45 47l10-3M75 47l-10-3" stroke="#2E2A33" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="55" r="3.4" fill="#2E2A33"/><circle cx="69" cy="55" r="3.4" fill="#2E2A33"/><path d="M53 69q7-6 14 0" stroke="#2E2A33" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M47 60q-3 6 0 9q3-3 0-9z" fill="#5DADE2"/>',
+      wow: '<circle cx="51" cy="53" r="4" fill="#2E2A33"/><circle cx="69" cy="53" r="4" fill="#2E2A33"/><ellipse cx="60" cy="67" rx="5" ry="6" fill="#2E2A33"/>',
+      sleep: '<path d="M46 55q5 4 10 0M64 55q5 4 10 0" stroke="#2E2A33" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M55 66h10" stroke="#2E2A33" stroke-width="3" stroke-linecap="round"/>',
+      laugh: '<path d="M46 54q5-5 10 0M64 54q5-5 10 0" stroke="#2E2A33" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 62h20q-2 12-10 12t-10-12z" fill="#2E2A33"/>' };
+    const face = (E[mood] || E.smile) + '<circle cx="44" cy="62" r="4" fill="#F4A3A3" opacity=".7"/><circle cx="76" cy="62" r="4" fill="#F4A3A3" opacity=".7"/>' + (o.beard ? '<path d="M44 68q16 22 32 0q-4 14-16 16q-12-2-16-16z" fill="' + (o.beard === 1 ? '#C9C9CF' : o.beard) + '"/>' : '');
+    const frontArmCls = pose === 'hammer' ? ' class="pa-ham"' : pose === 'talk' ? ' class="pa-talk"' : pose === 'wave' ? ' class="pa-talk"' : '';
+    return '<svg viewBox="0 0 120 232" class="pp' + (pose === 'pull' ? ' pp-pull' : '') + '" aria-hidden="true"><g' + lean + '>' + legs + '<g>' + arm(44, 90, ang[0], 0) + '</g>' + body + '<rect x="53" y="72" width="14" height="12" fill="' + S + '"/><circle cx="60" cy="54" r="26" fill="' + S + '"/>' + face + hair + '<g' + frontArmCls + ' style="transform-origin:76px 90px">' + arm(76, 90, ang[1], 1) + '</g></g></svg>'; }
   function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
     let h = '<div class="scn" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
     if(bg !== 'indoor' || sc.ground) h += '<div class="sp" style="left:0;right:0;bottom:0;height:' + (bg === 'indoor' ? 22 : 30) + '%;background:' + (GROUND[bg] || GROUND.day) + '"></div>';
     else h += '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>';
+    const IT = (sc.i || []).map((t, k) => [t, k]), back = IT.filter(z => z[0][6] === 'b'), front = IT.filter(z => z[0][6] !== 'b');
+    const one = (t, k) => { const [c, x, y, s, flip, css] = t, an = ANIM[c] || 'a-bob';
+      if(c && typeof c === 'object'){ h += '<span class="sw a-person" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + person(c.o, c.pose, c.mood) + '</span></span>'; return; }
+      h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; };
+    back.forEach(z => one(z[0], z[1]));
     (sc.p || []).forEach(k => { const a = String(k).split(':'), f = P[a[0]]; if(f) h += f(a[1]); });
     if(bg === 'night') [[12, 82, 2.4], [30, 90, 1.8], [46, 78, 2.2], [62, 88, 1.6], [92, 64, 2]].forEach((t, k) => h += '<span class="sw a-tw" style="left:' + t[0] + '%;bottom:' + t[1] + '%;width:' + t[2] + '%;--d:' + (k * .4) + 's"><img class="si" alt="" src="' + PIC + '2b50.svg" style="position:static;width:100%"></span>');
-    (sc.i || []).forEach((t, k) => { const [c, x, y, s, flip, css] = t, an = ANIM[c] || 'a-bob';
-      h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; });
+    front.forEach(z => one(z[0], z[1]));
     return h + '</div>'; }
   const CSS = '.scn .sw{position:absolute;display:block;animation:popin .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}.scn .sw>.si{display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.14))}'
     + '.scn .sw>.si{animation:var(--an) var(--t,3s) ease-in-out infinite;animation-delay:calc(var(--d,0s) + .55s)}'
+    + '.scn .pp{display:block;width:100%;height:auto;overflow:visible}.a-person{--an:bob;--t:3.4s}.pa-ham{animation:ham .8s ease-in-out infinite}.pa-talk{animation:talk 1.6s ease-in-out infinite}.pp-pull{animation:pull 1.4s ease-in-out infinite}'
+    + '@keyframes ham{0%,100%{rotate:0deg}50%{rotate:-55deg}}@keyframes talk{0%,100%{rotate:0deg}50%{rotate:-14deg}}@keyframes pull{0%,100%{translate:0 0}50%{translate:-5px 0}}'
     + '.a-bob{--an:bob}.a-zz{--an:zz;--t:2.4s}.a-tw{--an:tw;--t:1.8s}.a-shake{--an:shake;--t:1.6s}.a-dash{--an:dash;--t:1.2s}.a-drift{--an:drift;--t:9s}.a-sun{--an:sun;--t:6s}.a-drop{--an:drop;--t:1.4s}'
     + '.a-hop{--an:hop;--t:1.6s}.a-sneak{--an:sneak;--t:2.6s}.a-fly{--an:fly;--t:2.2s}.a-beat{--an:beat;--t:1.2s}.a-throw{--an:throw;--t:1.8s}.a-pop2{--an:pop2;--t:2.4s}.a-hammer{--an:hammer;--t:.9s}.a-tilt{--an:tilt;--t:2s}'
     + '@keyframes popin{0%{opacity:0;transform:scale(.3) translateY(20px)}100%{opacity:1;transform:none}}'
