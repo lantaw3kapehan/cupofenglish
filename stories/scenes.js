@@ -15,7 +15,7 @@
   const SIMA = { robe: '#3F6E9E', sash: '#F2C14E', hair: 'buns' }, BOY = { robe: '#5FA35A', sash: '#F2F2F2', hair: 'top' }, KID2 = { robe: '#E07A9B', sash: '#F2C14E', hair: 'braids' }, KID3 = { robe: '#E8A33B', sash: '#7A4E2D', hair: 'short' };
   const GPA = { shirt: '#C0392B', pants: '#3B4A6B', hair: 'bald', beard: 1 }, GMA = { robe: '#5B6FB0', sash: '#F2C14E', hair: 'scarf', scarf: '#E57373' }, GIRL = { robe: '#E8B33B', sash: '#C0392B', hair: 'braids', hairCol: '#B07A45' };
   const SHOEM = { shirt: '#7A5C3E', pants: '#3B4A6B', apron: '#C9A27A', hair: 'grey', beard: 1 }, WIFE = { robe: '#7C9CC9', sash: '#F2F2F2', hair: 'scarf', scarf: '#F2F2F2' };
-  const A = 13, K = 10;   /* adult and child widths (%) */
+  const A = 17, K = 13;   /* adult and child widths (%) */
   window.COE_SCENES = {
     'sheep-pen': [
       { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [SH, 18, 31, 11, 0, '', 'b'], [SH, 32, 31, 11, 0, '', 'b'], [SH, 46, 31, 11, 0, '', 'b'], [SH, 60, 31, 11, 0, '', 'b'], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
