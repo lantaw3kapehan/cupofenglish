@@ -28,7 +28,7 @@
       g.fillStyle = '#fff'; g.fillRect(0, 0, W, out.height); g.drawImage(cv, 0, 0);
       const M = Math.round(Math.max(50, W * 0.04)), s = Math.round(92 * u), y0 = cv.height + Math.round(8 * u);
       g.strokeStyle = '#ECEAF2'; g.lineWidth = Math.max(1, Math.round(2 * u)); g.beginPath(); g.moveTo(M, cv.height + 1); g.lineTo(W - M, cv.height + 1); g.stroke();
-      const t1 = line || 'Great work today! · 今天真棒！', t2 = 'Cuppy · 杯杯';
+      const t1 = line || 'See you next class! · 下节课见！', t2 = 'Cuppy · 杯杯';
       g.font = '700 ' + Math.round(26 * u) + 'px "Fredoka", "Nunito", system-ui, sans-serif'; const w1 = g.measureText(t1).width;
       const xImg = W - M - s, xT = xImg - Math.round(16 * u);
       g.drawImage(im, xImg, y0 + Math.round((H - s) / 2) - Math.round(6 * u), s, s);
