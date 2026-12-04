@@ -6,10 +6,10 @@
   const PIC = '../games/pics/';
   const BG = {
     day: 'linear-gradient(#BFE6FF 0%,#E8F6FF 62%)', morning: 'linear-gradient(#FFE3C2 0%,#FFF4E2 62%)', dusk: 'linear-gradient(#F6B98B 0%,#FCE2C8 62%)',
-    night: 'linear-gradient(#1F2A55 0%,#3B4A80 62%)', indoor: 'linear-gradient(#F3E6D3 0%,#F9F1E6 70%)', water: 'linear-gradient(#BFE6FF 0%,#E8F6FF 55%)'
+    night: 'linear-gradient(#1F2A55 0%,#3B4A80 62%)', indoor: 'linear-gradient(#F3E6D3 0%,#F9F1E6 70%)', water: 'linear-gradient(#BFE6FF 0%,#E8F6FF 55%)', winter: 'linear-gradient(#C9D8E6 0%,#EEF3F8 62%)'
   };
-  const FLAT = { day: '#D3EEFF', morning: '#FFEBD2', dusk: '#F9CDA9', night: '#2B3868', indoor: '#F6ECDD', water: '#D3EEFF' };   /* plain colour under each sky, so copies (which draw flat colours) keep the sky */
-  const GROUND = { day: '#9FD37B', morning: '#A9D684', dusk: '#B5C27A', night: '#3E6B4A', indoor: '#C9A27A', water: '#9FD37B' };
+  const FLAT = { day: '#D3EEFF', morning: '#FFEBD2', dusk: '#F9CDA9', night: '#2B3868', indoor: '#F6ECDD', water: '#D3EEFF', winter: '#DDE7F0' };   /* plain colour under each sky, so copies (which draw flat colours) keep the sky */
+  const GROUND = { day: '#9FD37B', morning: '#A9D684', dusk: '#B5C27A', night: '#3E6B4A', indoor: '#C9A27A', water: '#9FD37B', winter: '#F6F9FC' };
   const svg = (w, h, body, css) => '<svg class="sp" viewBox="0 0 ' + w + ' ' + h + '" style="' + css + '" aria-hidden="true">' + body + '</svg>';
   /* props drawn in plain shapes */
   const P = {
@@ -41,6 +41,12 @@
     windowDay: () => '<div class="sp" style="right:8%;top:10%;width:18%;height:26%;border-radius:10px;background:#BFE6FF;border:8px solid #9C6B3C"></div>',
     finish: () => svg(60, 200, '<rect x="6" y="20" width="8" height="180" fill="#6B6880"/><path d="M14 20h40v26H14z" fill="#fff" stroke="#6B6880" stroke-width="2"/><path d="M14 20h10v13H14zM34 20h10v13H34zM24 33h10v13H24zM44 33h10v13H44z" fill="#2F2752"/>', 'right:6%;bottom:16%;width:7%'),
     sweat: () => '',
+    /* 3345 · props for the 8 new stories */
+    pondDeep: () => '<div class="sp" style="left:0;right:0;bottom:0;height:72%;background:linear-gradient(#8FD0EE,#4FA3D1);background-color:#6BB8DE"></div>',
+    boatMark: () => svg(300, 90, '<path d="M6 20h288l-36 64H42z" fill="#A66A3A" stroke="#6E4422" stroke-width="4"/><path d="M6 20h288" stroke="#6E4422" stroke-width="6"/><path d="M196 30l10 22M206 30l-10 22" stroke="#D9342B" stroke-width="5" stroke-linecap="round"/>', 'left:14%;bottom:18%;width:72%'),
+    bank: () => svg(400, 60, '<path d="M250 60q40-46 150-50v50z" fill="#86C766"/><g fill="#3F8F4E"><path d="M330 22l14-30 14 30z"/><path d="M362 20l12-26 12 26z"/></g>', 'left:0;bottom:30%;width:100%'),
+    mill: () => svg(140, 150, '<rect x="20" y="60" width="100" height="86" rx="6" fill="#E8D3B0" stroke="#9C6B3C" stroke-width="4"/><path d="M10 64l60-48 60 48z" fill="#B5654A"/><rect x="58" y="104" width="26" height="42" rx="4" fill="#9C6B3C"/><circle cx="118" cy="104" r="28" fill="none" stroke="#7A5230" stroke-width="6"/><path d="M118 76v56M90 104h56M98 84l40 40M138 84l-40 40" stroke="#7A5230" stroke-width="4"/>', 'right:4%;bottom:26%;width:20%'),
+    snow: () => '<div class="sp" style="left:0;right:0;top:0;bottom:0;background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.2px);background-size:38px 38px,23px 23px;background-position:0 0,11px 17px;opacity:.9"></div>',
     plough: () => svg(160, 80, '<path d="M10 20l110 30" stroke="#8A5A2B" stroke-width="9" stroke-linecap="round"/><path d="M110 46l30 26h-34z" fill="#6E6E78"/><path d="M118 50v-34" stroke="#8A5A2B" stroke-width="7" stroke-linecap="round"/>', 'left:6%;bottom:12%;width:22%'),
     waterView: () => '<div class="sp" style="left:0;top:0;right:0;bottom:0;background:radial-gradient(circle at 50% 50%, #3E7FB8 0 34%, #6E6A78 34.5% 37%, #8B8796 37% 100%);background-color:#8B8796"></div>',
     dryRows: () => svg(400, 70, '<g stroke="#A3803F" stroke-width="5" fill="none" stroke-linecap="round">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 60q2-22 12-30M' + x + ' 60q-4-18-14-22"/>').join('') + '</g>', 'left:0;bottom:6%;width:100%'),
@@ -57,7 +63,7 @@
      pose: stand|talk|point|hammer|pull|run|throw|hold|sit|sleep|wave|carry · mood: smile|worry|sad|wow|sleep|laugh|calm */
   function person(o, pose, mood){ o = o || {}; pose = pose || 'stand'; mood = mood || 'smile'; const tug = pose === 'tug'; if(tug) pose = 'pull';
     const S = o.skin || '#F3CBA5', HC = o.hairCol || '#2E2A33', robe = !!o.robe, top = o.robe || o.shirt || '#4F86C6', pants = o.pants || '#3B4A6B';
-    const ang = { stand: [-14, 14], talk: [-14, 62], point: [-14, 92], hammer: [-14, 92], pull: [70, 80], run: [-40, 55], throw: [-14, 160], hold: [55, 60], sit: [20, 30], sleep: [-14, 14], wave: [-14, 165], carry: [60, 65] }[pose] || [-14, 14];
+    const ang = { stand: [-14, 14], talk: [-14, 62], point: [-14, 92], hammer: [-14, 92], pull: [70, 80], run: [-40, 55], throw: [-14, 160], hold: [55, 60], sit: [20, 30], hug: [70, -118], sleep: [-14, 14], wave: [-14, 165], carry: [60, 65] }[pose] || [-14, 14];
     const arm = (x, y, a, front) => { const r = a * Math.PI / 180, L = 50, ex = x + Math.sin(r) * L, ey = y + Math.cos(r) * L;
       const ln = 'M' + x + ' ' + y + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1);
       let h = '<path d="' + ln + '" stroke="rgba(0,0,0,.28)" stroke-width="19" stroke-linecap="round"/><path d="' + ln + '" stroke="' + top + '" stroke-width="15" stroke-linecap="round"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="7.5" fill="' + S + '"/>';
@@ -113,6 +119,11 @@
     sheepSleep: () => '<svg viewBox="0 0 150 90" class="cperson"><g fill="#F4F4F6" stroke="#D9D9E0" stroke-width="2">' + [[50, 50], [72, 40], [96, 42], [116, 54], [104, 68], [78, 70], [56, 66]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="22"/>').join('') + '</g>'
       + '<ellipse cx="30" cy="62" rx="20" ry="16" fill="#4A4A55"/><ellipse cx="22" cy="50" rx="9" ry="5" fill="#4A4A55" transform="rotate(30 22 50)"/><path d="M16 60q6 5 12 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="86" rx="12" ry="4" fill="#4A4A55"/><ellipse cx="100" cy="86" rx="12" ry="4" fill="#4A4A55"/></svg>',
     paw: () => '<svg viewBox="0 0 120 80" class="cperson"><path d="M0 40q30-26 70-18q44 8 46 34q0 18-30 20H20q-20 0-20-36z" fill="#E8A93B" stroke="#B5651D" stroke-width="3"/><g fill="#F7D79A">' + [[62, 70], [80, 68], [98, 62]].map(c => '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="8" ry="6"/>').join('') + '</g></svg>',
+    tad0: () => '<svg viewBox="0 0 90 40" class="cperson"><path d="M30 20q30-14 58 2q-28 2-58 6z" fill="#3E3A44"/><ellipse cx="24" cy="21" rx="20" ry="15" fill="#3E3A44"/><circle cx="14" cy="16" r="3" fill="#fff"/></svg>',
+    tad2: () => '<svg viewBox="0 0 90 46" class="cperson"><path d="M30 20q30-14 58 2q-28 2-58 6z" fill="#3E3A44"/><path d="M36 30l8 12h6M30 32l4 12h6" stroke="#3E3A44" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="21" rx="20" ry="15" fill="#3E3A44"/><circle cx="14" cy="16" r="3" fill="#fff"/></svg>',
+    tad4: () => '<svg viewBox="0 0 90 46" class="cperson"><path d="M32 20q26-12 50 2q-24 2-50 6z" fill="#4E6A3A"/><path d="M36 30l8 12h6M30 32l4 12h6M12 32l-6 10h-6M18 34l-2 10h-5" stroke="#4E6A3A" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="21" rx="20" ry="15" fill="#4E6A3A"/><circle cx="14" cy="15" r="4" fill="#fff"/><circle cx="14" cy="15" r="2" fill="#222"/></svg>',
+    tadShort: () => '<svg viewBox="0 0 70 46" class="cperson"><path d="M34 22q12-6 22 2q-12 2-22 4z" fill="#5E9E3A"/><path d="M36 30l8 12h6M30 32l4 12h6M12 32l-6 10h-6M18 34l-2 10h-5" stroke="#5E9E3A" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="22" rx="20" ry="15" fill="#5E9E3A"/><circle cx="14" cy="13" r="5" fill="#fff"/><circle cx="14" cy="13" r="2.4" fill="#222"/></svg>',
+    lily: () => '<svg viewBox="0 0 200 60" class="cperson"><path d="M100 30L196 22q4 30-96 34Q4 56 4 30q0-26 96-26q40 0 66 6z" fill="#4FA34A" stroke="#2F7A34" stroke-width="3"/><path d="M100 30L40 14M100 30l-50 18M100 30l40 22" stroke="#2F7A34" stroke-width="2" opacity=".5"/></svg>',
     bedOld: () => '<svg viewBox="0 0 260 150" class="cperson"><rect x="10" y="40" width="16" height="104" rx="5" fill="#8A5A2B"/><rect x="234" y="80" width="16" height="64" rx="5" fill="#8A5A2B"/><rect x="16" y="96" width="230" height="22" rx="6" fill="#9C6B3C"/>'
       + '<rect x="26" y="82" width="214" height="20" rx="8" fill="#F2F2F2"/><ellipse cx="62" cy="74" rx="32" ry="15" fill="#fff" stroke="#DADAE2" stroke-width="2"/>'
       + '<circle cx="64" cy="58" r="22" fill="#F3CBA5"/><path d="M42 52q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="#C9C9CF"/>' + EYEZ(56, 58) + EYEZ(72, 58) + '<path d="M50 66q14 18 28 0q-4 12-14 13q-10-1-14-13z" fill="#C9C9CF"/>'
