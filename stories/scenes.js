@@ -69,9 +69,9 @@
       { bg: 'day', p: ['finish'], i: [[TORT, 74, 10, 15, 1], [SPARK, 80, 42, 8], [HARE, 10, 10, 13, 1], [EX, 22, 36, 6]] }],
     'lion-mouse': [
       { bg: 'day', p: ['trees'], i: [[{ draw: 'lionSleep' }, 14, 10, 56], [ZZ, 14, 46, 8], [MOUSE, 24, 24, 8], [DASH, 33, 26, 5]] },
-      { bg: 'day', p: ['trees'], i: [[LION, 22, 8, 36], [MOUSE, 56, 24, 8], [EX, 64, 44, 6]] },
+      { bg: 'day', p: ['trees'], i: [[LION, 14, 8, 36], [MOUSE, 52, 8, 12], [{ draw: 'paw' }, 44, 6, 20], [EX, 64, 40, 6]] },
       { bg: 'day', i: [[MOUSE, 24, 10, 13], [T('Please let me go!'), 14, 36], [LION, 56, 8, 30, 1]] },
-      { bg: 'day', i: [[LION, 10, 8, 30], [MOUSE, 72, 8, 10, 1], [DASH, 84, 12, 6]] },
+      { bg: 'day', i: [[LION, 10, 8, 30], [T('Ha ha! Go!'), 30, 50], [MOUSE, 72, 8, 10, 1], [DASH, 84, 12, 6]] },
       { bg: 'day', p: ['trees', 'net'], i: [[LION, 30, 12, 34]] },
       { bg: 'day', p: ['trees', 'netCut'], i: [[LION, 26, 12, 34], [MOUSE, 64, 12, 10, 1], [SPARK, 76, 50, 7], [HEART, 56, 62, 6]] }],
     'billy-goats': [
@@ -79,14 +79,14 @@
       { bg: 'day', p: ['river', 'bridge'], i: [[TROLL, 40, 4, 20], [GOAT, 2, 46, 14]] },
       { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 40, 55, 14], [T("Don't eat me!"), 50, 74], [TROLL, 40, 4, 20]] },
       { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 40, 55, 17], [TROLL, 40, 4, 20], [GOAT, 84, 46, 12]] },
-      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 36, 55, 22], [TROLL, 66, 2, 16, 0, 'transform:rotate(25deg)'], [SWEAT, 80, 16, 8]] },
+      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 36, 55, 22], [TROLL, 66, 2, 16, 0, 'transform:rotate(25deg)'], ['1f4a5', 60, 30, 9], [SWEAT, 80, 16, 8], [SWEAT, 62, 8, 7]] },
       { bg: 'day', p: ['hill'], i: [[GOAT, 46, 36, 11], [GOAT, 60, 40, 14], [GOAT, 76, 38, 18], [SPARK, 60, 66, 8], [SUN, 10, 76, 8]] }],
     'turnip': [
       { bg: 'day', p: ['turnip'], i: [[P(GPA, 'point', 'smile'), 38, 2, A, 1], [SUN, 86, 76, 8]] },
-      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'pull', 'worry'), 30, 2, A, 1], [SWEAT, 44, 58, 6]] },
-      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'pull', 'worry'), 30, 2, A, 1], [P(GMA, 'pull', 'worry'), 43, 2, A, 1], [SWEAT, 58, 58, 6]] },
-      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'pull', 'worry'), 30, 2, A, 1], [P(GMA, 'pull', 'worry'), 43, 2, A, 1], [P(GIRL, 'pull', 'worry'), 56, 2, K, 1], [DOG, 67, 4, 11, 1], [CAT, 79, 4, 9, 1]] },
-      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'pull', 'worry'), 30, 2, 12, 1], [P(GMA, 'pull', 'worry'), 42, 2, 12, 1], [P(GIRL, 'pull', 'worry'), 54, 2, 9, 1], [DOG, 64, 4, 10, 1], [CAT, 75, 4, 8, 1], [MOUSE, 85, 4, 6, 1]] },
+      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'tug', 'worry'), 24, 2, A, 1], [SWEAT, 38, 58, 6]] },
+      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'tug', 'worry'), 24, 2, A, 1], [P(GMA, 'tug', 'worry'), 37, 2, A, 1], [SWEAT, 52, 58, 6]] },
+      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'tug', 'worry'), 24, 2, A, 1], [P(GMA, 'tug', 'worry'), 37, 2, A, 1], [P(GIRL, 'tug', 'worry'), 50, 2, K, 1], [DOG, 61, 4, 11, 1], [CAT, 73, 4, 9, 1]] },
+      { bg: 'day', p: ['turnip'], i: [[P(GPA, 'tug', 'worry'), 25, 2, 12, 1], [P(GMA, 'tug', 'worry'), 35, 2, 12, 1], [P(GIRL, 'tug', 'worry'), 45, 2, 9, 1], [DOG, 54, 4, 10, 1], [CAT, 64, 4, 8, 1], [MOUSE, 72, 4, 9, 1], [EX, 76, 18, 5]] },
       { bg: 'day', p: ['turnip:1'], i: [[P(GPA, 'wave', 'laugh'), 36, 2, 12], [P(GMA, 'wave', 'laugh'), 49, 2, 12], [P(GIRL, 'wave', 'laugh'), 62, 2, 9], [DOG, 72, 4, 10], [CAT, 83, 4, 8], [PARTY, 46, 66, 8]] }],
     'lion-hare': [
       { bg: 'day', p: ['trees'], i: [[LION, 30, 8, 32], [HARE, 78, 8, 10, 1], [EX, 84, 32, 5]] },

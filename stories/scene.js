@@ -55,7 +55,7 @@
   /* 3330 · our own cartoon people (Misty 14:59: the neighbour must not look like the man; "it doesn't look like he's fixing").
      o: { robe|shirt, pants, sash, hair: top|buns|short|official|straw|scarf|grey|braids|bald, hairCol, skin, beard, apron, kid }
      pose: stand|talk|point|hammer|pull|run|throw|hold|sit|sleep|wave|carry · mood: smile|worry|sad|wow|sleep|laugh|calm */
-  function person(o, pose, mood){ o = o || {}; pose = pose || 'stand'; mood = mood || 'smile';
+  function person(o, pose, mood){ o = o || {}; pose = pose || 'stand'; mood = mood || 'smile'; const tug = pose === 'tug'; if(tug) pose = 'pull';
     const S = o.skin || '#F3CBA5', HC = o.hairCol || '#2E2A33', robe = !!o.robe, top = o.robe || o.shirt || '#4F86C6', pants = o.pants || '#3B4A6B';
     const ang = { stand: [-14, 14], talk: [-14, 62], point: [-14, 92], hammer: [-14, 92], pull: [70, 80], run: [-40, 55], throw: [-14, 160], hold: [55, 60], sit: [20, 30], sleep: [-14, 14], wave: [-14, 165], carry: [60, 65] }[pose] || [-14, 14];
     const arm = (x, y, a, front) => { const r = a * Math.PI / 180, L = 50, ex = x + Math.sin(r) * L, ey = y + Math.cos(r) * L;
@@ -65,7 +65,7 @@
         h += '<path d="M' + ex.toFixed(1) + ' ' + ey.toFixed(1) + 'L' + hx.toFixed(1) + ' ' + hy.toFixed(1) + '" stroke="#8A5A2B" stroke-width="6" stroke-linecap="round"/>'
           + '<path d="M' + (hx - dx * 6).toFixed(1) + ' ' + (hy - dy * 6).toFixed(1) + 'L' + (hx + dx * 16).toFixed(1) + ' ' + (hy + dy * 16).toFixed(1) + '" stroke="#5E5E6A" stroke-width="13" stroke-linecap="round"/>'; }
       if(front && pose === 'throw') h += '<ellipse cx="' + ex.toFixed(1) + '" cy="' + (ey - 8).toFixed(1) + '" rx="11" ry="9" fill="#9A9AA6" stroke="#6F6F7A" stroke-width="3"/>';
-      if(front && pose === 'pull') h += '<g transform="translate(' + (ex + 4).toFixed(1) + ' ' + (ey + 2).toFixed(1) + ')"><path d="M0 0v34" stroke="#5E9E3A" stroke-width="4"/><path d="M0 8q-14-6-16 4q10 4 16-4M0 4q14-8 18 2q-10 6-18-2" fill="#6DBB46"/></g>';
+      if(front && pose === 'pull' && !tug) h += '<g transform="translate(' + (ex + 4).toFixed(1) + ' ' + (ey + 2).toFixed(1) + ')"><path d="M0 0v34" stroke="#5E9E3A" stroke-width="4"/><path d="M0 8q-14-6-16 4q10 4 16-4M0 4q14-8 18 2q-10 6-18-2" fill="#6DBB46"/></g>';
       return h; };
     let legs;
     if(pose === 'run') legs = '<path d="M54 160L36 222M66 160L88 216" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="32" cy="226" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="93" cy="219" rx="11" ry="6" fill="#2B2B33"/>';
@@ -112,6 +112,7 @@
       + EYEZ(50, 78) + EYEZ(74, 78) + '<path d="M56 90h12l-6 7z" fill="#7A3E12"/><path d="M62 97q-6 6-12 2M62 97q6 6 12 2" stroke="#7A3E12" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
     sheepSleep: () => '<svg viewBox="0 0 150 90" class="cperson"><g fill="#F4F4F6" stroke="#D9D9E0" stroke-width="2">' + [[50, 50], [72, 40], [96, 42], [116, 54], [104, 68], [78, 70], [56, 66]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="22"/>').join('') + '</g>'
       + '<ellipse cx="30" cy="62" rx="20" ry="16" fill="#4A4A55"/><ellipse cx="22" cy="50" rx="9" ry="5" fill="#4A4A55" transform="rotate(30 22 50)"/><path d="M16 60q6 5 12 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="86" rx="12" ry="4" fill="#4A4A55"/><ellipse cx="100" cy="86" rx="12" ry="4" fill="#4A4A55"/></svg>',
+    paw: () => '<svg viewBox="0 0 120 80" class="cperson"><path d="M0 40q30-26 70-18q44 8 46 34q0 18-30 20H20q-20 0-20-36z" fill="#E8A93B" stroke="#B5651D" stroke-width="3"/><g fill="#F7D79A">' + [[62, 70], [80, 68], [98, 62]].map(c => '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="8" ry="6"/>').join('') + '</g></svg>',
     bedOld: () => '<svg viewBox="0 0 260 150" class="cperson"><rect x="10" y="40" width="16" height="104" rx="5" fill="#8A5A2B"/><rect x="234" y="80" width="16" height="64" rx="5" fill="#8A5A2B"/><rect x="16" y="96" width="230" height="22" rx="6" fill="#9C6B3C"/>'
       + '<rect x="26" y="82" width="214" height="20" rx="8" fill="#F2F2F2"/><ellipse cx="62" cy="74" rx="32" ry="15" fill="#fff" stroke="#DADAE2" stroke-width="2"/>'
       + '<circle cx="64" cy="58" r="22" fill="#F3CBA5"/><path d="M42 52q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="#C9C9CF"/>' + EYEZ(56, 58) + EYEZ(72, 58) + '<path d="M50 66q14 18 28 0q-4 12-14 13q-10-1-14-13z" fill="#C9C9CF"/>'
