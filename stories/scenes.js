@@ -92,7 +92,7 @@
       { bg: 'day', p: ['trees'], i: [[LION, 30, 8, 32], [HARE, 78, 8, 10, 1], [EX, 84, 32, 5]] },
       { bg: 'day', p: ['trees'], i: [[HARE, 36, 8, 15], [Q, 50, 34, 6], [SUN, 84, 76, 8]] },
       { bg: 'day', i: [[LION, 52, 8, 30, 1], [T('Why are you late?'), 50, 56, 0, 1], [HARE, 14, 8, 15], [T('Another lion stopped me!'), 4, 34]] },
-      { bg: 'day', p: ['well'], i: [[HARE, 8, 8, 12], [LION, 70, 8, 26, 1]] },
+      { bg: 'day', p: ['well'], i: [[HARE, 8, 8, 12], [T('This way!'), 4, 34], [LION, 70, 8, 26, 1], [T('Show me!'), 66, 50, 0, 1]] },
       { bg: 'day', p: ['waterView'], i: [[LION, 36, 30, 28, 0, 'opacity:.55;filter:blur(.6px)'], [EX, 74, 66, 6]] },
       { bg: 'day', p: ['well'], i: [[SWEAT, 44, 38, 10], [HARE, 6, 8, 12], [HARE, 76, 8, 10, 1], [SPARK, 84, 48, 7], [HEART, 18, 40, 6]] }],
     'elves': [
