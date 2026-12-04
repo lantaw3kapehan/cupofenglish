@@ -1,0 +1,225 @@
+/* 3326 · Story Time stories (Misty 4 Dec: "Chinese cultural kid's stories with themes and lessons, then world … photos too", "ensure it's cultural accuracy with sources").
+   Chinese stories follow the text Chinese children read at school (统编版《语文》), shortened in places, with the classical source.
+   Photos: openly licensed (Wikimedia Commons), copied into our storage so they load in China. China stories use photos taken in China;
+   world stories use photos from the story's part of the world. Each photo keeps its author and licence (shown on the page and on copies).
+   Words marked *like this* are the tap-to-hear story words. */
+(function(){
+  const W = 'https://rlxkiahqjsabopmuhern.supabase.co/storage/v1/object/public/talk/w/';
+  /* key: [file, author, licence, Commons page, place] */
+  const PH = {
+    sheep1: ['546b494d-8a53-4272-822f-8b5d68cac1d7.jpg', 'ILRI / Stevie Mann', 'CC BY 2.0', 'File:ILRI,_Stevie_Mann_-_Sheep_farm_in_northern_China.jpg', 'Sheep farm, northern China'],
+    sheep2: ['caa17b2e-af9c-4016-ba9e-b583a03323a4.jpg', 'gill_penney', 'CC BY 2.0', 'File:Herding_sheep,_Inner_Mongolia_Oct_2001.jpg', 'Shepherd, Inner Mongolia, China'],
+    wheat: ['e35db8a7-e56c-413a-88c7-53f598e1595b.jpg', 'dayu490301', 'CC BY 3.0', 'File:%E5%BD%93%E5%B9%B4%E7%9A%84%E6%A2%AF%E7%94%B0%E7%A7%8D%E4%B8%8A%E4%BB%8A%E5%B9%B4%E7%9A%84%E9%BA%A6%E8%8B%97_-_panoramio.jpg', 'Young wheat in terraced fields, China'],
+    farm: ['a3f32392-76c7-4b63-a504-d9bbfd1cfdfd.jpg', '祝鱼贵', 'CC BY-SA 4.0', 'File:20260711_Farmland_in_Yangdian_Town_Wenshang_County.jpg', 'Farmland, Wenshang, Shandong, China'],
+    farm2: ['e6d0d5ab-472e-4bc5-a101-b51d9ce31c0d.jpg', '祝鱼贵', 'CC BY-SA 4.0', 'File:20260711_Farmland_in_Yangdian_Town_Wenshang_County_03.jpg', 'Farmland, Wenshang, Shandong, China'],
+    hare: ['8a28b60c-27f9-4b6e-a78a-a2629e20a208.jpg', 'Thomas Hardwicke', 'Public domain', 'File:Lepus_sinensis_Hardwicke.jpg', 'Chinese hare (old drawing)'],
+    well: ['1e4f6962-34f2-4f02-806a-e5482fb03ad6.jpg', '瑞丽江的河水', 'CC BY-SA 4.0', 'File:%E5%88%98%E5%AE%88%E5%BA%99_-_%E5%8F%A4%E4%BA%95_-_2025-10-25.jpg', 'Old well, Baoding, Hebei, China'],
+    frog: ['fcb1a764-314d-4ce2-93a9-49010da23ffe.jpg', 'DrewHeath', 'CC BY-SA 4.0', 'File:Dark-spotted_Frog_(Pelophylax_nigromaculatus).jpg', 'Dark-spotted frog, Liaoning, China'],
+    eleph: ['a1af48d7-6440-41f9-b251-08dce9155db9.jpg', 'Hanno Böck', 'CC0', 'File:Elephantvalley-elephants.jpg', 'Asian elephants, Xishuangbanna, Yunnan, China'],
+    eleph2: ['19f90f98-5c4b-45aa-beac-088050914700.jpg', 'Hanno Böck', 'CC0', 'File:Elephantvalley-elephants-far.jpg', 'Asian elephants, Xishuangbanna, Yunnan, China'],
+    boat: ['99b260a3-ee40-4cdc-b38c-4f5ddfd866ec.jpg', 'Rose Abrams', 'CC BY 4.0', 'File:Boating_down_the_Li-river_13.jpg', 'Boats on the Li River, Guangxi, China'],
+    yard: ['a9bb4cb6-21d3-4dc6-a119-d4c34713fc98.jpg', 'Zhangzhugang', 'CC BY-SA 4.0', 'File:Shangqiu_Mushi_Siheyuan_2018.12.22_10-01-16.jpg', 'Old courtyard house, Shangqiu, Henan, China'],
+    weng: ['03930cfa-9e9c-4582-9afa-143c7aa34ac4.jpg', 'Huanokinhejo', 'CC BY-SA 4.0', 'File:%E6%B3%A5%E8%B4%A8%E7%BA%A2%E9%99%B6%E7%93%AE_%E9%A9%AC%E9%9E%8D%E9%81%97%E5%9D%80.jpg', 'An old pottery 瓮 (big jar), museum, Shaoxing, China'],
+    tort: ['d3f0e811-3180-456f-9072-f9b1cb225c1a.jpg', 'Konstantinos Kalaentzis', 'CC BY-SA 4.0', 'File:Konstantinos_Kalaentzis_Testudo_hermanni.jpg', 'Tortoise near Thessaloniki, Greece'],
+    hareEU: ['dc2b0508-ced2-427c-b6b8-51119c38ee41.jpg', 'Charles J. Sharp', 'CC BY-SA 4.0', 'File:European_hare_(Lepus_europaeus)_Marken_2.jpg', 'European hare, Netherlands'],
+    lion: ['38fe7778-8129-4722-a856-382081ae9ad9.jpg', 'Byrdyak', 'CC BY-SA 4.0', 'File:Lion_male.jpg', 'Lion, Masai Mara, Kenya'],
+    mouse: ['27ce5032-e007-4463-84a5-779d4b1626f6.jpg', 'Rasbak', 'CC BY-SA 3.0', 'File:Apodemus_sylvaticus_bosmuis.jpg', 'Wood mouse, Netherlands'],
+    goats: ['ec0903fb-c6f2-481f-8f10-e3554411f19b.jpg', 'Frode Inge Helland', 'CC BY 2.5', 'File:1960_Urdviki_Geiter.jpg', 'Goats, Aurland, Norway'],
+    bridge: ['9b8631bc-65aa-4646-b514-52d7af187f9b.jpg', 'Ximonic (Simo Räsänen)', 'CC BY 2.5', 'File:Small_bridge_over_R%C3%A5eimsdalselva.JPG', 'Small bridge over a river, Norway'],
+    rusvil: ['56da6492-ed94-4bd3-9d72-dc56b6b5a64c.jpg', 'Fastboy', 'CC BY-SA 3.0', 'File:Houses_in_Supon_(Tula_Oblast).jpg', 'Village houses, Tula region, Russia'],
+    rusvil2: ['20017a19-b197-42a1-9847-26bdaf8ed2bb.jpg', 'Alexxx1979', 'CC BY-SA 4.0', 'File:Tula_Oblast._Dubovka_P5091280_2800.jpg', 'Village, Tula region, Russia'],
+    girlion: ['f5197a14-1940-4877-8a32-eaccfa727625.jpg', 'Rohit Sharma', 'CC BY-SA 4.0', 'File:Asiatic_Lion_Royal_Walk_at_Gir_National_Park,_Gujrat,_India.jpg', 'Asiatic lion, Gir National Park, India'],
+    stepwell: ['06de75f9-ba1a-4c95-94c9-b922c2722a69.jpg', 'Nizil Shah', 'CC BY-SA 4.0', 'File:Badiyashi_Vav,_a_stepwells_in_Biladi_Bag,_Mehsana.jpg', 'Old well, Mehsana, Gujarat, India'],
+    hareIN: ['a7c83a9a-6db8-4d7f-b2aa-589d05fb9fe8.jpg', 'T. R. Shankar Raman', 'CC BY 4.0', 'File:Lepus_nigricollis_206995063.jpg', 'Indian hare, India'],
+    shoe: ['e927d32b-d70a-4b86-a156-58322153ad72.jpg', 'Max Liebermann (painting, 1881)', 'Public domain', 'File:1881_Liebermann_Schusterwerkstatt_anagoria.JPG', 'A shoemaker\'s workshop, Germany (painting)'],
+    rothen: ['2a0beaf1-f1d4-4acf-a407-4c76a5a046af.jpg', 'Berthold Werner', 'Public domain', 'File:Rothenburg_BW_25.JPG', 'Old town, Rothenburg, Germany']
+  };
+  const photo = k => { const p = PH[k]; return p ? { url: W + p[0], by: p[1], lic: p[2], page: 'https://commons.wikimedia.org/wiki/' + p[3], place: p[4] } : null; };
+
+  const S = [
+  /* ───────── Chinese stories ───────── */
+  { id: 'sheep-pen', cn: true, t: 'Fix the Sheep Pen', z: '亡羊补牢', tag: 'Fix mistakes', place: 'China',
+    from: 'Chinese idiom story', src: '《战国策·楚策四》 · 统编版《语文》二年级下册 第12课《寓言二则》',
+    note: 'Minister Zhuang Xin told King Xiang of Chu an old saying: 亡羊而补牢，未为迟也 (mending the pen after losing a sheep is not too late). The story of the man and his sheep pen is the one Chinese children read at school; the Chinese here follows that text, shortened in places.',
+    lesson: ['It is never too late to fix a mistake.', '亡羊补牢，为时未晚。'],
+    words: [['sheep', '羊'], ['sheep pen', '羊圈'], ['hole', '窟窿'], ['wolf', '狼'], ['neighbour', '街坊'], ['fix', '修']],
+    pages: [
+      ['sheep1', 'A man had a few *sheep*. At night, the sheep slept in a *sheep pen*.', '从前有个人，养了几只羊。晚上，羊都睡在羊圈里。', 'How many sheep can you see?'],
+      ['sheep1', 'One morning, one sheep was gone! There was a *hole* in the sheep pen.', '一天早上，他去放羊，发现羊少了一只。原来羊圈破了个窟窿。', 'Where did the sheep go? What do you think?'],
+      ['sheep2', 'At night, a *wolf* came in through the hole and took the sheep.', '夜里，狼从窟窿钻进去，把羊叼走了。', 'What can the man do now?'],
+      ['sheep2', 'His *neighbour* said, “Fix the sheep pen now!” The man said, “The sheep is gone. Why fix the pen?”', '街坊劝他说：“赶快把羊圈修一修，堵上那个窟窿吧。”他说：“羊已经丢了，还修羊圈干什么呢？”', 'Who is right, the man or his neighbour?'],
+      ['sheep1', 'The next morning, another sheep was gone! The wolf came in through the hole again.', '第二天早上，他去放羊，发现羊又少了一只。原来狼又从窟窿钻进去，把羊叼走了。', 'How does the man feel now?'],
+      ['sheep2', 'He was sorry. He *fixed* the hole and made the pen strong. After that, he never lost a sheep again.', '他很后悔，赶快堵上那个窟窿，把羊圈修得结结实实的。从此，他的羊再也没丢过。', 'What did the man learn?']],
+    qs: ['Who is in the story?', 'What went wrong, and what did the man do at the end?', 'Did you ever fix a mistake? What did you do?'],
+    retell: ['One sheep was gone.', 'The man did not fix the hole.', 'He fixed the pen at last.'] },
+
+  { id: 'pull-plants', cn: true, t: 'Pulling Up the Young Plants', z: '揠苗助长', tag: 'Be patient', place: 'China',
+    from: 'Chinese idiom story', src: '《孟子·公孙丑上》 · 统编版《语文》二年级下册 第12课《寓言二则》',
+    note: 'Mencius told this story about a man from the State of Song: 宋人有闵其苗之不长而揠之者 … 其子趋而往视之，苗则槁矣 (his son ran to look, and the plants had dried up). Today it is often called 拔苗助长. The Chinese here follows the school text, shortened in places.',
+    lesson: ['Good things take time. Do not rush them.', '做事不能急于求成。'],
+    words: [['young plants', '禾苗'], ['field', '田'], ['grow', '长'], ['pull', '拔'], ['tired', '累'], ['dry up', '枯死']],
+    pages: [
+      ['wheat', 'Long ago, a man had *young plants* in his *field*. He wanted them to *grow* fast.', '古时候有个人，他巴望自己田里的禾苗长得快些。', 'What is growing in the photo?'],
+      ['wheat', 'Every day he went to look. One day, two days, three days… the plants did not look taller.', '他天天到田边去看。可是，一天、两天、三天，禾苗好像一点儿也没有长高。', 'How does the man feel?'],
+      ['farm', '“I must help them grow!” he said.', '他在田边焦急地转来转去，自言自语地说：“我得想个办法帮它们长。”', 'What can he do? What do you think?'],
+      ['farm', 'He *pulled* the plants up a little, one by one, from noon until the sun went down.', '他急忙跑到田里，把禾苗一棵一棵往高里拔，从中午一直忙到太阳落山。', 'Is this a good idea? Why?'],
+      ['farm2', 'At home he said, “I am so *tired*! But the plants are much taller now.”', '他回到家里，一边喘气一边说：“今天可把我累坏了！力气总算没白费，禾苗都长高了一大截。”', 'Is he happy? Why?'],
+      ['farm2', 'His son ran to the field to look. All the plants had *dried up*.', '他的儿子跑到田里一看，禾苗都枯死了。', 'Why did the plants dry up?']],
+    qs: ['What did the man want?', 'What did he do, and what happened to the plants?', 'What do you need to learn slowly, step by step?'],
+    retell: ['The plants grew slowly.', 'The man pulled them up.', 'The plants dried up.'] },
+
+  { id: 'tree-stump', cn: true, t: 'Waiting by the Tree Stump', z: '守株待兔', tag: 'Work hard', place: 'China',
+    from: 'Chinese idiom story', src: '《韩非子·五蠹》 · 统编版《语文》三年级下册 第5课《守株待兔》',
+    note: 'Han Feizi wrote: 宋人有耕者，田中有株，兔走触株，折颈而死。因释其耒而守株，冀复得兔。兔不可复得，而身为宋国笑。 Chinese children learn this short classical text in Grade 3.',
+    lesson: ['Do not wait for luck. Work for what you want.', '不能心存侥幸，不劳而获。'],
+    words: [['farmer', '种田人'], ['tree stump', '树桩'], ['hare', '兔子'], ['plough', '农具'], ['wait', '等'], ['laugh at', '笑话']],
+    pages: [
+      ['farm', 'Long ago, in the State of Song, a *farmer* worked in his field. In the field there was a *tree stump*.', '宋国有个种田的人，他的田里有一个树桩。', 'What do farmers do every day?'],
+      ['hare', 'One day, a *hare* ran very fast. It ran into the tree stump and died.', '一天，一只兔子飞快地跑过来，撞在树桩上，折断脖子死了。', 'Why did the hare run so fast?'],
+      ['farm', 'The farmer got the hare for free. He was very happy.', '种田人白白捡到一只兔子。', 'Was the farmer lucky?'],
+      ['farm2', 'He put down his *plough* and sat by the stump. He hoped to get another hare.', '于是他放下农具，守在树桩旁边，希望再捡到兔子。', 'What will happen next?'],
+      ['farm2', 'He *waited* and waited. No hare came again.', '可是，兔子再也没有来过。', 'Is waiting a good plan? Why?'],
+      ['farm', 'The people of Song all *laughed at* him.', '他自己却成了宋国人的笑话。', 'What should the farmer do?']],
+    qs: ['What happened to the hare?', 'What did the farmer do after that?', 'Why is it better to work than to wait for luck?'],
+    retell: ['A hare ran into the stump.', 'The farmer stopped working.', 'No hare came again.'] },
+
+  { id: 'frog-well', cn: true, t: 'The Frog in the Well', z: '坐井观天', tag: 'Learn more', place: 'China',
+    from: 'Chinese fable', src: '统编版《语文》二年级上册《坐井观天》',
+    note: 'Chinese children read this fable in Grade 2. A frog in a well and a little bird disagree about how big the sky is. An older story, the frog in the well (埳井之蛙) in 《庄子·秋水》, has the same idea.',
+    lesson: ['The world is bigger than what we can see. Keep learning.', '世界很大，不能像井底的青蛙那样只看到一小块天。'],
+    words: [['frog', '青蛙'], ['well', '井'], ['sky', '天'], ['bird', '小鸟'], ['thirsty', '口渴'], ['jump out', '跳出来']],
+    pages: [
+      ['well', 'A *frog* lived in a *well*. When it looked up, it could see the *sky*.', '青蛙坐在井里，一抬头就能看见天。', 'What can you see in the photo?'],
+      ['frog', 'A little *bird* flew down and sat on the edge of the well.', '小鸟飞来，落在井沿上。', 'Why did the bird come?'],
+      ['frog', '“Where are you from?” asked the frog. “From the sky. I flew a long way. I am *thirsty*,” said the bird.', '青蛙问小鸟：“你从哪儿来呀？”小鸟回答说：“我从天上来，飞了一百多里，口渴了，下来找点儿水喝。”', 'Where did the bird fly from?'],
+      ['well', '“Don’t tell stories! The sky is only as big as the top of the well,” said the frog.', '青蛙说：“朋友，别说大话了！天不过井口那么大，还用飞那么远吗？”', 'Is the frog right?'],
+      ['frog', '“You are wrong. The sky has no end. It is very, very big!” said the bird.', '小鸟说：“你弄错了。天无边无际，大得很哪！”', 'Who is right, the frog or the bird?'],
+      ['well', '“If you don’t believe me, *jump out* of the well and look!” said the bird.', '小鸟笑了，说：“朋友，你是弄错了。不信，你跳出井口来看一看吧。”', 'What will the frog see outside the well?']],
+    qs: ['Where does the frog live?', 'Why does the frog think the sky is small?', 'What new thing did you learn this week?'],
+    retell: ['The bird sat on the well.', 'The frog said the sky is small.', 'The bird said, “Jump out and look!”'] },
+
+  { id: 'elephant', cn: true, t: 'Cao Chong Weighs an Elephant', z: '曹冲称象', tag: 'Think smart', place: 'China',
+    from: 'Chinese history story', src: '《三国志·魏书·邓哀王冲传》 · 统编版《语文》二年级上册《曹冲称象》',
+    note: 'The history book 《三国志》 says Cao Chong was five or six years old and clever like a grown-up (生五六岁，智意所及，有若成人之智). The school text says he was seven; the Chinese here follows the school text, shortened in places.',
+    lesson: ['When something is hard, think of a new way.', '遇到难题，要动脑筋想办法。'],
+    words: [['elephant', '大象'], ['heavy', '重'], ['weigh', '称'], ['boat', '船'], ['line', '线'], ['stones', '石头']],
+    pages: [
+      ['eleph', 'Long ago, someone gave Cao Cao a big *elephant*.', '古时候，有人送给曹操一头大象。', 'How big is an elephant?'],
+      ['eleph2', 'The elephant was as big as a wall. Its legs were like four big posts.', '大象又高又大，身子像一堵墙，腿像四根柱子。', 'What else is as big as a wall?'],
+      ['eleph', '“How *heavy* is it?” everyone asked. Nobody knew how to *weigh* it.', '官员们一边看一边议论：“这么大的大象，到底有多重呢？”可是谁也想不出好办法。', 'How can we weigh an elephant? What do you think?'],
+      ['boat', 'Cao Cao’s son, Cao Chong, was seven. “I have an idea!” he said.', '曹操的儿子曹冲才七岁，他站出来说：“我有个办法。”', 'What is his idea?'],
+      ['boat', '“Put the elephant on a big *boat*. Draw a *line* where the water comes to.”', '“把大象赶到一艘大船上，看船身下沉多少，就沿着水面在船舷上画一条线。”', 'Why does the boat go down?'],
+      ['boat', '“Then put *stones* on the boat until it goes down to the line. Weigh the stones. The stones weigh the same as the elephant!”', '“再把大象赶上岸，往船上装石头，装到船下沉到画线的地方为止。然后称一称船上的石头。石头有多重，大象就有多重。”', 'Is it a clever idea? Why?']],
+    qs: ['What did Cao Cao want to know?', 'How did Cao Chong weigh the elephant?', 'Tell me about a time you thought of a clever idea.'],
+    retell: ['The elephant went on the boat.', 'They drew a line.', 'They weighed the stones.'] },
+
+  { id: 'sima-guang', cn: true, t: 'Sima Guang Breaks the Jar', z: '司马光', tag: 'Be brave', place: 'China',
+    from: 'Chinese history story', src: '《宋史·司马光传》 · 统编版《语文》三年级上册 第23课《司马光》',
+    note: '《宋史》 says: 群儿戏于庭，一儿登瓮，足跌没水中，众皆弃去，光持石击瓮破之，水迸，儿得活。 The old text says 瓮, a big jar with a small top; today the story is often called 司马光砸缸.',
+    lesson: ['Stay calm and think fast to help others.', '遇事要沉着冷静，想办法帮助别人。'],
+    words: [['courtyard', '院子'], ['play', '玩'], ['jar', '瓮'], ['fall', '掉'], ['stone', '石头'], ['save', '救']],
+    safety: 'Never climb on water jars or play near deep water. Ask a grown-up for help. · 不要爬水缸，不要在深水边玩，遇到危险要找大人帮忙。',
+    pages: [
+      ['yard', 'Long ago, some children were *playing* in a *courtyard*.', '一群小孩在院子里玩耍。', 'What games do you play with friends?'],
+      ['weng', 'One boy climbed onto a big water *jar*.', '一个小孩爬到一口装满水的大瓮上。', 'Is it safe to climb on a jar?'],
+      ['weng', 'His foot slipped, and he *fell* into the water!', '他脚一滑，掉进了瓮里的水中。', 'What can the children do?'],
+      ['yard', 'The other children were scared and ran away.', '别的小孩都吓跑了。', 'Why did they run away?'],
+      ['weng', 'But Sima Guang picked up a *stone* and hit the jar. It broke!', '司马光却拿起一块石头，用力砸破了大瓮。', 'Why did he break the jar?'],
+      ['yard', 'The water rushed out, and the boy was *saved*.', '水涌了出来，那个小孩得救了。', 'How do you think the boy felt?']],
+    qs: ['What happened to the boy?', 'What did Sima Guang do?', 'What should you do if a friend is in danger?'],
+    retell: ['A boy fell into the jar.', 'Sima Guang hit the jar with a stone.', 'The boy was saved.'] },
+
+  /* ───────── World stories ───────── */
+  { id: 'tortoise-hare', cn: false, t: 'The Tortoise and the Hare', z: '龟兔赛跑', tag: 'Never give up', place: 'Greece',
+    from: 'Aesop’s fable · Greece', src: 'Aesop’s Fables, ancient Greece (Perry Index 226)',
+    note: 'Aesop was a storyteller in ancient Greece. In China this fable is known as 龟兔赛跑.',
+    lesson: ['Slow and steady wins the race.', '坚持不懈，慢慢来也能成功。'],
+    words: [['tortoise', '乌龟'], ['hare', '野兔'], ['race', '赛跑'], ['slow', '慢'], ['asleep', '睡着'], ['finish', '终点']],
+    pages: [
+      ['hareEU', 'A *hare* laughed at a *tortoise*. “You are so *slow*!”', '一只野兔嘲笑乌龟：“你走得真慢！”', 'Is it kind to laugh at a friend?'],
+      ['tort', '“Let’s have a *race*,” said the tortoise.', '乌龟说：“那我们来赛跑吧。”', 'Who will win? What do you think?'],
+      ['hareEU', 'The hare ran very fast. Soon the tortoise was far behind.', '野兔跑得飞快，很快就把乌龟远远甩在后面。', 'How does the hare feel?'],
+      ['hareEU', '“I have lots of time,” said the hare. He lay down and fell *asleep*.', '野兔想：“我时间多得很。”它躺下来，睡着了。', 'Is this a good idea?'],
+      ['tort', 'The tortoise did not stop. Slowly, slowly, he walked on.', '乌龟一步也没停，慢慢地往前走。', 'Why did the tortoise not stop?'],
+      ['tort', 'The hare woke up. The tortoise was already at the *finish*!', '野兔醒来时，乌龟已经到了终点！', 'How does the hare feel now?']],
+    qs: ['Who was fast, and who was slow?', 'Why did the tortoise win?', 'Tell me about something you did not give up on.'],
+    retell: ['They started a race.', 'The hare fell asleep.', 'The tortoise won.'] },
+
+  { id: 'lion-mouse', cn: false, t: 'The Lion and the Mouse', z: '狮子和老鼠', tag: 'Be kind', place: 'Greece',
+    from: 'Aesop’s fable · Greece', src: 'Aesop’s Fables, ancient Greece (Perry Index 150)',
+    note: 'Aesop was a storyteller in ancient Greece. Lions live in Africa and India today; the photo is from Kenya.',
+    lesson: ['Be kind to everyone. Small friends can be a big help.', '不要小看别人，小小的朋友也能帮大忙。'],
+    words: [['lion', '狮子'], ['mouse', '老鼠'], ['catch', '抓住'], ['let go', '放走'], ['net', '网'], ['free', '自由']],
+    pages: [
+      ['lion', 'A big *lion* was asleep. A little *mouse* ran over his face.', '一头狮子正在睡觉，一只小老鼠从它脸上跑了过去。', 'Is the mouse scared?'],
+      ['lion', 'The lion woke up and *caught* the mouse.', '狮子醒了，一把抓住了小老鼠。', 'What will the lion do?'],
+      ['mouse', '“Please let me go! One day I can help you,” said the mouse.', '小老鼠说：“请放了我吧！总有一天我能帮你。”', 'Can a little mouse help a big lion?'],
+      ['lion', 'The lion laughed and *let* the mouse *go*.', '狮子哈哈大笑，放走了小老鼠。', 'Why did the lion laugh?'],
+      ['lion', 'Later, the lion was caught in a hunter’s *net*.', '后来，狮子被猎人的网困住了。', 'Who can help the lion?'],
+      ['mouse', 'The mouse came and bit the ropes. The lion was *free*!', '小老鼠跑来，咬断了绳子，狮子得救了！', 'What does the lion say to the mouse?']],
+    qs: ['Why did the lion let the mouse go?', 'How did the mouse help the lion?', 'When did someone small help you?'],
+    retell: ['The lion let the mouse go.', 'The lion was in a net.', 'The mouse bit the ropes.'] },
+
+  { id: 'billy-goats', cn: false, t: 'The Three Billy Goats Gruff', z: '三只山羊', tag: 'Think smart', place: 'Norway',
+    from: 'Folk tale · Norway', src: 'Norwegian folk tale “De tre bukkene Bruse”, collected by Asbjørnsen and Moe (Norske Folkeeventyr, 1840s)',
+    note: 'Peter Christen Asbjørnsen and Jørgen Moe collected Norway’s folk tales in the 1840s. A troll is a big creature from Norwegian folk tales.',
+    lesson: ['Think smart and be brave.', '动脑筋、有勇气，就能战胜困难。'],
+    words: [['goat', '山羊'], ['bridge', '桥'], ['troll', '巨怪'], ['grass', '青草'], ['brave', '勇敢'], ['river', '河']],
+    pages: [
+      ['goats', 'Three *goats* wanted to eat the green *grass* on the hill.', '三只山羊想到山坡上吃青草。', 'How many goats can you see?'],
+      ['bridge', 'They had to cross a *bridge*. Under the bridge lived a big, ugly *troll*.', '要去那儿，得过一座桥。桥下住着一个又大又丑的巨怪。', 'What is under the bridge?'],
+      ['bridge', 'The little goat went first. “Don’t eat me! My big brother is coming,” he said.', '最小的山羊先过桥。它说：“别吃我！我哥哥马上就来，它比我大。”', 'Is the little goat clever?'],
+      ['bridge', 'The middle goat said the same thing, and he crossed the bridge too.', '第二只山羊也这么说，也过了桥。', 'Who is coming next?'],
+      ['goats', 'Then the big goat came. He was *brave*. He knocked the troll into the *river*!', '最后，最大的山羊来了。它很勇敢，用角把巨怪顶进了河里！', 'How does the troll feel now?'],
+      ['goats', 'The three goats ate grass on the hill and grew big and strong.', '三只山羊在山坡上吃草，长得又肥又壮。', 'Which goat do you like best? Why?']],
+    qs: ['Who lived under the bridge?', 'How did the little goats get across?', 'When do you need to be brave?'],
+    retell: ['The little goat crossed first.', 'The big goat came.', 'The goats ate the grass.'] },
+
+  { id: 'turnip', cn: false, t: 'The Enormous Turnip', z: '拔萝卜', tag: 'Work together', place: 'Russia',
+    from: 'Folk tale · Russia', src: 'Russian folk tale “Репка” (The Turnip), in Afanasyev’s Russian Fairy Tales (1860s)',
+    note: 'Alexander Afanasyev collected Russian folk tales in the 1850s and 1860s. Many Chinese children know this story as 拔萝卜.',
+    lesson: ['When we work together, we can do big things.', '团结起来，力量大。'],
+    words: [['turnip', '萝卜'], ['pull', '拔'], ['grandfather', '老爷爷'], ['granddaughter', '小孙女'], ['help', '帮忙'], ['together', '一起']],
+    pages: [
+      ['rusvil', 'A *grandfather* planted a *turnip*. It grew very, very big.', '老爷爷种了一个萝卜，萝卜长得又大又大。', 'What vegetables do you know?'],
+      ['rusvil', 'He *pulled* and pulled, but it did not come up.', '老爷爷拔呀拔，拔不动。', 'What can he do?'],
+      ['rusvil2', 'Grandmother came to *help*. They pulled and pulled. No!', '老奶奶来帮忙，他们拔呀拔，还是拔不动。', 'Who can help next?'],
+      ['rusvil2', 'Then the *granddaughter* came, then the dog, then the cat.', '小孙女来了，小狗来了，小猫也来了。', 'How many helpers are there now?'],
+      ['rusvil', 'Last, a little mouse came to help.', '最后，一只小老鼠也来帮忙。', 'Can a little mouse help?'],
+      ['rusvil2', 'They all pulled *together*… and up came the turnip!', '大家一起拔呀拔，萝卜终于拔出来了！', 'What will they do with the turnip?']],
+    qs: ['Who planted the turnip?', 'Who came to help?', 'What do you do together with your family?'],
+    retell: ['Grandfather could not pull it.', 'Many helpers came.', 'Up came the turnip!'] },
+
+  { id: 'lion-hare', cn: false, t: 'The Clever Hare and the Lion', z: '聪明的兔子和狮子', tag: 'Think smart', place: 'India',
+    from: 'Fable · India', src: 'Panchatantra, Book 1 (“The Lion and the Hare”), an old collection of Indian fables',
+    note: 'The Panchatantra is a very old book of animal stories from India. It was told to teach young princes to think wisely.',
+    lesson: ['Being clever is stronger than being big.', '智慧比力气更强大。'],
+    words: [['forest', '森林'], ['hungry', '饿'], ['hare', '兔子'], ['late', '晚'], ['well', '井'], ['clever', '聪明']],
+    pages: [
+      ['girlion', 'In a *forest* lived a big, *hungry* lion. Every day he ate an animal.', '森林里住着一头又大又凶的狮子，它每天都要吃掉一只动物。', 'How do the other animals feel?'],
+      ['hareIN', 'One day it was the little *hare*’s turn. He walked very slowly.', '有一天，轮到小兔子了。小兔子慢慢地走。', 'Why does the hare walk slowly?'],
+      ['girlion', '“Why are you *late*?” roared the lion. “Another lion stopped me,” said the hare.', '狮子大吼：“你怎么来晚了？”兔子说：“路上有另一头狮子拦住了我。”', 'Is there really another lion?'],
+      ['stepwell', '“Show me!” said the lion. The hare took him to a deep *well*.', '狮子说：“带我去看看！”兔子把它带到一口深井旁边。', 'What is in the well?'],
+      ['stepwell', 'The lion looked down and saw a lion in the water. It was his own face!', '狮子往井里一看，水里也有一头狮子——其实那是它自己的影子！', 'What do you see in water?'],
+      ['hareIN', 'The lion jumped in to fight and never came out. The *clever* hare and his friends were safe.', '狮子跳下去要打架，再也没有上来。聪明的兔子和朋友们安全了。', 'Was the hare clever? Why?']],
+    qs: ['Why was the hare late?', 'What did the lion see in the well?', 'When did you solve a problem by thinking?'],
+    retell: ['The hare came late.', 'They went to the well.', 'The lion jumped in.'] },
+
+  { id: 'elves', cn: false, t: 'The Elves and the Shoemaker', z: '小精灵和鞋匠', tag: 'Say thank you', place: 'Germany',
+    from: 'Fairy tale · Germany', src: 'Brothers Grimm, “Die Wichtelmänner” (The Elves), Children’s and Household Tales no. 39 (1812)',
+    note: 'Jacob and Wilhelm Grimm collected German folk tales in the early 1800s. The first photo is a painting of a German shoemaker’s workshop by Max Liebermann (1881).',
+    lesson: ['When someone helps you, say thank you.', '别人帮助我们，要懂得感谢。'],
+    words: [['shoemaker', '鞋匠'], ['leather', '皮子'], ['shoes', '鞋子'], ['elves', '小精灵'], ['hide', '躲'], ['thank you', '谢谢']],
+    pages: [
+      ['shoe', 'A poor *shoemaker* had *leather* for only one pair of *shoes*.', '一个穷鞋匠只剩下做一双鞋的皮子了。', 'What does a shoemaker do?'],
+      ['shoe', 'At night he cut the leather and went to bed.', '晚上，他把皮子裁好，就去睡觉了。', 'What will happen in the night?'],
+      ['rothen', 'In the morning, the shoes were finished! They were beautiful.', '第二天早上，鞋子已经做好了，又漂亮又结实！', 'Who made the shoes? What do you think?'],
+      ['rothen', 'This happened again and again. The shoemaker was not poor any more.', '一次又一次都是这样，鞋匠再也不穷了。', 'How does the shoemaker feel?'],
+      ['shoe', 'One night he and his wife *hid* and watched. Two little *elves* were making the shoes!', '一天晚上，鞋匠和妻子躲起来看，原来是两个小精灵在做鞋！', 'What do the elves look like?'],
+      ['rothen', 'The shoemaker and his wife made tiny clothes for the elves to say *thank you*.', '鞋匠和妻子做了小小的衣服送给小精灵，谢谢它们。', 'How can you say thank you to someone?']],
+    qs: ['Who made the shoes at night?', 'How did the shoemaker say thank you?', 'Who helps you? How do you say thank you?'],
+    retell: ['The shoemaker cut the leather.', 'The elves made the shoes.', 'They made clothes for the elves.'] }
+  ];
+  S.forEach(s => s.pages = s.pages.map(p => ({ ph: photo(p[0]), key: p[0], en: p[1], zh: p[2], ask: p[3] })));
+  window.COE_STORIES = { list: S, photo, PH };
+})();
