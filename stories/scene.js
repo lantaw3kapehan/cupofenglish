@@ -82,6 +82,7 @@
       scarf: '<path d="M30 58q0-40 30-40t30 40q-6-18-30-18t-30 18z" fill="' + (o.scarf || '#D9534F') + '"/><path d="M30 58q-4 16 6 22M90 58q4 16-6 22" stroke="' + (o.scarf || '#D9534F') + '" stroke-width="8" fill="none" stroke-linecap="round"/>',
       grey: '<path d="M33 52q-2-34 27-34t27 34q-6-16-27-16t-27 16z" fill="#C9C9CF"/>',
       braids: '<path d="M33 52q-2-34 27-34t27 34q-6-16-27-16t-27 16z" fill="' + HC + '"/><path d="M34 56q-6 24 2 40M86 56q6 24-2 40" stroke="' + HC + '" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="36" cy="98" r="5" fill="#E57373"/><circle cx="84" cy="98" r="5" fill="#E57373"/>',
+      elf: '<path d="M30 46L58 -30L90 46q-30-12-60 0z" fill="#3E9B5A"/><circle cx="58" cy="-30" r="7" fill="#F2C14E"/><path d="M32 52l-14-10l10 16M88 52l14-10l-10 16" fill="' + S + '"/>',
       bald: '<path d="M34 54q-2-10 6-16M86 54q2-10-6-16" stroke="#C9C9CF" stroke-width="7" fill="none" stroke-linecap="round"/>'
     };
     hair = hh[o.hair || 'short'] || hh.short;
@@ -94,7 +95,7 @@
       laugh: '<path d="M46 54q5-5 10 0M64 54q5-5 10 0" stroke="#2E2A33" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 62h20q-2 12-10 12t-10-12z" fill="#2E2A33"/>' };
     const face = (E[mood] || E.smile) + '<circle cx="44" cy="62" r="4" fill="#F4A3A3" opacity=".7"/><circle cx="76" cy="62" r="4" fill="#F4A3A3" opacity=".7"/>' + (o.beard ? '<path d="M44 68q16 22 32 0q-4 14-16 16q-12-2-16-16z" fill="' + (o.beard === 1 ? '#C9C9CF' : o.beard) + '"/>' : '');
     const frontArmCls = pose === 'hammer' ? ' class="pa-ham"' : pose === 'talk' ? ' class="pa-talk"' : pose === 'wave' ? ' class="pa-talk"' : '';
-    return '<svg viewBox="0 0 120 232" class="cperson' + (pose === 'pull' ? ' pp-pull' : '') + '" aria-hidden="true"><g' + lean + '>' + legs + '<g>' + arm(44, 90, ang[0], 0) + '</g>' + body + '<rect x="53" y="72" width="14" height="12" fill="' + S + '"/><circle cx="60" cy="54" r="26" fill="' + S + '"/>' + face + hair + '<g' + frontArmCls + ' style="transform-origin:76px 90px">' + arm(76, 90, ang[1], 1) + '</g></g></svg>'; }
+    return '<svg viewBox="0 -40 120 272" class="cperson' + (pose === 'pull' ? ' pp-pull' : '') + '" aria-hidden="true"><g' + lean + '>' + legs + '<g>' + arm(44, 90, ang[0], 0) + '</g>' + body + '<rect x="53" y="72" width="14" height="12" fill="' + S + '"/><circle cx="60" cy="54" r="26" fill="' + S + '"/>' + face + hair + '<g' + frontArmCls + ' style="transform-origin:76px 90px">' + arm(76, 90, ang[1], 1) + '</g></g></svg>'; }
   function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
     let h = '<div class="scn" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
     if(bg !== 'indoor' || sc.ground) h += '<div class="sp" style="left:0;right:0;bottom:0;height:' + (bg === 'indoor' ? 22 : 30) + '%;background:' + (GROUND[bg] || GROUND.day) + '"></div>';

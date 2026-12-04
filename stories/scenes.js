@@ -14,6 +14,7 @@
   const CAO = { robe: '#B03A2E', sash: '#E8C468', hair: 'official', beard: '#2E2A33' }, CHONG = { robe: '#E8B33B', sash: '#C0392B', hair: 'buns' }, OFF1 = { robe: '#3F6E9E', sash: '#9AB8D6', hair: 'official' }, OFF2 = { robe: '#5A7D4A', sash: '#E8C468', hair: 'official', beard: 1 };
   const SIMA = { robe: '#3F6E9E', sash: '#F2C14E', hair: 'buns' }, BOY = { robe: '#5FA35A', sash: '#F2F2F2', hair: 'top' }, KID2 = { robe: '#E07A9B', sash: '#F2C14E', hair: 'braids' }, KID3 = { robe: '#E8A33B', sash: '#7A4E2D', hair: 'short' };
   const GPA = { shirt: '#C0392B', pants: '#3B4A6B', hair: 'bald', beard: 1 }, GMA = { robe: '#5B6FB0', sash: '#F2C14E', hair: 'scarf', scarf: '#E57373' }, GIRL = { robe: '#E8B33B', sash: '#C0392B', hair: 'braids', hairCol: '#B07A45' };
+  const ELFP = { shirt: '#3E9B5A', pants: '#7A4E2D', hair: 'elf', hairCol: '#C98E52' }, ELFP2 = { shirt: '#D9534F', pants: '#3B4A6B', hair: 'elf', hairCol: '#2E2A33' };
   const SHOEM = { shirt: '#7A5C3E', pants: '#3B4A6B', apron: '#C9A27A', hair: 'grey', beard: 1 }, WIFE = { robe: '#7C9CC9', sash: '#F2F2F2', hair: 'scarf', scarf: '#F2F2F2' };
   const A = 17, K = 13, T = (say) => ({ say });   /* adult and child widths (%) */
   window.COE_SCENES = {
@@ -75,10 +76,10 @@
       { bg: 'day', p: ['trees', 'netCut'], i: [[LION, 26, 12, 34], [MOUSE, 64, 12, 10, 1], [SPARK, 76, 50, 7], [HEART, 56, 62, 6]] }],
     'billy-goats': [
       { bg: 'day', p: ['hill'], i: [[GOAT, 2, 8, 11], [GOAT, 14, 8, 14], [GOAT, 30, 8, 18], [SUN, 86, 78, 8]] },
-      { bg: 'day', p: ['river', 'bridge'], i: [[TROLL, 40, 4, 20], [GOAT, 2, 44, 10]] },
-      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 40, 50, 11], [T("Don't eat me!"), 48, 70], [TROLL, 40, 4, 20]] },
-      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 40, 50, 14], [TROLL, 40, 4, 20], [GOAT, 86, 46, 9]] },
-      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 34, 50, 19], [TROLL, 62, 2, 16, 0, 'transform:rotate(25deg)'], [SWEAT, 76, 16, 8]] },
+      { bg: 'day', p: ['river', 'bridge'], i: [[TROLL, 40, 4, 20], [GOAT, 2, 46, 14]] },
+      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 40, 55, 14], [T("Don't eat me!"), 50, 74], [TROLL, 40, 4, 20]] },
+      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 40, 55, 17], [TROLL, 40, 4, 20], [GOAT, 84, 46, 12]] },
+      { bg: 'day', p: ['river', 'bridge'], i: [[GOAT, 36, 55, 22], [TROLL, 66, 2, 16, 0, 'transform:rotate(25deg)'], [SWEAT, 80, 16, 8]] },
       { bg: 'day', p: ['hill'], i: [[GOAT, 46, 36, 11], [GOAT, 60, 40, 14], [GOAT, 76, 38, 18], [SPARK, 60, 66, 8], [SUN, 10, 76, 8]] }],
     'turnip': [
       { bg: 'day', p: ['turnip'], i: [[P(GPA, 'point', 'smile'), 38, 2, A, 1], [SUN, 86, 76, 8]] },
@@ -99,7 +100,7 @@
       { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[P(SHOEM, 'stand', 'sleep'), 80, 2, A, 1], [ZZ, 90, 54, 6], [MOON, 80, 74, 6]] },
       { bg: 'indoor', p: ['windowDay', 'table'], i: [[SHOE, 34, 31, 14], [SHOE, 50, 31, 14], [SPARK, 46, 52, 7], [P(SHOEM, 'point', 'wow'), 4, 2, A]] },
       { bg: 'indoor', p: ['windowDay', 'table'], i: [[SHOE, 22, 31, 11], [SHOE, 35, 31, 11], [SHOE, 48, 31, 11], [SHOE, 61, 31, 11], [P(SHOEM, 'wave', 'laugh'), 2, 2, A], [P(WIFE, 'stand', 'smile'), 84, 2, A, 1]] },
-      { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[ELF, 26, 31, 11], [ELF, 62, 31, 11, 1], [P(SHOEM, 'stand', 'wow'), 2, 2, 11], [P(WIFE, 'stand', 'wow'), 14, 2, 11], [MOON, 80, 74, 6]] },
-      { bg: 'indoor', p: ['windowDay', 'table', 'tinyClothes'], i: [[ELF, 4, 4, 12], [ELF, 84, 4, 12, 1], [HEART, 46, 58, 7], [P(SHOEM, 'stand', 'smile'), 64, 2, 11, 1], [P(WIFE, 'stand', 'smile'), 18, 2, 11]] }]
+      { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[P(ELFP, 'hammer', 'smile'), 30, 31, 8], [P(ELFP2, 'hold', 'smile'), 56, 31, 8, 1], [P(SHOEM, 'stand', 'wow'), 2, 2, 11], [P(WIFE, 'stand', 'wow'), 14, 2, 11], [MOON, 80, 74, 6]] },
+      { bg: 'indoor', p: ['windowDay', 'table', 'tinyClothes'], i: [[P(ELFP, 'wave', 'laugh'), 4, 2, 9], [P(ELFP2, 'wave', 'laugh'), 86, 2, 9, 1], [HEART, 46, 58, 7], [P(SHOEM, 'stand', 'smile'), 64, 2, 11, 1], [P(WIFE, 'stand', 'smile'), 18, 2, 11]] }]
   };
 })();
