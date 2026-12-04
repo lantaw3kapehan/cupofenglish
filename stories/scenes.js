@@ -51,7 +51,7 @@
       { bg: 'day', p: ['wall'], i: [[ELE, 18, 8, 50], [P(OFF1, 'stand', 'wow'), 76, 2, 9]] },
       { bg: 'day', i: [[ELE, 2, 8, 34], [P(OFF1, 'stand', 'worry'), 56, 2, A], [P(OFF2, 'talk', 'worry'), 72, 2, A, 1], [T('How heavy is it?'), 54, 60]] },
       { bg: 'day', i: [[P(CAO, 'stand', 'calm'), 4, 2, A], [P(CHONG, 'point', 'smile'), 30, 2, K], [IDEA, 32, 44, 7], [T('I have an idea!'), 38, 50], [ELE, 60, 8, 32, 1]] },
-      { bg: 'water', p: ['river', 'boatLine'], i: [[ELE, 33, 34, 32], [SUN, 86, 76, 8]] },
+      { bg: 'water', p: ['river', 'boatLine'], i: [[ELE, 33, 34, 32], ['270f', 70, 34, 9], [SUN, 86, 76, 8]] },
       { bg: 'water', p: ['river', 'boatLine', 'stones'], i: [[SCALE, 80, 54, 9], [SPARK, 14, 60, 8]] }],
     'sima-guang': [
       { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'run', 'laugh'), 4, 2, K], [P(KID2, 'wave', 'smile'), 18, 2, K], [P(SIMA, 'stand', 'smile'), 68, 2, K, 1], [P(KID3, 'run', 'laugh'), 82, 2, K, 1], [SUN, 86, 78, 8]] },
@@ -103,4 +103,5 @@
       { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[P(ELFP, 'hammer', 'smile'), 30, 31, 8], [P(ELFP2, 'hold', 'smile'), 56, 31, 8, 1], [P(SHOEM, 'stand', 'wow'), 2, 2, 11], [P(WIFE, 'stand', 'wow'), 14, 2, 11], [MOON, 80, 74, 6]] },
       { bg: 'indoor', p: ['windowDay', 'table', 'tinyClothes'], i: [[P(ELFP, 'wave', 'laugh'), 4, 2, 9], [P(ELFP2, 'wave', 'laugh'), 86, 2, 9, 1], [HEART, 46, 58, 7], [P(SHOEM, 'stand', 'smile'), 64, 2, 11, 1], [P(WIFE, 'stand', 'smile'), 18, 2, 11]] }]
   };
+  window.COE_SCENES['elephant:r1'] = { bg: 'water', p: ['river', 'boat'], i: [[ELE, 33, 34, 32], [SUN, 86, 76, 8]] };
 })();
