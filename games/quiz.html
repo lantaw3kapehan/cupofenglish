@@ -129,6 +129,7 @@ body.calm .stk{display:none}body.calm .pop{color:var(--teal)}body.calm .op{borde
 [hidden]{display:none!important}
 .rcl{margin-top:16px;display:flex;flex-direction:column;gap:8px}.rcr{display:flex;align-items:center;gap:16px;padding:12px 16px;border:1.5px solid #E7E5EF;border-radius:14px}.rcr>div{flex:1;min-width:0}.rcr b{font-size:17px}.rcr span{color:#5B5870}.rcr small{display:block;color:#8A8FA0;font-size:13px;margin-top:2px}.rcs{font-weight:700;color:#00707A!important;white-space:nowrap}
 </style>
+<script src="cuppy/cuppy.js?v=3324"></script>
 </head>
 <body>
 <div class="chd"><img src="../reader/logo.png" alt="CupOfEnglish"><div class="r"><b id="hT">After-Class Quiz</b><span id="hW"></span></div></div>
@@ -304,7 +305,8 @@ function missed(){ var L = [], rd = 0; S.qs.forEach(function(q, j){ var a = S.an
   if(rd) L.push((/^pw1$/.test(S.book) ? 'Listening: ' : 'Reading: ') + rd + (rd === 1 ? ' statement' : ' statements') + (/^pw1$/.test(S.book) ? ' to listen to again' : ' to read again')); return L; }
 function resHtml(){ var o = skills(), r = rightN(), n = choiceN(), pct = n ? r / n : 0, lab = pct >= .9 ? 'Excellent!' : pct >= .7 ? 'Great work!' : pct >= .5 ? 'Good effort!' : 'Keep practising!', M = missed();
   var sv = S.saved && S.saved.reopen ? '<div class="sv ok">✓ Saved on ' + E(S.saved.when) + ' · reopened to copy</div>' : S.saved == null ? '<div class="sv">Saving…</div>' : S.saved.ok ? '<div class="sv ok">✓ Saved to ' + E(WHO) + '’s profile · ' + S.saved.points + ' points in all</div>' + rwHtml(S.saved.rw) + (S.saved.linked ? '' : '<div class="sv no" style="height:auto">' + E(WHO) + ' is not in the student list, so these points are kept under the name only. Pick the student from the list next time.</div>') : '<div class="sv no">' + E(S.saved.msg) + '</div>';
-  return '<div class="rs"><div class="card big"><div class="lb ft">' + lab + '</div><div class="sc">' + r + '<small> / ' + n + '</small></div><div class="pp">+' + S.pts + ' points</div>' + (modeNow() === 'teen' && S.best >= 2 ? '<div class="lb ft" style="font-size:17px;color:#C2410C">Best streak 🔥 ' + S.best + '</div>' : '') + sv + '</div>' +
+  var cf = pct >= .7 ? 'cheer' : pct >= .5 ? 'happy' : 'again';
+  return '<div class="rs"><div class="card big">' + (window.CoeCuppy && CoeCuppy.on() ? '<img class="cupS" style="width:96px;height:96px;margin:0 auto -4px;display:block;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,112,122,.22))" src="' + CoeCuppy.src(cf) + '" alt="">' : '') + '<div class="lb ft">' + lab + '</div><div class="sc">' + r + '<small> / ' + n + '</small></div><div class="pp">+' + S.pts + ' points</div>' + (modeNow() === 'teen' && S.best >= 2 ? '<div class="lb ft" style="font-size:17px;color:#C2410C">Best streak 🔥 ' + S.best + '</div>' : '') + sv + '</div>' +
     '<div class="side"><div class="card skl"><h3>Skills</h3>' + Object.keys(o).map(function(k){ var v = o[k], p = v[1] ? Math.round(v[0] / v[1] * 100) : 0; return '<div class="br"><b class="ft">' + k + '</b><span class="t"><i style="width:' + p + '%"></i></span><span>' + (k === 'Speaking' ? v[0] + '/' + v[1] : v[0] + '/' + v[1]) + '</span></div>'; }).join('') + '</div>' +
     '<div class="card rvw"><h3>To review</h3>' + (M.length ? '<div class="ws">' + M.slice(0, 6).map(function(w){ return '<span class="ft">' + E(w) + '</span>'; }).join('') + '</div>' : '<div class="none ft">Nothing to review. Every answer was right!</div>') + '</div>' +
     '<div class="acts"><button class="b bp" id="rAll">Copy All + Notes</button><button class="b" id="rPic">Copy Score Card</button><button class="b" id="rAgain">Try New Questions</button></div></div></div>'; }
@@ -337,7 +339,8 @@ function start(){ if(!bk()) return; S.qs = makeQs(); S.i = 0; S.ans = []; S.pts 
 function answer(o, btn){ var q = S.qs[S.i]; if(S.ans[S.i]) return; var ok = o === q.a, bonus = 0;
   if(ok){ S.streak++; S.best = Math.max(S.best, S.streak); if(modeNow() === 'teen' && S.streak >= 3) bonus = 5; S.pts += 10 + bonus; fx(S.streak >= 3 && modeNow() === 'teen' ? 'streak' : 'yes'); popPts(10 + bonus, btn); }
   else { S.streak = 0; fx('no'); }
-  S.ans[S.i] = { ok: ok, pick: o, bonus: bonus }; draw(); }
+  S.ans[S.i] = { ok: ok, pick: o, bonus: bonus }; draw();
+  try{ if(window.CoeCuppy){ if(ok && S.streak >= 3) CoeCuppy.toast('cheer', S.streak + ' in a row!', 'Keep going'); else if(ok) CoeCuppy.toast('happy', ['Nice!', 'Well done!', 'Correct!', 'Great!'][S.i % 4], 'Right answer'); else CoeCuppy.toast('think', 'Not quite', 'Look at the right answer'); } }catch(e){} }
 function popPts(p, el){ try{ var r = el.getBoundingClientRect(), d = document.createElement('div'); d.className = 'pop'; d.textContent = '+' + p; d.style.left = (r.left + r.width / 2 - 30) + 'px'; d.style.top = (r.top - 10) + 'px'; d.style.position = 'fixed'; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 1000); }catch(e){} }
 function next(){ if(S.i + 1 < S.qs.length){ S.i++; fx('click'); draw(); return; } S.screen = 'res'; fx('done'); draw(); save(); sigLoad(); }
 document.addEventListener('keydown', function(e){ if(S.screen !== 'q' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return; var q = S.qs[S.i], k = e.key.toUpperCase();
@@ -360,7 +363,7 @@ function save(){ if(!WHO){ S.saved = { ok: false, msg: 'Not saved: choose the st
 
 /* ── copy for WeChat ── */
 function copyText(t, done){ try{ navigator.clipboard.writeText(t).then(function(){ done('Copied · Paste in WeChat'); }, function(){ done('Copy blocked · Try again'); }); }catch(e){ done('Copy not supported here'); } }
-function copyCanvas(c, done){ c.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ done('Copied · Paste in WeChat'); }, function(){ done('Copy blocked · Try again'); }); }catch(e){ done('Copy not supported here'); } }, 'image/png'); }
+function copyCanvas(c, done){ try{ if(window.CoeCuppy) c = CoeCuppy.sign(c); }catch(e){} c.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ done('Copied · Paste in WeChat'); }, function(){ done('Copy blocked · Try again'); }); }catch(e){ done('Copy not supported here'); } }, 'image/png'); }
 function notes(){ var b = bk(), u = unitObj(), o = skills(), M = missed(), L = [];
   L.push('CupOfEnglish · ' + (WHO ? WHO + ' · ' : '') + hdrDate());
   L.push('After-Class Quiz: ' + b.name + ' · Unit ' + u.n + ' ' + u.t + (S.lesson ? ' · ' + b.lw + ' ' + S.lesson : ''));
