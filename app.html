@@ -46,11 +46,14 @@
   var SKIPFN = /^coe-(chat|wifi|cal|cin|clash|push|wq|rq|edit|done|xmas)$/;
   var READ = /^(docs|screen|books|list|get|trialData|teacherCard|stickers|report|reports|month|growth|week|stuClasses|payready|tpayready|overview|trials|staffdays|staffday|one|myslip|mypay|mine|me|my|deskday|desk|contact|clsby|clsbylist|classinfo|bootstrap|boot|who|whereGet|trialsAhead|trialfus|trialSteps|tmsgs|tleave|leave|tenure|teacher|tavail|avail|availall|tab|students|student|speakList|shots|settings|schedule|reportswait|rankwait|reads|read|qalast|pzList|prrows|profiles|pkgfirst|people|peer|opens|notecomments|night|myreports|mycomments|mgmtmypay|meta|learnmo|info|hwGet|health|gov|gaps|firstmonth|finov|famlinks|family|fails|enqlist|decnotes|decided|deadlines|day|coverFiles|checks|bonuses|agreemap|calc|wx_get|cnGet|mytrials|sList|pList|pRates|refund_list|readers|roster|stuDaily|nextBooks|search|days|ladder|activity_get)$/;
   var READ2 = /^(active|presdec|valrev|fixignored|vf_decs|tpay|ids|mgmtVidFlags|[a-z_]+_list|[a-z]+List)$/;
-  var SAFEK = /^(token|code|as|form|vidsum|release|month|day|date|ds|days|hours|year|name|teacher|scope|since|sum|names|ym|week)$/;
+  var SAFEK = /^(token|code|as|form|vidsum|release|month|day|date|ds|days|hours|year|name|teacher|scope|since|sum|names|ym|week|tpunct|ops|tall)$/;   /* 3313: coe-trials reads */
   var PASS = /^(speed|devlog|glog|log|ping|pulse|presence|online|typing|stulog|poll|event|test)$/;
   var C = {}, FLY = {}, DENY = {}, N = 0, S = window.__rc3304 = { hit: 0, share: 0, miss: 0, clear: 0, why: {} };
   function off(){ try{ return localStorage.getItem('coe.rc') === '0'; }catch(e){ return false; } }
-  function clear(){ C = {}; N = 0; S.clear++; }
+  function clear(){ S.clear++;   /* 3313: the push-kept features stay (a save to them pushes its own change); everything else is forgotten */
+    var po = false; try{ po = pushOn(); }catch(e){}
+    if(!po){ C = {}; N = 0; return; }
+    for(var k in C){ var fn = k.slice(0, k.indexOf('|')); if(!GATE[fn]){ delete C[k]; N--; } } }
   window.rcClear3304 = clear;
   /* 3312: a hidden tab, or a screen nobody has touched for 5 minutes, re-uses repeated reads for 5 minutes; back in use = anything older than 30 s is fetched again */
   var lastUse = Date.now(), quiet = () => document.hidden || Date.now() - lastUse > 300000;
@@ -7677,7 +7680,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2820;
+const COE_V = 2821;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
