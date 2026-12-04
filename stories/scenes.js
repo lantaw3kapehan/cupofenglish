@@ -19,7 +19,7 @@
   const A = 17, K = 13, T = (say) => ({ say });   /* adult and child widths (%) */
   window.COE_SCENES = {
     'sheep-pen': [
-      { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [{ draw: 'sheepSleep' }, 22, 26, 12, 0, '', 'b'], [{ draw: 'sheepSleep' }, 38, 26, 12, 0, '', 'b'], [{ draw: 'sheepSleep' }, 54, 26, 12, 0, '', 'b'], [ZZ, 50, 46, 6], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
+      { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [{ draw: 'sheepSleep' }, 24, 8, 15], [{ draw: 'sheepSleep' }, 42, 8, 15], [{ draw: 'sheepSleep' }, 60, 8, 15], [ZZ, 30, 22, 6], [ZZ, 66, 22, 6], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
       { bg: 'morning', p: ['fenceHole'], i: [[SH, 14, 31, 11, 0, '', 'b'], [SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
       { bg: 'night', p: ['fenceHole'], i: [[SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [WO, 37, 16, 20], [MOON, 8, 72, 10]] },
       { bg: 'day', p: ['fenceHole'], i: [[SH, 64, 31, 11, 0, '', 'b'], [SH, 78, 31, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [T('Fix the pen now!'), 52, 56, 0, 1], [P(MAN, 'talk', 'calm'), 10, 2, A], [T('Why fix it?'), 8, 54], [SUN, 84, 76, 8]] },
@@ -56,7 +56,7 @@
     'sima-guang': [
       { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'run', 'laugh'), 4, 2, K], [P(KID2, 'wave', 'smile'), 18, 2, K], [P(SIMA, 'stand', 'smile'), 68, 2, K, 1], [P(KID3, 'run', 'laugh'), 82, 2, K, 1], [SUN, 86, 78, 8]] },
       { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'wave', 'laugh'), 45, 44, 9], [P(KID2, 'stand', 'worry'), 14, 2, K], [P(SIMA, 'stand', 'worry'), 72, 2, K, 1]] },
-      { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'wave', 'wow'), 47, 30, 9, 0, '', 'b'], [SWEAT, 40, 56, 8], [EX, 62, 58, 6], [P(KID2, 'stand', 'wow'), 14, 2, K], [P(SIMA, 'stand', 'wow'), 72, 2, K, 1]] },
+      { bg: 'day', p: ['wall', 'jar'], i: [[P(BOY, 'wave', 'wow'), 46, 40, 9, 0, '', 'b'], [SWEAT, 40, 56, 8], [EX, 62, 58, 6], [P(KID2, 'stand', 'wow'), 14, 2, K], [P(SIMA, 'stand', 'wow'), 72, 2, K, 1]] },
       { bg: 'day', p: ['wall', 'jar'], i: [[P(KID2, 'run', 'wow'), 4, 2, K, 1], [P(KID3, 'run', 'wow'), 84, 2, K], [P(SIMA, 'stand', 'calm'), 68, 2, K, 1]] },
       { bg: 'day', p: ['wall', 'jarBroken'], i: [[P(SIMA, 'throw', 'calm'), 16, 2, K], ['1faa8', 34, 40, 6], ['1f4a5', 44, 30, 9], [SWEAT, 64, 40, 8]] },
       { bg: 'day', p: ['wall', 'jarBroken'], i: [[P(SIMA, 'stand', 'smile'), 14, 2, K], [P(BOY, 'stand', 'laugh'), 72, 2, K, 1], [SWEAT, 84, 46, 6], [SPARK, 50, 62, 8]] }],
@@ -64,11 +64,11 @@
       { bg: 'day', i: [[HARE, 18, 10, 17], [T('You are so slow!'), 22, 46], [TORT, 58, 10, 17], [SUN, 86, 76, 8]] },
       { bg: 'day', p: ['finish'], i: [[TORT, 18, 10, 17], [T("Let's have a race!"), 14, 40], [HARE, 44, 10, 16, 1]] },
       { bg: 'day', p: ['finish'], i: [[TORT, 4, 10, 11, 1], [HARE, 56, 10, 17, 1], [DASH, 44, 16, 7]] },
-      { bg: 'day', p: ['trees', 'finish'], i: [[TREE, 20, 12, 22], [{ draw: 'hareSleep' }, 36, 10, 26], [ZZ, 36, 30, 8], [TORT, 4, 10, 10, 1]] },
+      { bg: 'day', p: ['trees', 'finish'], i: [[TREE, 20, 12, 22], [{ draw: 'hareSleep' }, 34, 10, 34], [ZZ, 34, 34, 8], [TORT, 4, 10, 10, 1]] },
       { bg: 'dusk', p: ['finish'], i: [[TORT, 48, 10, 15, 1], [DASH, 40, 14, 6], [{ draw: 'hareSleep' }, 4, 10, 20], [ZZ, 4, 26, 7]] },
       { bg: 'day', p: ['finish'], i: [[TORT, 74, 10, 15, 1], [SPARK, 80, 42, 8], [HARE, 10, 10, 13, 1], [EX, 22, 36, 6]] }],
     'lion-mouse': [
-      { bg: 'day', p: ['trees'], i: [[{ draw: 'lionSleep' }, 14, 10, 56], [ZZ, 14, 46, 8], [MOUSE, 24, 38, 9], [DASH, 36, 40, 6]] },
+      { bg: 'day', p: ['trees'], i: [[{ draw: 'lionSleep' }, 14, 10, 56], [ZZ, 14, 46, 8], [MOUSE, 24, 24, 8], [DASH, 33, 26, 5]] },
       { bg: 'day', p: ['trees'], i: [[LION, 22, 8, 36], [MOUSE, 56, 24, 8], [EX, 64, 44, 6]] },
       { bg: 'day', i: [[MOUSE, 24, 10, 13], [T('Please let me go!'), 14, 36], [LION, 56, 8, 30, 1]] },
       { bg: 'day', i: [[LION, 10, 8, 30], [MOUSE, 72, 8, 10, 1], [DASH, 84, 12, 6]] },
@@ -97,7 +97,7 @@
       { bg: 'day', p: ['well'], i: [[SWEAT, 44, 38, 10], [HARE, 6, 8, 12], [HARE, 76, 8, 10, 1], [SPARK, 84, 48, 7], [HEART, 18, 40, 6]] }],
     'elves': [
       { bg: 'indoor', p: ['table', 'leather'], i: [[P(SHOEM, 'stand', 'worry'), 4, 2, A]] },
-      { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[{ draw: 'bedOld' }, 58, 4, 38], [ZZ, 62, 40, 6], [MOON, 80, 74, 6]] },
+      { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[{ draw: 'bedOld' }, 63, 3, 36], [ZZ, 68, 30, 6], [MOON, 80, 74, 6]] },
       { bg: 'indoor', p: ['windowDay', 'table'], i: [[SHOE, 34, 31, 14], [SHOE, 50, 31, 14], [SPARK, 46, 52, 7], [P(SHOEM, 'point', 'wow'), 4, 2, A]] },
       { bg: 'indoor', p: ['windowDay', 'table'], i: [[SHOE, 22, 31, 11], [SHOE, 35, 31, 11], [SHOE, 48, 31, 11], [SHOE, 61, 31, 11], [P(SHOEM, 'wave', 'laugh'), 2, 2, A], [P(WIFE, 'stand', 'smile'), 84, 2, A, 1]] },
       { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[P(ELFP, 'hammer', 'smile'), 30, 31, 8], [P(ELFP2, 'hold', 'smile'), 56, 31, 8, 1], [P(SHOEM, 'stand', 'wow'), 2, 2, 11], [P(WIFE, 'stand', 'wow'), 14, 2, 11], [MOON, 80, 74, 6]] },
