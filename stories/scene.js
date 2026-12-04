@@ -45,7 +45,7 @@
     waterView: () => '<div class="sp" style="left:0;top:0;right:0;bottom:0;background:radial-gradient(circle at 50% 50%, #3E7FB8 0 34%, #6E6A78 34.5% 37%, #8B8796 37% 100%);background-color:#8B8796"></div>',
     dryRows: () => svg(400, 70, '<g stroke="#A3803F" stroke-width="5" fill="none" stroke-linecap="round">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 60q2-22 12-30M' + x + ' 60q-4-18-14-22"/>').join('') + '</g>', 'left:0;bottom:6%;width:100%'),
     tallPlants: () => svg(400, 90, '<g stroke="#5E9E3A" stroke-width="5" fill="none" stroke-linecap="round">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 88v-56"/><path d="M' + x + ' 50q-14-10-18 2M' + x + ' 42q14-12 18 0" fill="#6DBB46" stroke="none"/>').join('') + '</g>', 'left:0;bottom:8%;width:100%'),
-    seedRow: () => svg(400, 50, '<g fill="#6DBB46">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 46v-14" stroke="#5E9E3A" stroke-width="4"/><path d="M' + x + ' 34q-10-8-14 2q8 3 14-2M' + x + ' 30q10-8 14 2q-8 3-14-2"/>').join('') + '</g>', 'left:0;bottom:10%;width:100%'),
+    seedRow: () => svg(400, 60, '<g>' + [24, 72, 120, 168, 216, 264, 312, 360].map(x => '<path d="M' + x + ' 58v-26" stroke="#4E8F2E" stroke-width="5" stroke-linecap="round"/><path d="M' + x + ' 38q-22-14-26 4q14 6 26-4M' + x + ' 32q22-16 26 2q-14 8-26-2" fill="#5DB33C"/>').join('') + '</g>', 'left:0;bottom:8%;width:100%'),
     threeDays: () => '<div class="sp" style="left:52%;top:8%;display:flex;gap:6%;width:40%">' + [1, 2, 3].map(n => '<div style="flex:1;background:#fff;border-radius:10px;text-align:center;font:700 clamp(10px,1.4vw,20px)/1.6 sans-serif;color:#C0392B;box-shadow:0 3px 0 rgba(0,0,0,.08)">Day ' + n + '</div>').join('') + '</div>',
   };
   /* 3329c (Misty 14:52: "more creative, animated or cartoon"): every picture pops in, then moves in its own way */
@@ -57,9 +57,10 @@
      pose: stand|talk|point|hammer|pull|run|throw|hold|sit|sleep|wave|carry · mood: smile|worry|sad|wow|sleep|laugh|calm */
   function person(o, pose, mood){ o = o || {}; pose = pose || 'stand'; mood = mood || 'smile';
     const S = o.skin || '#F3CBA5', HC = o.hairCol || '#2E2A33', robe = !!o.robe, top = o.robe || o.shirt || '#4F86C6', pants = o.pants || '#3B4A6B';
-    const ang = { stand: [8, -8], talk: [8, 62], point: [8, 92], hammer: [8, 92], pull: [70, 80], run: [-40, 55], throw: [8, 160], hold: [55, 60], sit: [20, 30], sleep: [8, -8], wave: [8, 165], carry: [60, 65] }[pose] || [8, -8];
+    const ang = { stand: [-14, 14], talk: [-14, 62], point: [-14, 92], hammer: [-14, 92], pull: [70, 80], run: [-40, 55], throw: [-14, 160], hold: [55, 60], sit: [20, 30], sleep: [-14, 14], wave: [-14, 165], carry: [60, 65] }[pose] || [-14, 14];
     const arm = (x, y, a, front) => { const r = a * Math.PI / 180, L = 50, ex = x + Math.sin(r) * L, ey = y + Math.cos(r) * L;
-      let h = '<path d="M' + x + ' ' + y + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" stroke="' + top + '" stroke-width="15" stroke-linecap="round"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="7.5" fill="' + S + '"/>';
+      const ln = 'M' + x + ' ' + y + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1);
+      let h = '<path d="' + ln + '" stroke="rgba(0,0,0,.28)" stroke-width="19" stroke-linecap="round"/><path d="' + ln + '" stroke="' + top + '" stroke-width="15" stroke-linecap="round"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="7.5" fill="' + S + '"/>';
       if(front && pose === 'hammer'){ const ux = Math.cos(r), uy = -Math.sin(r), hx = ex + ux * 30, hy = ey + uy * 30, dx = Math.sin(r), dy = Math.cos(r);
         h += '<path d="M' + ex.toFixed(1) + ' ' + ey.toFixed(1) + 'L' + hx.toFixed(1) + ' ' + hy.toFixed(1) + '" stroke="#8A5A2B" stroke-width="6" stroke-linecap="round"/>'
           + '<path d="M' + (hx - dx * 6).toFixed(1) + ' ' + (hy - dy * 6).toFixed(1) + 'L' + (hx + dx * 16).toFixed(1) + ' ' + (hy + dy * 16).toFixed(1) + '" stroke="#5E5E6A" stroke-width="13" stroke-linecap="round"/>'; }
@@ -70,8 +71,8 @@
     if(pose === 'run') legs = '<path d="M54 160L36 222M66 160L88 216" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="32" cy="226" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="93" cy="219" rx="11" ry="6" fill="#2B2B33"/>';
     else if(pose === 'sit') legs = '<rect x="34" y="158" width="44" height="10" rx="4" fill="#9C6B3C"/><path d="M40 168v58M72 168v58" stroke="#7A5230" stroke-width="7" stroke-linecap="round"/>' + '<path d="M54 160L94 166L96 214M66 160L104 164L106 212" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="100" cy="219" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="110" cy="217" rx="11" ry="6" fill="#2B2B33"/>';
     else legs = '<path d="M52 160v58M68 160v58" stroke="' + pants + '" stroke-width="15" stroke-linecap="round"/><ellipse cx="49" cy="224" rx="11" ry="6" fill="#2B2B33"/><ellipse cx="71" cy="224" rx="11" ry="6" fill="#2B2B33"/>';
-    let body = robe ? '<path d="M38 82h44l12 128H26z" fill="' + top + '"/><path d="M60 82l-12 34M60 82l12 34" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/><rect x="33" y="126" width="54" height="10" rx="4" fill="' + (o.sash || '#F2C14E') + '"/>'
-      : '<rect x="36" y="80" width="48" height="78" rx="14" fill="' + top + '"/>';
+    let body = robe ? '<path d="M36 96q0-16 24-16t24 16l10 112q-34 8-68 0z" fill="' + top + '" stroke="rgba(0,0,0,.28)" stroke-width="3" stroke-linejoin="round"/><path d="M60 82l-12 34M60 82l12 34" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/><rect x="37" y="126" width="46" height="10" rx="4" fill="' + (o.sash || '#F2C14E') + '"/>'
+      : '<rect x="36" y="80" width="48" height="78" rx="16" fill="' + top + '" stroke="rgba(0,0,0,.28)" stroke-width="3"/>';
     if(o.apron) body += '<path d="M42 110h36v46H42z" fill="' + o.apron + '"/>';
     const lean = pose === 'pull' ? ' transform="rotate(-10 60 220)"' : pose === 'run' ? ' transform="rotate(8 60 220)"' : '';
     let hair = '';
