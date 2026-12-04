@@ -7,28 +7,28 @@
   if(window.coeLook) return;
   const ME = document.currentScript && document.currentScript.src || location.href, BASE = new URL('../dict/', ME).href;
   const css = `
-.clk{position:fixed;z-index:2147483001;right:16px;top:76px;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);display:none;flex-direction:column;background:#fff;border:1px solid #E3E8EC;border-radius:16px;box-shadow:0 10px 30px rgba(43,34,83,.16);font-family:"COE Card Inter",Inter,system-ui,sans-serif;color:#2B2253;overflow:hidden}
-.clk.on{display:flex}.clk *{box-sizing:border-box}[data-clk].on{background:#E4F6F6!important;border-color:#9FE1CB!important;color:#0E6F68!important}
-.clk .hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px 14px;cursor:move;user-select:none;touch-action:none}
-.clk .hd b{font-size:14px;font-weight:700}.clk .hd i{font-style:normal;font-size:12px;color:#8A93A0}
-.clk .x{margin-left:auto;border:0;background:transparent;font-size:20px;line-height:1;color:#8A93A0;cursor:pointer;padding:2px 6px;border-radius:8px}.clk .x:hover{background:#F2F4F6}
-.clk form{display:flex;gap:6px;padding:0 12px 10px}
-.clk input{flex:1;min-width:0;height:38px;border:1px solid #D7DDE3;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;color:#2B2253;outline:none}.clk input:focus{border-color:#00B5B9;box-shadow:0 0 0 3px rgba(0,181,185,.15)}
-.clk form button{height:38px;border:0;border-radius:10px;background:#2B2253;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:0 14px;cursor:pointer}
-.clk .bd{overflow:auto;padding:0 14px 14px}
-.clk .w{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.clk .w b{font-size:26px;font-weight:800;letter-spacing:-.01em}
-.clk .lv{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#E8F1FB;color:#1D4E89}
-.clk .ph{font-size:13px;color:#5C6573;display:flex;align-items:center;gap:6px;margin:2px 0 6px;flex-wrap:wrap}
-.clk .snd{display:inline-flex;align-items:center;gap:4px;border:1px solid #E3E8EC;background:#fff;border-radius:999px;padding:3px 9px;font:inherit;font-size:12px;font-weight:600;color:#2B2253;cursor:pointer}.clk .snd:hover{background:#F2FAFA}
-.clk .zh{font-size:14px;color:#0E6F68;margin:0 0 8px;line-height:1.5}
-.clk .ms{margin:0;padding:0;list-style:none}.clk .ms li{padding:8px 0;border-top:1px solid #F0F2F4;font-size:14px;line-height:1.45}
-.clk .ms em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#8A93A0;margin-right:6px}
-.clk .ms q{display:block;quotes:none;color:#5C6573;font-style:italic;margin-top:3px}.clk .ms q::before{content:'e.g. ';font-style:normal;color:#A0A7B1}
-.clk h4{margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6FAEB4}
-.clk .ch{display:flex;flex-wrap:wrap;gap:6px}.clk .ch button{border:1px solid #CBE7E9;background:#F2FAFA;color:#00555C;border-radius:999px;padding:5px 11px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.clk .ch.op button{border-color:#F3D3B5;background:#FFF6EE;color:#8A4B12}.clk .ch button:hover{filter:brightness(.97)}
-.clk .ox{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;height:40px;border-radius:12px;border:1px solid #1D4E89;background:#fff;color:#1D4E89;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.clk .ox:hover{background:#F1F6FC}
-.clk .nf{font-size:14px;color:#5C6573;padding:6px 0}.clk .src{font-size:11px;color:#A0A7B1;margin-top:10px}`;
+.coeLk{position:fixed;z-index:2147483001;right:16px;top:76px;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);display:none;flex-direction:column;background:#fff;border:1px solid #E3E8EC;border-radius:16px;box-shadow:0 10px 30px rgba(43,34,83,.16);font-family:"COE Card Inter",Inter,system-ui,sans-serif;color:#2B2253;overflow:hidden}
+.coeLk.on{display:flex}.coeLk *{box-sizing:border-box}[data-clk].on{background:#E4F6F6!important;border-color:#9FE1CB!important;color:#0E6F68!important}
+.coeLk .hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px 14px;cursor:move;user-select:none;touch-action:none}
+.coeLk .hd b{font-size:14px;font-weight:700}.coeLk .hd i{font-style:normal;font-size:12px;color:#8A93A0}
+.coeLk .x{margin-left:auto;border:0;background:transparent;font-size:20px;line-height:1;color:#8A93A0;cursor:pointer;padding:2px 6px;border-radius:8px}.coeLk .x:hover{background:#F2F4F6}
+.coeLk form{display:flex;gap:6px;padding:0 12px 10px}
+.coeLk input{flex:1;min-width:0;height:38px;border:1px solid #D7DDE3;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;color:#2B2253;outline:none}.coeLk input:focus{border-color:#00B5B9;box-shadow:0 0 0 3px rgba(0,181,185,.15)}
+.coeLk form button{height:38px;border:0;border-radius:10px;background:#2B2253;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:0 14px;cursor:pointer}
+.coeLk .bd{overflow:auto;padding:0 14px 14px}
+.coeLk .w{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.coeLk .w b{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.coeLk .lv{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#E8F1FB;color:#1D4E89}
+.coeLk .ph{font-size:13px;color:#5C6573;display:flex;align-items:center;gap:6px;margin:2px 0 6px;flex-wrap:wrap}
+.coeLk .snd{display:inline-flex;align-items:center;gap:4px;border:1px solid #E3E8EC;background:#fff;border-radius:999px;padding:3px 9px;font:inherit;font-size:12px;font-weight:600;color:#2B2253;cursor:pointer}.coeLk .snd:hover{background:#F2FAFA}
+.coeLk .zh{font-size:14px;color:#0E6F68;margin:0 0 8px;line-height:1.5}
+.coeLk .ms{margin:0;padding:0;list-style:none}.coeLk .ms li{padding:8px 0;border-top:1px solid #F0F2F4;font-size:14px;line-height:1.45}
+.coeLk .ms em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#8A93A0;margin-right:6px}
+.coeLk .ms q{display:block;quotes:none;color:#5C6573;font-style:italic;margin-top:3px}.coeLk .ms q::before{content:'e.g. ';font-style:normal;color:#A0A7B1}
+.coeLk h4{margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6FAEB4}
+.coeLk .ch{display:flex;flex-wrap:wrap;gap:6px}.coeLk .ch button{border:1px solid #CBE7E9;background:#F2FAFA;color:#00555C;border-radius:999px;padding:5px 11px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.coeLk .ch.op button{border-color:#F3D3B5;background:#FFF6EE;color:#8A4B12}.coeLk .ch button:hover{filter:brightness(.97)}
+.coeLk .ox{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;height:40px;border-radius:12px;border:1px solid #1D4E89;background:#fff;color:#1D4E89;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.coeLk .ox:hover{background:#F1F6FC}
+.coeLk .nf{font-size:14px;color:#5C6573;padding:6px 0}.coeLk .src{font-size:11px;color:#A0A7B1;margin-top:10px}`;
   const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const SPK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
@@ -66,7 +66,7 @@
   const place = el => { if(el && el.parentNode !== host()) host().appendChild(el); };
   document.addEventListener('fullscreenchange', () => { if(C && C.parentNode) place(C); });
   function card(){ if(C) return C;
-    C = document.createElement('div'); C.className = 'clk'; C.setAttribute('role', 'dialog'); C.setAttribute('aria-label', 'Look up a word');
+    C = document.createElement('div'); C.className = 'coeLk'; C.setAttribute('role', 'dialog'); C.setAttribute('aria-label', 'Look up a word');
     C.innerHTML = '<div class="hd"><b>Look up</b><i>meaning · similar · opposite</i><button class="x" type="button" title="Close" aria-label="Close">×</button></div>'
       + '<form><input type="text" placeholder="Type an English word" autocomplete="off" spellcheck="false" aria-label="Word"><button type="submit">Look up</button></form><div class="bd"></div>';
     place(C);
