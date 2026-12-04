@@ -1,6 +1,6 @@
 /* 3324 · Cuppy everywhere (Misty 4 Dec: "Cuppy can be present in all … when thinking, or others … our trade and branding").
    One shared helper so Cuppy looks and behaves the same in every page:
-   CoeCuppy.src(face)            → picture path (faces: happy, cheer, think, again)
+   CoeCuppy.src(face)            → picture path (faces: happy, cheer, think, again, talk)
    CoeCuppy.toast(face, big, sm) → the pop-up at the top (same as Class Games)
    CoeCuppy.sign(canvas)         → a copied picture with Cuppy's sign-off line at the bottom (parent pictures)
    Teachers can switch Cuppy off: localStorage 'coe.cuppy' = '0' (the same switch as Class Games). */
@@ -9,7 +9,7 @@
   const me = document.currentScript && document.currentScript.src, base = me ? me.replace(/cuppy\.js.*$/, '') : '/games/cuppy/';
   const src = f => base + 'sticker-' + (f || 'happy') + '.png';
   const on = () => { try{ return localStorage.getItem('coe.cuppy') !== '0'; }catch(e){ return true; } };
-  const IM = {}; ['happy', 'cheer', 'think', 'again'].forEach(k => { const i = new Image(); i.src = src(k); IM[k] = i; });
+  const IM = {}; ['happy', 'cheer', 'think', 'again', 'talk'].forEach(k => { const i = new Image(); i.src = src(k); IM[k] = i; });
   let box = null, tm = 0;
   function style(){ if(document.getElementById('cupS3324')) return; const s = document.createElement('style'); s.id = 'cupS3324';
     s.textContent = '#cupT3324{position:fixed;left:50%;top:10px;z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E4E2EC;border-radius:22px;padding:6px 18px 6px 8px;box-shadow:0 10px 28px rgba(47,39,82,.14);opacity:0;transform:translate(-50%,-8px) scale(.96);transition:opacity .18s,transform .18s;pointer-events:none;font-family:inherit}'
