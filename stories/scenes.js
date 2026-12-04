@@ -34,7 +34,7 @@
     'tree-stump': [
       { bg: 'day', p: ['rows', 'stump'], i: [[P(SONG, 'hold', 'smile'), 10, 2, A], [SUN, 84, 74, 9]] },
       { bg: 'day', p: ['stump'], i: [[HARE, 26, 16, 13, 1], [DASH, 14, 20, 7], [EX, 52, 46, 6], [P(SONG, 'stand', 'wow'), 78, 2, A, 1]] },
-      { bg: 'day', p: ['stump'], i: [[P(SONG, 'carry', 'laugh'), 18, 2, A], [HARE, 26, 30, 9, 0, 'transform:rotate(90deg)'], [SPARK, 34, 62, 6], [SUN, 84, 74, 9]] },
+      { bg: 'day', p: ['stump'], i: [[P(SONG, 'carry', 'laugh'), 18, 2, A], [HARE, 27, 17, 9, 0, 'transform:rotate(90deg)'], [SPARK, 34, 62, 6], [SUN, 84, 74, 9]] },
       { bg: 'day', p: ['stump', 'plough'], i: [[P(SONG, 'sit', 'smile'), 64, 4, A, 1]] },
       { bg: 'night', p: ['stump', 'plough'], i: [[P(SONG, 'sit', 'worry'), 64, 4, A, 1], [Q, 78, 52, 6], [MOON, 8, 72, 10]] },
       { bg: 'day', p: ['stump', 'dryRows'], i: [[P(SONG, 'sit', 'sad'), 64, 4, A, 1], [P(V1, 'point', 'laugh'), 2, 2, A], [P(V2, 'stand', 'laugh'), 16, 2, A], [P(V3, 'talk', 'laugh'), 30, 2, A]] }],
