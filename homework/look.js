@@ -97,7 +97,7 @@
   function open(w){ card(); place(C); C.classList.add('on'); BTN.forEach(b => b.classList.add('on')); const i = C.querySelector('input'); if(w){ i.value = w; show(w); } else { setTimeout(() => i.focus(), 30); } }
   function close(){ if(C) C.classList.remove('on'); BTN.forEach(b => b.classList.remove('on')); }
   function button(cls){ const b = document.createElement('button'); b.type = 'button'; b.className = cls || ''; b.setAttribute('data-clk', ''); b.title = 'Look up a word: meaning, similar words, opposites, Oxford';
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg>Look up';
+    b.textContent = 'Look up';
     b.onclick = () => { if(C && C.classList.contains('on')) close(); else { const s = String(getSelection() || '').trim(); open(/^[A-Za-z][A-Za-z'-]{0,30}$/.test(s) ? s : ''); } };
     BTN.push(b); return b; }
   window.coeLook = { open, close, button, find };

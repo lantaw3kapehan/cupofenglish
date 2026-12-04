@@ -131,7 +131,7 @@
       place(LCH); LCH.dataset.t = text; LCH.textContent = 'Look up'; LCH.style.display = 'block'; const r0 = CHIP.getBoundingClientRect(); LCH.style.left = Math.min(innerWidth - LCH.offsetWidth - 6, r0.right + 6) + 'px'; LCH.style.top = CHIP.style.top; } else if(LCH) LCH.style.display = 'none'; }catch(err){}
     clearTimeout(chip.t); chip.t = setTimeout(hideChip, busy ? 20000 : 8000); }
   /* 3341: Look up (meaning, similar words, opposites, Oxford) sits next to every Translate button and on the double-click chip */
-  (function(){ if(window.coeLook) return; try{ const sc = document.createElement('script'); sc.src = new URL('look.js?v=3341c', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
+  (function(){ if(window.coeLook) return; try{ const sc = document.createElement('script'); sc.src = new URL('look.js?v=3341d', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
   const lookBtn = (b, cls) => { let n = 0; const go = () => { if(!b.parentNode || !window.coeLook){ if(++n < 60) setTimeout(go, 250); return; } if(b.nextElementSibling && b.nextElementSibling.hasAttribute('data-clk')) return;
       const L = coeLook.button(cls); if(b.style.marginRight){ L.style.marginRight = b.style.marginRight; } b.after(L); }; setTimeout(go, 0); };
   const BTN = [];
