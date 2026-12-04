@@ -94,8 +94,8 @@
       { bg: 'indoor', p: ['windowDay', 'table', 'tinyClothes'], i: [[ELF, 6, 8, 13], [ELF, 82, 8, 13, 1], [HEART, 46, 56, 8], [OLDM, 64, 8, 14, 1]] }]
   };
   /* 3329b: the face-only pictures (man, boy, girl, grandpa, grandma) become full-body people standing on the ground */
-  const BODY = { '1f468': ['1f9cd-200d-2642', .62], '1f468-200d-1f33e': ['1f9cd-200d-2642', .62], '1f474': ['1f9cd-200d-2642', .66], '1f475': ['1f9cd-200d-2640', .66],
-    '1f466': ['1f9cd', .5], '1f9d2': ['1f9cd', .5], '1f467': ['1f9cd-200d-2640', .5], '1f465': ['1f9cd-200d-2640', .6], '1f3c3': ['1f3c3-200d-2642', .7] };
-  Object.keys(SC).forEach(k => SC[k].forEach(sc => (sc.i || []).forEach(t => { const b = BODY[t[0]]; if(b){ t[0] = b[0]; t[3] = Math.round(t[3] * b[1] * 10) / 10; t[2] = Math.min(t[2], 10) + (t[2] > 20 ? t[2] - 10 : 0); } })));
+  const BODY = { '1f468': ['1f9cd-200d-2642', 1.45], '1f468-200d-1f33e': ['1f9cd-200d-2642', 1.45], '1f474': ['1f9cd-200d-2642', 1.5], '1f475': ['1f9cd-200d-2640', 1.5],
+    '1f466': ['1f9cd', 1.1], '1f9d2': ['1f9cd', 1.1], '1f467': ['1f9cd-200d-2640', 1.1], '1f465': ['1f9cd-200d-2640', 1.3], '1f3c3': ['1f3c3-200d-2642', 1.2] };
+  Object.keys(SC).forEach(k => SC[k].forEach(sc => (sc.i || []).forEach(t => { const b = BODY[t[0]]; if(b){ t[0] = b[0]; t[3] = Math.round(t[3] * b[1] * 10) / 10; t[2] = t[2] > 20 ? t[2] - 6 : 2; t[0] = t[0]; } })));
   window.COE_SCENES = SC;
 })();

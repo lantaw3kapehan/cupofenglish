@@ -42,14 +42,30 @@
     finish: () => svg(60, 200, '<rect x="6" y="20" width="8" height="180" fill="#6B6880"/><path d="M14 20h40v26H14z" fill="#fff" stroke="#6B6880" stroke-width="2"/><path d="M14 20h10v13H14zM34 20h10v13H34zM24 33h10v13H24zM44 33h10v13H44z" fill="#2F2752"/>', 'right:6%;bottom:16%;width:7%'),
     sweat: () => ''
   };
+  /* 3329c (Misty 14:52: "more creative, animated or cartoon"): every picture pops in, then moves in its own way */
+  const ANIM = { '1f4a4': 'a-zz', '2728': 'a-tw', '2b50': 'a-tw', '2757': 'a-shake', '2753': 'a-shake', '1f4a8': 'a-dash', '2601': 'a-drift', '2600': 'a-sun', '1f319': 'a-sun', '1f4a6': 'a-drop',
+    '1f407': 'a-hop', '1f43a': 'a-sneak', '1f426': 'a-fly', '1f438': 'a-hop', '1f410': 'a-hop', '1f42d': 'a-hop', '1f411': 'a-bob', '1f4a1': 'a-tw', '2764': 'a-beat', '1f389': 'a-beat', '1faa8': 'a-throw', '1f4ac': 'a-pop2', '1f528': 'a-hammer', '2696': 'a-tilt' };
   function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
     let h = '<div class="scn" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
     if(bg !== 'indoor' || sc.ground) h += '<div class="sp" style="left:0;right:0;bottom:0;height:' + (bg === 'indoor' ? 22 : 30) + '%;background:' + (GROUND[bg] || GROUND.day) + '"></div>';
     else h += '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>';
     (sc.p || []).forEach(k => { const a = String(k).split(':'), f = P[a[0]]; if(f) h += f(a[1]); });
-    (sc.i || []).forEach(t => { const [c, x, y, s, flip, css] = t; h += '<img class="si" alt="" src="' + PIC + c + '.svg" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">'; });
+    if(bg === 'night') [[12, 82, 2.4], [30, 90, 1.8], [46, 78, 2.2], [62, 88, 1.6], [92, 64, 2]].forEach((t, k) => h += '<span class="sw a-tw" style="left:' + t[0] + '%;bottom:' + t[1] + '%;width:' + t[2] + '%;--d:' + (k * .4) + 's"><img class="si" alt="" src="' + PIC + '2b50.svg" style="position:static;width:100%"></span>');
+    (sc.i || []).forEach((t, k) => { const [c, x, y, s, flip, css] = t, an = ANIM[c] || 'a-bob';
+      h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; });
     return h + '</div>'; }
-  const CSS = '.scn{position:relative;width:100%;aspect-ratio:4/3;max-height:calc(100vh - 240px);border-radius:26px;overflow:hidden;box-shadow:0 8px 0 #E6E3EE}.scn .sp{position:absolute;display:block}.scn .si{position:absolute;height:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.12))}'
+  const CSS = '.scn .sw{position:absolute;display:block;animation:popin .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}.scn .sw>.si{display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.14))}'
+    + '.scn .sw>.si{animation:var(--an) var(--t,3s) ease-in-out infinite;animation-delay:calc(var(--d,0s) + .55s)}'
+    + '.a-bob{--an:bob}.a-zz{--an:zz;--t:2.4s}.a-tw{--an:tw;--t:1.8s}.a-shake{--an:shake;--t:1.6s}.a-dash{--an:dash;--t:1.2s}.a-drift{--an:drift;--t:9s}.a-sun{--an:sun;--t:6s}.a-drop{--an:drop;--t:1.4s}'
+    + '.a-hop{--an:hop;--t:1.6s}.a-sneak{--an:sneak;--t:2.6s}.a-fly{--an:fly;--t:2.2s}.a-beat{--an:beat;--t:1.2s}.a-throw{--an:throw;--t:1.8s}.a-pop2{--an:pop2;--t:2.4s}.a-hammer{--an:hammer;--t:.9s}.a-tilt{--an:tilt;--t:2s}'
+    + '@keyframes popin{0%{opacity:0;transform:scale(.3) translateY(20px)}100%{opacity:1;transform:none}}'
+    + '@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes zz{0%{translate:0 0;opacity:0}30%{opacity:1}100%{translate:8px -26px;opacity:0}}@keyframes tw{0%,100%{scale:1;opacity:1}50%{scale:.6;opacity:.5}}'
+    + '@keyframes shake{0%,60%,100%{rotate:0deg}70%{rotate:-14deg}80%{rotate:12deg}90%{rotate:-6deg}}@keyframes dash{0%{translate:0 0;opacity:1}100%{translate:-20px 0;opacity:0}}@keyframes drift{0%,100%{translate:0 0}50%{translate:22px 0}}'
+    + '@keyframes sun{0%,100%{scale:1;rotate:0deg}50%{scale:1.08;rotate:12deg}}@keyframes drop{0%{translate:0 -6px;opacity:0}40%{opacity:1}100%{translate:0 10px;opacity:0}}@keyframes hop{0%,100%{translate:0 0}40%{translate:0 -14px}60%{translate:0 -14px}}'
+    + '@keyframes sneak{0%,100%{translate:0 0}50%{translate:10px 2px}}@keyframes fly{0%,100%{translate:0 0;rotate:0deg}50%{translate:6px -10px;rotate:-6deg}}@keyframes beat{0%,100%{scale:1}50%{scale:1.18}}'
+    + '@keyframes throw{0%{translate:-20px 10px;rotate:0deg}60%{translate:18px -12px;rotate:220deg}100%{translate:-20px 10px;rotate:360deg}}@keyframes pop2{0%,100%{scale:1}10%{scale:1.15}20%{scale:1}}@keyframes hammer{0%,100%{rotate:0deg}50%{rotate:-35deg}}@keyframes tilt{0%,100%{rotate:-6deg}50%{rotate:6deg}}'
+    + '@media (prefers-reduced-motion:reduce){.scn .sw,.scn .sw>.si{animation:none}}'
+    + '.scn{position:relative;width:100%;aspect-ratio:4/3;max-height:calc(100vh - 240px);border-radius:26px;overflow:hidden;box-shadow:0 8px 0 #E6E3EE}.scn .sp{position:absolute;display:block}.scn>.si{position:absolute;height:auto}'
     + 'body.fsm .scn{max-height:calc(100vh - 215px)}';
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   window.COE_SCENE = { html };
