@@ -7,7 +7,7 @@
     OLDM = '1f474', OLDW = '1f475', DOG = '1f415', CAT = '1f408', SHOE = '1f45e', ELF = '1f9dd', FROG = '1f438', BIRD = '1f426', ELE = '1f418', CLOUD = '2601', TREE = '1f333',
     SCALE = '2696', HAMMER = '1f528', TIRED = '1f62b', PLEAD = '1f97a', STRONG = '1f4aa', PARTY = '1f389', HEART = '2764', RELIEF = '1f60c', CROWD = '1f465', SCREAM = '1f631';
   const seeds = (y, s) => [8, 22, 36, 50, 64, 78].map(x => [SEED, x + 4, y, s]);
-  window.COE_SCENES = {
+  const SC = {
     'sheep-pen': [
       { bg: 'night', p: ['fence'], i: [[HOUSE, 2, 24, 18], [SH, 30, 22, 13], [SH, 48, 22, 13], [SH, 66, 22, 13], [ZZ, 60, 46, 7], [MOON, 80, 72, 11]] },
       { bg: 'morning', p: ['fenceHole'], i: [[M, 6, 6, 20], [Q, 22, 40, 7], [SH, 16, 22, 12], [SH, 66, 22, 12], [EX, 44, 46, 7], [SUN, 82, 72, 10]] },
@@ -93,4 +93,9 @@
       { bg: 'indoor', p: ['window', 'table', 'leather'], i: [[ELF, 26, 31, 12], [ELF, 62, 31, 12, 1], [OLDM, 2, 8, 14], [OLDW, 14, 8, 13], [MOON, 80, 74, 7]] },
       { bg: 'indoor', p: ['windowDay', 'table', 'tinyClothes'], i: [[ELF, 6, 8, 13], [ELF, 82, 8, 13, 1], [HEART, 46, 56, 8], [OLDM, 64, 8, 14, 1]] }]
   };
+  /* 3329b: the face-only pictures (man, boy, girl, grandpa, grandma) become full-body people standing on the ground */
+  const BODY = { '1f468': ['1f9cd-200d-2642', .42], '1f468-200d-1f33e': ['1f9cd-200d-2642', .42], '1f474': ['1f9cd-200d-2642', .45], '1f475': ['1f9cd-200d-2640', .45],
+    '1f466': ['1f9cd', .36], '1f9d2': ['1f9cd', .36], '1f467': ['1f9cd-200d-2640', .36], '1f465': ['1f9cd-200d-2640', .42], '1f3c3': ['1f3c3-200d-2642', .5] };
+  Object.keys(SC).forEach(k => SC[k].forEach(sc => (sc.i || []).forEach(t => { const b = BODY[t[0]]; if(b){ t[0] = b[0]; t[3] = Math.round(t[3] * b[1] * 10) / 10; t[2] = Math.min(t[2], 10) + (t[2] > 20 ? t[2] - 10 : 0); } })));
+  window.COE_SCENES = SC;
 })();
