@@ -121,21 +121,28 @@
   function open0(){ build(); place(C); if(!C.classList.contains('on')){ C.classList.add('on'); BTN.forEach(b => b.classList.add('on')); } }
   function close(){ if(C) C.classList.remove('on'); BTN.forEach(b => b.classList.remove('on')); hideChip(); }
   function toggle(){ if(C && C.classList.contains('on')) close(); else show(''); }
-  function hideChip(){ if(CHIP) CHIP.style.display = 'none'; }
+  let LCH = null; function hideChip(){ if(CHIP) CHIP.style.display = 'none'; if(LCH) LCH.style.display = 'none'; }
   function chip(text, x, y, busy){ text = String(text || '').trim(); if(!text || text.length > 60) return; if(!CHIP){ CHIP = document.createElement('button'); CHIP.type = 'button'; CHIP.className = 'ctr-chip'; document.body.appendChild(CHIP);
       CHIP.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); }); CHIP.onclick = e => { e.stopPropagation(); if(CHIP.dataset.busy) return; hideChip(); show(CHIP.dataset.t); }; }
     place(CHIP); CHIP.dataset.t = text; if(busy) CHIP.dataset.busy = 1; else delete CHIP.dataset.busy; CHIP.style.opacity = busy ? '.75' : ''; CHIP.textContent = busy ? text : 'Translate · ' + (text.length > 18 ? text.slice(0, 17) + '…' : text);
     CHIP.style.display = 'block'; const w = CHIP.offsetWidth; CHIP.style.left = Math.max(6, Math.min(innerWidth - w - 6, x - w / 2)) + 'px'; CHIP.style.top = Math.max(6, y - 44) + 'px';
+    try{ if(!busy && /^[A-Za-z][A-Za-z'\-]{1,30}$/.test(text) && window.coeLook){ if(!LCH){ LCH = document.createElement('button'); LCH.type = 'button'; LCH.className = 'ctr-chip'; LCH.style.background = '#0E6F68';
+        LCH.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); }); LCH.onclick = e => { e.stopPropagation(); hideChip(); coeLook.open(LCH.dataset.t); }; }
+      place(LCH); LCH.dataset.t = text; LCH.textContent = 'Look up'; LCH.style.display = 'block'; const r0 = CHIP.getBoundingClientRect(); LCH.style.left = Math.min(innerWidth - LCH.offsetWidth - 6, r0.right + 6) + 'px'; LCH.style.top = CHIP.style.top; } else if(LCH) LCH.style.display = 'none'; }catch(err){}
     clearTimeout(chip.t); chip.t = setTimeout(hideChip, busy ? 20000 : 8000); }
+  /* 3341: Look up (meaning, similar words, opposites, Oxford) sits next to every Translate button and on the double-click chip */
+  (function(){ if(window.coeLook) return; try{ const sc = document.createElement('script'); sc.src = new URL('look.js?v=3341c', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
+  const lookBtn = (b, cls) => { let n = 0; const go = () => { if(!b.parentNode || !window.coeLook){ if(++n < 60) setTimeout(go, 250); return; } if(b.nextElementSibling && b.nextElementSibling.hasAttribute('data-clk')) return;
+      const L = coeLook.button(cls); if(b.style.marginRight){ L.style.marginRight = b.style.marginRight; } b.after(L); }; setTimeout(go, 0); };
   const BTN = [];
   function button(cls){ const b = document.createElement('button'); b.type = 'button'; if(cls) b.className = cls; b.dataset.ctr = '1'; b.title = 'Translate a word (English ↔ 中文) without leaving the screen'; b.textContent = 'Translate';
-    b.addEventListener('click', e => { e.preventDefault(); toggle(); }); BTN.push(b); return b; }
+    b.addEventListener('click', e => { e.preventDefault(); toggle(); }); BTN.push(b); lookBtn(b, cls); return b; }
 
   /* a double-click on words in the page offers the chip (writing, homework, speaking, notes …); the book pages use chip() themselves */
   document.addEventListener('dblclick', e => { if(C && C.contains(e.target)) return; setTimeout(() => { const s = window.getSelection && getSelection(), t = s ? String(s).trim() : '';
       if(!t || t.length > 60 || !/[A-Za-z一-鿿]/.test(t)) return; let r = null; try{ r = s.getRangeAt(0).getBoundingClientRect(); }catch(err){}
       chip(t, r && r.width ? r.left + r.width / 2 : e.clientX, r && r.height ? r.top : e.clientY); }, 10); });
-  document.addEventListener('pointerdown', e => { if(CHIP && e.target !== CHIP) hideChip(); }, true);
+  document.addEventListener('pointerdown', e => { if(CHIP && e.target !== CHIP && e.target !== LCH) hideChip(); }, true);
   window.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(BIG && BIG.classList.contains('on')){ BIG.classList.remove('on'); e.stopImmediatePropagation(); e.preventDefault(); return; }
     if(C && C.classList.contains('on')){ close(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   window.coeTr = { button, open: show, close, toggle, chip, find };

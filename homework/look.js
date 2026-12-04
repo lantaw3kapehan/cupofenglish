@@ -61,12 +61,15 @@
     if(!win){ try{ window.open(url, '_blank', 'noopener'); }catch(e){} return; }   /* popup blocked: a normal tab instead */
     try{ win.focus(); }catch(e){} }
 
-  let C = null, BTN = null, CUR = '', REQ = 0;
+  let C = null, CUR = '', REQ = 0; const BTN = [];
+  const host = () => document.fullscreenElement && document.fullscreenElement !== document.documentElement ? document.fullscreenElement : document.body;
+  const place = el => { if(el && el.parentNode !== host()) host().appendChild(el); };
+  document.addEventListener('fullscreenchange', () => { if(C && C.parentNode) place(C); });
   function card(){ if(C) return C;
     C = document.createElement('div'); C.className = 'clk'; C.setAttribute('role', 'dialog'); C.setAttribute('aria-label', 'Look up a word');
     C.innerHTML = '<div class="hd"><b>Look up</b><i>meaning · similar · opposite</i><button class="x" type="button" title="Close" aria-label="Close">×</button></div>'
       + '<form><input type="text" placeholder="Type an English word" autocomplete="off" spellcheck="false" aria-label="Word"><button type="submit">Look up</button></form><div class="bd"></div>';
-    document.body.appendChild(C);
+    place(C);
     C.addEventListener('pointerdown', e => e.stopPropagation()); C.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
     C.querySelector('.x').onclick = close; C.querySelector('form').onsubmit = e => { e.preventDefault(); show(C.querySelector('input').value); };
     C.addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if(b){ C.querySelector('input').value = b.dataset.w; show(b.dataset.w); return; }
@@ -91,11 +94,11 @@
       + (e.a && e.a.length ? '<h4>Opposites</h4><div class="ch op">' + e.a.map(s => '<button type="button" data-w="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' : '')
       + '<button class="ox" type="button">Open in Oxford Learner’s Dictionary ↗</button>'
       + '<div class="src">Meanings: WordNet (Princeton). Similar words and opposites checked by CupOfEnglish.</div>'; }
-  function open(w){ card(); C.classList.add('on'); if(BTN) BTN.classList.add('on'); const i = C.querySelector('input'); if(w){ i.value = w; show(w); } else { setTimeout(() => i.focus(), 30); } }
-  function close(){ if(C) C.classList.remove('on'); if(BTN) BTN.classList.remove('on'); }
-  function button(cls){ const b = document.createElement('button'); b.type = 'button'; b.className = cls || ''; b.setAttribute('data-clk', '');
+  function open(w){ card(); place(C); C.classList.add('on'); BTN.forEach(b => b.classList.add('on')); const i = C.querySelector('input'); if(w){ i.value = w; show(w); } else { setTimeout(() => i.focus(), 30); } }
+  function close(){ if(C) C.classList.remove('on'); BTN.forEach(b => b.classList.remove('on')); }
+  function button(cls){ const b = document.createElement('button'); b.type = 'button'; b.className = cls || ''; b.setAttribute('data-clk', ''); b.title = 'Look up a word: meaning, similar words, opposites, Oxford';
     b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg>Look up';
     b.onclick = () => { if(C && C.classList.contains('on')) close(); else { const s = String(getSelection() || '').trim(); open(/^[A-Za-z][A-Za-z'-]{0,30}$/.test(s) ? s : ''); } };
-    BTN = b; return b; }
+    BTN.push(b); return b; }
   window.coeLook = { open, close, button, find };
 })();
