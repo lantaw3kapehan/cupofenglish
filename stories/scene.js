@@ -99,6 +99,24 @@
     const face = (E[mood] || E.smile) + '<circle cx="44" cy="62" r="4" fill="#F4A3A3" opacity=".7"/><circle cx="76" cy="62" r="4" fill="#F4A3A3" opacity=".7"/>' + (o.beard ? '<path d="M44 68q16 22 32 0q-4 14-16 16q-12-2-16-16z" fill="' + (o.beard === 1 ? '#C9C9CF' : o.beard) + '"/>' : '');
     const frontArmCls = pose === 'hammer' ? ' class="pa-ham"' : pose === 'talk' ? ' class="pa-talk"' : pose === 'wave' ? ' class="pa-talk"' : '';
     return '<svg viewBox="0 -40 120 272" class="cperson' + (pose === 'pull' ? ' pp-pull' : '') + '" aria-hidden="true"><g' + lean + '>' + legs + '<g>' + arm(44, 90, ang[0], 0) + '</g>' + body + '<rect x="53" y="72" width="14" height="12" fill="' + S + '"/><circle cx="60" cy="54" r="26" fill="' + S + '"/>' + face + hair + '<g' + frontArmCls + ' style="transform-origin:76px 90px">' + arm(76, 90, ang[1], 1) + '</g></g></svg>'; }
+
+  /* 3333 · drawn sleepers (Misty 15:24: "if sleeping ensure they really are sleeping") — eyes closed, lying down */
+  const EYEZ = (x, y) => '<path d="M' + (x - 7) + ' ' + y + 'q7 6 14 0" stroke="#2E2A33" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+  const DRAW = {
+    hareSleep: () => '<svg viewBox="0 0 200 104" class="cperson"><ellipse cx="112" cy="74" rx="62" ry="27" fill="#A9B0BC"/><ellipse cx="112" cy="82" rx="46" ry="14" fill="#C3C8D1"/><circle cx="174" cy="64" r="11" fill="#fff"/>'
+      + '<g transform="rotate(-8 80 50)"><ellipse cx="92" cy="48" rx="34" ry="9" fill="#A9B0BC"/><ellipse cx="94" cy="48" rx="26" ry="4.5" fill="#F2A7B8"/></g><g transform="rotate(4 80 58)"><ellipse cx="96" cy="58" rx="32" ry="8" fill="#9AA1AE"/></g>'
+      + '<circle cx="54" cy="74" r="25" fill="#A9B0BC"/>' + EYEZ(46, 72) + '<circle cx="31" cy="80" r="4" fill="#F2A7B8"/><circle cx="58" cy="84" r="5" fill="#F4A3A3" opacity=".6"/><ellipse cx="44" cy="99" rx="14" ry="5" fill="#C3C8D1"/></svg>',
+    lionSleep: () => '<svg viewBox="0 0 230 124" class="cperson"><path d="M190 92q30-4 30-30" stroke="#D38E2C" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="221" cy="58" r="8" fill="#9A5418"/>'
+      + '<ellipse cx="136" cy="90" rx="72" ry="30" fill="#E8A93B"/><ellipse cx="150" cy="116" rx="20" ry="7" fill="#E8A93B"/><ellipse cx="96" cy="116" rx="22" ry="7" fill="#F2BE5C"/>'
+      + '<circle cx="64" cy="80" r="42" fill="#B5651D"/><circle cx="34" cy="50" r="9" fill="#F2BE5C"/><circle cx="92" cy="50" r="9" fill="#F2BE5C"/><circle cx="62" cy="84" r="28" fill="#F2BE5C"/>'
+      + EYEZ(50, 78) + EYEZ(74, 78) + '<path d="M56 90h12l-6 7z" fill="#7A3E12"/><path d="M62 97q-6 6-12 2M62 97q6 6 12 2" stroke="#7A3E12" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+    sheepSleep: () => '<svg viewBox="0 0 150 90" class="cperson"><g fill="#F4F4F6" stroke="#D9D9E0" stroke-width="2">' + [[50, 50], [72, 40], [96, 42], [116, 54], [104, 68], [78, 70], [56, 66]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="22"/>').join('') + '</g>'
+      + '<ellipse cx="30" cy="62" rx="20" ry="16" fill="#4A4A55"/><ellipse cx="22" cy="50" rx="9" ry="5" fill="#4A4A55" transform="rotate(30 22 50)"/><path d="M16 60q6 5 12 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="86" rx="12" ry="4" fill="#4A4A55"/><ellipse cx="100" cy="86" rx="12" ry="4" fill="#4A4A55"/></svg>',
+    bedOld: () => '<svg viewBox="0 0 260 150" class="cperson"><rect x="10" y="40" width="16" height="104" rx="5" fill="#8A5A2B"/><rect x="234" y="80" width="16" height="64" rx="5" fill="#8A5A2B"/><rect x="16" y="96" width="230" height="22" rx="6" fill="#9C6B3C"/>'
+      + '<rect x="26" y="82" width="214" height="20" rx="8" fill="#F2F2F2"/><ellipse cx="62" cy="74" rx="32" ry="15" fill="#fff" stroke="#DADAE2" stroke-width="2"/>'
+      + '<circle cx="64" cy="58" r="22" fill="#F3CBA5"/><path d="M42 52q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="#C9C9CF"/>' + EYEZ(56, 58) + EYEZ(72, 58) + '<path d="M50 66q14 18 28 0q-4 12-14 13q-10-1-14-13z" fill="#C9C9CF"/>'
+      + '<path d="M84 64q70-14 156 4v32H84z" fill="#7C9CC9"/><path d="M84 74q70-12 156 4" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/></svg>'
+  };
   function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
     let h = '<div class="scn" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
     if(bg !== 'indoor' || sc.ground) h += '<div class="sp" style="left:0;right:0;bottom:0;height:' + (bg === 'indoor' ? 22 : 30) + '%;background:' + (GROUND[bg] || GROUND.day) + '"></div>';
@@ -106,6 +124,7 @@
     const IT = (sc.i || []).map((t, k) => [t, k]), back = IT.filter(z => z[0][6] === 'b'), front = IT.filter(z => z[0][6] !== 'b');
     const one = (t, k) => { const [c, x, y, s, flip, css] = t, an = ANIM[c] || 'a-bob';
       if(c && c.say){ h += '<span class="sw a-say" style="left:' + x + '%;bottom:' + y + '%;--d:' + (k * .12 + .3) + 's"><span class="si sayb' + (flip ? ' sayr' : '') + '">' + String(c.say).replace(/[<>&]/g, '') + '</span></span>'; return; }
+      if(c && c.draw && DRAW[c.draw]){ h += '<span class="sw a-breathe" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;transform-origin:50% 100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + DRAW[c.draw]() + '</span></span>'; return; }
       if(c && typeof c === 'object'){ h += '<span class="sw a-person" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + person(c.o, c.pose, c.mood) + '</span></span>'; return; }
       h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; };
     back.forEach(z => one(z[0], z[1]));
@@ -120,13 +139,13 @@
     + '.a-say{--an:none}.scn .sayb{display:block;position:relative;background:#fff;border:3px solid #2F2752;border-radius:16px;padding:.35em .7em;font:400 2.6cqw/1.15 \'COE Card Fredoka\',\'Fredoka One\',sans-serif;color:#2F2752;white-space:nowrap;box-shadow:0 4px 0 rgba(47,39,82,.12)}'
     + '.scn .sayb::after{content:"";position:absolute;left:18%;bottom:-12px;border:9px solid transparent;border-top-color:#2F2752;border-bottom:0}.scn .sayb.sayr::after{left:auto;right:18%}'
     + '.a-bob{--an:bob}.a-zz{--an:zz;--t:2.4s}.a-tw{--an:tw;--t:1.8s}.a-shake{--an:shake;--t:1.6s}.a-dash{--an:dash;--t:1.2s}.a-drift{--an:drift;--t:9s}.a-sun{--an:sun;--t:6s}.a-drop{--an:drop;--t:1.4s}'
-    + '.a-hop{--an:hop;--t:1.6s}.a-sneak{--an:sneak;--t:2.6s}.a-fly{--an:fly;--t:2.2s}.a-beat{--an:beat;--t:1.2s}.a-throw{--an:throw;--t:1.8s}.a-pop2{--an:pop2;--t:2.4s}.a-hammer{--an:hammer;--t:.9s}.a-tilt{--an:tilt;--t:2s}.a-bang{--an:bang;--t:.8s}'
+    + '.a-hop{--an:hop;--t:1.6s}.a-sneak{--an:sneak;--t:2.6s}.a-fly{--an:fly;--t:2.2s}.a-beat{--an:beat;--t:1.2s}.a-throw{--an:throw;--t:1.8s}.a-pop2{--an:pop2;--t:2.4s}.a-hammer{--an:hammer;--t:.9s}.a-tilt{--an:tilt;--t:2s}.a-bang{--an:bang;--t:.8s}.a-breathe{--an:breathe;--t:3.2s}'
     + '@keyframes popin{0%{opacity:0;transform:scale(.3) translateY(20px)}100%{opacity:1;transform:none}}'
     + '@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes zz{0%{translate:0 0;opacity:0}30%{opacity:1}100%{translate:8px -26px;opacity:0}}@keyframes tw{0%,100%{scale:1;opacity:1}50%{scale:.6;opacity:.5}}'
     + '@keyframes shake{0%,60%,100%{rotate:0deg}70%{rotate:-14deg}80%{rotate:12deg}90%{rotate:-6deg}}@keyframes dash{0%{translate:0 0;opacity:1}100%{translate:-20px 0;opacity:0}}@keyframes drift{0%,100%{translate:0 0}50%{translate:22px 0}}'
     + '@keyframes sun{0%,100%{scale:1;rotate:0deg}50%{scale:1.08;rotate:12deg}}@keyframes drop{0%{translate:0 -6px;opacity:0}40%{opacity:1}100%{translate:0 10px;opacity:0}}@keyframes hop{0%,100%{translate:0 0}40%{translate:0 -14px}60%{translate:0 -14px}}'
     + '@keyframes sneak{0%,100%{translate:0 0}50%{translate:10px 2px}}@keyframes fly{0%,100%{translate:0 0;rotate:0deg}50%{translate:6px -10px;rotate:-6deg}}@keyframes beat{0%,100%{scale:1}50%{scale:1.18}}'
-    + '@keyframes throw{0%{translate:-20px 10px;rotate:0deg}60%{translate:18px -12px;rotate:220deg}100%{translate:-20px 10px;rotate:360deg}}@keyframes pop2{0%,100%{scale:1}10%{scale:1.15}20%{scale:1}}@keyframes hammer{0%,100%{rotate:0deg}50%{rotate:-35deg}}@keyframes bang{0%,40%{scale:.2;opacity:0}50%{scale:1.15;opacity:1}75%{scale:.9;opacity:.8}100%{scale:.3;opacity:0}}@keyframes tilt{0%,100%{rotate:-6deg}50%{rotate:6deg}}'
+    + '@keyframes throw{0%{translate:-20px 10px;rotate:0deg}60%{translate:18px -12px;rotate:220deg}100%{translate:-20px 10px;rotate:360deg}}@keyframes pop2{0%,100%{scale:1}10%{scale:1.15}20%{scale:1}}@keyframes hammer{0%,100%{rotate:0deg}50%{rotate:-35deg}}@keyframes breathe{0%,100%{scale:1 1}50%{scale:1.015 1.05}}@keyframes bang{0%,40%{scale:.2;opacity:0}50%{scale:1.15;opacity:1}75%{scale:.9;opacity:.8}100%{scale:.3;opacity:0}}@keyframes tilt{0%,100%{rotate:-6deg}50%{rotate:6deg}}'
     + '@media (prefers-reduced-motion:reduce){.scn .sw,.scn .sw>.si{animation:none}}'
     + '.scn{position:relative;width:100%;aspect-ratio:4/3;max-height:calc(100vh - 240px);border-radius:26px;overflow:hidden;box-shadow:0 8px 0 #E6E3EE}.scn .sp{position:absolute;display:block}.scn>.si{position:absolute;height:auto}'
     + 'body.fsm .scn{max-height:calc(100vh - 215px)}';
