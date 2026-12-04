@@ -89,7 +89,7 @@
 
   { id: 'frog-well', cn: true, t: 'The Frog in the Well', z: '坐井观天', tag: 'Learn more', place: 'China',
     from: 'Chinese fable', src: '统编版《语文》二年级上册《坐井观天》',
-    note: 'Chinese children read this fable in Grade 2. A frog in a well and a little bird disagree about how big the sky is. An older story, the frog in the well (埳井之蛙) in 《庄子·秋水》, has the same idea.',
+    note: 'Chinese children read this fable in Grade 2: a frog in a well and a little bird disagree about how big the sky is. The Chinese here is a short retelling of that lesson. An older story, the frog in the well (埳井之蛙) in 《庄子·秋水》, has the same idea.',
     lesson: ['The world is bigger than what we can see. Keep learning.', '世界很大，不能像井底的青蛙那样只看到一小块天。'],
     words: [['frog', '青蛙'], ['well', '井'], ['sky', '天'], ['bird', '小鸟'], ['thirsty', '口渴'], ['jump out', '跳出来']],
     pages: [
