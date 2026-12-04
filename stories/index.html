@@ -99,6 +99,11 @@ body.fsm .mk{display:none}body.fsm .pl{height:calc(100vh - 78px)}
 .safe{background:#FFF1F0;border:1px solid #F6C9C4;border-radius:16px;padding:12px 16px;font-size:15px;color:#9B2C1F;grid-column:1/-1}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 .cbar .b{white-space:nowrap}.cbar .nm{max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ph .scn,.order .rsc .scn{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;border-radius:0;box-shadow:none}.card .ph i,.card .ph .seal,.card .ph .stamp{z-index:2}
+.order .rsc{display:block;height:110px;border-radius:14px;overflow:hidden;position:relative;margin-bottom:6px}.order .rsc b{z-index:2}
+.pp .tsc{width:400px}.pp .tsc .scn{max-height:none}
+.scn .si{animation:bob 3.2s ease-in-out infinite}.scn .si:nth-child(2n){animation-delay:-1.6s}@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.scn .si{animation:none}}
 .chk{font-size:12px;color:#8A5A00;background:#FFF7DB;border-radius:999px;padding:3px 10px;font-weight:600}
 </style>
 </head>
@@ -137,6 +142,8 @@ body.fsm .mk{display:none}body.fsm .pl{height:calc(100vh - 78px)}
 <script src="../homework/snap.js?v=3323"></script>
 <script src="../games/cuppy/cuppy.js?v=3326"></script>
 <script src="stories.js?v=3327"></script>
+<script src="scene.js?v=3329"></script>
+<script src="scenes.js?v=3329"></script>
 <script>
 /* 3326 · Story Time (Misty 4 Dec). Data in stories.js; drawing tools, copies and letterhead are the app's shared ones. */
 const $ = id => document.getElementById(id), L = COE_STORIES.list, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -150,7 +157,7 @@ function hsub(){ $('hsub').textContent = (stu() ? 'For / 学生: ' + stu() + ' �
 function lib(){ const A = L.filter(s => s.cn === (tab === 'cn')), T = ['All'].concat([...new Set(A.map(s => s.tag))]); if(T.indexOf(tag) < 0) tag = 'All';
   $('fl').innerHTML = '<span class="lb">Lesson</span>' + T.map(t => '<button class="pill' + (t === tag ? ' on' : '') + '" data-t="' + esc(t) + '">' + esc(t) + '</button>').join('');
   $('fl').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tag = b.dataset.t; lib(); });
-  $('grid').innerHTML = A.filter(s => tag === 'All' || s.tag === tag).map(s => '<button class="card" data-id="' + s.id + '"><span class="ph" style="background-image:url(' + s.pages[0].ph.url + ')"><i>' + esc(s.from) + '</i>' +
+  $('grid').innerHTML = A.filter(s => tag === 'All' || s.tag === tag).map(s => '<button class="card" data-id="' + s.id + '"><span class="ph">' + (window.COE_SCENES && COE_SCENES[s.id] ? COE_SCENE.html(COE_SCENES[s.id][0]) : '') + '<i>' + esc(s.from) + '</i>' +
     (s.cn ? '<span class="seal" style="' + (s.z.length > 4 ? 'grid-template-columns:1fr 1fr 1fr;font-size:15px' : s.z.length === 3 ? 'grid-template-columns:1fr 1fr 1fr;font-size:16px' : '') + '">' + s.z.split('').map(x => '<span>' + x + '</span>').join('') + '</span>' : '<span class="stamp">' + esc(s.place) + '</span>') +
     '</span><span class="tx"><span class="t">' + esc(s.t) + '</span><span class="z">' + esc(s.z) + '</span><span class="src" style="font-size:12px">From ' + esc(s.src.split(' · ')[0]) + '</span><span class="ls"><span>' + esc(s.tag) + '</span><span class="m">6 pages · 8 min</span></span></span></button>').join('');
   $('grid').querySelectorAll('.card').forEach(b => b.onclick = () => { S = L.find(s => s.id === b.dataset.id); plan(); }); }
@@ -168,6 +175,7 @@ $('tWd').onclick = () => { tab = 'wd'; tag = 'All'; $('tWd').classList.add('on')
 $('stu').oninput = hsub;
 function ink(){ try{ if(window.CoeInk) CoeInk.page($('stage').firstElementChild, 'story:' + S.id + ':' + pi); }catch(e){} }
 const seal = (z, big) => '<span class="' + (big ? 'bigseal' : 'seal') + '" style="' + (z.length === 4 ? '' : 'grid-template-columns:1fr 1fr 1fr;font-size:' + (big ? 30 : 16) + 'px') + '">' + z.split('').map(x => '<span>' + x + '</span>').join('') + '</span>';
+const scn = (i) => (window.COE_SCENES && COE_SCENES[S.id] && COE_SCENES[S.id][i]) ? COE_SCENE.html(COE_SCENES[S.id][i]) : '';
 const credit = p => p ? 'Photo: ' + esc(p.place) + ' · ' + esc(p.by) + ' · <a href="' + p.page + '" target="_blank" rel="noopener">Wikimedia Commons</a> · ' + esc(p.lic) : '';
 function lessonBox(){ return '<div class="box lesson" style="display:flex;gap:20px;align-items:center">' + (S.cn ? seal(S.z, 1) : '') + '<div><h2>The lesson · 道理</h2><div class="big">' + esc(S.lesson[0]) + '</div><div class="zh">' + esc(S.lesson[1]) + '</div>' +
   '<p class="src"><b>Where it comes from:</b> ' + esc(S.src) + '. ' + esc(S.note) + '</p></div></div>'; }
@@ -179,10 +187,10 @@ function draw(){ const N = S.pages.length, end = pi >= N, st = end ? 'Talk about
   $('tm').textContent = 'Step ' + (ix + 1) + ' of ' + PLAN[len].length + ' · ' + st + ' · ' + PLAN[len][ix][2] + ' min'; $('pgU').style.width = Math.round(Math.min(pi + 1, N + 1) / (N + 1) * 100) + '%';
   $('dots').innerHTML = Array.from({ length: N + 1 }, (_, i) => '<i class="' + (i === pi ? 'on' : '') + '"></i>').join('');
   $('bk').disabled = pi === 0; $('nx').style.display = end ? 'none' : ''; $('rd').style.display = end ? 'none' : '';
-  if(!end){ const p = S.pages[pi]; $('stage').innerHTML = '<div class="pg" style="width:100%"><div class="phw"><img class="img" crossorigin="anonymous" src="' + p.ph.url + '?c=1" alt="' + esc(p.ph.place) + '"><div class="cr">' + credit(p.ph) + '</div></div><div class="txt"><span class="n">PAGE ' + (pi + 1) + ' OF ' + N + '</span><div class="en">' + wd(p.en) + '</div><div class="zh">' + esc(p.zh) + '</div><div class="askw"><img src="../games/cuppy/sticker-think.png?v=2" alt="Cuppy"><div class="ask"><b>Cuppy asks:</b><span>' + esc(p.ask) + '</span></div></div></div></div>';
+  if(!end){ const p = S.pages[pi]; $('stage').innerHTML = '<div class="pg" style="width:100%"><div class="phw">' + (scn(pi) || '<img class="img" crossorigin="anonymous" src="' + p.ph.url + '?c=1" alt=""><div class="cr">' + credit(p.ph) + '</div>') + '</div><div class="txt"><span class="n">PAGE ' + (pi + 1) + ' OF ' + N + '</span><div class="en">' + wd(p.en) + '</div><div class="zh">' + esc(p.zh) + '</div><div class="askw"><img src="../games/cuppy/sticker-think.png?v=2" alt="Cuppy"><div class="ask"><b>Cuppy asks:</b><span>' + esc(p.ask) + '</span></div></div></div></div>';
     document.querySelectorAll('.en .w').forEach(w => w.onclick = () => say(w.textContent)); ink(); return; }
   $('stage').innerHTML = '<div class="end" style="width:100%">' + lessonBox() + qsBox() +
-    '<div class="box"><h2>Retell it: put the parts in order</h2><div class="order">' + ORD.map(i => { const p = S.pages[[0, 2, 5][i]]; return '<div><span style="background-image:url(' + p.ph.url + ')"><b data-n="' + (i + 1) + '">?</b></span>' + esc(S.retell[i]) + '</div>'; }).join('') + '</div><button class="b" id="shA" style="margin-top:10px;height:36px">Show the answer</button></div>' +
+    '<div class="box"><h2>Retell it: put the parts in order</h2><div class="order">' + ORD.map(i => { const k = [0, 2, 5][i]; return '<div><span class="rsc">' + scn(k) + '<b data-n="' + (i + 1) + '">?</b></span>' + esc(S.retell[i]) + '</div>'; }).join('') + '</div><button class="b" id="shA" style="margin-top:10px;height:36px">Show the answer</button></div>' +
     '<div class="box">' + '<h2>Story words · 故事词汇</h2><div class="wds">' + S.words.map(w => '<span>' + esc(w[0]) + '<small>' + esc(w[1]) + '</small></span>').join('') + '</div>' + (S.safety ? '<p class="note" style="color:#9B2C1F"><b>Safety · 安全:</b> ' + esc(S.safety) + '</p>' : '') + '<div style="display:flex;gap:10px;margin-top:12px"><button class="b bp" id="cpE">Copy Story Picture for Parents</button></div></div></div>';
   $('cpE').onclick = () => { copyMenu(); $('cp2').click(); };
   $('shA').onclick = () => { document.querySelectorAll('.order b[data-n]').forEach(b => b.textContent = b.dataset.n); $('shA').remove(); }; ink(); }
@@ -197,11 +205,11 @@ function copyMenu(){ let m = document.querySelector('.cpm'); if(m){ m.remove(); 
   $('cp1').onclick = () => { m.remove(); const pg = $('stage').firstElementChild, ic = pg.querySelector('canvas.ink-c'); run((async () => { try{ await coeSnap.prep([pg]); }catch(x){} return fin(await head(coeSnap.shot([pg], ic, { pad: 24, bg: '#F5F6F8' }))); })(), 'story-page', pi >= S.pages.length ? 'The last page' : 'Page ' + (pi + 1)); };
   $('cp2').onclick = () => { m.remove(); const t = document.createElement('div'); t.className = 'pp'; t.style.cssText = 'position:absolute;left:0;top:' + (document.documentElement.scrollHeight + 200) + 'px';
     const st = S.pages.map((p, i) => '<li><b>' + (i + 1) + '</b><div><div class="pe">' + esc(plain(p.en)) + '</div><div class="pc">' + esc(p.zh) + '</div></div></li>').join('');
-    t.innerHTML = '<div class="top"><img crossorigin="anonymous" src="' + S.pages[0].ph.url + '?c=1" alt=""><div class="box"><h2>The story · 故事</h2><ol class="pst">' + st + '</ol></div></div>' +
+    t.innerHTML = '<div class="top"><div class="tsc">' + scn(0) + '</div><div class="box"><h2>The story · 故事</h2><ol class="pst">' + st + '</ol></div></div>' +
       '<div class="box" style="margin-bottom:18px"><h2>Story words · 故事词汇</h2><div class="wds">' + S.words.map(w => '<span>' + esc(w[0]) + '<small>' + esc(w[1]) + '</small></span>').join('') + '</div></div>' +
       '<div class="end" style="padding:0">' + lessonBox() + qsBox() + '</div>' + (S.safety ? '<p class="note" style="color:#9B2C1F;margin:14px 4px 0"><b>Safety · 安全:</b> ' + esc(S.safety) + '</p>' : '') +
-      '<p class="cr" style="margin:12px 4px 0">' + [...new Set(S.pages.map(p => p.key))].map(k => credit(COE_STORIES.photo(k)).replace(/<[^>]+>/g, '')).join(' · ') + '</p>';
-    document.body.appendChild(t); run((async () => { try{ await t.querySelector('img').decode(); }catch(x){} const cv = coeSnap.shot([t], null, { pad: 24, bg: '#fff' }); t.remove(); return fin(await head(cv)); })(), 'story-parents', 'Story picture'); }; }
+      '<p class="cr" style="margin:12px 4px 0">Pictures: CupOfEnglish, drawn with Twemoji (CC BY 4.0)</p>';
+    document.body.appendChild(t); run((async () => { try{ await coeSnap.prep([t]); await Promise.all([...t.querySelectorAll('img')].map(i => i.decode().catch(() => 0))); }catch(x){} const cv = coeSnap.shot([t], null, { pad: 24, bg: '#fff' }); t.remove(); return fin(await head(cv)); })(), 'story-parents', 'Story picture'); }; }
 $('nx').onclick = () => { pi++; draw(); }; $('cp').onclick = copyMenu; $('bk').onclick = () => { if(pi > 0){ pi--; draw(); } };
 $('rd').onclick = () => { if(pi < S.pages.length) say(S.pages[pi].en); };
 $('lb').onclick = () => { try{ if(window.CoeInk) CoeInk.close(); }catch(e){} document.querySelector('.cpm') && document.querySelector('.cpm').remove(); document.body.classList.remove('play'); document.body.classList.remove('pm'); };
