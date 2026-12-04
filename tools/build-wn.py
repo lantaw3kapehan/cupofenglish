@@ -118,7 +118,8 @@ for w in sorted(COMMON):
                 continue
             seen_def.add(d)
             ex = next((e for e in s['ex'] if ok_text(e) and len(e) < 110 and re.search(r'\\b' + re.escape(w[:max(3, len(w) - 2)]), e.lower())), '')
-            senses.append([POS[s['ss']][0] if s['ss'] != 's' else 'a', d[0].upper() + d[1:] if d else d, ex])
+            match = 1 if (w in KIDS and set(clean(x).lower() for x in s['w'] + [y for t in s['ptr'] if t[0] == '&' for y in (SYN.get(key(t[2], t[1])) or {'w': []})['w']]) & set(KIDS[w][0])) else 0
+            senses.append([POS[s['ss']][0] if s['ss'] != 's' else 'a', d[0].upper() + d[1:] if d else d, ex, match])
             if rank == 0 and p == lists[0][0]:
                 for x in s['w']:
                     c = clean(x).lower()
@@ -162,6 +163,7 @@ for w in sorted(COMMON):
                                         c = clean(t3['w'][0]).lower()
                                         if c != w and c in ALLW and c not in BLOCK and c not in ant:
                                             ant.append(c)
+    senses = [x[:3] for x in senses]   # WordNet's own order (most common meaning first)
     if not senses:
         continue
     if w in KIDS:

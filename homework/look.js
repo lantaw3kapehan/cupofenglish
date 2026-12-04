@@ -58,7 +58,8 @@
   function oxford(w){ const W = Math.min(560, screen.availWidth / 2), H = Math.min(820, screen.availHeight - 60), L = (screen.availLeft || 0) + screen.availWidth - W - 10, T = (screen.availTop || 0) + 30;
     const url = 'https://www.oxfordlearnersdictionaries.com/us/search/english/?q=' + encodeURIComponent(w);
     const win = window.open(url, 'coeOxford', 'popup=yes,width=' + Math.round(W) + ',height=' + Math.round(H) + ',left=' + Math.round(L) + ',top=' + Math.round(T));
-    try{ if(win) win.focus(); }catch(e){} }
+    if(!win){ try{ window.open(url, '_blank', 'noopener'); }catch(e){} return; }   /* popup blocked: a normal tab instead */
+    try{ win.focus(); }catch(e){} }
 
   let C = null, BTN = null, CUR = '', REQ = 0;
   function card(){ if(C) return C;
