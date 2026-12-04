@@ -1620,7 +1620,8 @@ function copyReward(btn){
   if(words.length) L.push([S.path && S.path.words && S.path.words.length ? 'Words practised / 练习单词' : (isRaz() ? 'Words from the book / 书中单词' : 'This unit\'s words / 本单元单词'), wrap(words.join(', '), F2, IW), '#00707A']);
   var hw = ''; try{ hw = hwText(); }catch(e){} if(hw) L.push(['At home / 在家练习', wrap(hw, F2, IW).concat(wrap(/3 times/.test(hw) ? '把今天的单词和句子读给家人听3遍。' : /Workbook|Homework/i.test(hw) ? '完成书上的作业，并把今天的单词读给家人听。' : '把今天的单词和句子读给家人听。', F2, IW)), '#8A5A00']);
   var k = Math.min(n, 15), per = Math.max(1, Math.min(5, k)), size = 92, rows = k ? Math.ceil(k / per) : 0;   /* 3290: no star drawn when no stars were given */
-  var yStars = 360, yCount = rows ? 380 + rows * (size + 14) + 40 : 380, panelTop = yCount + 80, panelH = L.length ? 36 + L.reduce(function(a, x){ return a + 34 + x[1].length * 34 + 10; }, 0) : 0;
+  var A3315 = S.a3315 || { r: 0, w: 0, best: 0 }, ST3315 = (A3315.r + A3315.w) >= 3;   /* 3315: answers right and best run, once at least 3 answers were given */
+  var yStars = 360, yCount = rows ? 380 + rows * (size + 14) + 40 : 380, panelTop = yCount + 80 + (ST3315 ? 130 : 0), panelH = L.length ? 36 + L.reduce(function(a, x){ return a + 34 + x[1].length * 34 + 10; }, 0) : 0;
   var H = Math.max(900, panelTop + panelH + (L.length ? 40 : 0) + 140);
   var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
   g.fillStyle = '#FFFBEF'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(30, 30, W - 60, H - 60, 36) : g.rect(30, 30, W - 60, H - 60); g.fill();
@@ -1630,6 +1631,11 @@ function copyReward(btn){
     for(var i = 0; i < k; i++){ var r = Math.floor(i / per), inRow = Math.min(per, k - r * per), x0 = W / 2 - inRow * (size + 14) / 2 + (i % per) * (size + 14) + 7, y0 = yStars + r * (size + 14);
       g.save(); g.translate(x0, y0); g.scale(size / 100, size / 100); g.fillStyle = '#FACC15'; g.strokeStyle = '#E0A800'; g.lineWidth = 4; g.lineJoin = 'round'; g.fill(new Path2D('M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z')); g.stroke(new Path2D('M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z')); g.restore(); }
     g.fillStyle = '#2F2752'; g.font = '600 34px ' + FI; g.fillText(n ? n + (n === 1 ? ' star' : ' stars') + ' in class today' : 'Well done in class today!', W / 2, yCount); g.fillStyle = '#5B6170'; g.font = '500 28px ' + FI; g.fillText(n ? '今天课堂上获得 ' + n + ' 颗星' : '今天课堂表现很棒！', W / 2, yCount + 44);
+    if(ST3315){ var tY = yCount + 74, tW = (W - 128 - 20) / 2;
+      [[A3315.r + ' / ' + (A3315.r + A3315.w), 'answers right / 答对题数', '#E3F3F1', '#00575F'], [A3315.best + ' in a row', 'best run / 最佳连对', '#FFF7DB', '#8A5A00']].forEach(function(t, i){ var x = 64 + i * (tW + 20);
+        g.fillStyle = t[2]; g.beginPath(); g.roundRect ? g.roundRect(x, tY, tW, 104, 20) : g.rect(x, tY, tW, 104); g.fill();
+        g.textAlign = 'center'; g.fillStyle = t[3]; g.font = '700 38px ' + FI; g.fillText(t[0], x + tW / 2, tY + 50); g.fillStyle = '#2F2752'; g.font = '500 22px ' + FI; g.fillText(t[1], x + tW / 2, tY + 84); }); }
+    if(cup3315 && cup3315.complete && cup3315.naturalWidth){ g.drawImage(cup3315, W - 196, H - 178, 124, 124); }   /* Cuppy / 杯杯 cheering, bottom right beside the date (the logo keeps its space) */
     if(L.length){ g.fillStyle = '#F3FAF9'; g.beginPath(); g.roundRect ? g.roundRect(64, panelTop, W - 128, panelH, 22) : g.rect(64, panelTop, W - 128, panelH); g.fill();
       var y = panelTop + 36; g.textAlign = 'left';
       L.forEach(function(x){ g.fillStyle = '#6B6880'; g.font = F1; g.fillText(x[0], 84, y + 6); y += 38; g.fillStyle = x[2]; g.font = F2; x[1].forEach(function(t){ g.fillText(t, 84, y); y += 34; }); y += 10; });
@@ -1637,7 +1643,8 @@ function copyReward(btn){
     var d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); g.font = '500 24px ' + FI; g.fillStyle = '#8A869C';
     g.fillText((tch ? 'Teacher / 老师: ' + tch + '  ·  ' : '') + d, W / 2, H - 80);
     c.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ btn.textContent = 'Copied · Paste in WeChat'; }, function(){ btn.textContent = 'Copy blocked · Try again'; }); }catch(e){ btn.textContent = 'Copy not supported here'; } }, 'image/png'); };
-  var logo = new Image(); logo.onload = function(){ var w = 300, h = w * logo.height / logo.width; g.drawImage(logo, W / 2 - w / 2, 80, w, h); finish(); }; logo.onerror = finish; logo.src = '../reader/logo.png';
+  var cup3315 = new Image(), go3315 = function(){ var logo = new Image(); logo.onload = function(){ var w = 300, h = w * logo.height / logo.width; g.drawImage(logo, W / 2 - w / 2, 80, w, h); finish(); }; logo.onerror = finish; logo.src = '../reader/logo.png'; };
+  cup3315.onload = go3315; cup3315.onerror = go3315; cup3315.src = 'cuppy/cuppy-cheer.png';
   window.__card3288 = c;
 }
 
@@ -1655,6 +1662,24 @@ function reward(el){
   confetti(null, true);
 }
 
+/* 3315 (Misty 4 Dec 10:48, "go ahead" on the Duolingo-style mock): Cuppy / 杯杯 reacts in class, and right/wrong answers are counted.
+   Every game already plays fx('yes'/'pop') on a right tap and fx('no') on a wrong one, so this listens there; no game changes.
+   S.a3315 = { r, w, run, best } for this class (reset when the stars reset); shown on the parent picture. */
+(function(){
+  var st = document.createElement('style'); st.textContent = '#cup3315{position:fixed;right:22px;bottom:84px;z-index:60;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E4E2EC;border-radius:22px;padding:8px 16px 8px 8px;box-shadow:0 10px 28px rgba(47,39,82,.14);opacity:0;transform:translateY(14px) scale(.96);transition:opacity .18s,transform .18s;pointer-events:none}#cup3315.on{opacity:1;transform:none}#cup3315 img{width:92px;height:92px}#cup3315 b{font:400 24px var(--fr);color:#2F2752;white-space:nowrap}#cup3315 span{display:block;font-size:15px;color:#5B6170;margin-top:2px}body:not(.cls) #cup3315{display:none}';
+  document.head.appendChild(st);
+  var box = document.createElement('div'); box.id = 'cup3315'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box);
+  ['happy', 'cheer', 'think', 'again'].forEach(function(k){ var i = new Image(); i.src = 'cuppy/cuppy-' + k + '.png'; });   /* ready before the first answer */
+  var last = 0, t = 0, seen = 0;
+  function A(){ if(!S.a3315 || S.stars < seen){ S.a3315 = { r: 0, w: 0, run: 0, best: 0 }; } seen = S.stars; return S.a3315; }
+  function show(k, big, small){ box.innerHTML = '<img src="cuppy/cuppy-' + k + '.png" alt=""><div><b>' + big + '</b>' + (small ? '<span>' + small + '</span>' : '') + '</div>'; box.classList.add('on'); clearTimeout(t); t = setTimeout(function(){ box.classList.remove('on'); }, 1500); }
+  var o = fx; fx = function(k){ try{ var now = Date.now();
+      if((k === 'yes' || k === 'pop') && now - last > 350){ last = now; var a = A(); a.r++; a.run++; if(a.run > a.best) a.best = a.run;
+        if(a.run >= 3) show('cheer', a.run + ' in a row!', 'Keep going!'); else show('happy', 'Great!', ''); }
+      else if(k === 'no' && now - last > 350){ last = now; var b = A(); b.w++; b.run = 0; show('again', 'Try again!', 'You can do it.'); }
+    }catch(e){} return o.apply(this, arguments); };
+  window.cup3315 = function(){ return S.a3315 || null; };
+})();
 if(EMB){ var gq = QP.get('g'); S.screen = gq && /^(pquiz|vquiz|check)$/.test(gq) ? gq : "pick"; draw(); enterClass(); } else draw();
 })();
 </script>
