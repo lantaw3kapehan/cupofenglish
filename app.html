@@ -6359,7 +6359,7 @@ const tag = await new Promise(r => { if(!tagSrc) return r(null); const im = new 
 if(tag){ const tw = 190, th = tw * tag.height / tag.width; c.drawImage(tag, (W - tw) / 2, fy + 16 + (84 - th) / 2, tw, th); }
 else { c.textAlign = 'center'; c.fillStyle = '#2B2253'; c.font = '400 20px ' + B; c.fillText('Learn with the best to be the best', W / 2, fy + 52); c.fillStyle = '#4C4868'; c.font = '400 18px ' + F; c.fillText('与优秀者同行，遇见更好的自己', W / 2, fy + 80); c.textAlign = 'left'; }
 /* 3383 (Misty 5 Dec): a new family's trial-class picture is welcomed by Hello Cuppy, bottom right, away from the logo */
-if(cl && trl && !mv && !bl){ const hi = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'games/cuppy/sticker-hello.png?v=3383'; }); if(hi) c.drawImage(hi, W - 80 - 92, fy + 12, 92, 92); }
+if(cl && trl && !mv && !bl){ const hi = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'games/cuppy/sticker-hello.png?v=3383'; }); if(hi) c.drawImage(hi, W - 80 - 76, fy + 20, 76, 76); }   /* 3383b: inside the card (the footer band ends at fy + 100) */
 c.restore();
 P.blob = await new Promise(r => cv.toBlob(r, 'image/png'));
 if(P !== CXP) return;
@@ -7682,7 +7682,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2861;
+const COE_V = 2862;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52515,5 +52515,41 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
 })();
 </script>
 
+<script id="x3384">
+/* 3384 (Misty 5 Dec "go"): Same family. Management links brothers and sisters on the student page. The enrolment bonus then pays once
+   when they share a teacher, and once per teacher when their teachers differ (rule 3376/3384). Shared packages were linked automatically. */
+(function(){
+  if(window.__fam3384) return; window.__fam3384 = 1;
+  const URL_ = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops';
+  const call = b => fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(r => r.json());
+  const mgr = () => typeof D !== 'undefined' && D && D.mgr;
+  function students(){ try{ const C = {}; AT.cols.forEach((c, i) => C[c] = i); const seen = {}, L = [];
+      AT.rows.forEach(r => { const code = String(r[C.code] || '').toUpperCase(); if(!/^ST-\d{4}-\d{3}$/.test(code) || seen[code]) return; seen[code] = 1; L.push({ code, name: String(r[C.name] || '').trim(), cn: String(r[C.cn] || r[C.chinese] || '').trim() }); });
+      return L.sort((a, b) => a.name.localeCompare(b.name)); }catch(e){ return []; } }
+  const nameOf = code => (students().find(x => x.code === code) || {}).name || code;
+  let CUR = null;
+  function paint(code, fam){ const el = document.getElementById('fam3384'); if(!el) return;
+    el.innerHTML = '<span class="small" style="font-weight:700;color:#2B2253">Same family</span>' + (fam.length ? fam.map(c => '<span class="chip" style="display:inline-flex;align-items:center;gap:6px">' + esc(nameOf(c)) + ' · ' + esc(c) + '<button type="button" aria-label="Not the same family: remove ' + esc(nameOf(c)) + '" title="Not the same family" onclick="fam3384Un(\'' + esc(c) + '\')" style="border:0;background:none;cursor:pointer;color:#8A879C;font-size:15px;line-height:1;padding:0">×</button></span>').join('') : '<span class="small mute">no brother or sister linked</span>')
+      + '<button type="button" class="btn ghost sm" onclick="fam3384Pick()">+ Link a brother or sister</button>'; }
+  async function load(code){ CUR = code; const el = document.getElementById('fam3384'); if(el) el.innerHTML = '<span class="small mute">Same family · loading…</span>';
+    try{ const r = await call({ op: 'famget', code }); if(CUR !== code) return; if(!r || !r.ok) throw 0; paint(code, r.family || []); }catch(e){ if(el) el.innerHTML = '<span class="small mute">Same family · could not load</span>'; } }
+  function put(){ try{ if(!mgr() || typeof STU === 'undefined' || !STU || !STU.code) return; const hero = document.querySelector('#v-student .shero, .shero'); if(!hero || document.getElementById('fam3384')) return;
+      hero.insertAdjacentHTML('afterend', '<div id="fam3384" class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px"></div>'); load(String(STU.code).toUpperCase()); }catch(e){} }
+  window.fam3384Pick = function(){ const me = CUR; const L = students().filter(x => x.code !== me);
+    openSheet('<h3 style="margin:0 0 6px">Link a brother or sister</h3><div class="small mute" style="margin-bottom:10px">' + esc(nameOf(me)) + ' · ' + esc(me) + '. Same family and the same teacher: one enrolment bonus. Different teachers: each teacher gets it.</div>'
+      + '<input id="fam3384q" type="search" placeholder="Search a name or ST-code" aria-label="Search a student" style="width:100%;box-sizing:border-box;border:1px solid #DAD8E4;border-radius:12px;padding:10px 12px;font:inherit">'
+      + '<div id="fam3384l" style="max-height:320px;overflow:auto;margin-top:8px"></div>');
+    const q = document.getElementById('fam3384q'), out = document.getElementById('fam3384l');
+    const draw = () => { const t = q.value.trim().toLowerCase(); const M = (t ? L.filter(x => (x.name + ' ' + x.code + ' ' + x.cn).toLowerCase().includes(t)) : L).slice(0, 40);
+      out.innerHTML = M.length ? M.map(x => '<button type="button" class="btn ghost block" style="text-align:left;margin-top:4px" onclick="fam3384Link(\'' + esc(x.code) + '\')"><b>' + esc(x.name || x.code) + '</b> <span class="mute small">' + esc(x.code) + (x.cn ? ' · ' + esc(x.cn) : '') + '</span></button>').join('') : '<div class="small mute" style="padding:8px 0">No student found</div>'; };
+    q.oninput = draw; draw(); setTimeout(() => q.focus(), 50); };
+  window.fam3384Link = async function(other){ const me = CUR; if(!me) return; closeSheet();
+    try{ const r = await call({ op: 'famlink', a: me, b: other }); if(!r || !r.ok) throw new Error((r && r.error) || 'not saved'); paint(me, r.family || []); toast('Linked · ' + nameOf(other) + ' is in the same family'); }
+    catch(e){ toast('Not saved · ' + (e.message || 'try again')); } };
+  window.fam3384Un = async function(code){ if(!CUR) return; const me = CUR;
+    try{ const r = await call({ op: 'famunlink', code }); if(!r || !r.ok) throw 0; load(me); toast(nameOf(code) + ' removed from this family'); }catch(e){ toast('Not saved · try again'); } };
+  const _sr = window.stuRender; if(typeof _sr === 'function') window.stuRender = function(){ const r = _sr.apply(this, arguments); try{ setTimeout(put, 0); }catch(e){} return r; };
+})();
+</script>
 </body>
 </html>
