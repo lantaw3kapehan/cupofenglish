@@ -47,7 +47,7 @@
     boatMark: () => svg(300, 90, '<path d="M6 20h288l-36 64H42z" fill="#A66A3A" stroke="#6E4422" stroke-width="4"/><path d="M6 20h288" stroke="#6E4422" stroke-width="6"/><path d="M196 30l10 22M206 30l-10 22" stroke="#D9342B" stroke-width="5" stroke-linecap="round"/>', 'left:14%;bottom:18%;width:72%'),
     bank: () => svg(400, 60, '<path d="M250 60q40-46 150-50v50z" fill="#86C766"/><g fill="#3F8F4E"><path d="M330 22l14-30 14 30z"/><path d="M362 20l12-26 12 26z"/></g>', 'left:0;bottom:30%;width:100%'),
     mill: () => svg(140, 150, '<rect x="20" y="60" width="100" height="86" rx="6" fill="#E8D3B0" stroke="#9C6B3C" stroke-width="4"/><path d="M10 64l60-48 60 48z" fill="#B5654A"/><rect x="58" y="104" width="26" height="42" rx="4" fill="#9C6B3C"/><circle cx="118" cy="104" r="28" fill="none" stroke="#7A5230" stroke-width="6"/><path d="M118 76v56M90 104h56M98 84l40 40M138 84l-40 40" stroke="#7A5230" stroke-width="4"/>', 'right:4%;bottom:26%;width:20%'),
-    snow: () => '<div class="sp" style="left:0;right:0;top:0;bottom:0;background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.2px);background-size:38px 38px,23px 23px;background-position:0 0,11px 17px;opacity:.9"></div>',
+    snow: () => '<div class="sp nol" style="left:0;right:0;top:0;bottom:0;background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.2px);background-size:38px 38px,23px 23px;background-position:0 0,11px 17px;opacity:.9"></div>',
     plough: () => svg(160, 80, '<path d="M10 20l110 30" stroke="#8A5A2B" stroke-width="9" stroke-linecap="round"/><path d="M110 46l30 26h-34z" fill="#6E6E78"/><path d="M118 50v-34" stroke="#8A5A2B" stroke-width="7" stroke-linecap="round"/>', 'left:6%;bottom:12%;width:22%'),
     waterView: () => '<div class="sp" style="left:0;top:0;right:0;bottom:0;background:radial-gradient(circle at 50% 50%, #3E7FB8 0 34%, #6E6A78 34.5% 37%, #8B8796 37% 100%);background-color:#8B8796"></div>',
     dryRows: () => svg(400, 70, '<g stroke="#A3803F" stroke-width="5" fill="none" stroke-linecap="round">' + [30, 90, 150, 210, 270, 330, 380].map(x => '<path d="M' + x + ' 60q2-22 12-30M' + x + ' 60q-4-18-14-22"/>').join('') + '</g>', 'left:0;bottom:6%;width:100%'),
@@ -107,6 +107,51 @@
     const frontArmCls = pose === 'hammer' ? ' class="pa-ham"' : pose === 'talk' ? ' class="pa-talk"' : pose === 'wave' ? ' class="pa-talk"' : '';
     return '<svg viewBox="0 -40 120 272" class="cperson' + (pose === 'pull' ? ' pp-pull' : '') + '" aria-hidden="true"><g' + lean + '>' + legs + '<g>' + arm(44, 90, ang[0], 0) + '</g>' + body + '<rect x="53" y="72" width="14" height="12" fill="' + S + '"/><circle cx="60" cy="54" r="26" fill="' + S + '"/>' + face + hair + '<g' + frontArmCls + ' style="transform-origin:76px 90px">' + arm(76, 90, ang[1], 1) + '</g></g></svg>'; }
 
+
+  /* 3347 (Misty 5 Dec 11:59–12:00): Story Time follows our CLEAN CARTOON style — bold dark outlines, flat bright colours,
+     every animal drawn in full (no face-only emoji), for every story now and every story added later. */
+  const INK = '#2B2253', ok = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const legs4 = (xs, y, h, col) => xs.map(x => '<rect x="' + x + '" y="' + y + '" width="5.5" height="' + h + '" rx="2.75" fill="' + col + '" stroke="' + INK + '" stroke-width="2"/>').join('');
+  const CART = {   /* all face LEFT except the lion (faces right); flip in a scene turns them round */
+    sheepC: () => '<svg viewBox="0 0 100 100" class="cperson">' + legs4([30, 42, 58, 70], 70, 24, '#3A3346')
+      + '<g fill="#fff" ' + ok + '>' + [[36, 58, 13], [50, 50, 14], [65, 52, 13], [76, 62, 12], [62, 70, 13], [44, 70, 13]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>').join('') + '</g><ellipse cx="56" cy="62" rx="22" ry="12" fill="#fff"/>'
+      + '<ellipse cx="22" cy="56" rx="11" ry="13" fill="#3A3346" ' + ok + '/><ellipse cx="29" cy="45" rx="6" ry="3.4" fill="#3A3346" ' + ok + ' transform="rotate(25 29 45)"/><circle cx="18" cy="53" r="2.6" fill="#fff"/><circle cx="17.4" cy="53" r="1.3" fill="' + INK + '"/><path d="M14 62q4 3 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    wolfC: () => '<svg viewBox="0 0 100 100" class="cperson"><path d="M82 58q16-6 14-24q-8 10-18 14z" fill="#7C8594" ' + ok + '/>' + legs4([30, 42, 60, 72], 68, 24, '#7C8594')
+      + '<ellipse cx="54" cy="60" rx="30" ry="15" fill="#8E97A6" ' + ok + '/><path d="M36 70q16 6 34 0" stroke="#D9DDE4" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M30 52q-6-16-2-24l10 10z" fill="#7C8594" ' + ok + '/><path d="M14 46l-10 10q4 6 14 4z" fill="#B9C0CB" ' + ok + '/><path d="M32 40q-16-4-22 10q2 12 16 12q12 0 14-10z" fill="#8E97A6" ' + ok + '/>'
+      + '<path d="M18 30l4 12 8-6z" fill="#7C8594" ' + ok + '/><circle cx="20" cy="48" r="2.4" fill="' + INK + '"/><circle cx="5" cy="55" r="2.6" fill="' + INK + '"/><path d="M8 60q5 3 10 0" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    wolfTake: () => '<svg viewBox="0 0 120 100" class="cperson">' + CART.wolfC().replace('<svg viewBox="0 0 100 100" class="cperson">', '<g transform="translate(20 0)">').replace('</svg>', '</g>')
+      + '<g transform="translate(-2 30) scale(.42)">' + CART.sheepC().replace('<svg viewBox="0 0 100 100" class="cperson">', '').replace('</svg>', '') + '</g></svg>',
+    foxC: () => '<svg viewBox="0 0 100 100" class="cperson"><path d="M76 58q22 2 22-20q-10 4-14 0q-8 8-14 12z" fill="#F08A2C" ' + ok + '/><path d="M93 41q4-2 5-3q0 8-6 12z" fill="#fff" ' + ok + '/>' + legs4([34, 44, 60, 70], 68, 22, '#5A3A2A')
+      + '<ellipse cx="54" cy="60" rx="26" ry="13" fill="#F08A2C" ' + ok + '/><path d="M38 68q14 5 30 0" stroke="#FFF3E0" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M34 42q-14-2-26 10q8 10 22 8q10-2 10-12z" fill="#F08A2C" ' + ok + '/><path d="M8 52q8 8 20 6l-4-6z" fill="#fff" ' + ok + '/><path d="M24 40l2-16 10 12z" fill="#F08A2C" ' + ok + '/><path d="M33 42l6-14 6 14z" fill="#F08A2C" ' + ok + '/>'
+      + '<circle cx="22" cy="46" r="2.4" fill="' + INK + '"/><circle cx="7" cy="52" r="2.4" fill="' + INK + '"/></svg>',
+    lionC: () => '<svg viewBox="0 0 100 100" class="cperson"><path d="M20 60q-14 0-16-16" stroke="' + INK + '" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 60q-14 0-16-16" stroke="#E2A43B" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="4" cy="42" r="5" fill="#9A5418" ' + ok + '/>'
+      + legs4([24, 34, 54, 64], 66, 28, '#E2A43B') + '<ellipse cx="46" cy="60" rx="28" ry="15" fill="#F0B64C" ' + ok + '/>'
+      + '<circle cx="76" cy="44" r="21" fill="#B5651D" ' + ok + '/><circle cx="79" cy="46" r="13" fill="#F6C65E" ' + ok + '/><circle cx="72" cy="31" r="4" fill="#F6C65E" ' + ok + '/><circle cx="87" cy="33" r="4" fill="#F6C65E" ' + ok + '/>'
+      + '<circle cx="75" cy="44" r="2" fill="' + INK + '"/><circle cx="84" cy="44" r="2" fill="' + INK + '"/><path d="M78 50h5l-2.5 3z" fill="#7A3E12"/><path d="M80.5 53q-3 3-6 1M80.5 53q3 3 6 1" stroke="#7A3E12" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+    mouseC: () => '<svg viewBox="0 0 100 100" class="cperson"><path d="M74 78q22 4 22-14q0-10-8-8" stroke="' + INK + '" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M74 78q22 4 22-14q0-10-8-8" stroke="#F2A7B8" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="54" cy="76" rx="24" ry="16" fill="#A9B0BC" ' + ok + '/><ellipse cx="44" cy="92" rx="6" ry="3.5" fill="#F2A7B8" ' + ok + '/><ellipse cx="64" cy="92" rx="6" ry="3.5" fill="#F2A7B8" ' + ok + '/>'
+      + '<circle cx="38" cy="54" r="12" fill="#A9B0BC" ' + ok + '/><circle cx="38" cy="54" r="6" fill="#F2A7B8"/><path d="M32 66q-14 2-22 10q8 6 20 4q8-2 10-10z" fill="#A9B0BC" ' + ok + '/>'
+      + '<circle cx="10" cy="76" r="3" fill="#E56B8A" ' + ok + '/><circle cx="24" cy="68" r="2.4" fill="' + INK + '"/><path d="M14 78l-10 4M14 76l-10-2" stroke="' + INK + '" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    frogC: () => '<svg viewBox="0 0 100 100" class="cperson"><ellipse cx="50" cy="72" rx="34" ry="22" fill="#6CB84A" ' + ok + '/><ellipse cx="50" cy="80" rx="22" ry="12" fill="#CFE9A8"/>'
+      + '<path d="M18 86q-12 4-14 10h18M82 86q12 4 14 10H78" fill="#6CB84A" ' + ok + '/><path d="M34 92h-8M66 92h8" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>'
+      + '<circle cx="32" cy="48" r="12" fill="#6CB84A" ' + ok + '/><circle cx="68" cy="48" r="12" fill="#6CB84A" ' + ok + '/><circle cx="32" cy="47" r="6.5" fill="#fff"/><circle cx="68" cy="47" r="6.5" fill="#fff"/><circle cx="33" cy="48" r="3.4" fill="' + INK + '"/><circle cx="67" cy="48" r="3.4" fill="' + INK + '"/>'
+      + '<path d="M34 68q16 12 32 0" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="26" cy="66" r="4" fill="#F4A3A3" opacity=".6"/><circle cx="74" cy="66" r="4" fill="#F4A3A3" opacity=".6"/></svg>',
+    boarC: () => '<svg viewBox="0 0 100 100" class="cperson"><path d="M80 56q12-2 12-12" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/>' + legs4([32, 42, 62, 72], 70, 22, '#5A3A2A')
+      + '<ellipse cx="56" cy="60" rx="30" ry="18" fill="#9A6A4A" ' + ok + '/><path d="M40 44q16-10 34-2" stroke="#6E4A33" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M34 46q-18 0-26 14q2 10 14 10h12q10-4 10-14z" fill="#9A6A4A" ' + ok + '/><ellipse cx="10" cy="62" rx="6" ry="7" fill="#E9A3A0" ' + ok + '/><path d="M30 46l4-12 8 10z" fill="#7E5236" ' + ok + '/>'
+      + '<path d="M18 66q-6 2-6-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="54" r="2.4" fill="' + INK + '"/></svg>',
+    deerC: () => '<svg viewBox="0 0 100 100" class="cperson">' + legs4([34, 44, 62, 72], 62, 32, '#B07A45')
+      + '<ellipse cx="56" cy="58" rx="26" ry="13" fill="#C98E52" ' + ok + '/><circle cx="80" cy="52" r="5" fill="#fff" ' + ok + '/><g fill="#fff"><circle cx="50" cy="54" r="2"/><circle cx="60" cy="52" r="2"/><circle cx="66" cy="58" r="2"/></g>'
+      + '<path d="M34 54q-4-16 0-24l10 2q0 12-2 22z" fill="#C98E52" ' + ok + '/><path d="M36 30q-14 0-22 8q2 8 14 8q10 0 12-8z" fill="#C98E52" ' + ok + '/><circle cx="14" cy="40" r="2.6" fill="' + INK + '"/><circle cx="28" cy="35" r="2.2" fill="' + INK + '"/>'
+      + '<path d="M38 28q-2-14 6-22M40 18l8-4M34 26q-8-10-4-20M32 16l-6-4" stroke="#7A5230" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M40 30l8-4-2 8z" fill="#C98E52" ' + ok + '/></svg>'
+  };
+  const SWAP = { '1f417': 'boarC', '1f98c': 'deerC', '1f411': 'sheepC', '1f43a': 'wolfC', '1f98a': 'foxC', '1f981': 'lionC', '1f42d': 'mouseC', '1f438': 'frogC' };
+  /* sky and ground in the cartoon style: puffy clouds and a rolling hill with a dark line on top */
+  const CLOUDS = svg(400, 60, '<g fill="#fff"><path d="M20 40q-2-14 14-14q6-14 24-8q10-10 24 0q16-2 14 14q8 8-4 12H24q-10-2-4-4z"/><path d="M170 30q-2-10 10-10q5-10 18-6q8-8 18 0q12-2 10 10q6 6-3 9H174q-8-1-4-3z"/><path d="M300 44q-2-12 12-12q5-12 20-7q8-8 20 0q14-2 12 12q7 7-3 10H304q-9-2-4-3z"/></g>', 'left:0;top:4%;width:100%;opacity:.95');
+  const HILL = (col, line) => '<svg class="sp nol" viewBox="0 0 400 120" preserveAspectRatio="none" style="left:0;right:0;bottom:0;width:100%;height:33%" aria-hidden="true"><path d="M0 26Q70 4 150 18T300 14T400 20V120H0Z" fill="' + col + '"/><path d="M0 26Q70 4 150 18T300 14T400 20" fill="none" stroke="' + line + '" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
+
   /* 3333 · drawn sleepers (Misty 15:24: "if sleeping ensure they really are sleeping") — eyes closed, lying down */
   const EYEZ = (x, y) => '<path d="M' + (x - 7) + ' ' + y + 'q7 6 14 0" stroke="#2E2A33" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
   const DRAW = {
@@ -132,13 +177,15 @@
       + '<path d="M84 64q70-14 156 4v32H84z" fill="#7C9CC9"/><path d="M84 74q70-12 156 4" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/></svg>'
   };
   function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
-    let h = '<div class="scn" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
-    if(bg !== 'indoor' || sc.ground) h += '<div class="sp" style="left:0;right:0;bottom:0;height:' + (bg === 'indoor' ? 22 : 30) + '%;background:' + (GROUND[bg] || GROUND.day) + '"></div>';
+    let h = '<div class="scn ct" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
+    if(['day', 'morning', 'water', 'winter', 'dusk'].includes(bg) && !(sc.p || []).some(k => /^(wellInside|waterView|pondDeep)$/.test(k))) h += CLOUDS;
+    if(bg !== 'indoor' || sc.ground) h += bg === 'indoor' ? '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>' : HILL(GROUND[bg] || GROUND.day, bg === 'night' ? '#1B2347' : INK);
     else h += '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>';
     const IT = (sc.i || []).map((t, k) => [t, k]), back = IT.filter(z => z[0][6] === 'b'), front = IT.filter(z => z[0][6] !== 'b');
     const one = (t, k) => { const [c, x, y, s, flip, css] = t, an = ANIM[c] || 'a-bob';
       if(c && c.say){ h += '<span class="sw a-say" style="left:' + x + '%;bottom:' + y + '%;--d:' + (k * .12 + .3) + 's"><span class="si sayb' + (flip ? ' sayr' : '') + '">' + String(c.say).replace(/[<>&]/g, '') + '</span></span>'; return; }
-      if(c && c.draw && DRAW[c.draw]){ h += '<span class="sw a-breathe" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;transform-origin:50% 100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + DRAW[c.draw]() + '</span></span>'; return; }
+      if(typeof c === 'string' && SWAP[c]) return one([{ draw: SWAP[c], an }, x, y, s, flip, css], k);
+      if(c && c.draw && (DRAW[c.draw] || CART[c.draw])){ h += '<span class="sw ' + (c.an || 'a-breathe') + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;transform-origin:50% 100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + (DRAW[c.draw] || CART[c.draw])() + '</span></span>'; return; }
       if(c && typeof c === 'object'){ h += '<span class="sw a-person" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + person(c.o, c.pose, c.mood) + '</span></span>'; return; }
       h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; };
     back.forEach(z => one(z[0], z[1]));
@@ -162,7 +209,10 @@
     + '@keyframes throw{0%{translate:-20px 10px;rotate:0deg}60%{translate:18px -12px;rotate:220deg}100%{translate:-20px 10px;rotate:360deg}}@keyframes pop2{0%,100%{scale:1}10%{scale:1.15}20%{scale:1}}@keyframes hammer{0%,100%{rotate:0deg}50%{rotate:-35deg}}@keyframes breathe{0%,100%{scale:1 1}50%{scale:1.015 1.05}}@keyframes bang{0%,40%{scale:.2;opacity:0}50%{scale:1.15;opacity:1}75%{scale:.9;opacity:.8}100%{scale:.3;opacity:0}}@keyframes tilt{0%,100%{rotate:-6deg}50%{rotate:6deg}}'
     + '@media (prefers-reduced-motion:reduce){.scn .sw,.scn .sw>.si{animation:none}}'
     + '.scn{position:relative;width:100%;aspect-ratio:4/3;max-height:calc(100vh - 240px);border-radius:26px;overflow:hidden;box-shadow:0 8px 0 #E6E3EE}.scn .sp{position:absolute;display:block}.scn>.si{position:absolute;height:auto}'
-    + 'body.fsm .scn{max-height:calc(100vh - 215px)}';
+    + 'body.fsm .scn{max-height:calc(100vh - 215px)}'
+    /* 3347 · clean cartoon: one dark outline around every person, animal, object and prop */
+    + '.scn.ct .sw>.si,.scn.ct .sp:not(.nol){filter:drop-shadow(1.6px 0 0 #2B2253) drop-shadow(-1.6px 0 0 #2B2253) drop-shadow(0 1.6px 0 #2B2253) drop-shadow(0 -1.6px 0 #2B2253) drop-shadow(0 4px 2px rgba(0,0,0,.12))}'
+    + '.scn.ct .a-say .si{filter:none}';
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   window.COE_SCENE = { html };
 })();

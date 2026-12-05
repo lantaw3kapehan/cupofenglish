@@ -34,12 +34,12 @@
       { bg: 'day', p: [], i: [[HORSE, 50, 6, 28], [T('Think, and try it yourself.'), 40, 62, 0, 1], [HORSE, 14, 6, 17, 1], [HOUSE, 84, 26, 12], [SUN, 8, 78, 8]] },
       { bg: 'day', p: ['riverR', 'bank'], i: [[HORSE, 52, 22, 18, 1, '', 'b'], ['1f33e', 58, 37, 6, 0, '', 'b'], [SPARK, 74, 56, 7], [T('I can do it!'), 50, 62]] }],
     'fox-tiger': [
-      { bg: 'day', p: ['trees'], i: [[TIGER, 14, 8, 44], [FOX, 66, 8, 18], [EX, 84, 46, 6]] },
-      { bg: 'day', p: ['trees'], i: [[TIGER, 4, 8, 40], [Q, 30, 54, 6], [FOX, 60, 8, 18], [T('I am the boss of all the animals!'), 42, 58, 0, 1]] },
-      { bg: 'day', p: ['trees'], i: [[TIGER, 4, 8, 40], [FOX, 60, 8, 18], [T('Walk behind me and see!'), 46, 58, 0, 1]] },
-      { bg: 'day', p: ['trees'], i: [[TIGER, 12, 8, 38, 1], [FOX, 62, 8, 17], [DASH, 82, 14, 6]] },
-      { bg: 'day', p: ['trees'], i: [[TIGER, 2, 8, 32, 1], [FOX, 36, 8, 14], [PIG, 60, 8, 14], [DEER, 72, 10, 15], [HARE, 86, 8, 10], [DASH, 56, 12, 5], [EX, 74, 46, 6]] },
-      { bg: 'day', p: ['trees'], i: [[TIGER, 4, 8, 40], [Q, 28, 54, 6], [FOX, 60, 8, 18], [SPARK, 78, 46, 6], [T('Hee hee!'), 64, 50, 0, 1]] }],
+      { bg: 'day', p: ['trees'], i: [[TIGER, 14, 8, 44, 1], [FOX, 66, 8, 18], [EX, 84, 46, 6]] },
+      { bg: 'day', p: ['trees'], i: [[TIGER, 4, 8, 40, 1], [Q, 30, 54, 6], [FOX, 60, 8, 18], [T('I am the boss of all the animals!'), 42, 58, 0, 1]] },
+      { bg: 'day', p: ['trees'], i: [[TIGER, 4, 8, 40, 1], [FOX, 60, 8, 18], [T('Walk behind me and see!'), 46, 58, 0, 1]] },
+      { bg: 'day', p: ['trees'], i: [[TIGER, 12, 8, 38, 1], [FOX, 62, 8, 17, 1], [DASH, 82, 14, 6]] },
+      { bg: 'day', p: ['trees'], i: [[TIGER, 2, 8, 32, 1], [FOX, 36, 8, 14, 1], [PIG, 60, 8, 14, 1], [DEER, 72, 8, 16, 1], [HARE, 86, 8, 10, 1], [DASH, 56, 12, 5], [EX, 74, 46, 6]] },
+      { bg: 'day', p: ['trees'], i: [[TIGER, 4, 8, 40, 1], [Q, 28, 54, 6], [FOX, 60, 8, 18], [SPARK, 78, 46, 6], [T('Hee hee!'), 64, 50, 0, 1]] }],
     'boat-sword': [
       { bg: 'water', p: ['river', 'boat'], i: [[P(CHU, 'stand', 'smile'), 40, 38, A - 3, 0, '', 'b'], [SUN, 84, 78, 8], [CLOUD, 10, 74, 12]] },
       { bg: 'water', p: ['river', 'boat'], i: [[P(CHU, 'point', 'wow'), 32, 38, A - 3, 0, '', 'b'], [SWORD, 62, 8, 8, 0, 'transform:rotate(150deg)'], [SWEAT, 70, 20, 7], [EX, 46, 76, 6]] },
@@ -84,11 +84,11 @@
       { bg: 'indoor', p: ['table'], i: [[BREAD, 40, 34, 14], [HEN, 6, 6, 15], [T('No. I did all the work.'), 4, 50], [BREAD, 28, 6, 8], [CHICK, 20, 6, 7], [CHICK, 37, 6, 7, 1], [CHICK, 44, 6, 7, 1], [CAT, 70, 6, 10, 1], [DOG, 80, 6, 11, 1], [DUCK, 90, 6, 9, 1], [Q, 80, 40, 5]] }],
     'sheep-pen': [
       { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [{ draw: 'sheepSleep' }, 24, 8, 15], [{ draw: 'sheepSleep' }, 42, 8, 15], [{ draw: 'sheepSleep' }, 60, 8, 15], [ZZ, 30, 22, 6], [ZZ, 66, 22, 6], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
-      { bg: 'morning', p: ['fenceHole'], i: [[SH, 14, 31, 11, 0, '', 'b'], [SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
-      { bg: 'night', p: ['fenceHole'], i: [[SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [WO, 37, 16, 20], [MOON, 8, 72, 10]] },
-      { bg: 'day', p: ['fenceHole'], i: [[SH, 64, 31, 11, 0, '', 'b'], [SH, 78, 31, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [T('Fix the pen now!'), 52, 56, 0, 1], [P(MAN, 'talk', 'calm'), 10, 2, A], [T('Why fix it?'), 8, 54], [SUN, 84, 76, 8]] },
-      { bg: 'morning', p: ['fenceHole'], i: [[SH, 70, 31, 11, 0, '', 'b'], [P(MAN, 'stand', 'sad'), 20, 2, A], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
-      { bg: 'day', p: ['fenceFixed'], i: [[SH, 62, 31, 11, 0, '', 'b'], [SH, 76, 31, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 23, 2, A], ['1f4a5', 37, 26, 7], [SPARK, 48, 52, 7], [SUN, 84, 76, 8]] }],
+      { bg: 'morning', p: ['fenceHole'], i: [[SH, 14, 35, 11, 0, '', 'b'], [SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
+      { bg: 'night', p: ['fenceHole'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [{ draw: 'wolfTake' }, 30, 12, 26], [MOON, 8, 72, 10]] },
+      { bg: 'day', p: ['fenceHole'], i: [[SH, 64, 35, 11, 0, '', 'b'], [SH, 78, 35, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [T('Fix the pen now!'), 52, 56, 0, 1], [P(MAN, 'talk', 'calm'), 10, 2, A], [T('Why fix it?'), 8, 54], [SUN, 84, 76, 8]] },
+      { bg: 'morning', p: ['fenceHole'], i: [[SH, 70, 35, 11, 0, '', 'b'], [P(MAN, 'stand', 'sad'), 20, 2, A], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
+      { bg: 'day', p: ['fenceFixed'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 23, 2, A], ['1f4a5', 37, 26, 7], [SPARK, 48, 52, 7], [SUN, 84, 76, 8]] }],
     'pull-plants': [
       { bg: 'day', p: ['rows', 'seedRow'], i: [[P(FARM, 'stand', 'smile'), 6, 2, A], [SUN, 84, 74, 9]] },
       { bg: 'day', p: ['rows', 'seedRow', 'threeDays'], i: [[P(FARM, 'stand', 'worry'), 8, 2, A], [Q, 20, 56, 6]] },
@@ -134,10 +134,10 @@
     'lion-mouse': [
       { bg: 'day', p: ['trees'], i: [[{ draw: 'lionSleep' }, 14, 10, 56], [ZZ, 14, 46, 8], [MOUSE, 24, 24, 8], [DASH, 33, 26, 5]] },
       { bg: 'day', p: ['trees'], i: [[LION, 14, 8, 36], [MOUSE, 52, 8, 12], [{ draw: 'paw' }, 44, 6, 20], [EX, 64, 40, 6]] },
-      { bg: 'day', i: [[MOUSE, 24, 10, 13], [T('Please let me go!'), 14, 36], [LION, 56, 8, 30, 1]] },
+      { bg: 'day', i: [[MOUSE, 24, 10, 13, 1], [T('Please let me go!'), 14, 36], [LION, 56, 8, 30, 1]] },
       { bg: 'day', i: [[LION, 10, 8, 30], [T('Ha ha! Go!'), 30, 50], [MOUSE, 72, 8, 10, 1], [DASH, 84, 12, 6]] },
       { bg: 'day', p: ['trees', 'net'], i: [[LION, 30, 12, 34]] },
-      { bg: 'day', p: ['trees', 'netCut'], i: [[LION, 26, 12, 34], [MOUSE, 64, 12, 10, 1], [SPARK, 76, 50, 7], [HEART, 56, 62, 6]] }],
+      { bg: 'day', p: ['trees', 'netCut'], i: [[LION, 26, 12, 34], [MOUSE, 64, 12, 10], [SPARK, 76, 50, 7], [HEART, 56, 62, 6]] }],
     'billy-goats': [
       { bg: 'day', p: ['hill'], i: [[GOAT, 2, 8, 11], [GOAT, 14, 8, 14], [GOAT, 30, 8, 18], [SUN, 86, 78, 8]] },
       { bg: 'day', p: ['river', 'bridge'], i: [[TROLL, 40, 4, 20], [GOAT, 2, 46, 14]] },

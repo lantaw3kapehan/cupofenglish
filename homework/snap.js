@@ -4,13 +4,15 @@
    coeSnap.withHead(canvas, { logo, title, meta, label }) → canvas with the header · coeSnap.copy(canvasOrPromise, button) */
 const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can go into a picture */
 (function(){
+  /* 3347: Story Time copies keep the clean-cartoon outline (the same dark line drawn round each picture on screen) */
+  let G3347 = null; const OL3347 = n => { try{ const h = n.closest && n.closest('.scn.ct .si, .scn.ct .sp:not(.nol)'); if(!h || !G3347) return ''; const f = getComputedStyle(h).filter; if(!f || f === 'none') return ''; const k = G3347.getTransform().a || 1; return f.replace(/(-?[\d.]+)px/g, (m, v) => (v * k).toFixed(2) + 'px'); }catch(e){ return ''; } };
   if(window.coeSnap) return;
   const tr = s => !s || s === 'transparent' || /rgba\(.*,\s*0\)$/.test(s);
   function shot(parts, ink, opt){ opt = opt || {}; parts = parts.filter(Boolean);
     const box = parts.map(n => n.getBoundingClientRect()), L = Math.min(...box.map(r => r.left)), Rr = Math.max(...box.map(r => r.right)), GAP = opt.gap == null ? 18 : opt.gap;
     const pad = opt.pad == null ? 28 : opt.pad, z = 2, tot = box.reduce((a, r) => a + r.height, 0) + GAP * (box.length - 1), cv = document.createElement('canvas');
     cv.width = Math.round((Rr - L + 2 * pad) * z); cv.height = Math.round((tot + 2 * pad) * z);
-    const g = cv.getContext('2d'); g.scale(z, z); g.fillStyle = opt.bg || '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    const g = cv.getContext('2d'); G3347 = g; g.scale(z, z); g.fillStyle = opt.bg || '#fff'; g.fillRect(0, 0, cv.width, cv.height);
     const rr = (x, y, w, h, r) => { g.beginPath(); if(g.roundRect && r) g.roundRect(x, y, w, h, Math.min(r, h / 2, w / 2)); else g.rect(x, y, w, h); };
     const deco = (n, root) => { const o = []; for(let e = n; e && e !== root.parentNode; e = e.parentNode){ if(e.nodeType !== 1) continue; const cs = getComputedStyle(e), l = cs.textDecorationLine || '';
         if(/line-through/.test(l)) o.push(['s', cs.textDecorationColor || cs.color]); if(/underline/.test(l)) o.push(['u', cs.textDecorationColor || cs.color]); } return o; };
@@ -31,10 +33,10 @@ const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can
              Such a photo is now left out (a soft grey box in its place) and the rest of the screen is copied. */
           if(n.tagName === 'IMG' && n.complete && n.naturalWidth){ let ok = SAFE2740.get(n.currentSrc || n.src);
             if(ok === undefined){ try{ const pc = document.createElement('canvas'); pc.width = pc.height = 1; const pg = pc.getContext('2d'); pg.drawImage(n, 0, 0, 1, 1); pg.getImageData(0, 0, 1, 1); ok = true; }catch(e){ ok = false; } SAFE2740.set(n.currentSrc || n.src, ok); }
-            if(ok){ try{ /* 3323: photos keep their crop (object-fit) and round corners, as on screen */ const of = cs.objectFit, iw = n.naturalWidth || r.width, ih = n.naturalHeight || r.height; g.save(); rr(r.left, r.top, r.width, r.height, rad); g.clip();
+            if(ok){ try{ /* 3323: photos keep their crop (object-fit) and round corners, as on screen */ const of = cs.objectFit, iw = n.naturalWidth || r.width, ih = n.naturalHeight || r.height; g.save(); const ol = OL3347(n); if(ol){ g.filter = ol; } else { rr(r.left, r.top, r.width, r.height, rad); g.clip(); }
               if((of === 'cover' || of === 'contain') && iw && ih){ const k = (of === 'cover' ? Math.max : Math.min)(r.width / iw, r.height / ih), dw = iw * k, dh = ih * k; g.drawImage(n, r.left + (r.width - dw) / 2, r.top + (r.height - dh) / 2, dw, dh); } else g.drawImage(n, r.left, r.top, r.width, r.height); g.restore(); }catch(e){ try{ g.restore(); }catch(x){} } } else { g.fillStyle = '#EEF0F4'; rr(r.left, r.top, r.width, r.height, rad); g.fill(); } return; }
           if(n.tagName === 'CANVAS' && !n.classList.contains('ink-c')){ try{ g.drawImage(n, r.left, r.top, r.width, r.height); }catch(e){} return; }
-          if(n.tagName === 'SVG' || n.tagName === 'svg'){ const im = SVG2743.get(n); if(im) try{ g.drawImage(im, r.left, r.top, r.width, r.height); }catch(e){} return; }   /* 2743: icons are copied too */
+          if(n.tagName === 'SVG' || n.tagName === 'svg'){ const im = SVG2743.get(n); if(im) try{ const ol = OL3347(n); if(ol){ g.save(); g.filter = ol; } g.drawImage(im, r.left, r.top, r.width, r.height); if(ol) g.restore(); }catch(e){ try{ g.restore(); }catch(x){} } return; }   /* 2743: icons are copied too */
           if((n.tagName === 'INPUT' || n.tagName === 'TEXTAREA') && n.value){ g.font = fz(cs, n); g.fillStyle = cs.color; g.textBaseline = 'top'; g.fillText(n.value, r.left + (parseFloat(cs.paddingLeft) || 0) * zz, r.top + (parseFloat(cs.paddingTop) || 0) * zz); return; }
           n.childNodes.forEach(walk); return; }
         if(n.nodeType !== 3 || !n.nodeValue.replace(/[\s​]/g, '')) return; const el = n.parentNode, cs = getComputedStyle(el), zt = zOf(el), fs = parseFloat(cs.fontSize) * zt;
