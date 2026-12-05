@@ -7680,7 +7680,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2845;
+const COE_V = 2846;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52385,12 +52385,30 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   css2.textContent = '.cg3365{display:flex;align-items:center;gap:14px;background:#E9F7EF;border:1px solid #BFE6CF;border-radius:16px;padding:10px 16px;margin:0 0 14px}.cg3365 img{width:64px;height:64px;object-fit:contain;flex:none}'
     + '.cg3365 b{display:block;font:400 17px "COE Card Fredoka","Fredoka One",Fredoka,sans-serif!important;color:#2B2253}.cg3365 span{display:block;font-size:13.5px;color:#3F7A5C;margin-top:2px}'
     + '.ce3365{text-align:center;padding:22px 12px}.ce3365 img{width:92px;height:92px;object-fit:contain}.ce3365 b{display:block;font:400 19px "COE Card Fredoka","Fredoka One",Fredoka,sans-serif!important;color:#2B2253;margin-top:4px}.ce3365 span{display:block;font-size:13.5px;color:#6B6880;margin-top:3px}'
-    + '.ce3365.sm{padding:14px 10px}.ce3365.sm img{width:64px;height:64px}';
+    + '.ce3365.sm{padding:14px 10px}.ce3365.sm img{width:64px;height:64px}'
+    + '.cg3365.tl{background:#F0F8F8;border-color:#BFE0E2}.cg3365.tl span{color:#4E7F83}';
   document.head.appendChild(css2);
   const cheer = (id, img, t, sub) => '<div class="cg3365" id="' + id + '"><img src="' + IMG(img) + '" alt=""><div><b>' + E(t) + '</b><span>' + E(sub) + '</span></div></div>';
   const mnl = ts => new Date(ts + 8 * 3600e3).toISOString().slice(0, 10);
   const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
   const ago = d => (Date.now() - d.getTime()) / 864e5;   /* days since */
+  /* 3368 (Misty 16:55): one Cuppy line every day on Trainings and Growth; a green cheer takes its place for 7 days after good news */
+  const putLine = (v, id, img, t, sub) => { const html = '<div class="cg3365 tl" id="' + id + '"><img src="' + IMG(img) + '" alt=""><div><b>' + E(t) + '</b><span>' + E(sub) + '</span></div></div>';
+    const old = v.querySelector('#' + id); if(old){ if(old.__h === html) return; old.outerHTML = html; v.querySelector('#' + id).__h = html; return; }
+    const lead = v.querySelector('.lead'); if(!lead) return; lead.insertAdjacentHTML('afterend', html); v.querySelector('#' + id).__h = html; };
+  const dropLine = (v, id) => { const o = v.querySelector('#' + id); if(o) o.remove(); };
+  const n1 = x => (Math.round(x * 10) / 10).toLocaleString('en-US');
+  function trainLine(v){ try{ const c = typeof GR !== 'undefined' && GR && GR.career; if(!c || !c.rank) return dropLine(v, 'cl3368t');
+      if(!c.next) return putLine(v, 'cl3368t', 'happy', 'Top of the ladder.', 'Every rank reached. Thank you for setting the standard.');
+      const life = +c.lifetime || 0, units = +c.next.units || 0, ul = Math.max(0, Math.round((units - life) * 10) / 10), pct = Math.min(100, Math.round(life / Math.max(1, units) * 100));
+      const h4 = (v.querySelector('.h6-r h4') || {}).textContent || '', mm = h4.match(/(\d+) of (\d+) trainings? done/), tl = mm ? Math.max(0, +mm[2] - +mm[1]) : 0;
+      const nb = v.querySelector('.h6-r .ck.n b'), nt = nb ? nb.textContent.trim() : '';
+      const parts = []; if(ul > 0) parts.push(n1(ul) + ' unit' + (ul === 1 ? '' : 's')); if(tl > 0) parts.push(tl === 1 ? 'one training' : word(tl) + ' trainings');
+      putLine(v, 'cl3368t', 'think', 'Next up: ' + (nt || c.next.name) + '.', parts.length ? parts.join(' and ') + ' to ' + c.next.name + '. You\'re ' + pct + '% there.' : 'Everything for ' + c.next.name + ' is done.'); }catch(e){} }
+  function growthLine(v){ try{ if(!ST){ if(Date.now() - (growthLine.t || 0) > 60000){ growthLine.t = Date.now(); Promise.resolve(load()).then(() => { try{ if(ST) others(); }catch(e){} }); } return; } const g = ST.growth || {};
+      if(!g.area) return putLine(v, 'cl3368g', 'think', 'Your first class visit sets your growth area.', 'Until then, Today\'s Brew brings a general tip each day.');
+      const b1 = g.idea ? (String(g.idea.body).match(/^[^.!?]+[.!?]/) || [String(g.idea.body)])[0] : '';
+      putLine(v, 'cl3368g', 'think', 'Your growth area: ' + g.areaName + '.', 'From your latest QA.' + (b1 ? ' Today\'s idea: ' + b1 : '')); }catch(e){} }
   /* Students: the day the last monthly report is written */
   function stuCheer(){ try{ const v = document.getElementById('v-students'); if(!v || typeof FB === 'undefined' || !FB || !FB.students) return; const old = v.querySelector('#cg3365s');
       const mine = (D.students || []).map(s => FB.students.find(x => x.code === s.code)).filter(Boolean);
@@ -52409,13 +52427,13 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   function growthCheer(){ try{ const v = document.getElementById('v-growth'); if(!v || typeof GR === 'undefined' || !GR) return; const old = v.querySelector('#cg3365g');
       const dt = w => { const m = String(w || '').match(/^(\d{1,2})-([A-Z][a-z]{2})-(\d{4})/); return m && (m[2] in MON) ? new Date(+m[3], MON[m[2]], +m[1], 12) : new Date(NaN); };   /* "31-Oct-2026" or "5-Sep-2026 10:53" */
       const P = (GR.praise || []).map(x => ({ x, d: dt(x.when) })).filter(o => !isNaN(o.d) && ago(o.d) >= -1 && ago(o.d) <= 7);
-      if(!P.length){ if(old) old.remove(); return; } if(old) return; const lead = v.querySelector('.lead'); if(!lead) return;
+      if(!P.length){ if(old) old.remove(); return growthLine(v); } dropLine(v, 'cl3368g'); if(old) return; const lead = v.querySelector('.lead'); if(!lead) return;
       lead.insertAdjacentHTML('afterend', cheer('cg3365g', 'cheer', 'A new star on your shelf!', 'New on your record: ' + (P[0].x.subject || 'a recognition') + '.')); }catch(e){} }
   /* Trainings: a training finished in the last 7 days (the roadmap's dates) */
   function trainCheer(){ try{ const v = document.getElementById('v-train'); if(!v || D.mgr) return; const old = v.querySelector('#cg3365t'); const now = new Date();
       const done = [...v.querySelectorAll('.rq-rl')].map(el => { const sm = el.querySelector('small'), t = sm ? sm.textContent.trim() : '', m = t.match(/^(\d{1,2}) ([A-Z][a-z]{2})$/); if(!m || !(m[2] in MON)) return null;
         let d = new Date(now.getFullYear(), MON[m[2]], +m[1], 12); if(d - now > 2 * 864e5) d = new Date(now.getFullYear() - 1, MON[m[2]], +m[1], 12); return { t: el.firstChild ? el.firstChild.textContent.trim() : '', d }; }).filter(o => o && o.t && ago(o.d) <= 7);
-      if(!done.length){ if(old) old.remove(); return; } if(old) return; done.sort((a, b) => b.d - a.d);
+      if(!done.length){ if(old) old.remove(); return trainLine(v); } dropLine(v, 'cl3368t'); if(old) return; done.sort((a, b) => b.d - a.d);
       const nx = [...v.querySelectorAll('.rq-rl')].find(el => /^next$/i.test(((el.querySelector('small') || {}).textContent || '').trim())), nt = nx && nx.firstChild ? nx.firstChild.textContent.trim() : '';
       const lead = v.querySelector('.lead'); if(!lead) return; lead.insertAdjacentHTML('afterend', cheer('cg3365t', 'cheer', 'One more cup on the shelf.', done[0].t + ' · done.' + (nt ? ' Next: ' + nt + '.' : ''))); }catch(e){} }
   /* Loading: "Brewing…" instead of the plain "Loading…" on the everyday screens */
