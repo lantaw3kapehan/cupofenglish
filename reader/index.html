@@ -124,6 +124,7 @@ body.present .pill.coebar{display:flex;z-index:6;left:0;right:0;bottom:0;transfo
 .pill.coebar .bo{display:none}body.board .pill.coebar .bo{display:inline-flex}
 .pill.coebar > button[data-ctr],.pill.coebar > button[data-clk]{order:0}
 .smenu{background:#fff!important;border:1px solid #E4E2EC;box-shadow:0 14px 34px rgba(47,39,82,.16)!important}.smenu button{color:#2F2752!important}.smenu button:hover{background:#EEF8F6!important}
+header > .btn.ico > .t{display:none}header > .btn.ico:has(> svg){padding-left:10px;padding-right:10px;gap:0}header.tight2 .clk{display:none}   /* 3354: a full top bar folds to icons (labels stay as tooltips), the title keeps room */
 </style>
 <link rel="stylesheet" href="../ui/coebar.css?v=3354">
 </head>
@@ -984,6 +985,25 @@ if(!FID && Q.get('board') === '1') boardOnly();
 /* 2820: the page starts downloading at once; the list of the book's files fills in beside it (it used to wait for the list first, about 1 s) */
 else if(FID){ openFile(FID, TITLE); loadBook().then(() => { try{ const f = FILES.find(x => x.id === FID); if(f) $('fl').textContent = isMain(f) ? mainLabel(f.name) : (UNIT != null ? 'Unit ' + UNIT + ' · ' : '') + pLabel(f.name, FILES.filter(v => v.kind === 'video' && unitOf(v) === UNIT)); paintSide(); }catch(e){} }); }
 else loadBook().then(() => msg('Choose a page on the left.'));
+
+/* 3354 (Misty 5 Dec 13:34): the top bar never runs off the screen. When the buttons don't fit (or the book's title would be squeezed
+   below 220 px), the buttons show only their icons; still too tight, the clock hides. Translate and Look up get icons too. */
+(function(){ const H = document.querySelector('header'); if(!H) return;
+  const lab = b => { if(b.querySelector(':scope > .t')) return; const sp0 = b.querySelector(':scope > span.hide-s, :scope > span:not([class])'); if(sp0){ sp0.classList.add('t'); if(!b.title) b.title = sp0.textContent.trim(); return; } [...b.childNodes].forEach(n => { if(n.nodeType === 3 && n.nodeValue.trim()){ const sp = document.createElement('span'); sp.className = 't'; sp.textContent = n.nodeValue.trim(); n.replaceWith(sp); if(!b.title) b.title = sp.textContent; } }); };
+  const icons = () => { H.querySelectorAll(':scope > button[data-ctr], :scope > button[data-clk]').forEach(b => { if(window.COEBAR && !b.querySelector('svg')){ const t = b.textContent.trim(); b.innerHTML = COEBAR.icon(b.dataset.ctr ? 'tr' : 'lk', ' width="16" height="16"') + '<span class="t">' + t + '</span>'; if(!b.title) b.title = t; } }); };
+  let q = 0, busy = 0;
+  const fit = () => { if(busy || document.body.classList.contains('present') || innerWidth <= 600) return; busy = 1;
+    try{ icons(); H.querySelectorAll(':scope > .btn').forEach(b => { if(b.querySelector(':scope > svg')) lab(b); });
+      H.classList.remove('tight2'); const B = [...H.querySelectorAll(':scope > .btn')].filter(b => b.querySelector(':scope > .t')); B.forEach(b => b.classList.remove('ico'));
+      const tt = H.querySelector('.tt'), bad = () => H.scrollWidth > H.clientWidth + 1 || (tt && tt.getBoundingClientRect().width < 160);
+      /* one button at a time, the least used first; Present keeps its word longest */
+      const order = [H.querySelector(':scope > button[data-clk]'), H.querySelector(':scope > button[data-ctr]'), $('quizBt'), $('gamesBt'), $('wrPg'), $('boardBt'), $('copyPg'), $('present')].filter(b => b && B.includes(b));
+      for(const b of order){ if(!bad()) break; b.classList.add('ico'); }
+      if(bad()) H.classList.add('tight2'); }finally{ busy = 0; try{ mo.takeRecords(); }catch(e){} } };
+  const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; fit(); }); };
+  const mo = new MutationObserver(later); mo.observe(H, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style'] });
+  addEventListener('resize', later); document.addEventListener('fullscreenchange', later); setTimeout(later, 80); setTimeout(later, 600);
+  H.addEventListener('mouseup', () => { try{ const a = document.activeElement; if(a && H.contains(a)) a.blur(); }catch(e){} }); })();
 </script>
 <script src="../homework/fresh.js"></script>
 <script>/* 2798 */(function(){ function f(){ try{ var h = document.querySelector("header"); if(h) document.documentElement.style.setProperty("--hh2798", h.offsetHeight + "px"); }catch(e){} } addEventListener("resize", f); addEventListener("load", f); setTimeout(f, 500); })();</script>
