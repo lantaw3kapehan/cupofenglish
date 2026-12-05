@@ -513,6 +513,12 @@ async function teacherHomeLive(db: any, who: any, base: any) {
   try { const { data: RM } = await db.from("coe_vid_removed").select("row").gte("removed_at", new Date(Date.now() - 14 * 864e5).toISOString()).limit(200);
     const gone = new Set((RM || []).map((x: any) => String((x.row || {}).file_id || "")).filter(Boolean)); vidRm = [...gone];
     Object.keys(vids0).forEach((k) => { const u = String((vids0[k] || {}).url || ""); for (const f of gone) if (u.includes(f)) { delete vids0[k]; break; } }); } catch (_e) { /* keep Google's list */ }
+  // 3349 (Misty 5 Dec 12:29, Dezza/Evelyn): a weekly class keeps the same calendar id every week, so last week's video looked like today's and
+  // blocked the upload ("one file per class"). A video the database files under another day no longer counts for today's class.
+  try { const fid = (u: string) => (String(u || "").match(/\/d\/([^/?#]+)/) || [])[1] || "", F = [...new Set(Object.keys(vids0).map((k) => fid((vids0[k] || {}).url)).filter(Boolean))];
+    if (F.length) { const { data: VD } = await db.from("coe_class_video_days").select("file_id,day").in("file_id", F).limit(1000); const dys: Record<string, Set<string>> = {};
+      (VD || []).forEach((x: any) => (dys[x.file_id] ||= new Set()).add(String(x.day).slice(0, 10)));
+      Object.keys(vids0).forEach((k) => { const d = dys[fid((vids0[k] || {}).url)]; if (d && !d.has(today)) delete vids0[k]; }); } } catch (_e) { /* keep the list as it was */ }
   const data: any = { me, students, moved, peer: (base && base.peer) || [], special: special.slice(0, 40), schedule, pay: pay.slice(0, 12), adj: adj.slice(0, 30), built: new Date().toISOString(), today,
     timeIn, classIns, hw, vids: vids0, vidRm, vfold: (base && base.vfold) || {}, forms: (base && base.forms) || { progress: "", trial: "" }, fix: (base && base.fix) || [] };
   return { data, full: !!tx, at: tx ? Date.parse(txd.updated_at) : 0 };
