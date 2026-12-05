@@ -151,7 +151,15 @@
   };
   const SWAP = { '1f417': 'boarC', '1f98c': 'deerC', '1f411': 'sheepC', '1f43a': 'wolfC', '1f98a': 'foxC', '1f981': 'lionC', '1f42d': 'mouseC', '1f438': 'frogC' };
   /* sky and ground in the cartoon style: puffy clouds and a rolling hill with a dark line on top */
-  const CLOUDS = svg(400, 60, '<g fill="#fff"><path d="M20 40q-2-14 14-14q6-14 24-8q10-10 24 0q16-2 14 14q8 8-4 12H24q-10-2-4-4z"/><path d="M170 30q-2-10 10-10q5-10 18-6q8-8 18 0q12-2 10 10q6 6-3 9H174q-8-1-4-3z"/><path d="M300 44q-2-12 12-12q5-12 20-7q8-8 20 0q14-2 12 12q7 7-3 10H304q-9-2-4-3z"/></g>', 'left:0;top:4%;width:100%;opacity:.95');
+  const CLOUD_P = ['M20 40q-2-14 14-14q6-14 24-8q10-10 24 0q16-2 14 14q8 8-4 12H24q-10-2-4-4z', 'M170 30q-2-10 10-10q5-10 18-6q8-8 18 0q12-2 10 10q6 6-3 9H174q-8-1-4-3z', 'M300 44q-2-12 12-12q5-12 20-7q8-8 20 0q14-2 12 12q7 7-3 10H304q-9-2-4-3z'];
+  /* 3369 (Misty 5 Dec 17:07 "layout covering the other is evident"): a background cloud is left out when a bubble, the sun or anything else
+     on the page would sit on it. Boxes in % of the picture (left, top, right, bottom); the clouds are at the top 4–22%. */
+  const CLOUD_BOX = [[3, 6.5, 30, 22], [40.5, 7, 60, 18], [73, 10.5, 95.5, 23]];
+  const itemBox = t => { const [c, x, y, s] = t; if(c && c.say){ const w = String(c.say).length * 1.45 + 4, h = 8; return [x, 100 - y - h, x + w, 100 - y]; }
+    const w = +s || 0, h = w * 4 / 3; return [x, 100 - y - h, x + w, 100 - y]; };
+  const hits = (a, b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1;
+  const CLOUDS_FOR = sc => { const B = (sc.i || []).map(itemBox); const keep = CLOUD_P.filter((p, k) => !B.some(b => hits(b, CLOUD_BOX[k])));
+    return keep.length ? svg(400, 60, '<g fill="#fff">' + keep.map(d => '<path d="' + d + '"/>').join('') + '</g>', 'left:0;top:4%;width:100%;opacity:.95') : ''; };
   const HILL = (col, line) => '<svg class="sp nol" viewBox="0 0 400 120" preserveAspectRatio="none" style="left:0;right:0;bottom:0;width:100%;height:33%" aria-hidden="true"><path d="M0 26Q70 4 150 18T300 14T400 20V120H0Z" fill="' + col + '"/><path d="M0 26Q70 4 150 18T300 14T400 20" fill="none" stroke="' + line + '" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
 
   /* 3333 · drawn sleepers (Misty 15:24: "if sleeping ensure they really are sleeping") — eyes closed, lying down */
@@ -180,7 +188,7 @@
   };
   function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
     let h = '<div class="scn ct" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
-    if(['day', 'morning', 'water', 'winter', 'dusk'].includes(bg) && !(sc.p || []).some(k => /^(wellInside|waterView|pondDeep)$/.test(k))) h += CLOUDS;
+    if(['day', 'morning', 'water', 'winter', 'dusk'].includes(bg) && !(sc.p || []).some(k => /^(wellInside|waterView|pondDeep)$/.test(k))) h += CLOUDS_FOR(sc);
     if(bg !== 'indoor' || sc.ground) h += bg === 'indoor' ? '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>' : HILL(GROUND[bg] || GROUND.day, bg === 'night' ? '#1B2347' : INK);
     else h += '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>';
     const IT = (sc.i || []).map((t, k) => [t, k]), back = IT.filter(z => z[0][6] === 'b'), front = IT.filter(z => z[0][6] !== 'b');

@@ -43,7 +43,7 @@
     'boat-sword': [
       { bg: 'water', p: ['river', 'boat'], i: [[P(CHU, 'stand', 'smile'), 40, 38, A - 3, 0, '', 'b'], [SUN, 84, 78, 8], [CLOUD, 10, 74, 12]] },
       { bg: 'water', p: ['river', 'boat'], i: [[P(CHU, 'point', 'wow'), 32, 38, A - 3, 0, '', 'b'], [SWORD, 62, 8, 8, 0, 'transform:rotate(150deg)'], [SWEAT, 70, 20, 7], [EX, 46, 76, 6]] },
-      { bg: 'water', p: ['river', 'boatMark'], i: [[P(CHU, 'point', 'smile'), 52, 38, A - 3, 0, '', 'b'], [T('My sword fell from here!'), 30, 78]] },
+      { bg: 'water', p: ['river', 'boatMark'], i: [[P(CHU, 'point', 'smile'), 52, 38, A - 3, 0, '', 'b'], [T('My sword fell from here!'), 12, 80, 0, 1]] },
       { bg: 'water', p: ['river', 'bank', 'boatMark'], i: [[P(CHU, 'stand', 'smile'), 40, 38, A - 3, 0, '', 'b'], [DASH, 6, 26, 8, 1]] },
       { bg: 'water', p: ['river', 'bank', 'boatMark'], i: [[P(CHU, 'wave', 'calm'), 64, 4, A - 3], [{ draw: 'wave' }, 56, 0, 30], [Q, 78, 40, 6]] },
       { bg: 'water', p: ['river', 'bank', 'boatMark'], i: [[P(CHU, 'stand', 'sad'), 64, 4, A - 3], [{ draw: 'wave' }, 56, 0, 30], [T('Where is my sword?'), 52, 48, 0, 1], [SWORD, 4, 4, 7, 0, 'transform:rotate(150deg);opacity:.85']] }],
@@ -53,7 +53,7 @@
       { bg: 'water', p: ['pondDeep'], i: [[{ draw: 'tad4' }, 10, 26, 13], [{ draw: 'tad4' }, 24, 40, 12], [T('Mother! Mother!'), 6, 58], [TORT, 58, 16, 24, 1], [T('I am not your mother.'), 50, 50, 0, 1]] },
       { bg: 'water', p: ['pondDeep'], i: [[TORT, 56, 16, 24, 1], [T('Big eyes and green clothes!'), 44, 50, 0, 1], [{ draw: 'tad4' }, 12, 30, 13], [{ draw: 'tad4' }, 28, 16, 12]] },
       { bg: 'water', p: ['pondDeep'], i: [[{ draw: 'lily' }, 52, 66, 40], [FROG, 60, 70, 20], [{ draw: 'tadShort' }, 14, 40, 12], [{ draw: 'tadShort' }, 30, 30, 11], [{ draw: 'tadShort' }, 22, 52, 11], [T('Mother! Mother!'), 8, 62]] },
-      { bg: 'water', p: ['pondDeep'], i: [[{ draw: 'lily' }, 30, 66, 60], [FROG, 54, 70, 20], [FROG, 36, 70, 11], [FROG, 46, 70, 11, 1], [FROG, 74, 70, 11], [T('You are little frogs now!'), 6, 86], [HEART, 66, 92, 6]] }],
+      { bg: 'water', p: ['pondDeep'], i: [[{ draw: 'lily' }, 26, 56, 66], [FROG, 55, 60, 20], [FROG, 30, 60, 11], [FROG, 42, 60, 11, 1], [FROG, 78, 60, 11], [T('You are little frogs now!'), 6, 86], [HEART, 62, 84, 6]] }   /* 3369: the heart was cut off at the top and the frogs sat on each other */],
     'ant-grasshopper': [
       { bg: 'day', p: [], i: [[ANT, 30, 8, 11], [GRAIN, 38, 16, 7], [ANT, 50, 8, 10], [GRAIN, 57, 15, 6], [HOUSE, 78, 26, 12], [FLOWER, 8, 26, 7], [SUN, 84, 78, 9]] },
       { bg: 'day', p: [], i: [[GRASSH, 34, 8, 24], [NOTE, 60, 46, 7], [NOTES, 70, 58, 7], [FLOWER, 10, 26, 7], [SUN, 84, 78, 9]] },
@@ -86,7 +86,7 @@
       { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [{ draw: 'sheepSleep' }, 24, 8, 15], [{ draw: 'sheepSleep' }, 42, 8, 15], [{ draw: 'sheepSleep' }, 60, 8, 15], [ZZ, 30, 22, 6], [ZZ, 66, 22, 6], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
       { bg: 'morning', p: ['fenceHole'], i: [[SH, 14, 35, 11, 0, '', 'b'], [SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
       { bg: 'night', p: ['fenceHole'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [{ draw: 'wolfTake' }, 30, 12, 26], [MOON, 8, 72, 10]] },
-      { bg: 'day', p: ['fenceHole'], i: [[SH, 64, 35, 11, 0, '', 'b'], [SH, 78, 35, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [T('Fix the pen now!'), 52, 56, 0, 1], [P(MAN, 'talk', 'calm'), 10, 2, A], [T('Why fix it?'), 8, 54], [SUN, 84, 76, 8]] },
+      { bg: 'day', p: ['fenceHole'], i: [[SH, 75, 35, 11, 0, '', 'b'], [SH, 87, 35, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [T('Fix the pen now!'), 52, 56, 0, 1], [P(MAN, 'talk', 'calm'), 10, 2, A], [T('Why fix it?'), 8, 54], [SUN, 84, 76, 8]] },
       { bg: 'morning', p: ['fenceHole'], i: [[SH, 70, 35, 11, 0, '', 'b'], [P(MAN, 'stand', 'sad'), 20, 2, A], [EX, 46, 46, 6], [SUN, 84, 74, 9]] },
       { bg: 'day', p: ['fenceFixed'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 23, 2, A], ['1f4a5', 37, 26, 7], [SPARK, 48, 52, 7], [SUN, 84, 76, 8]] }],
     'pull-plants': [
@@ -107,8 +107,8 @@
       { bg: 'day', p: ['wellInside'], i: [[FROG, 38, 4, 24], [CLOUD, 46, 66, 8]] },
       { bg: 'day', p: ['well'], i: [[BIRD, 50, 39, 12], [SUN, 82, 72, 10], [CLOUD, 10, 70, 12]] },
       { bg: 'day', p: ['well'], i: [[BIRD, 50, 39, 12], [T('From the sky!'), 60, 58], [FROG, 38, 31, 8], [T('Where are you from?'), 16, 48], [SUN, 86, 76, 8]] },
-      { bg: 'day', p: ['wellInside'], i: [[FROG, 38, 4, 24], [T('The sky is small!'), 52, 32]] },
-      { bg: 'day', p: ['trees'], i: [[BIRD, 36, 46, 16], [T('The sky is very big!'), 50, 58], [CLOUD, 6, 70, 14], [CLOUD, 70, 76, 12], [SUN, 84, 56, 10], [SPARK, 56, 64, 7]] },
+      { bg: 'day', p: ['wellInside'], i: [[FROG, 38, 4, 24], [T('The sky is small!'), 56, 44]] },
+      { bg: 'day', p: ['trees'], i: [[BIRD, 36, 46, 16], [T('The sky is very big!'), 30, 72], [CLOUD, 6, 70, 14], [CLOUD, 70, 76, 12], [SUN, 84, 56, 10], [SPARK, 56, 64, 7]] },
       { bg: 'day', p: ['well'], i: [[FROG, 38, 31, 8], [Q, 41, 46, 5], [BIRD, 62, 30, 12, 1], [T('Jump out and look!'), 54, 52, 0, 1], [SUN, 84, 74, 9]] }],
     'elephant': [
       { bg: 'day', i: [[P(CAO, 'point', 'smile'), 6, 2, A], [ELE, 36, 8, 36], [SPARK, 70, 58, 8], [SUN, 86, 76, 8]] },
