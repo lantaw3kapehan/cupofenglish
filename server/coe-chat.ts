@@ -326,7 +326,8 @@ Deno.serve(async (req: Request) => {
     }
     if (a === "react") {   // 1417: add / remove my reaction (no alert)
       const p = await msg(Number(b.id)); if (p.hidden) throw new Error("Not found"); const e = str(b.emoji, 16);
-      if (!e || /[A-Za-z0-9<>&"'\s]/.test(e) || [...e].length > 6) throw new Error("Pick an emoji");
+      const cup = /^cuppy:[a-z]{3,8}$/.test(e);   // 3378: Cuppy reactions ("cuppy:winter")
+      if (!e || (!cup && (/[A-Za-z0-9<>&"'\s]/.test(e) || [...e].length > 6))) throw new Error("Pick an emoji");
       if (b.on) await db.from("chat_reacts").upsert({ mid: p.id, name: me, emoji: e, at: now }, { onConflict: "mid,name,emoji", ignoreDuplicates: true });
       else await db.from("chat_reacts").delete().eq("mid", p.id).eq("name", me).eq("emoji", e);
       return out({ ok: true, msg: (await decorate([p]))[0] });
