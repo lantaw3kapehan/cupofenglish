@@ -20,6 +20,7 @@
     + '#nb3346 .lv{border-radius:999px;background:#E6F4EC;border-color:#B9DFC9;color:#1E6E4C;font-weight:700;padding:0 16px 0 12px;gap:8px} #nb3346 .lv:hover{background:#D8EEE1} #nb3346 .lv .ch{font-size:19px;line-height:1}'
     + '#nb3346 .ic{width:38px;padding:0;font-size:19px} #nb3346 .gap{width:6px} #nb3346 .gap2{width:10px}'
     + '#nb3346 .on{background:#E3F3F1;border-color:#9FE1CB;color:#0E6F68}'
+    + '#nb3346 .sep3354{width:1px;height:30px;background:rgba(0,172,184,.28);margin:0 2px;flex-shrink:0}'
     + '#nb3346 .sp{flex:1} #nb3346 .sep{width:1px;height:30px;background:rgba(0,172,184,.28);margin:0 2px;flex-shrink:0}'
     + '#nb3346 .ct{font-size:14px;color:#5B6170;white-space:nowrap;padding:0 4px;min-width:56px;text-align:right}'
     + '#nb3346 svg{width:17px;height:17px;flex-shrink:0}'
@@ -46,6 +47,8 @@
     bd: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
     fs: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     fx: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+    nt: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    sh: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     cp: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>' };
   const ic = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>';
   const $ = s => document.querySelector(s), vis = b => !!b;
@@ -66,6 +69,7 @@
       + '<button type="button" data-a="tr" title="Translate a word (English ↔ 中文)">' + ic('tr') + 'Translate</button>'
       + '<button type="button" data-a="lk" title="Look up a word: meaning, similar, opposite">' + ic('lk') + 'Look up</button>'
       + '<button type="button" data-a="bd" title="Open the board">' + ic('bd') + 'Board</button>'
+      + (m === 'kit' ? '<button type="button" data-a="nt" title="Teacher notes: marks and a comment, saved to the student\u2019s Speaking history">' + ic('nt') + 'Teacher Notes</button><span class="sep3354"></span>' : '')
       + '<button type="button" class="ic" data-a="fs" title="Full Screen" aria-label="Full Screen"><span data-fs></span></button><span class="gap"></span>'
       + '<button type="button" class="cp" data-a="cp" aria-haspopup="true">' + ic('cp') + 'Copy</button><span class="gap2"></span>'
       + (m === 'kit' ? '<span class="ct" data-ct></span><button type="button" class="ic" data-a="back" title="Back (← key)" aria-label="Back">‹</button><button type="button" class="pr" data-a="next" title="Next (→ key)"><span data-nx>Next ›</span></button>'
@@ -76,6 +80,7 @@
       if(a === 'tr') return press(tr); if(a === 'lk') return press(lk);
       if(a === 'bd') return press(() => $('#kBd') || $('#kBd2'));
       if(a === 'fs') return toggleFs();
+      if(a === 'nt') return press('#kNotes');   /* 3354: back in the bar (3346 had hidden them with the old row) */
       if(a === 'back') return press('#kB'); if(a === 'next') return press('#kN');
       if(a === 'cp') return copy(b); });
     /* keep focus off the bar after a mouse click, so Space/Enter never re-press a button by accident, and the arrow keys keep working */
@@ -139,6 +144,7 @@
       set('[data-ct]', e => { const t = ct ? ct.textContent.trim() : ''; if(e.textContent !== t) e.textContent = t; });
       set('[data-a="back"]', e => { const d = !B || B.disabled; if(e.disabled !== d) e.disabled = d; });
       set('[data-a="next"]', e => { const d = !N || N.disabled; if(e.disabled !== d) e.disabled = d; });
+      set('[data-a="nt"]', e => { const k = $('#kNotes'), v = !!k && getComputedStyle(k).display !== 'none'; e.style.display = v ? '' : 'none'; const on = !!$('#kNotesP'); if(e.classList.contains('on') !== on) e.classList.toggle('on', on); });
       set('[data-nx]', e => { const t = N && /finish/i.test(N.textContent) ? 'Finish ✓' : 'Next ›'; if(e.textContent !== t) e.textContent = t; });
     }
   }
