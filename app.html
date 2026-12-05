@@ -7680,7 +7680,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2830;
+const COE_V = 2831;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -24369,8 +24369,12 @@ go();
      BEFORE a class video upload: a newer version already known → reload now; otherwise it checks once more right before the upload starts. */
   const newer3153 = async () => { try{ if((typeof newerSaved === 'function' && newerSaved()) || window._updNet || window._upd) return true; const v = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '0'); return +v > COE_V; }catch(e){ return false; } };
   const upd3153 = () => { try{ toast('Updating the app first · then tap Upload video again', 6000); }catch(e){} setTimeout(() => location.reload(), 1200); };
+  /* 3349 (Misty 5 Dec 12:35): a weekly class keeps one calendar id every week — "already has its video" is about TODAY's class only;
+     a late upload for an earlier day of the same weekly class is never blocked by today's video, and never marks today's class done */
+  const today3349 = c => { try{ const d = c && (c.day || (c.start ? new Date(Date.parse(c.start) + 8 * 3600e3).toISOString().slice(0, 10) : '')); return !d || d === D.today; }catch(e){ return true; } };
   window.vidUp = id => {
-    if(((typeof D !== 'undefined' && D && D.vids) || {})[id] && D.vids[id].url) return toast('This class already has its video · one file per class');
+    const late3349 = window.__vlUse && window.__vlUse.id === id && Date.now() - window.__vlUse.t < 30 * 6e4 && !today3349(window.__vlUse);
+    if(!late3349 && ((typeof D !== 'undefined' && D && D.vids) || {})[id] && D.vids[id].url) return toast('This class already has its video · one file per class');
     /* 3244: no update before an upload (it reloaded again and again when the new copy was not downloaded yet) */
     if(BUSY) return toast(BUSY === id ? 'This video is still uploading' : 'Another class video is still uploading · wait for it to finish');
     { const dp = window.__vidDrop; window.__vidDrop = null; if(dp && dp.id === id && Date.now() - dp.t < 3 * 6e4) return go(id, dp.f); }   /* 780: dragged onto the class */
@@ -24438,7 +24442,7 @@ go();
       }
       if(!fileId) throw new Error('Google did not confirm the file. Tap Upload video again.');
       s.fid = fileId; s.t = Date.now(); o = get(); o[id] = s; put(o);   /* 784: remembered, so it can be finished later if the app is closed */
-      D.vids = D.vids || {}; if(!(D.vids[id] && D.vids[id].url)){ D.vids[id] = { url: 'https://drive.google.com/file/d/' + fileId + '/view', at: hm() }; try{ if(typeof VIEW !== 'undefined' && VIEW === 'today') renderToday(); }catch(e){} }
+      D.vids = D.vids || {}; if(today3349(c) && !(D.vids[id] && D.vids[id].url)){ D.vids[id] = { url: 'https://drive.google.com/file/d/' + fileId + '/view', at: hm() }; try{ if(typeof VIEW !== 'undefined' && VIEW === 'today') renderToday(); }catch(e){} }
       show('<b>✓ Uploaded · finishing the details…</b><div class="small" style="opacity:.8">' + who + ' · the video is in the school Drive · finishing the record</div>', 'wait');
       let d = null, note = '';
       try{ d = await apiNow('tVidDone', TOKEN, s.key, fileId); }
@@ -24447,7 +24451,7 @@ go();
       if(d && !d.ok) throw new Error(d.msg || 'The video uploaded but was not linked. Tell Ops.');
       const url = (d && d.url) || ('https://drive.google.com/file/d/' + fileId + '/view'), at = hm();
       s.done = url; s.at = at; s.t = Date.now(); o = get(); o[id] = s; put(o);
-      D.vids = D.vids || {}; D.vids[id] = { url, at }; try{ if(window.vmFound && c.code) vmFound(c.code, c.day, url, (d && d.name) || s.name || '', c.start); }catch(e){}
+      D.vids = D.vids || {}; if(today3349(c)) D.vids[id] = { url, at }; try{ if(window.vmFound && c.code) vmFound(c.code, c.day, url, (d && d.name) || s.name || '', c.start); }catch(e){}
       try{ if(typeof VIEW !== 'undefined' && VIEW === 'today') renderToday(); }catch(e){}
       const lc = d && d.late && d.late.caseId ? d.late : null;
       const lateTxt = lc ? '<div class="small" style="margin-top:4px;font-weight:700">Uploaded late · case ' + esc(lc.caseId) + (lc.amount ? ' · −₱' + esc(lc.amount) : '') + ' (Late Class Video · Unexcused) · management reviews it tomorrow</div>'
@@ -24497,7 +24501,7 @@ go();
   function paint(){
     const root = document.getElementById('v-today'); if(!root || typeof D === 'undefined' || !D || D.mgr) return;
     let box = document.getElementById('vlBox'); const ok = done();
-    const L = (window.VL_LIST || []).filter(c => !(ok[c.id] && ok[c.id].done) && !((D.vids || {})[c.id] && D.vids[c.id].url));
+    const L = (window.VL_LIST || []).filter(c => !(ok[c.id] && ok[c.id].done && (!ok[c.id].day || !c.day || ok[c.id].day === c.day)) && !((!c.day || c.day === D.today) && (D.vids || {})[c.id] && D.vids[c.id].url));   /* 3349: per class per day */
     if(!L.length){ if(box) box.remove(); return; }
     if(!box){ box = document.createElement('section'); box.id = 'vlBox'; box.className = 'sec'; root.insertBefore(box, root.firstChild); }
     box.innerHTML = '<div style="border:1.5px solid #E9B8AC;background:#FFF6F3;border-radius:16px;padding:14px 16px">' +

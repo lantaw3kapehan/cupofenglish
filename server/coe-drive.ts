@@ -192,14 +192,14 @@ async function vidDone(u: any, key: string, fileId: string) {
     const st = new Date(j.start).getTime(), en = new Date(j.end || j.start).getTime(), len = Math.round((en - st) / 60000);
     if (j.img) {
       const m0 = j.ds.slice(0, 7) + "-01", m1 = new Date(Date.UTC(+j.ds.slice(0, 4), +j.ds.slice(5, 7), 1)).toISOString().slice(0, 10);
-      const { count } = await db.from("coe_class_videos").select("event_id", { count: "exact", head: true }).ilike("teacher", j.teacher).eq("proof", true).gte("day", m0).lt("day", m1).neq("event_id", j.id);
+      const { count } = await db.from("coe_class_video_days").select("event_id", { count: "exact", head: true }).ilike("teacher", j.teacher).eq("proof", true).gte("day", m0).lt("day", m1).or("event_id.neq." + j.id + ",day.neq." + j.ds);   // 3349: per class per day
       const n = (count || 0) + 1;
       fl.push({ k: "proof", t: "Screen proof instead of a video" + (n > 1 ? " · " + n + " this month" : "") });
     } else {
       if (j.dur > 0 && len > 0 && j.dur / 60 < len * 0.8) fl.push({ k: "short", t: Math.max(1, Math.round(j.dur / 60)) + " min video for a " + len + " min class" });
       if (j.lm > 0 && j.lm < st - 10 * 60000) fl.push({ k: "time", t: "Recorded " + dMon(j.lm) + " · before the class started" });
       if (f.md5Checksum) { j.md5 = f.md5Checksum;
-        const { data: was } = await db.from("coe_class_videos").select("event_id,code,student,day,teacher").eq("md5", j.md5).neq("event_id", j.id).limit(1);
+        const { data: was } = await db.from("coe_class_video_days").select("event_id,code,student,day,teacher").eq("md5", j.md5).or("event_id.neq." + j.id + ",day.neq." + j.ds).limit(1);   // 3349: last week's file sent again for the same weekly class is caught too
         const w = was && was[0]; if (w) fl.push({ k: "same", t: "Same file as " + [w.code, w.student, w.day].filter(Boolean).join(" ") + (lc(w.teacher) !== lc(j.teacher) ? " (Teacher " + w.teacher + ")" : "") }); }
     }
     if (fl.length) try { await gApi("https://www.googleapis.com/drive/v3/files/" + f.id + "?supportsAllDrives=true", { method: "PATCH", headers: { "Content-Type": "application/json" },
