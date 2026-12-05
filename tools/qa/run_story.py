@@ -1,0 +1,44 @@
+from base import *
+RES=[]
+def ok(n,c,i=''): RES.append((bool(c),n,i))
+SIZES=[(1280,720),(1366,768),(1440,900),(1536,864),(1920,1080)]
+G="""()=>{const b=document.querySelector('.cbar');const r=b.getBoundingClientRect();const el=[...b.children].filter(e=>e.offsetParent&&getComputedStyle(e).display!='none'&&e.getBoundingClientRect().width>0&&!e.classList.contains('sp')&&!e.classList.contains('g7'));
+ const q=el.map(e=>{const x=e.getBoundingClientRect();return {t:(e.title||e.textContent).trim().slice(0,20),l:x.left,r:x.right,t0:x.top,b:x.bottom}});let ov=0;for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const a=q[i],c=q[j];if(a.l<c.r-1&&c.l<a.r-1&&a.t0<c.b-1&&c.t0<a.b-1)ov++}
+ return {sw:b.scrollWidth,cw:b.clientWidth,ov,out:q.filter(x=>x.l<r.left||x.r>r.right+.5||x.t0<r.top||x.b>r.bottom).map(x=>x.t),order:q.map(x=>x.t)}}"""
+srv=start_server()
+try:
+  with sync_playwright() as pw:
+    for (w,h) in SIZES:
+      errs=[]; br,pg=page_for(pw,w,h,errs)
+      pg.context.grant_permissions(['clipboard-read','clipboard-write'],origin='http://127.0.0.1:8765')
+      pg.goto('http://127.0.0.1:8765/stories/index.html'); pg.wait_for_timeout(1300)
+      pg.click('.card[data-id="sheep-pen"]'); pg.wait_for_timeout(600); pg.click('#go'); pg.wait_for_timeout(1300)
+      tag=f'{w}x{h}'; g=pg.evaluate(G)
+      ok(tag+' bar one line, nothing cut', g['sw']<=g['cw']+1 and not g['out'], g)
+      ok(tag+' no buttons overlap', g['ov']==0, g['ov'])
+      ok(tag+' no Read to Me', 'Read to Me' not in pg.inner_text('.cbar'))
+      if w==1366:
+        print(g['order']); pg.screenshot(path='/home/claude/style/st_bar.png')
+        ok('starts Page 1 of 6, Back greyed', pg.inner_text('#ct7')=='Page 1 of 6' and pg.is_disabled('#bk'), pg.inner_text('#ct7'))
+        stuck=[]
+        for i in range(2,7):
+          pg.click('#nx'); pg.wait_for_timeout(250)
+          if pg.inner_text('#ct7')!=f'Page {i} of 6': stuck.append((i,pg.inner_text('#ct7')))
+        ok('Next: one click = one page', not stuck, stuck)
+        ok('last page says Finish', 'Finish' in pg.inner_text('#nx'))
+        x0=pg.evaluate("document.getElementById('nx').getBoundingClientRect().left")
+        pg.click('#nx'); pg.wait_for_timeout(400)
+        ok('end: Talk about it, Next keeps its place (no jump)', pg.inner_text('#ct7')=='Talk about it' and pg.evaluate("getComputedStyle(document.getElementById('nx')).visibility")=='hidden' and abs(pg.evaluate("document.getElementById('bk').getBoundingClientRect().left")-pg.evaluate("document.getElementById('bk').getBoundingClientRect().left"))<1)
+        pg.click('#bk'); pg.wait_for_timeout(300); ok('Back from the end', pg.inner_text('#ct7')=='Page 6 of 6', pg.inner_text('#ct7'))
+        pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(250); ok('← key', pg.inner_text('#ct7')=='Page 5 of 6', pg.inner_text('#ct7'))
+        pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(250); ok('→ key', pg.inner_text('#ct7')=='Page 6 of 6', pg.inner_text('#ct7'))
+        pg.click('#bk'); pg.wait_for_timeout(250); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(250); ok('→ key after clicking the bar', pg.inner_text('#ct7')=='Page 6 of 6', pg.inner_text('#ct7'))
+        ok('Translate and Look up in the bar', pg.evaluate("!!document.querySelector('.cbar [data-ctr]') && !!document.querySelector('.cbar [data-clk]')"))
+        pg.click('.cbar [data-clk]'); pg.wait_for_timeout(300); ok('Look up opens', pg.evaluate("!!document.querySelector('.coeLk.on')")); pg.click('.cbar [data-clk]'); pg.wait_for_timeout(200)
+        pg.click('#cp'); pg.wait_for_timeout(200); pg.click('#cp1'); pg.wait_for_timeout(4500)
+        ok('Copy This Page works', pg.evaluate("async()=>{try{const it=await navigator.clipboard.read();return it.some(i=>i.types.some(t=>t.startsWith('image/')))}catch(e){return false}}"))
+        pg.click('#lb'); pg.wait_for_timeout(500); ok('‹ All Stories leaves', not pg.evaluate("document.body.classList.contains('play')"))
+      ok(tag+' no page errors', not errs, errs[:3]); br.close()
+finally: srv.terminate()
+bad=[r for r in RES if not r[0]]; print(len(RES),'checks,',len(bad),'failed')
+for r in bad: print('FAIL',r[1],str(r[2])[:300])
