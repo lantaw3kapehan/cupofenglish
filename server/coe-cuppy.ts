@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
     if (a === "tips" || a === "upsert" || a === "toggle") {
       if (!mgmt) return out({ ok: false, error: "Management only" }, 403);
       if (a === "upsert") { const area = String(b.area || ""), title = String(b.title || "").trim(), body = String(b.body || "").trim();
-        if (!AREAS.includes(area) || title.length < 2 || title.length > 80 || body.length < 5 || body.length > 300) return out({ ok: false, error: "Please give a QA area, a title (up to 80 letters) and the tip (up to 300 letters)." }, 400);
+        if (!AREAS.includes(area) || title.length < 2 || title.length > 80 || body.length < 5 || body.length > 300) return out({ ok: false, error: "Please give a QA area, a title (up to 80 characters) and the tip (up to 300 characters)." }, 400);
         const row: any = { area, title, body, updated_at: new Date().toISOString(), updated_by: name }; if (typeof b.is_on === "boolean") row.is_on = b.is_on;
         if (b.id){ const { error } = await db.from("coe_cuppy_tips").update(row).eq("id", +b.id); if (error) return out({ ok: false, error: error.message }); }
         else { const { data: mx } = await db.from("coe_cuppy_tips").select("n").order("n", { ascending: false }).limit(1); row.n = ((mx && mx[0] && mx[0].n) || 0) + 1; const { error } = await db.from("coe_cuppy_tips").insert(row); if (error) return out({ ok: false, error: error.message }); } }
