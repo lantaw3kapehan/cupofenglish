@@ -92,7 +92,8 @@ function career(TD: any[], MS: any[], lc: string, RANKS: any[]) {
 // v6: the database rank (coe_rank_cur) over the T-DASH reading · RU = regular classes counted since October (coe_rank_tl)
 const dbDay = (s: any) => /^\d{4}-\d\d-\d\d$/.test(t(s)) ? MO3[+t(s).slice(5, 7) - 1] + " " + (+t(s).slice(8, 10)) + ", " + t(s).slice(0, 4) : t(s);
 function rankFromDb(g: any, RC: any, RU: any[], RANKS: any[], now: number) {
-  if (!RC || RC.fixed || !t(RC.rank)) return false;
+  if (!RC || !t(RC.rank)) return false;
+  if (RC.fixed && g.career && t(g.career.rank)) return false;   // v10 (5 Dec, 3367): a fixed rank keeps the sheet reading, unless the sheet has none (Misty and Virgo showed "Newly Hired")
   const cr = g.career || (g.career = { hired: "", deductions: 0, years: [] });
   const life = Math.round(num(RC.lifetime) * 10) / 10, ix = RANKS.findIndex((x: any) => lcOf(x.name) === lcOf(RC.rank));
   const next = ix > -1 && ix < RANKS.length - 1 ? RANKS[ix + 1] : null;
