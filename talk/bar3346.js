@@ -1,11 +1,12 @@
 /* 3346 (Misty 5 Dec 10:42–10:46): one bottom bar for the speaking class screens (Talk of the Day, Free Talk, IELTS Speaking).
    Left to right: Close · what is open · Translate · Look up · Board · Full Screen · Copy · count · Back · Next (Done on Talk of the Day).
    The top keeps the logo, title, student and clock, plus a small × for the first week.
-   PREVIEW ONLY until approved: it runs only after ?bar=new (turn off with ?bar=old). Every button here presses the page's own
+   Every button here presses the page's own
    button, so copying, the board, the timer and the notes behave exactly as before. Laptop and full screen only (900 px and wider). */
 (function(){
   const KEY = 'coe.bar3346';
-  const on = (() => { try{ const q = new URLSearchParams(location.search).get('bar'); if(q === 'new') localStorage.setItem(KEY, 'on'); if(q === 'old') localStorage.removeItem(KEY); return localStorage.getItem(KEY) === 'on'; }catch(e){ return false; } })();
+  /* LIVE for everyone since 5 Dec 12:10 (Misty: "let us all make it live"). ?bar=old turns it off on one computer, ?bar=new back on. */
+  const on = (() => { try{ const q = new URLSearchParams(location.search).get('bar'); if(q === 'old') localStorage.setItem(KEY, 'off'); if(q === 'new') localStorage.removeItem(KEY); return localStorage.getItem(KEY) !== 'off'; }catch(e){ return true; } })();
   if(!on) return;
 
   const css = document.createElement('style'); css.id = 'css3346';
