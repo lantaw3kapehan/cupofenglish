@@ -7680,7 +7680,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2854;
+const COE_V = 2855;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8240,8 +8240,8 @@ const pick = (window.LS_PICK && window.LS_PICK.code === up(code)) ? mine.find(x 
 const r = pick || pk.filter(x => x[C.active]).sort((a, b) => String(b[C.start]).localeCompare(String(a[C.start])))[0] || pk.sort((a, b) => String(b[C.start]).localeCompare(String(a[C.start])))[0] || mine[0];
 return { C, r, G: pkgGroup(r, C) }; }
 const LV1879 = {};
-function lvPre1879(code){   /* 1879: load once, keep 3 minutes */
-  const c = LV1879[code]; if(c && Date.now() - c.t < 180000) return c.p;
+function lvPre1879(code){   /* 1879: load once · 3374: kept 10 minutes (was 3) */
+  const c = LV1879[code]; if(c && Date.now() - c.t < 600000) return c.p;
   const p = fetch(FAST_URL + '-stuvid', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, code }) }).then(x => x.json());
   p.then(r => { if(!r || !r.ok) delete LV1879[code]; }, () => { delete LV1879[code]; });
   LV1879[code] = { t: Date.now(), p }; return p; }
@@ -46091,11 +46091,14 @@ window.chk2523 = function(code, chk){ try{ if(!chk || chk.now == null || typeof 
     return r; };
   /* Ops Desk (2526): add the records check, refreshed every 10 minutes */
   let REC = {}, RT = 0, busy = false;
-  async function recScan(){ if(busy || Date.now() - RT < 1800000 || typeof AT === 'undefined' || !AT || !AT.cols || document.hidden || !(function(){ const o = document.getElementById('od2341'); return o && o.offsetParent; })()) return; busy = true;   /* 2846: every 30 min, only while the Ops desk card is on screen (was every 10 min on every management device: about 1,300 calls an hour each) */
+  /* 3374: the full records check asks the server once per active student (about 200 calls), so it runs every 3 hours, and its result is kept on this computer so a reload doesn't start it again */
+  let LF3374 = '';   /* a month corrected or confirmed since the last check (Correct a month) → check again now */
+  try{ const k = JSON.parse(localStorage.getItem('coe.rec3374') || 'null'); if(k && k.at && Date.now() - k.at < 10800000){ REC = k.rec || {}; RT = k.at; LF3374 = k.lf || ''; } }catch(x){}
+  async function recScan(){ if(busy || (Date.now() - RT < 10800000 && (localStorage.getItem('coe.lf2483') || '') === LF3374) || typeof AT === 'undefined' || !AT || !AT.cols || document.hidden || !(function(){ const o = document.getElementById('od2341'); return o && o.offsetParent; })()) return; busy = true;   /* 2846: every 30 min, only while the Ops desk card is on screen (was every 10 min on every management device: about 1,300 calls an hour each) */
     try{ const C = {}; AT.cols.forEach((c, i) => C[c] = i); const seen = {}, L = [];
       AT.rows.forEach(r => { const code = String(r[C.code] || '').toUpperCase(); if(r[C.active] && r[C.enrolled] !== '' && !seen[code]){ seen[code] = 1; L.push(code); } });
       const N = {}; for(let i = 0; i < L.length; i += 12){ await Promise.all(L.slice(i, i + 12).map(async code => { try{ const div = document.createElement('div'); div.innerHTML = lsHtml(code) || ''; const R = await window.rec2527(code, div); if(R && R.bad.length) N[code] = R.bad; }catch(x){} })); }
-      REC = N; RT = Date.now(); }catch(x){} busy = false; }
+      REC = N; RT = Date.now(); LF3374 = localStorage.getItem('coe.lf2483') || ''; try{ localStorage.setItem('coe.rec3374', JSON.stringify({ at: RT, rec: N, lf: LF3374 })); }catch(x){} }catch(x){} busy = false; }
   const _sc = window.scan2526; if(typeof _sc === 'function') window.scan2526 = function(force){ const S = _sc.apply(this, arguments); if(!S) return S; recScan();
     const L = S.L.map(x => Object.assign({}, x, { why: x.why.concat(REC[x.code] || []) }));
     Object.keys(REC).forEach(code => { if(!L.some(x => x.code === code)){ let name = code; try{ const C = {}; AT.cols.forEach((c, i) => C[c] = i); const r = AT.rows.find(y => String(y[C.code]).toUpperCase() === code); if(r) name = r[C.name] || code; }catch(x){} L.push({ code, name, why: REC[code] }); } });
