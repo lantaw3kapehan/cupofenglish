@@ -9,3 +9,7 @@ Approved by Misty on 4 Dec 2026 at 10:47; faces v2 at 11:05.
 - `face-v1.py`: the first version, kept for the record.
 
 The pictures used in the app are made from these files: `games/cuppy/`, `ui/cuppy/`.
+
+## 5 Dec 2026 · waiting for approval
+- `v3-new/`: five new faces (Hello, See you, Level up, Winter, New Year), drawn by `face4.py` on the same icon.
+- `../sticker/`: an outlined version of all ten faces for coloured backgrounds. It is a white sticker edge that follows Cuppy's shape, with a soft shadow; the logo itself is unchanged.
