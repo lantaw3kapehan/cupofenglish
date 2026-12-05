@@ -91,7 +91,7 @@
       { bg: 'day', p: ['fenceFixed'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 23, 2, A], ['1f4a5', 37, 26, 7], [SPARK, 48, 52, 7], [SUN, 84, 76, 8]] }],
     'pull-plants': [
       { bg: 'day', p: ['rows', 'seedRow'], i: [[P(FARM, 'stand', 'smile'), 6, 2, A], [SUN, 84, 74, 9]] },
-      { bg: 'day', p: ['rows', 'seedRow', 'threeDays'], i: [[P(FARM, 'stand', 'worry'), 8, 2, A], [Q, 20, 56, 6]] },
+      { bg: 'day', p: ['rows', 'seedRow', 'threeDays'], i: [[P(FARM, 'stand', 'worry'), 8, 2, A], [Q, 23, 41, 6]] },
       { bg: 'day', p: ['rows', 'seedRow'], i: [[P(FARM, 'point', 'smile'), 8, 2, A], [IDEA, 20, 58, 8], [T('I must help them grow!'), 26, 52]] },
       { bg: 'dusk', p: ['rows', 'tallPlants'], i: [[P(FARM, 'pull', 'worry'), 40, 2, A], [SWEAT, 52, 56, 6], [SUN, 82, 52, 9]] },
       { bg: 'indoor', p: ['windowDay'], i: [[P(FARM, 'sit', 'sleep'), 30, 4, A + 2], [SWEAT, 30, 62, 6], [T('I am so tired!'), 46, 56]] },
