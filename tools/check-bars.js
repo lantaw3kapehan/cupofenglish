@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+/* 3354 (Misty 5 Dec): the class bars must keep working. Every button on the Books, Speaking and Story Time bars acts on something in
+   its page; this check fails the commit if one of those disappears, so a change to a page can never quietly break a bar button.
+   (5 Dec: the Speaking bar had hidden the old row that held Teacher notes; this check now names every target.)
+   Run: node tools/check-bars.js   (the pre-commit hook runs it whenever a tool page changes) */
+const fs = require('fs'), path = require('path');
+const R = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(R, f), 'utf8');
+const bad = [];
+const need = (file, what, test) => { if(!test) bad.push(file + ': ' + what); };
+const shared = ['ui/coebar.css', 'ui/coebar.js'];
+shared.forEach(f => need(f, 'missing', fs.existsSync(path.join(R, f))));
+const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css') : '';
+['.coebar{', '.coebar > .lv', '.coebar > .pr', '.coebar > .cp', '.coebar > .ic', '.coebar-menu', 'a-books', 'a-speak', 'a-story', '.coebar.tight'].forEach(k => need('ui/coebar.css', 'rule ' + k, css.includes(k)));
+
+/* Books: the class bar's buttons and the code that runs them */
+{ const f = 'reader/index.html', s = read(f);
+  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'loads ../ui/coebar.js', s.includes('../ui/coebar.js'));
+  need(f, 'class bar is .coebar.a-books', /id="pill"[^>]*|class="pill coebar a-books"/.test(s) && s.includes('class="pill coebar a-books"'));
+  ['px', 'pboard', 'pstyle', 'pnew', 'pgames', 'pquiz', 'pzo', 'pz', 'pzi', 'pfs', 'pcopy', 'pp', 'pn'].forEach(id => {
+    need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, new RegExp("\\$\\('" + id + "'\\)\\.onclick").test(s)); });
+  need(f, 'count #pg2', s.includes('id="pg2"'));
+  need(f, 'Translate added to the class bar', s.includes("$('pill').insertBefore(coeTr.button(''), $('pboard'))"));
+  need(f, 'top bar folds to fit', s.includes("classList.add('ico')")); }
+
+/* Speaking: every page button the bar presses must still be drawn by the page */
+{ const f = 'talk/index.html', s = read(f), b = read('talk/bar3346.js');
+  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'loads bar3346.js', /bar3346\.js\?v=/.test(s));
+  need('talk/bar3346.js', 'bar uses the shared look', b.includes("className = 'coebar a-speak'"));
+  [['bX', 'Close'], ['kB', 'Back'], ['kN', 'Next'], ['kNotes', 'Teacher notes'], ['kShot', 'Copy this screen'], ['bCopyP', 'Copy picture (Talk of the Day)'], ['kPic', 'Copy picture (Free Talk/IELTS)']].forEach(([id, n]) => {
+    need(f, n + ': the page draws #' + id, s.includes('id="' + id + '"')); need('talk/bar3346.js', n + ': the bar presses #' + id, b.includes("'#" + id + "'") || b.includes("$('#" + id + "')")); });
+  need(f, 'Board: the page adds #kBd / #kBd2', s.includes("'kBd'") || s.includes('kBd2') || s.includes('id="kBd"'));
+  need(f, 'step count in .knav .sub', s.includes('<div class="knav">') && s.includes('<span class="sub"'));
+  need('homework/tr.js', 'Translate buttons carry data-ctr', read('homework/tr.js').includes('dataset.ctr'));
+  need('homework/look.js', 'Look up buttons carry data-clk', read('homework/look.js').includes('dataset.clk') || read('homework/look.js').includes('data-clk')); }
+
+/* Story Time */
+{ const f = 'stories/index.html', s = read(f);
+  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css'));
+  need(f, 'bar is .coebar.a-story', s.includes('class="cbar coebar a-story"'));
+  ['lb', 'fs', 'cp', 'bk', 'nx'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, new RegExp("\\$\\('" + id + "'\\)\\.onclick|getElementById\\('" + id + "'\\)").test(s)); });
+  need(f, 'count #ct7', s.includes('id="ct7"')); }
+
+if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
+console.log('Class bars check OK · Books, Speaking, Story Time');

@@ -11,25 +11,7 @@
 
   const css = document.createElement('style'); css.id = 'css3346';
   css.textContent = ''
-    + '#nb3346{position:fixed;left:0;right:0;bottom:0;z-index:1001;height:60px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 14px;background:#fff;border-top:1px solid #ECEAF2;font-family:inherit}'
-    + '#nb3346 button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;border:1px solid #D9DCE1;background:#fff;color:#2F2752;font-family:inherit;font-weight:600;font-size:14px;line-height:1;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .12s}'
-    + '#nb3346 button:hover{background:#F3F5F7} #nb3346 button:active{transform:translateY(1px)} #nb3346 button:focus-visible{outline:2px solid #00ACB8;outline-offset:2px}'
-    + '#nb3346 button[disabled]{opacity:.4;cursor:default;pointer-events:none}'
-    + '#nb3346 .pr{background:#00707A;border-color:#00707A;color:#fff;width:112px} #nb3346 .pr:hover{background:#005F68}'
-    + '#nb3346 .cp{background:#E3F3F1;border-color:#9FE1CB;color:#0E6F68} #nb3346 .cp:hover{background:#D3EEEA}'
-    + '#nb3346 .lv{border-radius:999px;background:#E6F4EC;border-color:#B9DFC9;color:#1E6E4C;font-weight:700;padding:0 16px 0 12px;gap:8px} #nb3346 .lv:hover{background:#D8EEE1} #nb3346 .lv .ch{font-size:19px;line-height:1}'
-    + '#nb3346 .ic{width:38px;padding:0;font-size:19px} #nb3346 .gap{width:6px} #nb3346 .gap2{width:10px}'
-    + '#nb3346 .on{background:#E3F3F1;border-color:#9FE1CB;color:#0E6F68}'
-    + '#nb3346 .sep3354{width:1px;height:30px;background:rgba(0,172,184,.28);margin:0 2px;flex-shrink:0}'
-    + '#nb3346 .sp{flex:1} #nb3346 .sep{width:1px;height:30px;background:rgba(0,172,184,.28);margin:0 2px;flex-shrink:0}'
-    + '#nb3346 .ct{font-size:14px;color:#5B6170;white-space:nowrap;padding:0 4px;min-width:56px;text-align:right}'
-    + '#nb3346 svg{width:17px;height:17px;flex-shrink:0}'
-    + '#cm3346{position:fixed;z-index:1002;width:340px;box-sizing:border-box;background:#fff;border:1px solid #E4E2EC;border-radius:18px;box-shadow:0 14px 34px rgba(47,39,82,.16);padding:8px;display:none;flex-direction:column;gap:4px}'
-    + '#cm3346.on{display:flex} #cm3346 button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;cursor:pointer;font-family:inherit;color:#2F2752}'
-    + '#cm3346 button b{display:flex;flex-direction:column;gap:3px;font-family:inherit;font-weight:600;font-size:16px;line-height:1.2} #cm3346 button b span{font-weight:400;font-size:13px;line-height:1.3;color:#5B6170}'
-    + '#cm3346 button.pp{background:#E3F3F1;color:#00575F} #cm3346 button.pp b span{color:#2F2752} #cm3346 button img{width:26px;height:26px;object-fit:contain;flex-shrink:0}'
-    + '#cm3346 button:hover,#cm3346 button:focus-visible{background:#EEF8F6;outline:none} #cm3346 button.pp:hover{background:#D3EEEA}'
-    + '#cm3346 .ar{position:absolute;bottom:-8px;width:14px;height:14px;background:#fff;border-right:1px solid #E4E2EC;border-bottom:1px solid #E4E2EC;transform:rotate(45deg)}'
+    + '#nb3346 .gap2{width:10px;flex:none} #nb3346 .sep3354{width:1px;height:30px;background:rgba(0,172,184,.28);margin:0 2px;flex:none} #nb3346 > .pr{width:112px}'   /* 3354: the look is ../ui/coebar.css */
     + '#x3346{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;border:1px solid #E4E2EC;display:inline-flex;align-items:center;justify-content:center;color:#8A8799;font-size:18px;line-height:1;cursor:pointer;margin-left:8px;flex-shrink:0} #x3346:hover{background:#F3F5F7;color:#2F2752}'
     + 'html.cls3346 .h3346{display:none!important}'
     + 'html.cls3346 .knav{visibility:hidden!important;height:60px!important;padding:0!important}'
@@ -37,8 +19,6 @@
     /* 3346d: step labels clear of the drawing tools · the level label right after the title (Free Talk, IELTS) */
     + 'html.cls3346 .kv .klab > :first-child{padding-left:12px}'
     + 'html.cls3346 .kv > .khd{justify-content:flex-start!important;column-gap:14px} html.cls3346 .kv > .khd > :last-child{margin-left:auto}'
-    + '#cm3346 .nm{display:flex;align-items:center;gap:10px;padding:8px 10px 10px;margin-bottom:2px;border-bottom:1px solid #F0EEF4;font-size:13px;line-height:1.35;color:#8A5A00}'
-    + '#cm3346 .nm button{all:unset;flex-shrink:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;line-height:1;color:#0E6F68;background:#E3F3F1;border:1px solid #9FE1CB;border-radius:999px;padding:6px 10px;width:auto} #cm3346 .nm button:hover{background:#D3EEEA}';
   document.head.appendChild(css);
 
   const IC = {
@@ -63,7 +43,7 @@
   let bar = null, menu = null, built = '';
   function press(sel){ const b = typeof sel === 'function' ? sel() : $(sel); if(b && !b.disabled){ b.click(); } }
   function build(m){
-    bar = document.createElement('div'); bar.id = 'nb3346'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Class bar');
+    bar = document.createElement('div'); bar.id = 'nb3346'; bar.className = 'coebar a-speak'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Class bar');
     bar.innerHTML = '<button type="button" class="lv" data-a="close" title="Close this class screen"><span class="ch">‹</span><b data-n></b></button>'
       + '<span class="sp"></span>'
       + '<button type="button" data-a="tr" title="Translate a word (English ↔ 中文)">' + ic('tr') + 'Translate</button>'
@@ -101,7 +81,7 @@
   function copy(btn){
     const shot = $('#kShot'), pic = picBtn();
     if(!pic){ if(shot) shot.click(); return; }
-    if(!menu){ menu = document.createElement('div'); menu.id = 'cm3346'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Copy');
+    if(!menu){ menu = document.createElement('div'); menu.id = 'cm3346'; menu.className = 'coebar-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Copy');
       document.body.appendChild(menu);
       menu.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if(!b) return; menu.classList.remove('on'); if(b.dataset.c === 'n') return press('#hS .hstu'); press(b.dataset.c === 's' ? '#kShot' : picBtn); });
       document.addEventListener('pointerdown', e => { if(menu.classList.contains('on') && !menu.contains(e.target) && !e.target.closest('#nb3346 [data-a="cp"]')) menu.classList.remove('on'); }, true);
