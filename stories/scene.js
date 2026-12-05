@@ -200,7 +200,8 @@
       h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; };
     back.forEach(z => one(z[0], z[1]));
     (sc.p || []).forEach(k => { const a = String(k).split(':'), f = P[a[0]]; if(f) h += f(a[1]); });
-    if(bg === 'night') [[12, 82, 2.4], [30, 90, 1.8], [46, 78, 2.2], [62, 88, 1.6], [92, 64, 2]].forEach((t, k) => h += '<span class="sw a-tw" style="left:' + t[0] + '%;bottom:' + t[1] + '%;width:' + t[2] + '%;--d:' + (k * .4) + 's"><img class="si" alt="" src="' + PIC + '2b50.svg" style="position:static;width:100%"></span>');
+    /* 3373: a night star steps aside when the moon or anything else on the page sits on it (same rule as the clouds) */
+    if(bg === 'night') [[12, 82, 2.4], [30, 90, 1.8], [46, 78, 2.2], [62, 88, 1.6], [92, 64, 2]].filter(t => !(sc.i || []).map(itemBox).some(b => hits(b, itemBox([1, t[0], t[1], t[2]])))).forEach((t, k) => h += '<span class="sw a-tw" style="left:' + t[0] + '%;bottom:' + t[1] + '%;width:' + t[2] + '%;--d:' + (k * .4) + 's"><img class="si" alt="" src="' + PIC + '2b50.svg" style="position:static;width:100%"></span>');
     front.forEach(z => one(z[0], z[1]));
     return h + '</div>'; }
   const CSS = '.scn{container-type:inline-size}.scn .sw{position:absolute;display:block;animation:popin .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}.scn .sw>.si{display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.14))}'

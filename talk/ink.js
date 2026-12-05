@@ -30,7 +30,7 @@
 .ink-grip{position:absolute;z-index:6;width:22px;height:22px;border-radius:6px;background:#fff;border:1.5px solid #9AD3D6;color:#0E6F68;font:700 13px/19px Inter,sans-serif;text-align:center;cursor:move;user-select:none;touch-action:none}
 .ink-in{position:absolute;z-index:5;border:1.5px dashed #9AD3D6;background:transparent;text-shadow:0 0 2px #fff,0 0 3px #fff;border-radius:6px;padding:2px 6px;outline:0;font-family:Inter,sans-serif;font-weight:600}
 body.ink-draw .kv{cursor:crosshair}
-body.ink-on:not(.ink-min) #app{padding-left:66px}body.ink-on.ink-min #app{padding-left:58px}@media (min-width:1500px){body.ink-on #app{padding-left:0}}`;
+body.ink-on:not(.ink-min) #app{padding-left:86px}body.ink-on.ink-min #app{padding-left:58px}@media (min-width:1500px){body.ink-on #app{padding-left:0}}`;
   function styles(){ if(document.getElementById('ink-css')) return; const s = document.createElement('style'); s.id = 'ink-css'; s.textContent = css; document.head.appendChild(s); }
   const W = () => cv ? cv.clientWidth : 1;
   const list = () => (ANN[key] = ANN[key] || []);
