@@ -4,7 +4,7 @@
 // Rules: one tip a day (the same all day on every device) · about half from the teacher's QA growth area (lowest score in her
 // latest QA evaluation, coe_qa) · no tip again within 30 days · "Not now" hides it until tomorrow · Cuppy can be switched off.
 // POST { token, action, ... }
-//   teacher: get · another · notnow · save {id} · unsave {id} · set {on?, hop?}
+//   teacher: get · another · notnow · save {id} · unsave {id} · set {hop?}
 //   management: tips (all tips + how many teachers saw / saved each in 30 days) · upsert {id?, area, title, body, is_on?} · toggle {id, is_on}
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -65,13 +65,13 @@ Deno.serve(async (req: Request) => {
     const { data: doc } = await db.from("docs").select("data").eq("key", key).maybeSingle(); const st: any = Object.assign({ on: true, hop: true, saved: [], seen: {} }, (doc && doc.data) || {});
     const save = async () => { const { error } = await db.from("docs").upsert({ key, scope: "pres", data: st, updated_at: new Date().toISOString() }, { onConflict: "key" }); if (error) throw new Error(error.message); };
     const { data: tipsAll } = await db.from("coe_cuppy_tips").select("id,area,title,body,n").eq("is_on", true).order("n"); const tips = tipsAll || [];
-    if (a === "set"){ if (typeof b.on === "boolean") st.on = b.on; if (typeof b.hop === "boolean") st.hop = b.hop; await save(); }
+    if (a === "set"){ if (typeof b.hop === "boolean") st.hop = b.hop; await save(); }   // 3362 (Misty): Cuppy is always on, only the hop can be switched
     if (a === "notnow"){ st.notnow = today; await save(); }
     if (a === "save" || a === "unsave"){ const id = +b.id; st.saved = (st.saved || []).filter((x: number) => x !== id); if (a === "save" && tips.some((t: any) => t.id === id)) st.saved.unshift(id); st.saved = st.saved.slice(0, 60); await save(); }
     let day = st.day && st.day.date === today && tips.find((t: any) => t.id === st.day.id) ? st.day : null;
     if (!day || a === "another"){ const area = await growthArea(lc); const p = pick(tips, st, today, area, lc + ":" + today + ":" + (a === "another" ? Object.keys(st.seen || {}).length : 0), a === "another" && day ? day.id : undefined);
       if (p){ day = { date: today, id: p.tip.id, why: !!p.why }; st.day = day; st.seen = st.seen || {}; st.seen[p.tip.id] = today; if (a === "another") st.notnow = ""; await save(); } }
     const cur = day ? tips.find((t: any) => t.id === day.id) : null;
-    return out({ ok: true, on: st.on !== false, hop: st.hop !== false, notnow: st.notnow === today, tip: pub(cur, !!(day && day.why)), saved: (st.saved || []).map((id: number) => pub(tips.find((t: any) => t.id === id))).filter(Boolean) });
+    return out({ ok: true, on: true, hop: st.hop !== false, notnow: st.notnow === today, tip: pub(cur, !!(day && day.why)), saved: (st.saved || []).map((id: number) => pub(tips.find((t: any) => t.id === id))).filter(Boolean) });
   } catch (e) { return out({ ok: false, error: String((e as Error).message || e) }, 500); }
 });
