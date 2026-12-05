@@ -40,5 +40,15 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   ['lb', 'fs', 'cp', 'bk', 'nx'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, new RegExp("\\$\\('" + id + "'\\)\\.onclick|getElementById\\('" + id + "'\\)").test(s)); });
   need(f, 'count #ct7', s.includes('id="ct7"')); }
 
+/* 3356: the drawing tools are the same everywhere: the shared toolbar (talk/ink.js: Speaking, Story Time, Games, Quiz, Writing) and the
+   books' own toolbar must offer the same tools, shapes and buttons, and every class screen loads the fade + key letters (spot.js) */
+{ const ink = read('talk/ink.js'), rd = read('reader/index.html');
+  ['hand', 'pen', 'hl', 'text', 'erase', 'shape'].forEach(t => { need('talk/ink.js', 'tool ' + t, ink.includes("'" + t + "'")); need('reader/index.html', 'tool ' + t, rd.includes('data-t="' + t + '"')); });
+  ['arrow', 'line', 'rect', 'ellipse', 'tick', 'star', 'heart'].forEach(k => { need('talk/ink.js', 'shape ' + k, ink.includes("['" + k + "',")); need('reader/index.html', 'shape ' + k, rd.includes('data-k="' + k + '"')); });
+  ['#1F6FEB', '#D7263D', '#1E9E5A'].forEach(c => { need('talk/ink.js', 'colour ' + c, ink.includes(c)); need('reader/index.html', 'colour ' + c, rd.includes(c)); });
+  need('talk/ink.js', 'Hide drawings', ink.includes('data-a="eye"')); need('reader/index.html', 'Hide drawings', rd.includes('id="eye"'));
+  need('talk/ink.js', 'Undo · Redo caption', ink.includes('Undo · Redo')); need('reader/index.html', 'Undo · Redo caption', rd.includes('Undo · Redo'));
+  ['reader/index.html', 'talk/index.html', 'stories/index.html', 'games/index.html', 'games/quiz.html', 'homework/writing.html'].forEach(f => need(f, 'loads spot.js (fade + key letters)', read(f).includes('spot.js'))); }
+
 if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
-console.log('Class bars check OK · Books, Speaking, Story Time');
+console.log('Class bars check OK · Books, Speaking, Story Time · drawing tools the same everywhere');
