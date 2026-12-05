@@ -72,6 +72,6 @@ Deno.serve(async (req: Request) => {
     if (!day || a === "another"){ const area = await growthArea(lc); const p = pick(tips, st, today, area, lc + ":" + today + ":" + (a === "another" ? Object.keys(st.seen || {}).length : 0), a === "another" && day ? day.id : undefined);
       if (p){ day = { date: today, id: p.tip.id, why: !!p.why }; st.day = day; st.seen = st.seen || {}; st.seen[p.tip.id] = today; if (a === "another") st.notnow = ""; await save(); } }
     const cur = day ? tips.find((t: any) => t.id === day.id) : null;
-    return out({ ok: true, on: true, hop: st.hop !== false, notnow: false,   // 3363: the card always stays tip: pub(cur, !!(day && day.why)), saved: (st.saved || []).map((id: number) => pub(tips.find((t: any) => t.id === id))).filter(Boolean) });
+    return out({ ok: true, on: true, hop: st.hop !== false, notnow: false /* 3363: the card always stays */, tip: pub(cur, !!(day && day.why)), saved: (st.saved || []).map((id: number) => pub(tips.find((t: any) => t.id === id))).filter(Boolean) });
   } catch (e) { return out({ ok: false, error: String((e as Error).message || e) }, 500); }
 });
