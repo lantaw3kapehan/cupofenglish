@@ -1,15 +1,24 @@
 /* 3324 · Cuppy everywhere (Misty 4 Dec: "Cuppy can be present in all … when thinking, or others … our trade and branding").
    One shared helper so Cuppy looks and behaves the same in every page:
-   CoeCuppy.src(face)            → picture path (faces: happy, cheer, think, again, talk)
+   CoeCuppy.src(face)            → picture path (faces: happy, cheer, think, again, talk, hello, bye, levelup, winter, newyear)
    CoeCuppy.toast(face, big, sm) → the pop-up at the top (same as Class Games)
    CoeCuppy.sign(canvas)         → a copied picture with Cuppy's sign-off line at the bottom (parent pictures)
    Teachers can switch Cuppy off: localStorage 'coe.cuppy' = '0' (the same switch as Class Games). */
 (function(){
   if(window.CoeCuppy) return;
   const me = document.currentScript && document.currentScript.src, base = me ? me.replace(/cuppy\.js.*$/, '') : '/games/cuppy/';
-  const src = f => base + 'sticker-' + (f || 'happy') + '.png';
+  /* 3377 (Misty 5 Dec): seasonal Cuppy. The everyday "happy" face becomes Winter from 1 to 25 December and New Year from 26 December to 3 January
+     and around Chinese New Year (6 Feb 2027; 30 Jan to the Lantern Festival, 20 Feb). Dates are Manila time. */
+  const CNY = { 2027: ['01-30', '02-20'] };
+  function season(){ const d = new Date(Date.now() + 8 * 3600e3).toISOString(), md = d.slice(5, 10), y = d.slice(0, 4), c = CNY[y];
+    if(md >= '12-01' && md <= '12-25') return 'winter';
+    if(md >= '12-26' || md <= '01-03') return 'newyear';
+    if(c && md >= c[0] && md <= c[1]) return 'newyear';
+    return ''; }
+  const face = f => { f = f || 'happy'; return f === 'happy' ? (season() || 'happy') : f; };
+  const src = f => base + 'sticker-' + face(f) + '.png';
   const on = () => { try{ return localStorage.getItem('coe.cuppy') !== '0'; }catch(e){ return true; } };
-  const IM = {}; ['happy', 'cheer', 'think', 'again', 'talk'].forEach(k => { const i = new Image(); i.src = src(k); IM[k] = i; });
+  const IM = {}; ['happy', 'cheer', 'think', 'again', 'talk', 'bye', 'levelup'].forEach(k => { const i = new Image(); i.src = src(k); IM[k] = i; });
   let box = null, tm = 0;
   function style(){ if(document.getElementById('cupS3324')) return; const s = document.createElement('style'); s.id = 'cupS3324';
     s.textContent = '#cupT3324{position:fixed;left:50%;top:10px;z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E4E2EC;border-radius:22px;padding:6px 18px 6px 8px;box-shadow:0 10px 28px rgba(47,39,82,.14);opacity:0;transform:translate(-50%,-8px) scale(.96);transition:opacity .18s,transform .18s;pointer-events:none;font-family:inherit}'
@@ -23,7 +32,7 @@
   /* a small Cuppy picture element for pages (img.cupS) */
   function el(face, size){ style(); const i = document.createElement('img'); i.className = 'cupS'; i.alt = ''; i.src = src(face); if(size){ i.style.width = i.style.height = size + 'px'; } return i; }
   /* parent pictures: Cuppy's sign-off band at the bottom, right-aligned */
-  function sign(cv, line){ try{ if(!on() || !cv || !cv.width) return cv; const im = IM.cheer; if(!im.complete || !im.naturalWidth) return cv;
+  function sign(cv, line){ try{ if(!on() || !cv || !cv.width) return cv; const im = (IM.bye && IM.bye.complete && IM.bye.naturalWidth) ? IM.bye : IM.cheer; if(!im.complete || !im.naturalWidth) return cv;   /* 3377: the See you! face for "See you next class!" */
       const W = cv.width, u = W / 1240, H = Math.round(120 * u), out = document.createElement('canvas'); out.width = W; out.height = cv.height + H; const g = out.getContext('2d');
       g.fillStyle = '#fff'; g.fillRect(0, 0, W, out.height); g.drawImage(cv, 0, 0);
       const M = Math.round(Math.max(50, W * 0.04)), s = Math.round(92 * u), y0 = cv.height + Math.round(8 * u);
@@ -35,5 +44,5 @@
       g.textAlign = 'right'; g.fillStyle = '#00707A'; g.fillText(t1, xT, y0 + Math.round(H / 2) - Math.round(4 * u));
       g.font = '500 ' + Math.round(17 * u) + 'px system-ui, sans-serif'; g.fillStyle = '#8A879C'; g.fillText(t2, xT, y0 + Math.round(H / 2) + Math.round(22 * u)); g.textAlign = 'left';
       return out; }catch(e){ return cv; } }
-  window.CoeCuppy = { src, on, toast, el, sign };
+  window.CoeCuppy = { src, on, toast, el, sign, season, face };
 })();
