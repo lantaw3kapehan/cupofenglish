@@ -50,5 +50,12 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   need('talk/ink.js', 'Undo · Redo caption', ink.includes('Undo · Redo')); need('reader/index.html', 'Undo · Redo caption', rd.includes('Undo · Redo'));
   ['reader/index.html', 'talk/index.html', 'stories/index.html', 'games/index.html', 'games/quiz.html', 'homework/writing.html'].forEach(f => need(f, 'loads spot.js (fade + key letters)', read(f).includes('spot.js'))); }
 
+/* Class Games (3357) */
+{ const f = 'games/index.html', s = read(f);
+  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'bar is .coebar.a-games', s.includes('cbar coebar a-games'));
+  ['cX', 'cG', 'cHn', 'cB', 'cVc', 'cFs', 'cCp', 'cP', 'cGm', 'cNx'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, s.includes("$('" + id + "').onclick") || s.includes("$('" + id + "')")); });
+  need(f, 'Board opens (no broken call)', !/encodeURIComponent[a-z]/.test(s));
+  need(f, 'no hover-only labels (.cbar .t opacity 0)', !s.includes('.cbar .t{opacity:0')); }
+
 if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
-console.log('Class bars check OK · Books, Speaking, Story Time · drawing tools the same everywhere');
+console.log('Class bars check OK · Books, Speaking, Story Time, Class Games · drawing tools the same everywhere');

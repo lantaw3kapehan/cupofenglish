@@ -11,6 +11,7 @@ Run from this folder with Python 3 + Playwright + Google Chrome. They serve the 
 | run_story.py | Story Time bar and pages (32) |
 | rd_act.py | Books class bar, every button and key (48) |
 | every.py | **every control on every class screen** is reachable (or offered by the bar) and safe to press (62) — proven to catch the 5 Dec Teacher Notes miss |
+| g_act.py | Class Games bar: single game, Trial Kit, every button, 4 screen sizes (60) |
 | storyshots.py | renders every Story Time page to images for a look |
 
 Run all before releasing a change to reader/, talk/, stories/, games/ or ui/. `node tools/check-bars.js` runs by itself on every commit.
