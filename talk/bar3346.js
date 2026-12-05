@@ -145,12 +145,18 @@
   /* 3346d: Talk of the Day fits on one screen above the bar. The page already sizes the text to the screen (fitT, 3030);
      this only trims that size a little when the bar would cover the end, never below 70%. The drawing layer is not resized. */
   let colsSeen = null; const colsMo = new MutationObserver(() => { try{ fitTod(); }catch(e){} });
+  /* 3353: start again from the page's own size every time and shrink only as much as needed (it used to shrink in steps and never grow back) */
+  let zBase = null, zMine = null;
   function fitTod(){ const c = document.querySelector('#app > .st > .cols'); if(!c) return;
-    if(colsSeen !== c){ colsSeen = c; colsMo.disconnect(); colsMo.observe(c, { attributes: true, attributeFilter: ['style'] }); }
+    if(colsSeen !== c){ colsSeen = c; zBase = zMine = null; colsMo.disconnect(); colsMo.observe(c, { attributes: true, attributeFilter: ['style'] }); }
+    const cur = parseFloat(c.style.zoom) || 1; if(zMine === null || Math.abs(cur - zMine) > 0.001) zBase = cur;   /* the page set a new size */
     const ft = $('.foot'), fh = ft && !ft.classList.contains('e3346') ? ft.getBoundingClientRect().height : 0;
-    const room = window.innerHeight - 60 - fh - 12; let z = parseFloat(c.style.zoom) || 1, k = 0;
+    const room = window.innerHeight - 60 - fh - 12;
     const low = () => { let b = c.getBoundingClientRect().bottom; c.querySelectorAll('*').forEach(e => { if(e.offsetParent){ const r = e.getBoundingClientRect(); if(r.height > 0 && r.bottom > b) b = r.bottom; } }); return b + window.scrollY; };
-    while(low() > room && z > 0.7 && k++ < 40){ z = Math.max(0.7, Math.round((z - 0.02) * 100) / 100); c.style.zoom = z; } }
+    const set = z => { c.style.zoom = z; return low() <= room; };
+    let z = zBase;
+    if(!set(z)){ let lo = 0.7, hi = z; if(set(lo)){ for(let i = 0; i < 8; i++){ const m = (lo + hi) / 2; if(set(m)) lo = m; else hi = m; } } z = Math.floor(lo * 100) / 100; set(z); }
+    zMine = z; colsMo.takeRecords(); }
   ['resize', 'load'].forEach(ev => window.addEventListener(ev, () => setTimeout(later, 400)));
   document.addEventListener('fullscreenchange', () => setTimeout(later, 450)); try{ document.fonts.ready.then(() => setTimeout(later, 300)); }catch(e){}
   document.addEventListener('load', e => { if(e.target && e.target.tagName === 'IMG') setTimeout(later, 100); }, true);
