@@ -56,6 +56,14 @@ Deno.serve(async (req: Request) => {
   // v23 (21 Nov · 2588, audit QA-07): validity review. valrev → every review row (latest first); valset { code, dl, kind, new_date?, note }
   //   records one. Operations may record 'review'; the decisions (extend · exception · date_error) are the President's. Nothing else changes.
   // v24 (21 Nov · 2609, Misty "easy to check there, and simple"): cancelled classes with no "who asked" (last 45 days) · clsby { id, who } sets it
+  // v38 (5 Dec · 3384, Misty "go"): same family · famget { code } → the other children · famlink { a, b } · famunlink { code }
+  if (op === "famget" || op === "famlink" || op === "famunlink") {
+    const code = (x: any) => String(x || "").trim().toUpperCase();
+    if (op === "famlink") { const { error } = await db.rpc("coe_family_link", { p_a: code(b.a), p_b: code(b.b), p_by: me, p_src: "app" }); if (error) return out({ ok: false, error: error.message.includes("two different") ? "Choose two different students" : "not saved" }); }
+    if (op === "famunlink") { const { error } = await db.rpc("coe_family_unlink", { p_code: code(b.code) }); if (error) return out({ ok: false, error: "not saved" }); }
+    const c = code(op === "famlink" ? b.a : b.code); const { data, error } = await db.rpc("coe_family_of", { p_code: c });
+    if (error) return out({ ok: false, error: "db" }, 500); return out({ ok: true, code: c, family: data || [] });
+  }
   if (op === "clsbylist") {
     const { data, error } = await db.rpc("coe_cls_by_missing"); if (error) return out({ ok: false, error: "db" }, 500);
     return out({ ok: true, rows: data || [] });
