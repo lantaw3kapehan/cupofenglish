@@ -168,9 +168,11 @@ async function lateCase(j: any) {   // penalty_('Teacher Late Class Video Submis
   if (error || !cid) throw new Error("case number: " + (error && error.message));
   const who = [j.code, j.student].filter(Boolean).join(" ");
   const detail = "Class video for " + who + " " + j.ds + " · due " + j.ds + " 23:59 · uploaded in the app " + man().slice(0, 16).replace("T", " ") + " · automatic, management may waive";
+  // 3379 (Misty 5 Dec): the teacher says the app would not let them upload on time → the case says so, and Operations checks it on To do
+  const appIssue = j.why === "App problem" ? " · Teacher reports an app problem" + (j.note ? ": \"" + String(j.note).slice(0, 200) + "\"" : "") + " · Operations checks it (To do)" : "";
   const when = man(new Date(j.start || (j.ds + "T12:00:00+08:00")).getTime()).slice(0, 19);
   const { error: e2 } = await db.from("coe_rec").insert({ tab: "ACTIONS", key: cid + "#1", sheet_r: 5, src: "app",
-    data: [cid, subject, true, when, "Operations", "Operations", "Teaching Compliance", j.teacher, who, condition, status, tier, true, "", dem || "", "", amount, detail + " · " + pid + " · via app by App (automatic)"] });
+    data: [cid, subject, true, when, "Operations", "Operations", "Teaching Compliance", j.teacher, who, condition, status, tier, true, "", dem || "", "", amount, detail + appIssue + " · " + pid + " · via app by App (automatic)"] });
   if (e2) throw new Error("case: " + e2.message);
   return { caseId: String(cid), amount };
 }
