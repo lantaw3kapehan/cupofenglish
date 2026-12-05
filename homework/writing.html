@@ -118,6 +118,8 @@ body.ink-on #tcCard.fs{padding-left:max(80px,calc((100vw - 1180px)/2))}body.ink-
 .tp2798{display:none}@media(pointer:coarse){.kb2798{display:none}.tp2798{display:inline}}
 @media(max-width:480px){#tcCard > div:first-child{flex-wrap:wrap}#tcCard > div:first-child > .h2{flex:1 0 100%;margin-bottom:6px!important}}   /* 2798: title on its own line on phones */
 </style>
+<link rel="stylesheet" href="../ui/coebar.css?v=3358">
+<style>.coebar.a-write > .lv{background:#EEF2FF;border-color:#C7D2FE;color:#3730A3}.coebar.a-write > .lv:hover{background:#E0E7FF}</style>
 </head>
 <body>
 <div class="wrap">
@@ -558,6 +560,7 @@ setMode(ed.textContent.trim() ? 'C' : 'T');
 })();
 </script>
 <script src="fresh.js"></script>
+<script src="../ui/coebar.js?v=3354"></script>
 <script src="../talk/ink.js?v=3356"></script>
 <script src="clock.js?v=2716"></script>
 <script src="tr.js?v=3341e"></script>
@@ -661,6 +664,41 @@ setMode(ed.textContent.trim() ? 'C' : 'T');
 <script>
 /* 2677 (Misty 22 Nov 11:26, option C): 'Source Serif 4' for the reading text on the pictures · load it, then draw again */
 (function(){ try{ Promise.all(['400 20px "COE Serif"', '700 20px "COE Serif"', 'italic 400 20px "COE Serif"', 'italic 700 20px "COE Serif"'].map(f => document.fonts.load(f))).then(() => { try{ window.__draw2677 && window.__draw2677(); }catch(e){} }); }catch(e){} })();
+</script>
+<script>
+/* 3358 (Misty 5 Dec 14:50): the class view of Writing correction uses the shared class bar (../ui/coebar.css), like the books, Speaking and
+   Story Time: ‹ Writing Correction (leave) · Translate · Look up · Full Screen · Copy · words and marks. The top keeps the title, the clock and
+   the correction tools. Each bar button runs the page's own button, so copying, Translate and full screen behave exactly as before. */
+(function(){ const c = document.getElementById('tcCard'), b = document.getElementById('bFs'); if(!c || !b || !window.COEBAR) return;
+  const st = document.createElement('style'); st.textContent = '#tcCard.fs > .coebar{display:flex}#tcCard > .coebar{display:none;z-index:70}#tcCard.fs{padding-bottom:84px!important}'
+    + '#tcCard.fs #bFs,#tcCard.fs #bFsBack,#tcCard.fs #bSnap,#tcCard.fs > div:has(> #bFs) > button[data-ctr],#tcCard.fs > div:has(> #bFs) > button[data-clk]{display:none!important}'
+    + '#tcCard.fs > div:has(> #bFs) .wrClk{margin-left:auto!important;margin-right:0!important}';
+  document.head.appendChild(st);
+  const row = b.parentNode, I = COEBAR.icon;
+  const bar = document.createElement('div'); bar.className = 'coebar a-write'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Class bar');
+  bar.innerHTML = '<button type="button" class="lv" data-a="x" title="Leave the class view (Esc)"><span class="ch">‹</span>Writing Correction</button><span class="sp"></span>'
+    + '<button type="button" data-a="tr" title="Translate a word (English ↔ 中文)">' + I('tr') + 'Translate</button><button type="button" data-a="lk" title="Look up a word: meaning, similar, opposite">' + I('lk') + 'Look up</button>'
+    + '<span class="sep"></span><button type="button" class="ic" data-a="fs"></button><span class="gap"></span>'
+    + '<button type="button" class="cp" data-a="cp" title="Copy the writing with the corrections and drawings as one picture for WeChat">' + I('cp') + '<span data-cl>Copy</span></button>'
+    + '<span class="sp"></span><span class="ct" data-ct></span>';
+  c.appendChild(bar); COEBAR.wire(bar);
+  const q = s => row.querySelector(s);
+  bar.addEventListener('click', async e => { const t = e.target.closest('button[data-a]'); if(!t) return; const a = t.dataset.a;
+    if(a === 'x') return b.click();
+    if(a === 'tr'){ const k = q('button[data-ctr]'); if(k) k.click(); return; }
+    if(a === 'lk'){ const k = q('button[data-clk]'); if(k) k.click(); return; }
+    if(a === 'fs'){ try{ if(document.fullscreenElement) await document.exitFullscreen(); else await c.requestFullscreen(); }catch(x){} return paint(); }
+    if(a === 'cp'){ const sb = document.getElementById('bSnap'); if(!sb || sb.disabled) return; sb.click(); const lb = t.querySelector('[data-cl]'); let n = 0;
+      const tk = setInterval(() => { const w = sb.textContent; lb.textContent = /Copy picture/.test(w) ? 'Copy' : w; if(++n > 40 || (/Copy picture/.test(w) && n > 3)){ clearInterval(tk); lb.textContent = 'Copy'; } }, 100); } });
+  function paint(){ const f = bar.querySelector('[data-a="fs"]'); if(f){ const x = document.fullscreenElement ? 'x' : 'f'; if(f.dataset.st !== x){ f.dataset.st = x; f.innerHTML = I(x === 'x' ? 'fx' : 'fs'); f.title = x === 'x' ? 'Leave full screen (the class view stays)' : 'Full Screen'; f.setAttribute('aria-label', f.title); } }
+    ['tr', 'lk'].forEach(a => { const k = q(a === 'tr' ? 'button[data-ctr]' : 'button[data-clk]'), e = bar.querySelector('[data-a="' + a + '"]'); if(e) e.style.display = k ? '' : 'none'; });
+    const ct = bar.querySelector('[data-ct]'), t = ((document.getElementById('count') || {}).textContent || ''); const w = (t.match(/wrote\s+(\d+)\s+words?/i) || [])[1], m = (t.match(/(\d+)\s+mistakes?/i) || [])[1], co = (t.match(/(\d+)\s+corrections?/i) || [])[1];
+    const v = w == null ? '' : w + ' words' + (m != null ? ' · ' + m + ' mistake' + (m === '1' ? '' : 's') : '') + (co != null ? ' · ' + co + ' correction' + (co === '1' ? '' : 's') : ''); if(ct.textContent !== v) ct.textContent = v;
+    try{ COEBAR.fit(bar); }catch(x){} }
+  document.addEventListener('fullscreenchange', () => setTimeout(paint, 60));
+  new MutationObserver(() => { clearTimeout(paint.t); paint.t = setTimeout(paint, 80); }).observe(c, { attributes: true, attributeFilter: ['class'] });
+  const cn = document.getElementById('count'); if(cn) new MutationObserver(() => { clearTimeout(paint.t); paint.t = setTimeout(paint, 80); }).observe(cn, { childList: true, subtree: true, characterData: true });
+  setTimeout(paint, 400); })();
 </script>
 <script src="../talk/spot.js?v=3279c"></script>
 </body>

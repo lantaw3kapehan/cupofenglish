@@ -63,5 +63,12 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   ['cBk', 'cNew', 'cFs', 'cCp'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, s.includes("$('" + id + "').onclick")); });
   need(f, 'question count #cQ', s.includes('id="cQ"')); }
 
+/* Writing correction class view (3358): the bar runs the page's own buttons, so they must stay */
+{ const f = 'homework/writing.html', s = read(f);
+  need(f, 'loads ../ui/coebar.css and coebar.js', s.includes('../ui/coebar.css') && s.includes('../ui/coebar.js'));
+  need(f, 'class bar built (a-write)', s.includes("bar.className = 'coebar a-write'"));
+  ['bFs', 'ed', 'count', 'tcCard'].forEach(id => need(f, '#' + id + ' exists', s.includes('id="' + id + '"')));
+  need(f, '#bSnap (Copy picture) is created', s.includes("sb.id = 'bSnap'")); need(f, 'Translate button added to the top row', s.includes('coeTr.button(b.className)')); }
+
 if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
-console.log('Class bars check OK · Books, Speaking, Story Time, Class Games, Quiz · drawing tools the same everywhere');
+console.log('Class bars check OK · Books, Speaking, Story Time, Class Games, Quiz, Writing · drawing tools the same everywhere');
