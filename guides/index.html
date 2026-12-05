@@ -9,6 +9,7 @@
 @font-face{font-family:'COE Card Inter';src:url(../fonts/card-inter-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'COE Card Fredoka';src:url(../fonts/card-fredoka-one.woff2) format('woff2');font-weight:400;font-display:swap}
 :root{--teal:#00707A;--teal2:#01B0BF;--tint:#E6F5F6;--navy:#2F2752;--ink:#1F2937;--ink2:#5B5870;--line:#E4E2EC;--soft:#F5F6F8;--red:#D92D20}
+.cup3365{display:flex;align-items:center;gap:18px;background:#F0F8F8;border:1px solid #BFE0E2;border-radius:18px;padding:14px 20px;margin:-6px 0 22px}.cup3365 img{width:104px;height:104px;object-fit:contain;flex:none}.cup3365 .g{flex:1;min-width:0}.cup3365 b{display:block;font:400 22px 'COE Card Fredoka','Fredoka One',sans-serif;color:var(--navy)}.cup3365 span{display:block;color:#4E7F83;font-size:14.5px;margin:2px 0 10px}.cup3365 input{width:100%;max-width:520px;font:inherit;font-size:15px;padding:10px 14px;border:1px solid #CFE3E5;border-radius:12px;background:#fff;color:var(--ink)}.cup3365 input:focus{outline:2px solid var(--teal2);outline-offset:1px}.cup3365 .nf{font-size:13.5px;color:var(--ink2);margin-top:8px}.cup3365 .nf:empty{display:none}
 *{box-sizing:border-box}html,body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.55 'COE Card Inter',Inter,system-ui,sans-serif}
 a{color:inherit}
 .bar{background:#fff;border-bottom:1px solid var(--line)}
@@ -144,9 +145,15 @@ const pics=g=>(g.parts||[]).filter(p=>p.img).length;
 /* 3159: management guides only for management (the app's sign-in on this device) */
 let MG=(()=>{try{return localStorage.getItem('coe.guides.mg')==='1'}catch(e){return false}})();
 const vis=()=>G.filter(g=>!g.mgmt||MG);
+let GQ='';
+/* 3365: search the guides by words in the title or summary; every word must match */
+function gFind(){ const W=GQ.toLowerCase().split(/\s+/).filter(Boolean); let n=0;
+  document.querySelectorAll('.cat').forEach(c=>{ let k=0; c.querySelectorAll('.gk').forEach(g=>{ const ok=!W.length||W.every(w=>(g.dataset.q||'').indexOf(w)>-1); g.style.display=ok?'':'none'; if(ok)k++; }); c.style.display=k?'':'none'; n+=k; });
+  const nf=document.getElementById('gn3365'); if(nf) nf.textContent=W.length&&!n?'No guide for that yet. Try another word, or ask in Team Chat.':''; }
 function list(){
   document.title='CupOfEnglish · Guides';
-  let h='<div class="hero"><div><div class="eyebrow">Help</div><h1>Guides</h1><p>Short picture guides for the app. New and updated guides are marked.</p></div></div><div class="cats">';
+  let h='<div class="hero"><div><div class="eyebrow">Help</div><h1>Guides</h1><p>Short picture guides for the app. New and updated guides are marked.</p></div></div>'
+    +'<div class="cup3365"><img src="../ui/cuppy/teacher-badge.png" alt=""><div class="g"><b>Ask Teacher Cuppy</b><span>How to use the app, step by step.</span><input id="gq3365" type="search" autocomplete="off" placeholder="Search: &quot;upload a class video&quot;" value="'+esc(GQ)+'"><div class="nf" id="gn3365"></div></div></div><div class="cats">';   /* 3365: Teacher Cuppy hosts the page, with a search */
   const V=vis(),cats=[...new Set(V.map(g=>g.cat||'Other'))];
   cats.forEach(c=>{ const L=V.filter(g=>(g.cat||'Other')===c).sort((a,b)=>(a.soon?1:0)-(b.soon?1:0));
     const CC={'Management':['#E6F3F2','#0E6F68'],'Getting Started':['#F1EEFB','#5B4BB7'],'Rules':['#FEF3F2','#B42318'],'Messages':['#EAF2FD','#1D5FA8'],'Classes':['#FFF4E0','#8A5A00'],'My Records':['#ECF7EF','#25704A'],'Homework':['#FCEEF5','#A3346B']}[c]||['#F1F2F5','#4B5563'];
@@ -154,8 +161,9 @@ function list(){
       const th=g.thumb||g.cover||((g.parts||[]).find(p=>p.img)||{}).img;
       const top='<div class="tp"><div class="big">'+svg(g.icon,20)+'</div></div>', chip=g.soon?'<span class="chip" style="color:#6B7280;background:#F1F2F5">Soon</span>':fresh(g)?'<span class="chip">'+(seenAll()[g.id]?'Updated':'New')+'</span>':'';
       const body='<div class="bd2"><h3>'+esc(g.title)+chip+'</h3><p>'+esc(g.sum)+'</p>'+(g.soon?'':'<div class="vw" data-vw="'+g.id+'"></div>')+'<div class="ft2">'+(g.soon?'<span>Coming soon</span>':'<span>'+(pics(g)?pics(g)+(pics(g)==1?' picture':' pictures'):(g.parts||[]).length+' steps')+(g.mins?' · '+g.mins+' min':'')+'</span><span class="op" data-op="'+g.id+'"></span><b>Open guide ›</b>')+'</div></div>';
-      return g.soon?'<div class="gk off">'+top+body+'</div>':'<a class="gk" href="#'+g.id+'">'+top+body+'</a>'; }).join('')+'</div></section>'; });
-  root.innerHTML=h+'</div>';scrollTo(0,0);stats().then(r=>{const m=!!(r&&r.mgmt);try{localStorage.setItem('coe.guides.mg',m?'1':'0')}catch(e){}if(r&&m!==MG){MG=m;list();return}paint(r)});
+      const dq=' data-q="'+esc((g.title+' '+(g.sum||'')+' '+(g.cat||'')).toLowerCase())+'"';
+      return g.soon?'<div class="gk off"'+dq+'>'+top+body+'</div>':'<a class="gk"'+dq+' href="#'+g.id+'">'+top+body+'</a>'; }).join('')+'</div></section>'; });
+  root.innerHTML=h+'</div>';scrollTo(0,0);gFind();const gi=document.getElementById('gq3365');if(gi)gi.oninput=()=>{GQ=gi.value;gFind();};stats().then(r=>{const m=!!(r&&r.mgmt);try{localStorage.setItem('coe.guides.mg',m?'1':'0')}catch(e){}if(r&&m!==MG){MG=m;list();return}paint(r)});
 }
 function one(g){
   document.title='How to: '+g.title+' · CupOfEnglish';
