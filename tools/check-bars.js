@@ -57,5 +57,11 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   need(f, 'Board opens (no broken call)', !/encodeURIComponent[a-z]/.test(s));
   need(f, 'no hover-only labels (.cbar .t opacity 0)', !s.includes('.cbar .t{opacity:0')); }
 
+/* After-Class Quiz (3358) */
+{ const f = 'games/quiz.html', s = read(f);
+  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'bar is .coebar.a-games', s.includes('cbar coebar a-games'));
+  ['cBk', 'cNew', 'cFs', 'cCp'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, s.includes("$('" + id + "').onclick")); });
+  need(f, 'question count #cQ', s.includes('id="cQ"')); }
+
 if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
-console.log('Class bars check OK · Books, Speaking, Story Time, Class Games · drawing tools the same everywhere');
+console.log('Class bars check OK · Books, Speaking, Story Time, Class Games, Quiz · drawing tools the same everywhere');
