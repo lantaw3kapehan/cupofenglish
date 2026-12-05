@@ -8,8 +8,8 @@
   if(window.CoeCuppy) return;
   const me = document.currentScript && document.currentScript.src, base = me ? me.replace(/cuppy\.js.*$/, '') : '/games/cuppy/';
   /* 3377 (Misty 5 Dec): seasonal Cuppy. The everyday "happy" face becomes Winter from 1 to 25 December and New Year from 26 December to 3 January
-     and around Chinese New Year (6 Feb 2027; 30 Jan to the Lantern Festival, 20 Feb). Dates are Manila time. */
-  const CNY = { 2027: ['01-30', '02-20'] };
+     and around Chinese New Year (from a week before New Year's Day to the Lantern Festival; 2027-2032 below). Dates are Manila time. */
+  const CNY = { 2027: ['01-30', '02-20'], 2028: ['01-19', '02-09'], 2029: ['02-06', '02-27'], 2030: ['01-27', '02-17'], 2031: ['01-16', '02-06'], 2032: ['02-04', '02-25'] };   /* 3383: the week before Chinese New Year's Day to the Lantern Festival (day 15), 2027-2032 */
   function season(){ const d = new Date(Date.now() + 8 * 3600e3).toISOString(), md = d.slice(5, 10), y = d.slice(0, 4), c = CNY[y];
     if(md >= '12-01' && md <= '12-25') return 'winter';
     if(md >= '12-26' || md <= '01-03') return 'newyear';
