@@ -519,6 +519,11 @@ async function teacherHomeLive(db: any, who: any, base: any) {
     if (F.length) { const { data: VD } = await db.from("coe_class_video_days").select("file_id,day").in("file_id", F).limit(1000); const dys: Record<string, Set<string>> = {};
       (VD || []).forEach((x: any) => (dys[x.file_id] ||= new Set()).add(String(x.day).slice(0, 10)));
       Object.keys(vids0).forEach((k) => { const d = dys[fid((vids0[k] || {}).url)]; if (d && !d.has(today)) delete vids0[k]; }); } } catch (_e) { /* keep the list as it was */ }
+  // 3352 (audit 5 Dec, Dezza/Una): a video the database has for one of today's classes counts as done even before Google's copy lists it
+  // (app-made and sub classes were missing there, so Today showed the video as still to do on any other device)
+  try { const { data: VT } = await db.from("coe_class_video_days").select("event_id,file_id,url,uploaded_at").eq("day", today).ilike("teacher", lc).limit(100); const rm = new Set(vidRm);
+    (VT || []).forEach((x: any) => { const k = String(x.event_id || ""); if (!k || rm.has(String(x.file_id || "")) || (vids0[k] && vids0[k].url)) return;
+      const t = Date.parse(x.uploaded_at || ""); vids0[k] = { by: "db", url: x.url || ("https://drive.google.com/file/d/" + x.file_id + "/view"), at: isNaN(t) ? "" : new Date(t + 8 * 36e5).toISOString().slice(11, 16) }; }); } catch (_e) { /* keep the list as it was */ }
   const data: any = { me, students, moved, peer: (base && base.peer) || [], special: special.slice(0, 40), schedule, pay: pay.slice(0, 12), adj: adj.slice(0, 30), built: new Date().toISOString(), today,
     timeIn, classIns, hw, vids: vids0, vidRm, vfold: (base && base.vfold) || {}, forms: (base && base.forms) || { progress: "", trial: "" }, fix: (base && base.fix) || [] };
   return { data, full: !!tx, at: tx ? Date.parse(txd.updated_at) : 0 };
