@@ -7682,7 +7682,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2869;
+const COE_V = 2870;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52611,7 +52611,9 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   var STALE = [];   /* boxes put back: replaced by a fresh copy with the same id when one arrives */
   function keepBoxes(v, before, y){
     var kids = [].slice.call(v.children), back = 0;
-    before.forEach(function(o, i){ var el = o.el; if(el.isConnected || !el.id) return; if(document.getElementById(el.id)) return;
+    before.forEach(function(o, i){ var el = o.el; if(el.isConnected || !el.id) return; var fr = document.getElementById(el.id);
+      /* the redraw made the same box again (same words): the one already on screen stays, with its folded rows and marks, so it does not open and close again */
+      if(fr){ if(v.contains(fr) && fr.tagName === el.tagName && fr.textContent === el.textContent){ fr.replaceWith(el); back++; } return; }
       var prev = null; for(var j = i - 1; j >= 0; j--){ var p = before[j].el; if(p.isConnected && p.parentNode === v){ prev = p; break; } if(before[j].id){ var q = document.getElementById(before[j].id); if(q && q.parentNode === v){ prev = q; break; } } }
       if(prev) prev.after(el); else v.insertBefore(el, v.firstChild);
       el.setAttribute('data-s3391', '1'); STALE.push({ el: el, at: Date.now() }); back++; });
@@ -52648,10 +52650,10 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   if(!dO || !dI || !dO.set || !dI.set) return;
   var T = document.createElement('template'), inApp = function(el){ try{ return el.isConnected && !!el.closest('#app, #sheet, #sheetBody'); }catch(e){ return false; } };
   var sameOuter = function(el, v){ try{ dI.set.call(T, String(v)); var c = T.content; return c.childNodes.length === 1 && c.firstChild.nodeType === 1 && dO.get.call(c.firstChild) === dO.get.call(el); }catch(e){ return false; } };
-  /* the same HTML written again, and the box differs only by marks other parts added (attributes, classes): nothing to redraw */
+  /* the same HTML written again (other parts may have folded or marked the box since): nothing to redraw · marksOnly kept for reference */
   var marksOnly = function(el, v){ try{ dI.set.call(T, v); var c = T.content.firstElementChild; return !!c && T.content.childNodes.length === 1 && c.tagName === el.tagName && c.textContent === el.textContent && c.getElementsByTagName('*').length === el.getElementsByTagName('*').length; }catch(e){ return false; } };
   var sameInner = function(el, v){ try{ if(/^(TABLE|TBODY|THEAD|TR|SELECT|COLGROUP)$/.test(el.tagName)) return false; dI.set.call(T, String(v)); return dI.get.call(T) === dI.get.call(el); }catch(e){ return false; } };
-  Object.defineProperty(P, 'outerHTML', { configurable: true, enumerable: dO.enumerable, get: dO.get, set: function(v){ v = String(v); if(inApp(this) && ((this.__s3391 === v && marksOnly(this, v)) || sameOuter(this, v))) return; var p = this.parentNode, nx = this.nextSibling, r = dO.set.call(this, v);
+  Object.defineProperty(P, 'outerHTML', { configurable: true, enumerable: dO.enumerable, get: dO.get, set: function(v){ v = String(v); if(inApp(this) && (this.__s3391 === v || sameOuter(this, v))) return; var p = this.parentNode, nx = this.nextSibling, r = dO.set.call(this, v);
     try{ var n = nx ? nx.previousSibling : p && p.lastChild; if(n && n.nodeType === 1) n.__s3391 = v; }catch(e){} return r; } });   /* the last HTML written is kept: other parts of the app add marks to a box afterwards, so the box on screen never equals it again */
   Object.defineProperty(P, 'innerHTML', { configurable: true, enumerable: dI.enumerable, get: dI.get, set: function(v){ if(this.firstChild && inApp(this) && sameInner(this, v)) return; return dI.set.call(this, v); } });
 })();
