@@ -26,7 +26,7 @@ const CSS = String.raw`
 #v-schedule .mo04 .dw.we{color:#00737B}
 #v-schedule .mo04 .d{--h:0;position:relative;min-height:118px;border:1px solid #EEEDF4;border-radius:14px;padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#4A4566;background:#fff;
   background:color-mix(in srgb,#00939D calc(var(--h)*16%),#fff);box-sizing:border-box;overflow:hidden;cursor:pointer;text-align:left;font-family:inherit;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
-#v-schedule .mo04 .d:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(43,34,83,.10);border-color:#D9D6E6}
+#v-schedule .mo04 .d:hover{box-shadow:0 6px 16px rgba(43,34,83,.10);border-color:#D9D6E6}
 #v-schedule .mo04 .d:focus-visible{outline:2px solid #00A3AD;outline-offset:2px}
 #v-schedule .mo04 .d.o{background:transparent;border:1px dashed #EEEDF4;cursor:default;box-shadow:none;transform:none;opacity:1}
 #v-schedule .mo04 .d.past{filter:saturate(.55);opacity:.82}

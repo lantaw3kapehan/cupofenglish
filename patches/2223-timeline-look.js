@@ -13,7 +13,7 @@ const CSS = String.raw`
 #v-schedule .tl97 .t7nm{padding:8px 14px!important}
 #v-schedule .tl97 .t7nm b{font-size:14px!important;color:#2B2253}
 #v-schedule .tl97 .t7b{top:7px!important;bottom:7px!important;border-radius:10px!important;padding:5px 9px!important;font-size:12.5px!important;gap:1px;transition:transform .12s ease,box-shadow .12s ease}
-#v-schedule .tl97 .t7b:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(43,34,83,.16)!important}
+#v-schedule .tl97 .t7b:hover{box-shadow:0 6px 14px rgba(43,34,83,.16)!important}
 #v-schedule .tl97 .t7b i{font-size:11px!important}
 #v-schedule .tl97 .t7nw{width:2px!important}
 </style>

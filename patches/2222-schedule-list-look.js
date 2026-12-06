@@ -7,7 +7,7 @@ const CSS = String.raw`
 <style id="css2222">
 #v-schedule .s2-wk{gap:8px}
 #v-schedule .s2-d{border-radius:14px!important;border:1px solid #ECEAF3!important;background:#fff!important;transition:transform .12s ease,box-shadow .12s ease;box-shadow:0 1px 2px rgba(43,34,83,.04)}
-#v-schedule .s2-d:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(43,34,83,.08)}
+#v-schedule .s2-d:hover{box-shadow:0 6px 14px rgba(43,34,83,.08)}
 #v-schedule .s2-d span{font-size:12px!important;letter-spacing:.03em;color:#6F6B85!important}
 #v-schedule .s2-d b{font-size:20px!important;color:#2B2253!important}
 #v-schedule .s2-d em{font-style:normal;font-size:11.5px!important;color:#6F6B85!important}

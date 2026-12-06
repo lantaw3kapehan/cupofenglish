@@ -16,7 +16,7 @@ body:not(.mgr) .card,body:not(.mgr) section.sec,body:not(.mgr) .yd92,body:not(.m
 body:not(.mgr) #v-today .cls{background:#fff;padding:14px 14px!important;margin-bottom:10px;border-bottom:1px solid rgba(43,34,83,.07)!important}
 body:not(.mgr) #v-today .cls.now{background:linear-gradient(90deg,#EAF7F7,#fff 70%)!important;box-shadow:0 0 0 1.5px rgba(0,163,173,.35),0 12px 30px -16px rgba(0,163,173,.35)!important}
 @media(hover:hover){
-  body:not(.mgr) .card:hover,body:not(.mgr) #v-today .cls:hover,body:not(.mgr) .wk94 a:hover,body:not(.mgr) .yd92:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(43,34,83,.05),0 16px 36px -18px rgba(43,34,83,.24)!important}
+  body:not(.mgr) .card:hover,body:not(.mgr) #v-today .cls:hover,body:not(.mgr) .wk94 a:hover,body:not(.mgr) .yd92:hover{box-shadow:0 2px 4px rgba(43,34,83,.05),0 16px 36px -18px rgba(43,34,83,.24)!important}
 }
 body:not(.mgr) .btn{border-radius:999px!important;font-weight:600;transition:transform .12s ease,box-shadow .2s ease,background .2s ease,filter .2s ease}
 body:not(.mgr) .btn:active{transform:scale(.97)}

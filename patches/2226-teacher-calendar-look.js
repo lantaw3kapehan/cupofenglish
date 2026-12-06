@@ -19,7 +19,7 @@ const CSS = String.raw`
 #v-tsched .c01h.td b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#00939D;margin-right:3px;transform:translateY(-2px)}
 #v-tsched .c01c.td{background:#F2FAFA!important}
 #v-tsched .c01e{left:4px!important;right:4px!important;border-radius:9px!important;padding:3px 7px!important;font-size:12px!important;box-shadow:0 1px 2px rgba(43,34,83,.06);transition:transform .12s ease,box-shadow .12s ease}
-#v-tsched .c01e:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(43,34,83,.14);z-index:1}
+#v-tsched .c01e:hover{box-shadow:0 6px 14px rgba(43,34,83,.14);z-index:1}
 #v-tsched .c01e small{font-size:10.5px!important}
 #v-tsched .c01n{height:2px!important}
 #v-tsched .c01n::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#C2563F}
