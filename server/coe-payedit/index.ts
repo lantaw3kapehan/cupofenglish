@@ -19,6 +19,7 @@
 //     · op "people" (the Payslip teacher list [{name, code}]; was Google's mgmtSlipPeople: MASTER active people with a code, A–Z)
 //     · op "pcnudge" { names } is now the save itself (was also Google's mgmtPayVerNudge): the database's pay month, teachers who already
 //       verified are skipped, answers { ok, n, names, month, note } with Google's texts
+//   v21 (6 Dec 2026, 3389): mypay month rows and slip / myslip carry `sun` (Sunday class incentive: classes, amount, days)
 //   v20 (1 Dec 2026, 3259): pcnudge skips a verified teacher only when the verified amount is still the pay now (coe_pay_calc net);
 //       when the pay changed after she verified ("Changed"), she is asked again
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -75,6 +76,12 @@ Deno.serve(async (req: Request) => {
   if (op === "mypay") {   // v10 (4 Nov 19:40): a teacher's Pay screen from the database (history + the month to check), only their own
     const { data, error } = await db.rpc("coe_tpay", { p_name: s(se.name, 60) });
     if (error || !data) return out({ ok: false, error: "db" }, 500);
+    // v21 (6 Dec 2026, 3389 · Misty: "better for transparency"): each month from December 2026 carries `sun`, the Sunday class incentive
+    // inside its bonus (classes, amount, day by day), from coe_sun_bonus, the same function coe_pay_calc adds to the bonus
+    try { const P: any[] = Array.isArray((data as any).pay) ? (data as any).pay : [], me = s(se.name, 60).toLowerCase();
+      const ms = [...new Set(P.map((r: any) => String(r && r.m || "")).filter((m) => /^\d{4}-\d{2}$/.test(m) && m >= "2026-12"))];
+      for (const m of ms) { const { data: sb } = await db.rpc("coe_sun_bonus", { p_month: m + "-01" }); const x = (sb || []).find((r: any) => String(r.teacher).toLowerCase() === me);
+        if (x) P.filter((r: any) => r && r.m === m).forEach((r: any) => { r.sun = { n: Number(x.n) || 0, amount: Number(x.amount) || 0, days: x.days || {} }; }); } } catch (_e) { /* no Sunday line */ }
     return out({ ok: true, ...data });
   }
   if (op === "slip" || op === "myslip") {   // v3: everything a payslip needs, from the database · v4 myslip: the signed-in person's own
@@ -119,7 +126,10 @@ Deno.serve(async (req: Request) => {
       cases.forEach((c: any) => { c.note = clean(c.note); });
       row.edited = (row.edited || []).filter((e: any) => e.field === "extra" || e.field === "less").map((e: any) => ({ field: e.field, value: e.value, label: e.label }));
     }
-    return out({ ok: true, month: mo.slice(0, 7), row, cases, lessons, rates, days, rankNow: rkc || null, slip: sl || null, people: pp || null,
+    // v21 (3389): the Sunday class incentive inside the bonus, as its own payslip line (classes, amount, day by day)
+    let sun: any = null; try { const { data: sb } = await db.rpc("coe_sun_bonus", { p_month: mo }); const x = (sb || []).find((r: any) => String(r.teacher).toLowerCase() === t.toLowerCase());
+      if (x && Number(x.amount) > 0) sun = { n: Number(x.n) || 0, amount: Number(x.amount) || 0, days: x.days || {} }; } catch (_e) { /* no line */ }
+    return out({ ok: true, month: mo.slice(0, 7), row, cases, lessons, rates, days, sun, rankNow: rkc || null, slip: sl || null, people: pp || null,
       person: { name: t, full: st ? [st.first_name, st.last_name].filter(Boolean).join(" ") : t, title: s(ml[3], 10), code: (au && au.code) || s(ml[0], 20), position: st ? st.position : "", employment: st ? st.employment : "", start: st ? st.start_date : null,
         ids: { sss: st && has(st.sss), philhealth: st && has(st.philhealth), pagibig: st && has(st.pagibig), tin: st && has(st.tin) } } });
   }

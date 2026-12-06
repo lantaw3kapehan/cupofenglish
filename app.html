@@ -7682,7 +7682,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2866;
+const COE_V = 2867;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -38275,6 +38275,8 @@ html body #sheet .seg{border-radius:0!important;overflow:visible!important;flex-
           + (hp ? row('Holiday pay', (+D.hol || '') + ((+D.hol) ? ((+D.hol) === 1 ? ' day' : ' days') : ''), pz(hp)) : ''); })() : '')
       + (rr1765 ? rr1765.rows : '') + (crOk ? CR.map(c => row(cn(c.course) + ' lessons @ ' + pz(c.rate), +c.units, pz((+c.units) * (+c.rate)))).join('') : '') + (rr1765 || crOk ? '' : (+r.reg || 0) || !(+r.base) ? row('Regular lessons @ ' + rateTxt, +r.reg || 0, pz((r.courses || []).length ? lessonsPay - ((+r.sub || 0) + (+r.trial || 0)) * (+r.rate || 0) : regPay)) : '')
       + (rr1765 ? '' : ((+r.trial) ? row('Trial classes', +r.trial, pz((+r.trial) * (+r.rate || 0))) : '') + ((+r.sub) ? row('Substitute classes', +r.sub, pz((+r.sub) * (+r.rate || 0))) : ''))
+      + (S.sun && +S.sun.amount > 0 && !set1874('bonus') ? (() => { const dy = Object.keys(S.sun.days || {}).sort().map(d => { const o = S.sun.days[d] || {}, dt = new Date(d + 'T12:00:00'); return dt.getDate() + ' ' + dt.toLocaleDateString('en-GB', { month: 'short' }) + ' (' + (+o.n) + ' class' + (+o.n === 1 ? '' : 'es') + ')'; }).join(' · ');   /* 3389: the Sunday class incentive, its own line */
+          return row('Sunday class incentive' + (dy ? ' <span class="m">· ' + esc(dy) + '</span>' : ''), (+S.sun.n) + ' class' + (+S.sun.n === 1 ? '' : 'es'), pz(S.sun.amount)); })() : '')
       + inc.map(c => row('Incentive · ' + esc(c.type || c.subject) + (c.student ? ' · ' + esc(c.student) : '') + ' <span class="m">' + esc(c.id) + '</span>', '', pz(c.incentive))).join('')
       + extra.map(e => row(esc(e.label || 'Extra') + (e.reason && !/^auto:/.test(e.reason) ? ' <span class="m">· ' + esc(e.reason) + '</span>' : ''), '', pz(e.value))).join('')
       + row('Gross compensation', '', pz(gross), 'tot') + '</table>' + (rr1765 ? rr1765.note : '')
@@ -44295,10 +44297,14 @@ window.pass2375 = function(i){ try{ var x = (window.DK2341q || [])[i] || null; i
     fetch(HW, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'bonuses', token: TOKEN }) }).then(r => r.json()).then(r => { busy = 0; if(r && r.ok){ B = r.bonuses || []; at = Date.now(); try{ localStorage.setItem('coe.b2378', JSON.stringify({ who: (D && D.me && D.me.name) || '', b: B })); }catch(e){} paint(); } }).catch(() => { busy = 0; }); }
   function paint(){ try{ if(typeof D === 'undefined' || !D || D.mgr || typeof VIEW === 'undefined' || VIEW !== 'pay' || !B) return; const v = document.getElementById('v-pay'); if(!v) return;
     const by = {}; B.forEach(x => { const k = x.day.slice(0, 7); (by[k] = by[k] || []).push(x); });
+    /* 3389: the Sunday class incentive of each month, first in that month (day by day) */
+    ((D && D.pay) || []).forEach(r => { const su = r && r.sun; if(!su || !(+su.amount > 0) || !/^\d{4}-\d{2}$/.test(r.m || '')) return;
+      const why = Object.keys(su.days || {}).sort().map(d => { const o = su.days[d] || {}, dt = new Date(d + 'T12:00:00'); return dt.getDate() + ' ' + dt.toLocaleDateString('en-GB', { month: 'short' }) + ' · ' + (+o.n) + ' class' + (+o.n === 1 ? '' : 'es') + ' · ₱' + (+o.amount); }).join('  ·  ');
+      (by[r.m] = by[r.m] || []).unshift({ type: 'Sunday classes', student: '', day: r.m + '-01', why: '', sun: why, amount: +su.amount }); });
     const months = Object.keys(by).sort().reverse();
     const h = '<div class="card" id="mb2378"><h2 style="margin:0">My bonuses</h2><div class="small mute">Enrolment, trial and other bonuses. A bonus is paid in the month the family enrolled and paid.</div>' +
       (months.length ? months.map(m => { const L = by[m], tot = L.reduce((a, x) => a + x.amount, 0); return '<div class="mbm"><span>' + MO[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) + ' pay</span><span class="amt">+₱' + tot.toLocaleString('en-PH') + '</span></div>' +
-        L.map(x => '<div class="mbr"><div style="flex:1;min-width:0"><b>' + E(x.type || 'Bonus') + '</b>' + (x.student ? ' · ' + E(x.student) : '') + '<div class="small mute">' + E(x.day) + (x.why ? ' · ' + E(x.why) : '') + '</div></div><span class="amt">+₱' + x.amount.toLocaleString('en-PH') + '</span></div>').join(''); }).join('')
+        L.map(x => '<div class="mbr"><div style="flex:1;min-width:0"><b>' + E(x.type || 'Bonus') + '</b>' + (x.student ? ' · ' + E(x.student) : '') + '<div class="small mute">' + (x.sun != null ? E(x.sun) : E(x.day) + (x.why ? ' · ' + E(x.why) : '')) + '</div></div><span class="amt">+₱' + x.amount.toLocaleString('en-PH') + '</span></div>').join(''); }).join('')
         : '<div class="small" style="margin-top:8px">No bonuses in the last 4 months yet. An enrolment bonus is added as soon as a student you gave the first trial to enrols.</div>') + '</div>';
     let o = document.getElementById('mb2378'); if(o){ if(o.outerHTML !== h) o.outerHTML = h; return; }
     const lead = v.querySelector(':scope > .lead'), est = [...v.querySelectorAll(':scope > .card')].find(c => c.querySelector('.pt2821'));   /* 2825: under the month estimate */
@@ -47586,14 +47592,19 @@ body #v-train .tx-gr .nm{white-space:nowrap!important}
       out.push(['Lessons · ' + (Math.round(n(p.units) * 100) / 100) + ' units' + (exact ? ' × ' + P(p.rate) : ' · more than one rate this month (trial, sub or rank change)'), P(p.lessonPay)]); }
     if(n(p.base)) out.push(['Base pay', P(p.base)]);
     out.push(['Bonuses', '+' + P(p.bonus), 'plus']);
+    /* 3389 (Misty 6 Dec 11:13 "better for transparency"): the Sunday class incentive inside Bonuses, on its own line, and the rest of the bonuses under it */
+    const su = p.sun && n(p.sun.amount) > 0 ? p.sun : null;
+    if(su){ const k = Object.keys(su.days || {}).length, rest = Math.round((n(p.bonus) - n(su.amount)) * 100) / 100;
+      out.push(['Sunday classes · ' + n(su.n) + ' class' + (n(su.n) === 1 ? '' : 'es') + (k > 1 ? ' on ' + k + ' Sundays' : ''), P(su.amount), 'sub3389', '', 'sub3389']);
+      if(rest > 0) out.push(['Other bonuses (enrolment, trial, recognition)', P(rest), 'sub3389', '', 'sub3389']); }
     out.push(['Deductions', '−' + P(p.deduct), 'minus']);
     if(n(p.gov)) out.push(['Government (SSS · Pag-IBIG · PhilHealth · BIR)', '−' + P(p.gov), 'minus']);
     const gap = Math.round((n(p.lessonPay) + n(p.base) + n(p.bonus) - n(p.deduct) - n(p.gov) - n(p.net)) * 100) / 100;
     if(Math.abs(gap) >= 0.5) out.push([gap > 0 ? 'Other deduction in the payroll record' : 'Other addition in the payroll record', (gap > 0 ? '−' : '+') + P(Math.abs(gap)), gap > 0 ? 'minus' : 'plus', 'Not itemised in the payroll record · Operations can tell you what it was']);
     return { out, gap }; };
-  const table = (L, net, label) => '<table class="pt2821">' + L.map(x => '<tr><td>' + x[0] + (x[3] ? '<div class="small mute">' + x[3] + '</div>' : '') + '</td><td class="num ' + (x[2] || '') + '">' + x[1] + '</td></tr>').join('') +
+  const table = (L, net, label) => '<table class="pt2821">' + L.map(x => '<tr' + (x[4] ? ' class="' + x[4] + '"' : '') + '><td>' + x[0] + (x[3] ? '<div class="small mute">' + x[3] + '</div>' : '') + '</td><td class="num ' + (x[2] || '') + '">' + x[1] + '</td></tr>').join('') +
     '<tr class="tot"><td><b>' + label + '</b></td><td class="num"><b>' + P(net) + '</b></td></tr></table>';
-  const st = document.createElement('style'); st.textContent = 'body.role-t #v-pay .bd509,body.role-t #v-pay h2:has(+ .bd509){display:none!important}' + /* 2822: the 90-day box repeated My bonuses with other numbers (it also counted recognitions the teacher gave) */ '.pt2821{width:100%;margin-top:10px;border-collapse:collapse}.pt2821 td{padding:6px 0;border-bottom:1px solid #F0EEF5;vertical-align:top;font-size:14px}.pt2821 td.num{text-align:right;white-space:nowrap;padding-left:12px}.pt2821 tr.tot td{border-bottom:0;padding-top:8px}.pt2821 .plus{color:#2E7D5B}.pt2821 .minus{color:#A2452F}';
+  const st = document.createElement('style'); st.textContent = '.pt2821 tr.sub3389 td{padding-top:2px!important;padding-bottom:8px!important;border-top:0!important;font-size:.92em;color:#6C6786}.pt2821 tr.sub3389 td:first-child{padding-left:16px!important}.pt2821 tr.sub3389 td.num{color:#6C6786}' + 'body.role-t #v-pay .bd509,body.role-t #v-pay h2:has(+ .bd509){display:none!important}' + /* 2822: the 90-day box repeated My bonuses with other numbers (it also counted recognitions the teacher gave) */ '.pt2821{width:100%;margin-top:10px;border-collapse:collapse}.pt2821 td{padding:6px 0;border-bottom:1px solid #F0EEF5;vertical-align:top;font-size:14px}.pt2821 td.num{text-align:right;white-space:nowrap;padding-left:12px}.pt2821 tr.tot td{border-bottom:0;padding-top:8px}.pt2821 .plus{color:#2E7D5B}.pt2821 .minus{color:#A2452F}';
   document.head.appendChild(st);
   const r0 = window.renderPay; if(typeof r0 === 'function') window.renderPay = function(){ const r = r0.apply(this, arguments);
     try{ if(typeof D === 'undefined' || !D || D.mgr) return r; const ym = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
