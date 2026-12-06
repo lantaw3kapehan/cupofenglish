@@ -132,14 +132,21 @@
       + '.tmr3402p .ch button.sel{background:#00737B;border-color:#00737B;color:#fff}'
       + '.tmr3402p .go{width:100%;height:38px;border-radius:10px;border:0;background:#00737B;color:#fff;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}';
     document.head.appendChild(s); }
-  function chime(){ try{ const A = window.AudioContext || window.webkitAudioContext; if(!A) return; const a = new A(), t = a.currentTime;
-      [[880, 0], [1175, .22]].forEach(([f, d]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.18, t + d + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .9); o.connect(g); g.connect(a.destination); o.start(t + d); o.stop(t + d + 1); });
-      setTimeout(() => a.close && a.close(), 1600); }catch(e){} }
+  /* 3402d (Misty 18:45, no sound heard): Chrome only lets a page play sound it was allowed to start with a click. The sound is switched on
+     when the teacher presses Start (or Pause, +1 min, or anywhere on the page), and at zero a clear three-note chime plays twice.
+     It plays once only, even with several class screens open, and also when the class screen is not the tab in front. */
+  let AC = null;
+  function ac(){ try{ if(!AC){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return null; AC = new A(); } if(AC.state === 'suspended') AC.resume(); }catch(e){} return AC; }
+  document.addEventListener('pointerdown', () => { if(get()) ac(); }, true);
+  function chime(){ const a = ac(); if(!a) return; try{ const t0 = a.currentTime + .05;
+      [0, 1.3].forEach(r => [[1047, 0], [1319, .18], [1568, .36]].forEach(([f, d]) => { const o = a.createOscillator(), g = a.createGain(), t = t0 + r + d;
+        o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.45, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 1.1);
+        o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 1.2); })); window.__chime3402 = (window.__chime3402 || 0) + 1; }catch(e){} }
   function shut(){ if(pop){ pop.remove(); pop = null; } }
   function open(b){ css(); if(pop){ shut(); return; } pop = document.createElement('div'); pop.className = 'tmr3402p';
     pop.innerHTML = '<p>Timer for the student</p><div class="ch">' + CH.map(m => '<button type="button" data-m="' + m + '"' + (m === pick ? ' class="sel"' : '') + '>' + m + ' min</button>').join('') + '</div><button type="button" class="go">Start</button>';
     pop.addEventListener('click', e => { e.stopPropagation(); const c = e.target.closest('[data-m]'); if(c){ pick = +c.dataset.m; pop.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === c)); return; }
-      if(e.target.closest('.go')){ done = false; put({ end: Date.now() + pick * 60e3, pause: null }); shut(); } });
+      if(e.target.closest('.go')){ ac(); done = false; put({ end: Date.now() + pick * 60e3, pause: null }); shut(); } });
     (document.fullscreenElement || document.body).appendChild(pop);
     const r = (b || document.querySelector('button.tmr3402b') || document.body).getBoundingClientRect(), h = pop.offsetHeight;
     pop.style.left = Math.min(innerWidth - 240, r.right + 10) + 'px'; pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top - 10)) + 'px'; }
@@ -171,7 +178,7 @@
     const L = up ? 'Time’s up<br>时间到' : s.pause != null ? 'Paused<br>已暂停' : 'Writing time<br>写作时间'; if(lb.innerHTML !== L) lb.innerHTML = L;
     ps.style.display = up ? 'none' : ''; const pt = s.pause != null ? 'Resume' : 'Pause'; if(ps.textContent !== pt) ps.textContent = pt;
     box.classList.toggle('warn', !up && n <= 30); box.classList.toggle('up', up);
-    if(up && !done){ done = true; if(s.end > Date.now() - 3000 && document.visibilityState === 'visible') chime(); } else if(!up) done = false; }
+    if(up && !done){ done = true; let k = ''; try{ k = localStorage.getItem(K + '.ch') || ''; }catch(e){} if(s.end > Date.now() - 5000 && k !== String(s.end)){ try{ localStorage.setItem(K + '.ch', String(s.end)); }catch(e){} chime(); } } else if(!up) done = false; }
   document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const tg = e.target; if(tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
     if(e.key === 'm' || e.key === 'M'){ if(!document.querySelector('button.tmr3402b')) return; e.preventDefault(); open(); } else if(e.key === 'Escape' && pop) shut(); }, true);
   document.addEventListener('click', e => { if(pop && !pop.contains(e.target)) shut(); });
