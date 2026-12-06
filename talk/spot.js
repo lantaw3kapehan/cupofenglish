@@ -93,10 +93,85 @@
   function far(v){ document.body.classList.toggle('far3279', v); }
   window.addEventListener('pointermove', e => { if(Date.now() < flashT) return; if(e.buttons && !(e.target instanceof Node && bars().some(B => B.contains(e.target)))) return;   /* 3279b: drawing near the bar does not light it up */ const n = nearBar(e.clientX, e.clientY); clearTimeout(farT);
     if(n) far(false); else farT = setTimeout(() => far(true), 1500); }, { capture: true, passive: true });
-  document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey) return; const k = String(e.key).toLowerCase(); if(!/^[vphtesklcxo]$/.test(k) && k !== 'escape') return;
+  document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey) return; const k = String(e.key).toLowerCase(); if(!/^[vphtesklcxom]$/.test(k) && k !== 'escape') return;
     far(false); flashT = Date.now() + 1200; clearTimeout(farT); farT = setTimeout(() => { flashT = 0; far(true); }, 1200); }, true);
   document.addEventListener('mouseleave', () => { clearTimeout(farT); farT = setTimeout(() => far(true), 800); });
   function start(){ fcss(); place(); keysPaint(); mo.observe(document.body, { childList: true, subtree: true }); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.CoeSpot = { on: () => set(true), off: () => set(false), toggle: () => set(!on), isOn: () => on };
+})();
+
+/* 3402b: the countdown takes the clock's room in the header (no taller), so nothing on the page moves when it starts */
+/* 3402 (Misty 6 Dec 18:28, Lucas's idea): a class timer on every tool bar (Writing feedback, Books, Story time, Speaking, Games, Quiz, homework checking).
+   The hourglass button (key M) offers 1, 2, 3, 5, 10 or 15 minutes. While it runs, a big countdown sits in the header in place of the class clock
+   (or at the top right, under the top bar, where there is no clock), so the student sees it on the shared screen. Last 30 seconds amber; at zero
+   "Time's up / 时间到" in red with one soft chime, and it stays until the teacher closes it. Pause, +1 min and × beside it.
+   The time is kept in this browser (coe.timer3402), so it carries on when the teacher opens another screen with the tool bar. */
+(function(){
+  if(window.CoeTimer) return; window.CoeTimer = 1;
+  const K = 'coe.timer3402', CH = [1, 2, 3, 5, 10, 15];
+  const IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg>';
+  let pick = 3, done = false, pop = null, box = null;
+  const get = () => { try{ return JSON.parse(localStorage.getItem(K) || 'null'); }catch(e){ return null; } };
+  const put = v => { try{ v ? localStorage.setItem(K, JSON.stringify(v)) : localStorage.removeItem(K); }catch(e){} paint(); };
+  const left = s => s ? Math.max(0, Math.ceil((s.pause != null ? s.pause : s.end - Date.now()) / 1000)) : 0;
+  function css(){ if(document.getElementById('tmr3402css')) return; const s = document.createElement('style'); s.id = 'tmr3402css';
+    s.textContent = '.tmr3402{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:2px 5px 2px 14px;margin:-6px 0 -2px;box-sizing:border-box;height:38px;background:#E3F6F6;color:#0E6F68;font-family:"COE Card Inter",Inter,system-ui,sans-serif;white-space:nowrap;line-height:1}'
+      + '.tmr3402 .lb{font-size:12px;font-weight:600;line-height:1.25}.tmr3402 .tm{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;min-width:3.1ch;text-align:center}'
+      + '.tmr3402 button{height:28px;padding:0 10px;border-radius:9px;border:1px solid rgba(0,0,0,.12);background:#fff;color:inherit;font:600 13px "COE Card Inter",Inter,system-ui,sans-serif;cursor:pointer}'
+      + '.tmr3402.warn{background:#FDF1DC;color:#8A5300}.tmr3402.up{background:#FCE4E4;color:#A32D2D}'
+      + '.tmr3402.fl{margin:0;position:fixed;top:76px;right:24px;z-index:2147483000;box-shadow:0 4px 16px rgba(43,34,83,.16)}'
+      + '.tmr3402 .lb{background:none!important;padding:0!important;border-radius:0!important;color:inherit!important;font-size:12px!important}.tmr3402 .tm{color:inherit!important;font-size:34px!important}'
+      + 'body.tmr3402-on .coe-clk,body.tmr3402-on header .clk>b,body.tmr3402-on header .clk>span{display:none!important}'
+      + 'button.tmr3402b.on{background:#E3F4F4!important;color:#00707A!important}'
+      + '.tmr3402p{position:fixed;z-index:2147483001;background:#fff;border:1px solid #D9D6E4;border-radius:12px;padding:12px;width:230px;box-shadow:0 8px 24px rgba(43,34,83,.16);font-family:"COE Card Inter",Inter,system-ui,sans-serif;color:#2B2253}'
+      + '.tmr3402p p{margin:0 0 8px;font-size:13px;font-weight:700}.tmr3402p .ch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}'
+      + '.tmr3402p .ch button{height:34px;border-radius:9px;border:1px solid #D9D6E4;background:#fff;color:#2B2253;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}'
+      + '.tmr3402p .ch button.sel{background:#00737B;border-color:#00737B;color:#fff}'
+      + '.tmr3402p .go{width:100%;height:38px;border-radius:10px;border:0;background:#00737B;color:#fff;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}';
+    document.head.appendChild(s); }
+  function chime(){ try{ const A = window.AudioContext || window.webkitAudioContext; if(!A) return; const a = new A(), t = a.currentTime;
+      [[880, 0], [1175, .22]].forEach(([f, d]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.18, t + d + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .9); o.connect(g); g.connect(a.destination); o.start(t + d); o.stop(t + d + 1); });
+      setTimeout(() => a.close && a.close(), 1600); }catch(e){} }
+  function shut(){ if(pop){ pop.remove(); pop = null; } }
+  function open(b){ css(); if(pop){ shut(); return; } pop = document.createElement('div'); pop.className = 'tmr3402p';
+    pop.innerHTML = '<p>Timer for the student</p><div class="ch">' + CH.map(m => '<button type="button" data-m="' + m + '"' + (m === pick ? ' class="sel"' : '') + '>' + m + ' min</button>').join('') + '</div><button type="button" class="go">Start</button>';
+    pop.addEventListener('click', e => { e.stopPropagation(); const c = e.target.closest('[data-m]'); if(c){ pick = +c.dataset.m; pop.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === c)); return; }
+      if(e.target.closest('.go')){ done = false; put({ end: Date.now() + pick * 60e3, pause: null }); shut(); } });
+    (document.fullscreenElement || document.body).appendChild(pop);
+    const r = (b || document.querySelector('button.tmr3402b') || document.body).getBoundingClientRect(), h = pop.offsetHeight;
+    pop.style.left = Math.min(innerWidth - 240, r.right + 10) + 'px'; pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top - 10)) + 'px'; }
+  function btn(){ const b = document.createElement('button'); b.type = 'button'; b.className = 'tb tmr3402b'; b.setAttribute('aria-label', 'Class timer'); b.title = 'Class timer · key M'; b.innerHTML = IC;
+    const k = document.createElement('span'); k.className = 'kb3278'; k.textContent = 'M'; b.style.position = 'relative'; b.appendChild(k);
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open(b); }); return b; }
+  function place(){ document.querySelectorAll('#tools, .ink-t, .pic .rail').forEach(B => { if(B.querySelector('.tmr3402b')) return; const a = B.querySelector('.spot3274'); if(a) a.insertAdjacentElement('afterend', btn()); }); }
+  function paint(){ css(); const s = get(); document.querySelectorAll('button.tmr3402b').forEach(b => b.classList.toggle('on', !!s));
+    if(!s){ if(box){ box.remove(); box = null; } document.body.classList.remove('tmr3402-on'); done = false; return; }
+    if(!box){ box = document.createElement('div'); box.className = 'tmr3402'; box.setAttribute('role', 'timer');
+      box.innerHTML = '<span class="lb"></span><b class="tm"></b><button type="button" class="ps">Pause</button><button type="button" class="ad">+1 min</button><button type="button" class="x" aria-label="Close the timer" title="Close the timer">✕</button>';
+      box.addEventListener('click', e => { const t = get(); if(!t) return;
+        if(e.target.closest('.x')) put(null);
+        else if(e.target.closest('.ad')){ done = false; if(t.pause != null) t.pause = Math.max(0, t.pause) + 60e3; else t.end = Math.max(t.end, Date.now()) + 60e3; put(t); }
+        else if(e.target.closest('.ps')){ if(t.pause != null){ t.end = Date.now() + t.pause; t.pause = null; } else t.pause = Math.max(0, t.end - Date.now()); put(t); } }); }
+    const clk = [...document.querySelectorAll('.coe-clk')].find(c => c.isConnected && c.parentElement && c.parentElement.getClientRects().length);
+    const bk = !clk && [...document.querySelectorAll('header .clk')].find(c => getComputedStyle(c).display !== 'none');   /* Books: the clock in the presenting top bar */
+    if(clk){ if(box.nextElementSibling !== clk) clk.insertAdjacentElement('beforebegin', box); box.classList.remove('fl'); }
+    else if(bk){ if(box.parentElement !== bk) bk.prepend(box); box.classList.remove('fl'); }
+    else { const H = document.fullscreenElement || document.body; if(box.parentElement !== H) H.appendChild(box); box.classList.add('fl'); }   /* in full screen only the full-screen box shows */
+    document.body.classList.add('tmr3402-on');
+    const n = left(s), up = n === 0, m = Math.floor(n / 60), sc = n % 60, tx = m + ':' + String(sc).padStart(2, '0');
+    const tm = box.querySelector('.tm'), lb = box.querySelector('.lb'), ps = box.querySelector('.ps');
+    if(tm.textContent !== tx) tm.textContent = tx;
+    const L = up ? 'Time’s up<br>时间到' : s.pause != null ? 'Paused<br>已暂停' : 'Writing time<br>写作时间'; if(lb.innerHTML !== L) lb.innerHTML = L;
+    ps.style.display = up ? 'none' : ''; const pt = s.pause != null ? 'Resume' : 'Pause'; if(ps.textContent !== pt) ps.textContent = pt;
+    box.classList.toggle('warn', !up && n <= 30); box.classList.toggle('up', up);
+    if(up && !done){ done = true; if(s.end > Date.now() - 3000 && document.visibilityState === 'visible') chime(); } else if(!up) done = false; }
+  document.addEventListener('keydown', e => { if(e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const tg = e.target; if(tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
+    if(e.key === 'm' || e.key === 'M'){ if(!document.querySelector('button.tmr3402b')) return; e.preventDefault(); open(); } else if(e.key === 'Escape' && pop) shut(); }, true);
+  document.addEventListener('click', e => { if(pop && !pop.contains(e.target)) shut(); });
+  window.addEventListener('storage', e => { if(e.key === K) paint(); });
+  document.addEventListener('fullscreenchange', () => { shut(); if(get()) paint(); });
+  function start(){ css(); place(); paint(); const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(() => { place(); if(get()) paint(); }, 80); }); mo.observe(document.body, { childList: true, subtree: true });
+    setInterval(() => { if(get() || box) paint(); }, 250); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
