@@ -40,14 +40,19 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   ['lb', 'fs', 'cp', 'bk', 'nx'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, new RegExp("\\$\\('" + id + "'\\)\\.onclick|getElementById\\('" + id + "'\\)").test(s)); });
   need(f, 'count #ct7', s.includes('id="ct7"')); }
 
-/* 3356: the drawing tools are the same everywhere: the shared toolbar (talk/ink.js: Speaking, Story Time, Games, Quiz, Writing) and the
-   books' own toolbar must offer the same tools, shapes and buttons, and every class screen loads the fade + key letters (spot.js) */
-{ const ink = read('talk/ink.js'), rd = read('reader/index.html');
-  ['hand', 'pen', 'hl', 'text', 'erase', 'shape'].forEach(t => { need('talk/ink.js', 'tool ' + t, ink.includes("'" + t + "'")); need('reader/index.html', 'tool ' + t, rd.includes('data-t="' + t + '"')); });
-  ['arrow', 'line', 'rect', 'ellipse', 'tick', 'star', 'heart'].forEach(k => { need('talk/ink.js', 'shape ' + k, ink.includes("['" + k + "',")); need('reader/index.html', 'shape ' + k, rd.includes('data-k="' + k + '"')); });
-  ['#1F6FEB', '#D7263D', '#1E9E5A'].forEach(c => { need('talk/ink.js', 'colour ' + c, ink.includes(c)); need('reader/index.html', 'colour ' + c, rd.includes(c)); });
-  need('talk/ink.js', 'Hide drawings', ink.includes('data-a="eye"')); need('reader/index.html', 'Hide drawings', rd.includes('id="eye"'));
-  need('talk/ink.js', 'Undo · Redo caption', ink.includes('Undo · Redo')); need('reader/index.html', 'Undo · Redo caption', rd.includes('Undo · Redo'));
+/* 3404: ONE drawing engine (ui/ink.js) for every class screen, Books included: no screen keeps its own toolbar or engine,
+   talk/ink.js only loads ui/ink.js, and every class screen loads the fade + key letters (spot.js) */
+{ const ink = read('ui/ink.js'), rd = read('reader/index.html'), old = read('talk/ink.js');
+  ['hand', 'pen', 'hl', 'text', 'erase', 'shape'].forEach(t => need('ui/ink.js', 'tool ' + t, ink.includes("'" + t + "'")));
+  ['arrow', 'line', 'rect', 'ellipse', 'tick', 'star', 'heart'].forEach(k => need('ui/ink.js', 'shape ' + k, ink.includes("['" + k + "',")));
+  ['#1F6FEB', '#D7263D', '#1E9E5A'].forEach(c => need('ui/ink.js', 'colour ' + c, ink.includes(c)));
+  need('ui/ink.js', 'Hide drawings', ink.includes('data-a="eye"')); need('ui/ink.js', 'Undo · Redo caption', ink.includes('Undo · Redo'));
+  ['drawTo(', 'fixed', 'onGoto', 'keys(pre)'].forEach(w => need('ui/ink.js', 'page mode for Books: ' + w, ink.includes(w)));
+  need('talk/ink.js', 'only loads ui/ink.js', old.length < 600 && old.includes('ui/ink.js'));
+  need('reader/index.html', 'Books loads ../ui/ink.js', rd.includes('src="../ui/ink.js'));
+  need('reader/index.html', 'Books draws with CoeInk.page', rd.includes("CoeInk.page($('wrap')"));
+  need('reader/index.html', 'Books has no toolbar or engine of its own', !rd.includes('id="tools"') && !rd.includes('function drawInk') && !rd.includes('id="ink"'));
+  ['talk/index.html', 'stories/index.html', 'games/index.html', 'games/quiz.html', 'games/teen.html', 'homework/writing.html'].forEach(f => need(f, 'loads ../ui/ink.js', read(f).includes('ui/ink.js')));
   ['reader/index.html', 'talk/index.html', 'stories/index.html', 'games/index.html', 'games/quiz.html', 'games/teen.html', 'homework/writing.html'].forEach(f => need(f, 'loads spot.js (fade + key letters)', read(f).includes('spot.js'))); }
 
 /* Class Games (3357) */
@@ -65,7 +70,7 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
 
 /* Class Games for teens (3403) */
 { const f = 'games/teen.html', s = read(f);
-  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'bar is .coebar.a-games', s.includes('cbar coebar a-games')); need(f, 'loads ink.js', s.includes('../talk/ink.js'));
+  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'bar is .coebar.a-games', s.includes('cbar coebar a-games')); need(f, 'loads ink.js', s.includes('../ui/ink.js'));
   ['cBk', 'cU', 'cRw', 'cVc', 'cFs'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'handler for #' + id, s.includes("$('" + id + "').on")); });
   need('reader/index.html', 'Games opens teen.html for Reading Explorer, Pathways, DK English', read('reader/index.html').includes('../games/teen.html?')); }
 

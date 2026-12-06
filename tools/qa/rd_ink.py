@@ -1,0 +1,90 @@
+# 3404: Books on the ONE shared drawing engine (ui/ink.js): every tool, every shape, colours, undo/redo (buttons and keys), Hide, Clear,
+# zoom in/out with drawings staying in place, board pages, Copy page includes the drawings, undo turns back to the page,
+# folding the tools, drawings kept after a reload, and drawings saved in the old Books format (before 3404) come back.
+from rd_test import *
+import json
+R=[]
+def ok(n,c,x=''): R.append((n,bool(c))); print(('PASS ' if c else 'FAIL ')+n, x if not c else '')
+OLD = {'1': [{'t':'pen','c':'#D7263D','w':0.003,'p':[[0.2,0.5],[0.4,0.5]]}, {'t':'text','v':'old note','x':0.1,'y':0.8,'s':0.03,'c':'#1F6FEB'}]}
+srv=start_server()
+try:
+  with sync_playwright() as pw:
+    for (w,h) in [(1366,768),(1920,1080)]:
+      errs=[]
+      br=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+      ctx=br.new_context(viewport={'width':w,'height':h}); ctx.route(re.compile('.*'),fk)
+      ctx.add_init_script("try{localStorage.setItem('coe.token','x'.repeat(40)); const D=new Date(Date.now()+8*3600e3).toISOString().slice(0,10); if(!sessionStorage.getItem('t3404')){ sessionStorage.setItem('t3404','1'); localStorage.removeItem('coe.ink.ann2688'); localStorage.setItem('coe.ann.d.'+D+'..abc', %s); }}catch(e){}" % json.dumps(json.dumps(OLD)))
+      pg=ctx.new_page(); pg.on('pageerror',lambda e: errs.append('ERR '+str(e)[:300]))
+      pg.on('console', lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append('CON '+m.text[:300]))
+      pg.goto('http://127.0.0.1:8765/reader/index.html?id=abc&t=Sample%20Book&b=sample'); pg.wait_for_timeout(3500)
+      E=lambda j: pg.evaluate(j)
+      K=lambda pgn='__rd3404.page()': E(f"CoeInk.get(__rd3404.inkKey({pgn}))")
+      def box(): return E("(()=>{const r=document.getElementById('pdf').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+      def drag(x0,y0,x1,y1,steps=6):
+        b=box(); pg.mouse.move(b[0]+b[2]*x0,b[1]+b[3]*y0); pg.mouse.down(); pg.mouse.move(b[0]+b[2]*x1,b[1]+b[3]*y1,steps=steps); pg.mouse.up(); pg.wait_for_timeout(150)
+      def tap(x,y): b=box(); pg.mouse.click(b[0]+b[2]*x,b[1]+b[3]*y); pg.wait_for_timeout(200)
+      def tool(t): pg.click(f'.ink-t [data-t="{t}"]'); pg.wait_for_timeout(120)
+      ok(f'{w} one tool bar (the shared one), none of the old', E("document.querySelectorAll('.ink-t').length===1 && !document.getElementById('tools') && !document.getElementById('ink')"))
+      ok(f'{w} tool bar beside the page, not over it', E("document.querySelector('.ink-t').getBoundingClientRect().right <= document.getElementById('pdf').getBoundingClientRect().left + 1"), (E("document.querySelector('.ink-t').getBoundingClientRect().right"), box()))
+      ok(f'{w} drawing layer covers the page exactly', E("(()=>{const a=document.querySelector('#wrap > canvas.ink-c').getBoundingClientRect(),b=document.getElementById('pdf').getBoundingClientRect();return Math.abs(a.left-b.left)<1&&Math.abs(a.top-b.top)<1&&Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1})()"))
+      old=K(); r=E("document.getElementById('pdf').height/document.getElementById('pdf').width")
+      ok(f'{w} old saved drawings come back (pen + text), in place', len(old)==2 and abs(old[0]['p'][0][1]-0.5*r)<1e-6 and old[1]['v']=='old note' and abs(old[1]['y']-0.8*r)<1e-6, old)
+      tool('pen'); drag(.3,.3,.6,.35); A=K(); ok(f'{w} pen draws', len(A)==3 and A[-1]['t']=='pen', len(A))
+      pg.click('.ink-t .dot[data-c="#D7263D"]'); drag(.3,.4,.6,.4); ok(f'{w} colour red', K()[-1]['c']=='#D7263D')
+      tool('hl'); drag(.2,.45,.7,.45); ok(f'{w} highlighter', K()[-1]['t']=='hl')
+      shapes=['arrow','line','rect','ellipse','tick','star','heart']
+      for i,s in enumerate(shapes):
+        pg.click('.ink-t [data-t="shape"]'); pg.wait_for_timeout(150)
+        if not E("!!document.querySelector('.ink-p.on')"): pg.click('.ink-t [data-t="shape"]'); pg.wait_for_timeout(150)
+        pg.click(f'.ink-p [data-k="{s}"]'); pg.wait_for_timeout(120); y=.5+i*.05; drag(.15,y,.3,y+.04); a=K()[-1]
+        ok(f'{w} shape {s}', a['t']=='shape' and a['k']==s, a)
+      tap(.8,.9); a=K()[-1]; ok(f'{w} one click = a ready-size heart, dated for the stamp count', a['k']=='heart' and a.get('at',0)>0 and abs(a['p'][1][0]-a['p'][0][0]-0.04)<1e-6, a)
+      n=len(K()); tool('erase'); drag(.42,.29,.48,.37); ok(f'{w} eraser takes only what it touches', len(K())==n-1, (n,len(K())))
+      tool('text'); tap(.55,.75); pg.keyboard.type('Good job'); pg.mouse.click(5,h//2); pg.wait_for_timeout(300); a=K()[-1]
+      ok(f'{w} text tool', a['t']=='text' and a['v']=='Good job', a)
+      ts=E("__rd3404.tsFor(document.getElementById('pdf').width,document.getElementById('pdf').height)"); ok(f'{w} text is 2.5 % of the longer side, as before', abs(a['s']-ts)<1e-9, (a['s'],ts))
+      n=len(K()); pg.click('.ink-t [data-a="undo"]'); pg.wait_for_timeout(150); ok(f'{w} Undo button', len(K())==n-1)
+      pg.click('.ink-t [data-a="redo"]'); pg.wait_for_timeout(150); ok(f'{w} Redo button', len(K())==n)
+      tool('hand'); pg.keyboard.press('Control+z'); pg.wait_for_timeout(150); ok(f'{w} Ctrl+Z', len(K())==n-1)
+      pg.keyboard.press('Control+y'); pg.wait_for_timeout(150); ok(f'{w} Ctrl+Y', len(K())==n)
+      for k,t in [('p','pen'),('h','hl'),('t','text'),('e','erase'),('s','shape'),('v','hand')]:
+        pg.keyboard.press(k); pg.wait_for_timeout(80); ok(f'{w} key {k.upper()} = {t}', E("CoeInk.tool()")==t)
+      pg.keyboard.press('p'); pg.keyboard.press('Escape'); pg.wait_for_timeout(80); ok(f'{w} Esc = Move', E("CoeInk.tool()")=='hand')
+      pg.click('.ink-t [data-a="eye"]'); pg.wait_for_timeout(150); ok(f'{w} Hide hides the drawings', E("document.querySelector('#wrap > canvas.ink-c').classList.contains('hid')"))
+      pg.click('.ink-t [data-a="eye"]'); pg.wait_for_timeout(150); ok(f'{w} Show brings them back', not E("document.querySelector('#wrap > canvas.ink-c').classList.contains('hid')"))
+      before=E("JSON.stringify(CoeInk.get(__rd3404.inkKey(__rd3404.page())))")
+      b0=box(); pg.keyboard.press('+'); pg.wait_for_timeout(900); b1=box()
+      ok(f'{w} zoom in: drawing layer grows with the page', b1[2]>b0[2]*1.1 and E("(()=>{const a=document.querySelector('#wrap > canvas.ink-c').getBoundingClientRect(),b=document.getElementById('pdf').getBoundingClientRect();return Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1})()"), (b0,b1))
+      ok(f'{w} zoom in: drawings unchanged (stay in place on the page)', E("JSON.stringify(CoeInk.get(__rd3404.inkKey(__rd3404.page())))")==before)
+      tool('pen'); drag(.1,.1,.2,.12); z=K()[-1]['p'][0]; ok(f'{w} drawing while zoomed lands where the mouse is', abs(z[0]-.1)<.01 and abs(z[1]-.1*r)<.01, z)
+      pg.keyboard.press('0'); pg.wait_for_timeout(900); ok(f'{w} zoom back: layer fits the page again', E("(()=>{const a=document.querySelector('#wrap > canvas.ink-c').getBoundingClientRect(),b=document.getElementById('pdf').getBoundingClientRect();return Math.abs(a.width-b.width)<1})()"))
+      pic=E("(async()=>{const c=await __rd3404.pagePic(true),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4){if(d[i]>180&&d[i+1]<80&&d[i+2]<90)n++;}return n})()")
+      ok(f'{w} Copy page includes the drawings (red ink in the picture)', pic>200, pic)
+      n1=len(K()); tool('hand'); pg.click('#pn' if E("!!document.getElementById('pn').offsetParent") else '#next', force=True) if False else pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(900)
+      ok(f'{w} page 2 has its own (empty) drawings', E("__rd3404.page()")==2 and len(K())==0, E("__rd3404.page()"))
+      pg.keyboard.press('Control+z'); pg.wait_for_timeout(1200); ok(f'{w} Undo of a page-1 drawing turns back to page 1', E("__rd3404.page()")==1 and len(K())==n1-1, (E("__rd3404.page()"),len(K())))
+      pg.keyboard.press('Control+y'); pg.wait_for_timeout(300)
+      pg.keyboard.press('b'); pg.wait_for_timeout(1000); ok(f'{w} B opens the board', E("__rd3404.page()")=='b1')
+      ok(f'{w} board: drawing layer covers the board', E("(()=>{const a=document.querySelector('#wrap > canvas.ink-c').getBoundingClientRect(),b=document.getElementById('pdf').getBoundingClientRect();return Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1})()"))
+      tool('pen'); drag(.3,.5,.6,.55); ok(f'{w} board: pen draws', len(K("'b1'"))==1)
+      pg.click('#bnew', force=True) if E("!!document.getElementById('bnew')") else None; pg.wait_for_timeout(900)
+      ok(f'{w} board: + Page gives an empty page 2', E("__rd3404.page()")=='b2' and len(K())==0, E("__rd3404.page()"))
+      tool('pen'); drag(.2,.2,.3,.3); ok(f'{w} board page 2 keeps its own', len(K("'b2'"))==1 and len(K("'b1'"))==1)
+      bp=E("(async()=>{const c=await __rd3404.pagePic(true),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4){if(d[i]>180&&d[i+1]<80&&d[i+2]<90)n++;}return n})()")
+      ok(f'{w} board Copy page includes the drawing', bp>100, bp)
+      pg.keyboard.press('b'); pg.wait_for_timeout(1000); ok(f'{w} B back to the book, page drawings still there', E("__rd3404.page()")==1 and len(K())==n1, (E("__rd3404.page()"),len(K())))
+      pg.click('.ink-t [data-a="clear"]'); pg.wait_for_timeout(200); ok(f'{w} Clear empties this page', len(K())==0)
+      pg.click('.ink-t [data-a="undo"]'); pg.wait_for_timeout(200); ok(f'{w} Undo brings the cleared page back', len(K())==n1)
+      wb=box()[2]; pg.click('.ink-t [data-a="fold"]'); pg.wait_for_timeout(900); ok(f'{w} folding the tools gives the page room, small button shows', E("getComputedStyle(document.querySelector('.ink-m')).display")=='flex' and box()[2]>=wb, (wb, box()[2]))
+      pg.click('.ink-m'); pg.wait_for_timeout(900); ok(f'{w} unfold: tools back beside the page', E("document.querySelector('.ink-t').getBoundingClientRect().right <= document.getElementById('pdf').getBoundingClientRect().left + 1"))
+      pg.wait_for_timeout(700); pg.reload(); pg.wait_for_timeout(3500)
+      ok(f'{w} after a reload the drawings are still there (no double from the old format)', len(E("CoeInk.get(__rd3404.inkKey(1))"))==n1, len(E("CoeInk.get(__rd3404.inkKey(1))")))
+      ok(f'{w} after a reload the board pages are still there', len(E("CoeInk.get(__rd3404.inkKey('b1'))"))==1 and len(E("CoeInk.get(__rd3404.inkKey('b2'))"))==1)
+      pg.click('#present'); pg.wait_for_timeout(1200); ok(f'{w} class view: tool bar still beside the page', E("document.querySelector('.ink-t').getBoundingClientRect().right <= document.getElementById('pdf').getBoundingClientRect().left + 1"))
+      ok(f'{w} class view: tool bar clear of the class bar', E("document.querySelector('.ink-t').getBoundingClientRect().bottom <= document.getElementById('pill').getBoundingClientRect().top"), (E("document.querySelector('.ink-t').getBoundingClientRect().bottom"), E("document.getElementById('pill').getBoundingClientRect().top")))
+      ok(f'{w} class view: spotlight and class timer buttons on the shared bar', E("!!document.querySelector('.ink-t .spot3274') && !!document.querySelector('.ink-t .tmr3402b')"))
+      pg.screenshot(path=f'/home/claude/qa/rd/ink-{w}.png')
+      ok(f'{w} no page errors', not errs, errs)
+      br.close()
+finally: srv.terminate()
+print(len(R),'checks,',sum(1 for r in R if not r[1]),'failed')
