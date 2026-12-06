@@ -7682,7 +7682,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2865;
+const COE_V = 2866;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -47201,6 +47201,8 @@ body #v-train .tx-gr .nm{white-space:normal!important;overflow:visible!important
 #tv2 .tw th:nth-child(1){width:100px}#tv2 .tw th:nth-child(2){width:118px}#tv2 .tw th:nth-child(4){width:120px}#tv2 .tw th:nth-child(5){width:82px}#tv2 .st span{width:22px!important;height:22px!important;font-size:11px!important}#tv2 .st{gap:4px!important}
 #tv2 td.bk .chip{white-space:normal!important;line-height:1.25;border-radius:12px;display:inline-flex!important;align-items:center;text-overflow:clip!important}#tv2 td.bk .chip i{flex:none}
 #tv2 td.n .np{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+/* 3388 (Misty 6 Dec 11:15): the Sunday "+₱10" ran under the Book column; it sits under the name instead */
+#tv2 td.n .sb56{display:flex;width:max-content;max-width:100%;margin:5px 0 0 2px}
 #tv2 td.bk{overflow:hidden}#tv2 td.bk .chip{max-width:100%}
 #tv2 .tp{width:80px;min-width:0;padding:0 4px;white-space:nowrap}#tv2 .tp small{white-space:nowrap}
 #tv2 tr.ex > td{overflow:visible}
@@ -47297,11 +47299,23 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
     if(allDone.length){
       h += '<details class="dn"' + (allDone.some(c => OPEN.has(c.id)) || box.querySelector('details.dn[open]') ? ' open' : '') + '><summary>Done today · ' + allDone.length + '</summary>' + table(allDone) + '</details>'; }
     h += '<div class="hint">Open a class for its homework, class note, video and time-in.</div>';
-    box.innerHTML = h;
+    /* 3388 (Misty 6 Dec 11:15 "it feels like it's still auto moving"): the once-a-minute redraw changed only words ("in 1h 45m", "+₱10 when done"),
+       but replaced the whole table, so everything under the mouse was rebuilt; now only what changed is updated and the rest stays still */
+    if(box.__h3388 && box.firstChild) morph3388(box, h); else box.innerHTML = h; box.__h3388 = 1;
     /* the real class cards go where they are opened */
     if(focus && FOCUS_OPEN){ const card = C.get(focus.id), fx = box.querySelector('[data-fx]'); if(card && fx){ home(card); fx.appendChild(card); } }
     box.querySelectorAll('tr.ex').forEach(tr => { const card = C.get(tr.dataset.ex); if(card){ home(card); tr.firstElementChild.appendChild(card); } });
   }catch(e){ console.warn('2773', e); } }
+  function morph3388(el, html){ const t = document.createElement('div'); t.innerHTML = html; sync(el, t);
+    function same(a, b){ if(a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false; if(a.nodeType !== 1) return true; return a.getAttribute('data-id') === b.getAttribute('data-id') && a.getAttribute('data-ex') === b.getAttribute('data-ex'); }
+    function attrs(a, b){ for(const x of [...a.attributes]) if(!b.hasAttribute(x.name) && x.name !== 'open') a.removeAttribute(x.name); for(const x of [...b.attributes]) if(a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); }
+    function sync(a, b){ const A = [...a.childNodes], B = [...b.childNodes];
+      for(let i = 0; i < B.length; i++){ const o = A[i], n = B[i];
+        if(!o){ a.appendChild(n.cloneNode(true)); continue; }
+        if(!same(o, n)){ a.replaceChild(n.cloneNode(true), o); continue; }
+        if(o.nodeType === 3 || o.nodeType === 8){ if(o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; continue; }
+        attrs(o, n); sync(o, n); }
+      for(let i = A.length - 1; i >= B.length; i--) if(A[i].parentNode === a) a.removeChild(A[i]); } }
   /* 2790 (Misty 13:46): students whose classes this week have no Tencent Meeting ID yet, each with one-click "Add" (opens that class › Meeting ID) */
   function narrow2792(v){ try{ if(innerWidth >= 1100) return null; const ld0 = v.querySelector(':scope > .lead'), xc0 = v.querySelector(':scope > #x21c'); if(ld0 && xc0 && xc0.compareDocumentPosition(ld0) & 4) ld0.after(xc0);   /* 2799: on phones the greeting comes first, the Christmas card under it */ const kids = [...v.children]; let on = false, at = null; const take = [];
       kids.forEach(k => { if(k.tagName === 'H2'){ on = /Today.s classes|Coming up|Remaining today/i.test(k.textContent); } if(on && !k.classList.contains('lead')){ if(!at) at = k; take.push(k); } });
