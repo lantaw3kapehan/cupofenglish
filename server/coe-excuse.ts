@@ -2,6 +2,7 @@
 // they're tagged late we can easily edit it"). Database only.
 // POST { token, action, ... }  (management only)
 //   list   { days? }                 → lates of the last 14 days: time-ins (Late / Late to class) and late video uploads; excused ones marked done
+//   office { name, day?, note?, on? } (3399) → that teacher counts as at the office for the day (office checks; a Late stays Late) · officeList { day? }
 //   excuse { kind, ref, note? }      → kind "timein" (log_rows id) or "video" (coe_class_videos event_id):
 //                                       the record is corrected (time-in → On time; video → not late), the linked case is waived, Growth and ranks
 //                                       are refreshed, and who / when / what it was before is kept in coe_excuse_log (coe_excuse_system).
@@ -32,6 +33,20 @@ Deno.serve(async (req: Request) => {
       const kind = String(b.kind || ""), ref = String(b.ref || "").slice(0, 200), note = String(b.note || "").slice(0, 160);
       if (!/^(timein|video)$/.test(kind) || !ref) return out({ ok: false, error: "bad request" }, 400);
       const { data, error } = await db.rpc("coe_excuse_system", { p_kind: kind, p_ref: ref, p_who: String(s.name || "").trim(), p_note: note });
+      if (error) return out({ ok: false, error: error.message });
+      return out(data || { ok: false, error: "No answer" });
+    }
+    if (a === "officeList") {   // 3399: who is marked "at the office" on a day
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(b.day || "")) ? String(b.day) : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+      const { data, error } = await db.rpc("coe_office_list", { p_day: day });
+      if (error) return out({ ok: false, error: error.message });
+      return out({ ok: true, day, marks: data || {} });
+    }
+    if (a === "office") {   // 3399 (Misty 6 Dec 14:42): mark (or unmark) a teacher at the office for one day · office checks only, a Late stays Late
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(b.day || "")) ? String(b.day) : new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+      const name = String(b.name || "").slice(0, 60).trim(), note = String(b.note || "").slice(0, 160);
+      if (!name) return out({ ok: false, error: "Choose the teacher" }, 400);
+      const { data, error } = await db.rpc("coe_office_mark", { p_name: name, p_day: day, p_who: String(s.name || "").trim(), p_note: note, p_on: b.on !== false });
       if (error) return out({ ok: false, error: error.message });
       return out(data || { ok: false, error: "No answer" });
     }
