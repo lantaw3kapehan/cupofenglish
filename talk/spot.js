@@ -122,6 +122,8 @@
       + '.tmr3402.warn{background:#FDF1DC;color:#8A5300}.tmr3402.up{background:#FCE4E4;color:#A32D2D}'
       + '.tmr3402.fl{margin:0;position:fixed;top:76px;right:24px;z-index:2147483000;box-shadow:0 4px 16px rgba(43,34,83,.16)}'
       + '.tmr3402 .lb{background:none!important;padding:0!important;border-radius:0!important;color:inherit!important;font-size:12px!important}.tmr3402 .tm{color:inherit!important;font-size:34px!important}'
+      + '.tmr3402.sb{margin:0 0 0 auto;align-self:center}'
+      + '.tmr3402.fl.fb{top:auto;bottom:76px;right:24px}'
       + 'body.tmr3402-on .coe-clk,body.tmr3402-on header .clk>b,body.tmr3402-on header .clk>span{display:none!important}'
       + 'button.tmr3402b.on{background:#E3F4F4!important;color:#00707A!important}'
       + '.tmr3402p{position:fixed;z-index:2147483001;background:#fff;border:1px solid #D9D6E4;border-radius:12px;padding:12px;width:230px;box-shadow:0 8px 24px rgba(43,34,83,.16);font-family:"COE Card Inter",Inter,system-ui,sans-serif;color:#2B2253}'
@@ -155,9 +157,13 @@
         else if(e.target.closest('.ps')){ if(t.pause != null){ t.end = Date.now() + t.pause; t.pause = null; } else t.pause = Math.max(0, t.end - Date.now()); put(t); } }); }
     const clk = [...document.querySelectorAll('.coe-clk')].find(c => c.isConnected && c.parentElement && c.parentElement.getClientRects().length);
     const bk = !clk && [...document.querySelectorAll('header .clk')].find(c => getComputedStyle(c).display !== 'none');   /* Books: the clock in the presenting top bar */
-    if(clk){ if(box.nextElementSibling !== clk) clk.insertAdjacentElement('beforebegin', box); box.classList.remove('fl'); }
-    else if(bk){ if(box.parentElement !== bk) bk.prepend(box); box.classList.remove('fl'); }
-    else { const H = document.fullscreenElement || document.body; if(box.parentElement !== H) H.appendChild(box); box.classList.add('fl'); }   /* in full screen only the full-screen box shows */
+    const seen = el => { const r = el.getBoundingClientRect(); return r.bottom > 6 && r.top < innerHeight - 6; };   /* 3402c: the header scrolled out of sight → the countdown stays on screen, bottom right */
+    const stk = clk && !seen(clk.parentElement) && [...(document.fullscreenElement || document).querySelectorAll('.bar')].find(e => getComputedStyle(e).position === 'sticky' && seen(e));   /* the Wrong · Correction bar stays at the top while scrolling: the countdown rides at its right end */
+    if(stk){ if(box.parentElement !== stk) stk.appendChild(box); box.classList.remove('fl', 'fb'); box.classList.add('sb'); }
+    else if(clk && !seen(clk.parentElement)){ const H = document.fullscreenElement || document.body; if(box.parentElement !== H) H.appendChild(box); box.classList.remove('sb'); box.classList.add('fl', 'fb'); }
+    else if(clk){ if(box.nextElementSibling !== clk) clk.insertAdjacentElement('beforebegin', box); box.classList.remove('fl', 'fb', 'sb'); }
+    else if(bk){ if(box.parentElement !== bk) bk.prepend(box); box.classList.remove('fl', 'fb'); }
+    else { const H = document.fullscreenElement || document.body; if(box.parentElement !== H) H.appendChild(box); box.classList.remove('fb'); box.classList.add('fl'); }   /* in full screen only the full-screen box shows */
     document.body.classList.add('tmr3402-on');
     const n = left(s), up = n === 0, m = Math.floor(n / 60), sc = n % 60, tx = m + ':' + String(sc).padStart(2, '0');
     const tm = box.querySelector('.tm'), lb = box.querySelector('.lb'), ps = box.querySelector('.ps');
