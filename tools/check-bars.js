@@ -48,7 +48,7 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   ['#1F6FEB', '#D7263D', '#1E9E5A'].forEach(c => { need('talk/ink.js', 'colour ' + c, ink.includes(c)); need('reader/index.html', 'colour ' + c, rd.includes(c)); });
   need('talk/ink.js', 'Hide drawings', ink.includes('data-a="eye"')); need('reader/index.html', 'Hide drawings', rd.includes('id="eye"'));
   need('talk/ink.js', 'Undo · Redo caption', ink.includes('Undo · Redo')); need('reader/index.html', 'Undo · Redo caption', rd.includes('Undo · Redo'));
-  ['reader/index.html', 'talk/index.html', 'stories/index.html', 'games/index.html', 'games/quiz.html', 'homework/writing.html'].forEach(f => need(f, 'loads spot.js (fade + key letters)', read(f).includes('spot.js'))); }
+  ['reader/index.html', 'talk/index.html', 'stories/index.html', 'games/index.html', 'games/quiz.html', 'games/teen.html', 'homework/writing.html'].forEach(f => need(f, 'loads spot.js (fade + key letters)', read(f).includes('spot.js'))); }
 
 /* Class Games (3357) */
 { const f = 'games/index.html', s = read(f);
@@ -62,6 +62,12 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'bar is .coebar.a-games', s.includes('cbar coebar a-games'));
   ['cBk', 'cNew', 'cFs', 'cCp'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'click handler for #' + id, s.includes("$('" + id + "').onclick")); });
   need(f, 'question count #cQ', s.includes('id="cQ"')); }
+
+/* Class Games for teens (3403) */
+{ const f = 'games/teen.html', s = read(f);
+  need(f, 'loads ../ui/coebar.css', s.includes('../ui/coebar.css')); need(f, 'bar is .coebar.a-games', s.includes('cbar coebar a-games')); need(f, 'loads ink.js', s.includes('../talk/ink.js'));
+  ['cBk', 'cU', 'cRw', 'cVc', 'cFs'].forEach(id => { need(f, 'button #' + id, s.includes('id="' + id + '"')); need(f, 'handler for #' + id, s.includes("$('" + id + "').on")); });
+  need('reader/index.html', 'Games opens teen.html for Reading Explorer, Pathways, DK English', read('reader/index.html').includes('../games/teen.html?')); }
 
 /* Writing correction class view (3358): the bar runs the page's own buttons, so they must stay */
 { const f = 'homework/writing.html', s = read(f);

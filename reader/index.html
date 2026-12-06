@@ -810,7 +810,10 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.f
 /* 3208 (Misty 30 Nov 11:48): Class Games for the unit on screen. They open over the book in the same full screen; "Back to Book" closes them. */
 const GMAP3208 = { thealphabet:'opw1', shortvowels:'opw2', shorvowels:'opw2', longvowels:'opw3', consonantblends:'opw4', letterblends:'opw5', lettercombination:'opw5', lettercombinations:'opw5', wondersgk:'wk', wondersk:'wk', od1:'od1', od2:'od2', wondersg1:'w1', wonders1:'w1' };   /* 3238: OPW 3–5 */
 function gBook3208(){ const b = String(BOOK || '').toLowerCase(); return GMAP3208[b] || (/^raz/.test(b) ? 'raz' : ''); }   /* 3239: every Raz level */
-function gShow3208(){ const ok = !!gBook3208() && !Q.get('board'); ['gamesBt', 'pgames'].forEach(id => { const b = $(id); if(b) b.hidden = !ok; }); }
+/* 3403 (Misty 6 Dec 19:02): Reading Explorer, Pathways and DK English get Class Games too (games/teen.html: Spell it, Sentence builder, Talk for 30 seconds) */
+const TEEN3403 = { ref: 1, re1: 1, re2: 1, re3: 1, pw1: 1, pw3: 1, dk1: 1, dk2: 1 };
+function teen3403(){ try{ const q = qBook3213(); return TEEN3403[q] ? q : ''; }catch(e){ return ''; } }
+function gShow3208(){ const ok = (!!gBook3208() || !!teen3403()) && !Q.get('board'); ['gamesBt', 'pgames'].forEach(id => { const b = $(id); if(b) b.hidden = !ok; }); }
 /* 3239: Raz readers — the open book's own sentences go to the games (this tab only); scanned readers send none and get the level's sight words */
 async function raz3239(){ const lv = String(BOOK || '').toLowerCase().replace(/^raz/, '') || 'a'; let nm = ''; try{ const cf = (FILES || []).find(x => x.id === FID); nm = String((cf && cf.name) || TITLE || ''); }catch(e){}
   const t = nm.replace(/\.?pdf$/i, '').replace(/^\s*\d+\s*[-–.]?\s*/, '').replace(/[-–\s]*(Homework|Homeowork|书本|Benchmark Books)[-–\s]*/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -819,7 +822,12 @@ async function raz3239(){ const lv = String(BOOK || '').toLowerCase().replace(/^
     (txt.match(/[A-Z][^.!?]{3,120}[.!?]/g) || []).forEach(x => { x = x.trim(); const n = x.split(/\s+/).length; if(n < 2 || n > 16 || JUNK.test(x) || /\d{2,}/.test(x) || !/^[A-Za-z ,'’!?.\-]+$/.test(x) || seen[x]) return; seen[x] = 1; S.push(x.replace(/’/g, "'")); }); } } }catch(e){}
   const W = []; S.forEach(x => x.replace(/[^A-Za-z' ]/g, ' ').split(/\s+/).forEach(w => { w = w.toLowerCase(); if(w.length > 1 && W.indexOf(w) < 0) W.push(w); }));
   try{ sessionStorage.setItem('coe.raz', JSON.stringify({ t, lv, s: S.slice(0, 40), w: W.slice(0, 40) })); }catch(e){} }
-async function games3208(){ const gb = gBook3208(); if(!gb) return; if(gb === 'raz') await raz3239(); let old = $('gmx3208'); if(old) old.remove();
+async function games3208(){ const gb = gBook3208(); if(!gb){ const tb = teen3403(); if(!tb) return; let o = $('gmx3208'); if(o) o.remove();
+    let nm = ''; try{ const cf = (FILES || []).find(x => x.id === FID); nm = String((cf && cf.name) || TITLE || ''); }catch(e){}
+    const lm = /\bU(?:nit)?\s*\d+\s*([AB])\b/i.exec(nm) || /\b\d+([AB])\b/.exec(nm), ex = /^dk/.test(tb) && /Exercise\s+(\d+)\./i.exec(nm), q = new URLSearchParams({ embed: '1', b: tb, u: String(ex ? ex[1] : (UNIT || 1)), l: lm ? lm[1].toUpperCase() : '', s: Q.get('s') || '', t: (typeof tchName === 'function' && tchName()) || '' });
+    const d = document.createElement('div'); d.id = 'gmx3208'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff';
+    d.innerHTML = '<iframe aria-label="Class Games" allow="autoplay; clipboard-write; fullscreen" style="border:0;width:100%;height:100%" src="../games/teen.html?' + q.toString() + '"></iframe>';
+    document.body.appendChild(d); return; } if(gb === 'raz') await raz3239(); let old = $('gmx3208'); if(old) old.remove();
   let nm = ''; try{ const cf = (FILES || []).find(x => x.id === FID); nm = String((cf && cf.name) || TITLE || ''); }catch(e){}
   const lm = /U\d+L(\d+)/i.exec(nm) || /U\d+W(\d+)/i.exec(nm), q = new URLSearchParams({ embed: '1', b: gb, u: String(UNIT || 1), l: lm ? lm[1] : '', s: Q.get('s') || '', t: (typeof tchName === 'function' && tchName()) || '' });
   const d = document.createElement('div'); d.id = 'gmx3208'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff';
