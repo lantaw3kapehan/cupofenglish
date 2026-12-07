@@ -25,5 +25,8 @@ for(const [id, pages] of Object.entries(win.COE_SCENES || {})) [].concat(pages |
 { const w2 = {}; vm.runInNewContext(fs.readFileSync(__dirname + '/../stories/stories.js', 'utf8'), { window: w2 });
   w2.COE_STORIES.list.filter(s => s.own && s.lv && s.lv[0] === 'Teens').forEach(s => { const sc = (win.COE_SCENES || {})[s.id] || [];
     s.pages.forEach((p, i) => { if(!sc[i] || !sc[i].panels) bad.push(s.id + ' page ' + (i + 1) + ': a Teens story page must be a comic page (panels), the Teens picture style'); }); }); }
+/* 3428 (Misty 21:21): every page has at least one highlighted word (*word*), so the reader always has a word to learn */
+{ const w2 = {}; vm.runInNewContext(fs.readFileSync(__dirname + '/../stories/stories.js', 'utf8'), { window: w2 });
+  (w2.COE_STORIES.list || []).forEach(s => s.pages.forEach((p, i) => { if(!/\*[^*]+\*/.test(String(p.en || ''))) bad.push(s.id + ' page ' + (i + 1) + ': no highlighted word — star one word on every page (*word*)'); })); }
 if(bad.length){ console.error('Story Time clean-cartoon check FAILED:\n' + bad.join('\n')); process.exit(1); }
 console.log('Story Time clean-cartoon check OK · ' + Object.keys(win.COE_SCENES || {}).length + ' stories');
