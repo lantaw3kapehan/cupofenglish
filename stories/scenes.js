@@ -291,20 +291,6 @@
       { bg: 'polar', p: [], i: [[{ draw: 'polarBear' }, 56, 8, 30], [P(LEOc, 'talk', 'wow'), 22, 2, K], [T('Its skin is black!', 'Leo', '#C0392B'), 14, 44], [P(MIAc, 'stand', 'wow'), 4, 2, K]] },
       { bg: 'polar', p: [], i: [[FOX, 56, 6, 16, 0, 'filter:grayscale(1) brightness(1.9)'], [P(LEOc, 'point', 'smile'), 24, 2, K], [P(MIAc, 'stand', 'wow'), 6, 2, K], [SNOWF, 80, 46, 5]] },
       { bg: 'indoor', p: ['attic'], i: [[MAP, 44, 30, 14], [P(LEOh, 'stand', 'laugh'), 20, 2, K], [P(MIAh, 'talk', 'laugh'), 4, 2, K], [T('I like warm places better!', 'Mia', '#F2C14E'), 2, 46]] }];
-    window.COE_SCENES['phone-week'] = [
-      { bg: 'indoor', p: ['livingRoom'], i: [[PHONE, 34, 30, 6], [P(KAI, 'hold', 'smile'), 22, 2, TN], [P(SIS, 'point', 'laugh'), 62, 2, TN, 1], [T('I bet you can’t!', 'Sister', '#E07A9B'), 50, 50, 0, 1]] },
-      { bg: 'indoor', p: ['bedroom'], i: [[P(KAI, 'stand', 'worry'), 30, 2, TN], [PHONE, 50, 40, 6], [Q, 54, 54, 6], [T('Just one look?', 'Kai', '#4F86C6', 1), 4, 50]] },
-      { bg: 'indoor', p: ['bedroom'], i: [[P(KAI, 'sit', 'smile'), 30, 4, TN], [BOOK, 46, 28, 9], [SPARK, 58, 44, 5], [SUN, 86, 82, 7]] },
-      { bg: 'dusk', p: ['kitchen', 'table'], i: [[P(GPA, 'talk', 'laugh'), 62, 2, A, 1], [T('And then…', 'Grandpa', '#C0392B'), 54, 54, 0, 1], [P(KAI, 'sit', 'laugh'), 14, 4, TN]] },
-      { bg: 'indoor', p: ['bedroom'], i: [[BED, 30, 6, 40], [ZZ, 72, 40, 7], [MOON, 82, 74, 8]] },
-      { bg: 'indoor', p: ['bedroom'], i: [[P(KAI, 'talk', 'smile'), 22, 2, TN], [T('It’s about choosing when.', 'Kai', '#4F86C6'), 8, 50], [BOOK, 52, 28, 8], [PHONE, 82, 40, 5]] }];
-    window.COE_SCENES['speak-up'] = [
-      { bg: 'indoor', p: ['classroom'], i: [[P(TCH, 'talk', 'smile'), 62, 2, A, 1], [T('A three-minute talk!', 'Teacher', '#6E8FB3'), 34, 50, 0, 1], [P(ZARA, 'stand', 'worry'), 20, 2, TN]] },
-      { bg: 'indoor', p: ['bedroom'], i: [[P(ZARA, 'sit', 'worry'), 30, 4, TN], [BOOK, 48, 26, 8], [MOON, 82, 74, 8], [Q, 52, 50, 6]] },
-      { bg: 'indoor', p: ['livingRoom'], i: [[P(BRO, 'talk', 'smile'), 58, 2, TN, 1], [T('Record yourself!', 'Brother', '#E8A33B'), 46, 52, 0, 1], [P(ZARA, 'hold', 'smile'), 20, 2, TN], [PHONE, 34, 28, 6]] },
-      { bg: 'indoor', p: ['livingRoom'], i: [[P(ZARA, 'talk', 'smile'), 30, 2, TN], [PHONE, 50, 34, 6], [MIC, 56, 50, 6], [STAR, 18, 50, 5]] },
-      { bg: 'indoor', p: ['classroom'], i: [[P(ZARA, 'talk', 'calm'), 40, 2, TN], [T('…and then…', 'Zara', '#3E9B8A', 1), 30, 50], [P(KID1, 'sit', 'calm'), 6, 4, K], [P(KID2, 'sit', 'calm'), 78, 4, K, 1]] },
-      { bg: 'indoor', p: ['classroom'], i: [[P(ZARA, 'wave', 'laugh'), 40, 2, TN], [CLAP, 14, 30, 7], [CLAP, 78, 30, 7], [P(KID1, 'sit', 'laugh'), 6, 4, K], [P(KID2, 'sit', 'laugh'), 78, 4, K, 1], [HEART, 46, 50, 5]] }];
   })();
   (function(){ const P = (o, pose, mood) => ({ o, pose, mood }), T = (say, n, c, think) => ({ say, n, c, think }), K = 13, A = 17, TN = 16;
     const FISH = '1f41f', FISH2 = '1f420', FISH3 = '1f421', DROP = '1f4a6', WAVE = '1f30a', SUN = '2600', HEART = '2764', SAY = '1f4ac', MOON = '1f319', TEDDY = '1f9f8', BATH = '1f6c1', BRUSH = '1faa5', SHIRT = '1f455', BOOK = '1f4d6', BED = '1f6cf', ZZ = '1f4a4', STAR = '2b50',
@@ -325,20 +311,6 @@
       { bg: 'indoor', p: ['bedroom'], i: [[TEDDY, 36, 6, 18], [SHIRT, 58, 20, 11], [MOON, 13, 66, 8]] },
       { bg: 'indoor', p: ['bedroom'], i: [[BED, 46, 6, 38], [TEDDY, 60, 22, 10], [P(MUM, 'hold', 'smile'), 20, 2, A], [BOOK, 34, 30, 7], [MOON, 13, 66, 8]] },
       { bg: 'indoor', p: ['bedroom'], i: [[BED, 40, 6, 42], [TEDDY, 56, 22, 11], [ZZ, 68, 40, 6], [T('Good night!', 'Mum', '#E07A9B'), 30, 64], [MOON, 13, 66, 8]] }];
-    window.COE_SCENES['stranger-online'] = [
-      { bg: 'indoor', p: ['bedroom', 'table'], i: [[P(ELLA, 'sit', 'smile'), 22, 4, TN], [LAPTOP, 44, 34, 12], [GAME, 62, 34, 7], [T('Can we be friends?', 'StarKid99', '#8C96A8'), 50, 58, 0, 1]] },
-      { bg: 'indoor', p: ['bedroom', 'table'], i: [[P(ELLA, 'sit', 'laugh'), 22, 4, TN], [LAPTOP, 44, 34, 12], [SAY, 62, 48, 7], [MOON, 13, 66, 8]] },
-      { bg: 'indoor', p: ['bedroom', 'table'], i: [[P(ELLA, 'sit', 'worry'), 22, 4, TN], [LAPTOP, 44, 34, 12], [WARN, 80, 46, 7], [T('Don’t tell your parents.', 'StarKid99', '#8C96A8'), 30, 56, 0, 1]] },
-      { bg: 'indoor', p: ['livingRoom'], i: [[P(ELLA, 'hold', 'worry'), 26, 2, TN], [PHONE, 40, 30, 6], [P(EMUM, 'stand', 'calm'), 62, 2, A, 1], [T('Mum, look at this.', 'Ella', '#8E5BA8'), 14, 50]] },
-      { bg: 'indoor', p: ['livingRoom'], i: [[P(EMUM, 'hug', 'smile'), 46, 2, A], [P(ELLA, 'stand', 'smile'), 30, 2, TN], [LOCK, 70, 40, 8], [T('Thank you for telling me.', 'Mum', '#5B8FC9'), 26, 62, 0, 1]] },
-      { bg: 'indoor', p: ['bedroom', 'table'], i: [[P(ELLA, 'sit', 'smile'), 22, 4, TN], [LAPTOP, 44, 34, 12], [GAME, 62, 34, 7], [HEART, 36, 50, 5]] }];
-    window.COE_SCENES['shelter-dog'] = [
-      { bg: 'day', p: ['park'], i: [[BALL, 60, 8, 8], [P(NOAH, 'stand', 'sad'), 28, 2, TN], [T('Ten hours?', 'Noah', '#D9534F', 1), 18, 50], [SUN, 86, 80, 8]] },
-      { bg: 'indoor', p: ['kitchen'], i: [[P(NOAH, 'hold', 'worry'), 26, 2, TN], [DROP, 44, 24, 6], [BONE, 64, 8, 8], [PAW, 78, 8, 6]] },
-      { bg: 'indoor', p: [], i: [[DOG, 64, 6, 16, 1], [Q, 72, 40, 6], [P(NOAH, 'stand', 'wow'), 24, 2, TN]] },
-      { bg: 'indoor', p: [], i: [[P(NOAH, 'sit', 'smile'), 30, 4, TN], [DOG, 48, 6, 16, 1], [HEART, 44, 40, 6]] },
-      { bg: 'indoor', p: ['livingRoom'], i: [[DOG, 44, 6, 14], [P(KIDX, 'stand', 'laugh'), 62, 2, K, 1], [P(MUMX, 'stand', 'smile'), 76, 2, A, 1], [P(NOAH, 'wave', 'smile'), 12, 2, TN], [HEART, 50, 36, 5]] },
-      { bg: 'day', p: ['park'], i: [[P(NOAH, 'talk', 'smile'), 26, 2, TN], [DOG, 46, 6, 12, 1], [T('They helped me too.', 'Noah', '#D9534F'), 14, 52], [SUN, 86, 80, 8]] }];
   })();
   (function(){ const P = (o, pose, mood) => ({ o, pose, mood }), T = (say, n, c, think) => ({ say, n, c, think }), K = 13, A = 17, TN = 16;
     const Q = '2753', SPARK = '2728', HEART = '2764', SUN = '2600', CLOUD = '2601', STAR = '2b50', EX = '2757', COW = '1f404', SHEEP = '1f411', DUCK = '1f986', PIG = '1f416', DOG = '1f415', CAT = '1f408', TREE = '1f333', FLOWER = '1f338',
@@ -392,20 +364,6 @@
       { bg: 'indoor', p: ['porthole'], i: [[WHALE, 58, 40, 17], [P(LEOh, 'point', 'wow'), 10, 2, K], [P(MIAh, 'stand', 'wow'), 26, 2, K], [EX, 40, 50, 5]] },
       { bg: 'indoor', p: ['porthole'], i: [[WHALE, 59, 42, 15, 1], [P(MIAh, 'talk', 'wow'), 10, 2, K], [T('Four tonnes a day!', 'Mia', '#F2C14E'), 2, 46], [P(LEOh, 'stand', 'wow'), 26, 2, K]] },
       { bg: 'indoor', p: ['attic'], i: [[MAP, 44, 30, 14], [WAVE, 26, 50, 5], [P(LEOh, 'stand', 'laugh'), 20, 2, K], [P(MIAh, 'talk', 'smile'), 4, 2, K]] }];
-    window.COE_SCENES['group-project'] = [
-      { bg: 'indoor', p: ['classroom'], i: [[P(LEE, 'talk', 'smile'), 6, 2, A], [P(AVA, 'stand', 'smile'), 36, 2, TN], [P(DAN, 'stand', 'laugh'), 50, 2, TN], [P(SOF, 'stand', 'laugh'), 64, 2, TN], [P(RYAN, 'stand', 'calm'), 80, 2, TN, 1]] },
-      { bg: 'indoor', p: ['bedroom'], i: [[P(AVA, 'sit', 'sad'), 26, 4, TN], [LAPTOP, 46, 26, 12], [CHART, 62, 40, 7]] },
-      { bg: 'indoor', p: ['bedroom'], i: [[P(AVA, 'stand', 'worry'), 30, 2, TN], [T('I can’t do it all.', 'Ava', '#8E5BA8', 1), 20, 52], [EX, 54, 44, 5]] },
-      { bg: 'indoor', p: ['classroom'], i: [[P(AVA, 'talk', 'calm'), 20, 2, TN], [T('Let’s divide the work fairly.', 'Ava', '#8E5BA8'), 4, 58], [P(DAN, 'stand', 'calm'), 50, 2, TN, 1], [P(SOF, 'stand', 'calm'), 64, 2, TN, 1], [P(RYAN, 'stand', 'calm'), 78, 2, TN, 1]] },
-      { bg: 'indoor', p: ['classroom'], i: [[MONITOR, 40, 30, 10], [P(RYAN, 'point', 'smile'), 20, 2, TN], [PHONE, 70, 30, 6], [P(SOF, 'hold', 'smile'), 72, 2, TN, 1]] },
-      { bg: 'indoor', p: ['classroom'], i: [[TROPHY, 46, 34, 8], [P(AVA, 'wave', 'laugh'), 16, 2, TN], [P(DAN, 'wave', 'laugh'), 30, 2, TN], [P(SOF, 'stand', 'laugh'), 62, 2, TN, 1], [P(RYAN, 'stand', 'smile'), 78, 2, TN, 1]] }];
-    window.COE_SCENES['new-school'] = [
-      { bg: 'morning', p: [], i: [[SCHOOL, 56, 30, 22], [P(LENA, 'hold', 'worry'), 26, 2, TN], [BAG, 38, 22, 6]] },
-      { bg: 'indoor', p: ['classroom'], i: [[P(TCHR, 'talk', 'smile'), 6, 2, A], [P(LENA, 'stand', 'worry'), 26, 2, TN], [P(BAND1, 'sit', 'calm'), 58, 4, K], [P(BAND2, 'sit', 'calm'), 76, 4, K, 1]] },
-      { bg: 'indoor', p: ['kitchen', 'table'], i: [[P(LENA, 'sit', 'sad'), 40, 4, TN], [PHONE, 54, 34, 6]] },
-      { bg: 'indoor', p: [], i: [[NOTES, 56, 50, 8], [DRUM, 60, 6, 14], [P(LENA, 'stand', 'wow'), 28, 2, TN], [T('The school band!', 'Lena', '#5FA35A', 1), 18, 52]] },
-      { bg: 'indoor', p: [], i: [[DRUM, 40, 6, 14], [P(LENA, 'sit', 'laugh'), 26, 4, TN], [NOTES, 50, 40, 7], [P(BAND1, 'wave', 'laugh'), 62, 2, TN, 1], [P(BAND2, 'wave', 'laugh'), 78, 2, TN, 1]] },
-      { bg: 'dusk', p: [], i: [[DRUM, 40, 6, 12], [P(LENA, 'wave', 'laugh'), 24, 2, TN], [P(BAND1, 'stand', 'laugh'), 58, 2, TN, 1], [P(BAND2, 'stand', 'laugh'), 74, 2, TN, 1], [STAR, 46, 54, 6], [CLAP, 6, 50, 6]] }];
   })();
   (function(){ const P = (o, pose, mood) => ({ o, pose, mood }), T = (say, n, c, think) => ({ say, n, c, think }), K = 13, A = 17;
     const SPARK = '2728', SUN = '2600', MAP = '1f5fa', BOX = '1f4e6', RICE = '1f33e', BOWL = '1f35a', TREE = '1f333', DROP = '1f4a7', HEART = '2764';
@@ -418,5 +376,151 @@
       { bg: 'morning', p: ['terraces'], i: [[DROP, 40, 30, 6], [DROP, 30, 44, 5], [P(MIAt, 'talk', 'wow'), 62, 2, K, 1], [T('Where is the water from?', 'Mia', '#E07A9B'), 4, 72], [P(LEOt, 'stand', 'smile'), 80, 2, K, 1]] },
       { bg: 'morning', p: ['terraces'], i: [[P(FARMER, 'talk', 'smile'), 30, 2, A], [T('We fix the walls every year.', 'Farmer', '#C9734A'), 4, 74], [P(MIAt, 'stand', 'smile'), 76, 2, K, 1], [P(LEOt, 'stand', 'smile'), 88, 2, K, 1], [RICE, 56, 6, 9]] },
       { bg: 'indoor', p: ['kitchen', 'table'], i: [[BOWL, 46, 34, 9], [P(MIAh, 'sit', 'laugh'), 26, 4, K], [T('Thank you, farmers!', 'Mia', '#F2C14E'), 8, 52], [P(LEOh, 'sit', 'smile'), 64, 4, K, 1], [HEART, 50, 52, 5]] }];
+  })();
+  /* 3424 (Misty 7 Dec 18:12): TEENS stories are comic pages: 1–3 panels (scene, phone chat, caption boxes) with grown-up figures.
+     Panel crops: 3 panels → the big left panel shows x 22–78% of its scene, the two right panels x 6–94%; 2 panels → x 25–75%; 1 panel → all. */
+  (function(){ const P = (o, pose, mood) => ({ o, pose, mood }), T = (say, n, c, think) => ({ say, n, c, think });
+    const C = (sc, cap, capB) => ({ sc, cap, capB }), CH = (t, n, m, typing, cap) => ({ chat: { t, n, m, typing }, cap }), pg = (...panels) => ({ panels });
+    const PHONE = '1f4f1', LAPTOP = '1f4bb', BOOK = '1f4d6', BOOKS = '1f4da', ALARM = '23f0', GUITAR = '1f3b8', TEA = '1f9cb', CASH = '1f4b5', DOG = '1f415', BOWL = '1f963', DROP = '1f4a7', MIC = '1f3a4', TROPHY = '1f3c6', CHART = '1f4ca', CAM = '1f3a5',
+      DRUM = '1f941', NOTES = '1f3b5', SCHOOL = '1f3eb', BAG = '1f392', GAME = '1f3ae', NO = '1f6ab', MSG = '1f4ac', NOTE = '1f4dd', MOON = '1f319', CITY = '1f307', BED = '1f6cf', ZZ = '1f4a4', HEART = '2764', CLAP = '1f44f', STAR = '2b50', BROOM = '1f9f9', HOUSE = '1f3e0', Q = '2753', EX = '2757', CAL = '1f4c5', PEN = '270f', RULER = '1f4d0';
+    const KAI = { shirt: '#3E7CB1', pants: '#2E3A4A', hair: 'short', hood: 1 }, SIS = { shirt: '#E07A9B', pants: '#4A4458', hair: 'ponytail', hairCol: '#3A2A1E' }, GPA = { shirt: '#8C6B4E', pants: '#4A4A52', hair: 'short', hairCol: '#C9C9CF', glasses: 1 };
+    const ZARA = { shirt: '#D9534F', pants: '#3B4A5E', hair: 'long', hairCol: '#3A2A1E', skin: '#C68E6B' }, BRO = { shirt: '#3E9B8A', pants: '#2E3A4A', hair: 'short', skin: '#C68E6B' }, MRSK = { shirt: '#6B5B95', pants: '#4A4458', hair: 'bun', glasses: 1 };
+    const ELLA = { shirt: '#5FA35A', pants: '#3B4A5E', hair: 'long', hairCol: '#9C6B3C' }, MUM = { shirt: '#E8A33B', pants: '#4A4458', hair: 'bun', hairCol: '#5A3E2B' };
+    const NOAH = { shirt: '#E8A33B', pants: '#2E3A4A', hair: 'curly', skin: '#A8714D', hood: 1 }, DADF = { shirt: '#5B8FC9', pants: '#3B4A5E', hair: 'short', hairCol: '#5A3E2B' }, GIRLF = { shirt: '#F2C14E', pants: '#6B5B95', hair: 'ponytail', hairCol: '#5A3E2B' };
+    const AVA = { shirt: '#8E5BA8', pants: '#2E3A4A', hair: 'long', hood: 1 }, DAN = { shirt: '#D9534F', pants: '#3B4A5E', hair: 'short', hairCol: '#5A3E2B' }, SOF = { shirt: '#E8A33B', pants: '#4A4458', hair: 'bun', hairCol: '#3A2A1E', skin: '#D9A27E' }, RYAN = { shirt: '#6E8FB3', pants: '#2E3A4A', hair: 'short', glasses: 1 }, LEE = { shirt: '#3E9B8A', pants: '#4A4458', hair: 'bun', glasses: 1 };
+    const LENA = { shirt: '#5FA35A', pants: '#3B4A5E', hair: 'ponytail', hairCol: '#5A3E2B', bag: '#D9534F' }, TCH = { shirt: '#6E8FB3', pants: '#4A3B2E', hair: 'short', hairCol: '#3A3A3A', glasses: 1 }, BD1 = { shirt: '#E07A9B', pants: '#3B4A5E', hair: 'curly', skin: '#A8714D' }, BD2 = { shirt: '#E8A33B', pants: '#2E3A4A', hair: 'short' };
+    const CHLOE = { shirt: '#B07AA8', pants: '#4A4458', hair: 'long', hairCol: '#C98E52', hood: 1 }, MARCUS = { shirt: '#3E9B8A', pants: '#2E3A4A', hair: 'curly', skin: '#8D5B3E' };
+    const MARCO = { shirt: '#D9534F', pants: '#2E3A4A', hair: 'short', hairCol: '#3A2A1E' }, TAN = { shirt: '#3E9B8A', pants: '#3B4A5E', hair: 'bun', glasses: 1 }, CUST = { shirt: '#6B5B95', pants: '#4A4458', hair: 'long', hairCol: '#2E2A33' };
+    const L = 22, R = 30, H = 26;   /* figure sizes: L in the big left panel, R in a small right panel, H in a two-panel page */
+    window.COE_SCENES['phone-week'] = [
+      pg(C({ bg: 'indoor', p: ['livingRoom'], i: [[P(KAI, 'phone', 'smile'), 40, 2, L]] }, 'Kai checked his phone more than 100 times a day.'),
+        C({ bg: 'indoor', p: [], i: [[P(SIS, 'talk', 'smile'), 62, 2, R, 1], [T('One week. No social media!', 'Sister', '#E07A9B'), 8, 70]] }),
+        C({ bg: 'indoor', p: [], i: [[P(KAI, 'stand', 'laugh'), 62, 2, R, 1], [T('Deal!', 'Kai', '#3E7CB1'), 30, 70]] })),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(KAI, 'stand', 'worry'), 40, 2, H]] }, 'Day 1'),
+        C({ bg: 'indoor', p: [], i: [[P(KAI, 'think', 'worry'), 56, 2, 20, 1], [T('What am I missing?', 'Kai', '#3E7CB1', 1), 26, 78]] })),
+      pg(C({ bg: 'indoor', p: ['livingRoom'], i: [[P(KAI, 'hold', 'calm'), 40, 2, H], [BOOK, 56, 30, 8]] }, 'Day 3'),
+        C({ bg: 'indoor', p: ['window'], i: [[P(KAI, 'hold', 'wow'), 44, 2, H], [BOOK, 60, 30, 8]] }, 'Half the book in one afternoon!')),
+      pg(C({ bg: 'indoor', p: ['kitchen', 'table'], i: [[P(GPA, 'talk', 'laugh'), 30, 2, 20], [P(KAI, 'stand', 'laugh'), 54, 2, 20, 1]] }, 'Grandpa’s funny stories at dinner'),
+        C({ bg: 'dusk', p: [], i: [[CITY, 30, 20, 40], [P(KAI, 'stand', 'wow'), 52, 2, 18, 1]] }, 'The city at sunset')),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[BED, 30, 6, 40], [ZZ, 58, 44, 8], [MOON, 60, 70, 8]] }, 'He slept better…'),
+        C({ bg: 'morning', p: ['park'], i: [[P(KAI, 'stand', 'smile'), 42, 2, H]] }, '…and felt calmer.')),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(KAI, 'sit', 'calm'), 34, 2, L], [BOOKS, 60, 30, 9]] }, 'Now he studies with his phone in another room.'),
+        C({ bg: 'indoor', p: ['livingRoom'], i: [[PHONE, 46, 26, 9]] }),
+        C({ bg: 'indoor', p: [], i: [[P(KAI, 'talk', 'smile'), 66, 2, R, 1], [T('It’s about choosing when.', 'Kai', '#3E7CB1'), 8, 70]] }))];
+    window.COE_SCENES['speak-up'] = [
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[P(MRSK, 'talk', 'smile'), 30, 2, L], [P(ZARA, 'stand', 'worry'), 56, 2, L, 1]] }, 'A three-minute talk in English…'),
+        C({ bg: 'indoor', p: [], i: [[P(ZARA, 'stand', 'sad'), 34, 2, R], [EX, 70, 70, 6]] }, 'Zara’s heart sank.', 1)),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(ZARA, 'sit', 'calm'), 36, 2, H], [NOTE, 60, 30, 7]] }, 'She wrote about Grandma’s village.'),
+        C({ bg: 'indoor', p: [], i: [[P(ZARA, 'stand', 'worry'), 56, 2, 20, 1], [T('My… favourite place…', 'Zara', '#D9534F'), 26, 78]] })),
+      pg(C({ bg: 'indoor', p: ['livingRoom'], i: [[P(BRO, 'talk', 'smile'), 30, 2, L], [P(ZARA, 'stand', 'calm'), 54, 2, L, 1]] }),
+        C({ bg: 'indoor', p: [], i: [[P(BRO, 'talk', 'smile'), 66, 2, R, 1], [T('Record yourself!', 'Brother', '#3E9B8A'), 10, 70]] }),
+        C({ bg: 'indoor', p: [], i: [[P(ZARA, 'phone', 'calm'), 44, 2, R]] }, 'Five times.', 1)),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(ZARA, 'talk', 'smile'), 40, 2, H]] }, 'Look up. Breathe slowly. Smile.'),
+        C({ bg: 'indoor', p: [], i: [[P(ZARA, 'phone', 'laugh'), 34, 2, H], [STAR, 66, 70, 6]] }, 'A little more confident each time.')),
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[P(ZARA, 'talk', 'worry'), 40, 2, L]] }, 'The big day'),
+        C({ bg: 'indoor', p: [], i: [[P(ZARA, 'think', 'worry'), 62, 2, R, 1], [T('…', 'Zara', '#D9534F', 1), 30, 70]] }, 'She forgot a word…', 1),
+        C({ bg: 'indoor', p: [], i: [[P(ZARA, 'talk', 'calm'), 44, 2, R]] }, '…took a breath and kept going.', 1)),
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[P(ZARA, 'stand', 'laugh'), 34, 2, L], [CLAP, 60, 40, 8], [CLAP, 64, 60, 6]] }),
+        C({ bg: 'indoor', p: [], i: [[P(MRSK, 'talk', 'smile'), 66, 2, R, 1], [T('Great talk!', 'Ms Kim', '#6B5B95'), 16, 70]] }),
+        C({ bg: 'indoor', p: [], i: [[P(ZARA, 'stand', 'laugh'), 34, 2, R], [HEART, 72, 66, 6]] }, 'What matters is that you kept going.', 1))];
+    window.COE_SCENES['stranger-online'] = [
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(ELLA, 'sit', 'smile'), 34, 2, L], [GAME, 58, 30, 8]] }, 'Ella loved her online game.'),
+        CH('StarKid99', 0, [['StarKid99', 'You are really good!'], ['StarKid99', 'Can we be friends?']], ''),
+        C({ bg: 'indoor', p: [], i: [[P(ELLA, 'phone', 'smile'), 44, 2, R]] })),
+      pg(CH('StarKid99', 0, [['StarKid99', 'great game tonight!'], ['me', 'thanks 🙂'], ['StarKid99', 'I’m 14 too. I live in your city.']], 'StarKid99', 'Every evening…'),
+        C({ bg: 'indoor', p: ['bedroom'], i: [[P(ELLA, 'phone', 'smile'), 42, 2, H]] })),
+      pg(CH('StarKid99', 0, [['StarKid99', 'What’s your school? Send a photo.'], ['StarKid99', 'Let’s meet at the mall on Saturday.'], ['StarKid99', 'Don’t tell your parents. It’s our secret.']], '', 'Two weeks later'),
+        C({ bg: 'indoor', p: [], i: [[P(ELLA, 'phone', 'worry'), 34, 2, H], [EX, 66, 70, 6]] })),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(ELLA, 'think', 'worry'), 42, 2, H]] }, 'A real friend wouldn’t ask for secrets.'),
+        C({ bg: 'indoor', p: ['kitchen'], i: [[P(ELLA, 'phone', 'worry'), 30, 2, 20], [P(MUM, 'stand', 'calm'), 52, 2, 20, 1]] }, 'She showed her mum.')),
+      pg(C({ bg: 'indoor', p: ['livingRoom'], i: [[P(MUM, 'talk', 'smile'), 32, 2, L], [P(ELLA, 'stand', 'calm'), 54, 2, L, 1]] }, 'Thank you for telling me.'),
+        CH('StarKid99', 0, [['StarKid99', 'Don’t tell your parents.']], '', 'Blocked and reported'),
+        C({ bg: 'indoor', p: [], i: [[NO, 42, 30, 16]] })),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(ELLA, 'sit', 'smile'), 34, 2, L], [GAME, 58, 30, 8]] }, 'The account was fake.'),
+        C({ bg: 'indoor', p: [], i: [[P(ELLA, 'talk', 'smile'), 56, 2, 20, 1], [T('Tell an adult!', 'Ella', '#5FA35A'), 26, 78]] }))];
+    window.COE_SCENES['shelter-dog'] = [
+      pg(C({ bg: 'day', p: ['park'], i: [[P(NOAH, 'stand', 'sad'), 40, 2, L]] }, 'Ten hours of volunteer work?'),
+        C({ bg: 'day', p: [], i: [[P(NOAH, 'walk', 'calm'), 44, 2, R]] }, 'He wanted to play football.', 1),
+        C({ bg: 'day', p: [], i: [[HOUSE, 40, 10, 30]] }, 'The closest place: an animal shelter.', 1)),
+      pg(C({ bg: 'indoor', p: [], i: [[P(NOAH, 'hold', 'tired'), 40, 2, H], [BROOM, 60, 6, 10]] }, 'Cleaning cages…'),
+        C({ bg: 'indoor', p: [], i: [[BOWL, 44, 10, 12], [DROP, 50, 40, 5]] }, '…and filling water bowls.')),
+      pg(C({ bg: 'indoor', p: ['fence'], i: [[DOG, 46, 8, 14]] }, 'Biscuit hid in the corner.'),
+        C({ bg: 'indoor', p: [], i: [[P(NOAH, 'stand', 'worry'), 42, 2, H]] }, 'Nobody had adopted her for months.')),
+      pg(C({ bg: 'indoor', p: [], i: [[P(NOAH, 'sit', 'calm'), 30, 2, L], [DOG, 56, 6, 12, 1]] }, 'Every Saturday, Noah sat and talked to her.'),
+        C({ bg: 'indoor', p: [], i: [[DOG, 40, 6, 16, 1], [HEART, 58, 50, 6]] }, 'Slowly, she began to trust him.', 1),
+        C({ bg: 'indoor', p: [], i: [[P(NOAH, 'stand', 'laugh'), 44, 2, R]] })),
+      pg(C({ bg: 'indoor', p: [], i: [[P(DADF, 'stand', 'smile'), 26, 2, L], [P(GIRLF, 'hold', 'laugh'), 48, 2, 18], [DOG, 62, 6, 10, 1]] }, 'A family visited the shelter.'),
+        C({ bg: 'day', p: ['park'], i: [[P(GIRLF, 'walk', 'laugh'), 30, 2, R], [DOG, 56, 4, 14, 1]] }, 'Biscuit had a home!', 1),
+        C({ bg: 'indoor', p: [], i: [[P(NOAH, 'stand', 'smile'), 44, 2, R]] })),
+      pg(C({ bg: 'indoor', p: [], i: [[P(NOAH, 'sit', 'smile'), 30, 2, H], [DOG, 54, 6, 12, 1]] }, 'He still goes every Saturday.'),
+        C({ bg: 'indoor', p: [], i: [[P(NOAH, 'talk', 'smile'), 56, 2, 20, 1], [T('They helped me too.', 'Noah', '#E8A33B'), 26, 78]] }))];
+    window.COE_SCENES['group-project'] = [
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[P(LEE, 'talk', 'smile'), 30, 2, L], [P(AVA, 'stand', 'smile'), 54, 2, L, 1]] }, 'A science project on recycling'),
+        C({ bg: 'indoor', p: [], i: [[P(DAN, 'stand', 'laugh'), 20, 2, 20], [P(SOF, 'stand', 'laugh'), 44, 2, 20], [P(RYAN, 'stand', 'calm'), 68, 2, 20, 1]] }, 'Daniel, Sofia and quiet Ryan', 1),
+        C({ bg: 'indoor', p: [], i: [[P(AVA, 'stand', 'laugh'), 44, 2, R]] })),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(AVA, 'sit', 'tired'), 32, 2, L], [LAPTOP, 58, 30, 10]] }, 'Late at night, Ava was still working…'),
+        CH('Science project', 4, [['Daniel', 'Sorry, I’m really busy this week!'], ['Sofia', 'Ava, can you do the research?'], ['me', 'Again?']], 'Ryan'),
+        C({ bg: 'indoor', p: [], i: [[P(AVA, 'think', 'tired'), 62, 2, R, 1], [T('Why am I doing everything?', 'Ava', '#8E5BA8', 1), 6, 70]] })),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(AVA, 'stand', 'angry'), 40, 2, H], [CAL, 60, 50, 8]] }, 'One week before the deadline'),
+        C({ bg: 'indoor', p: [], i: [[P(AVA, 'think', 'calm'), 56, 2, 20, 1], [T('Talk to them first.', 'Ava', '#8E5BA8', 1), 26, 78]] })),
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[P(AVA, 'talk', 'calm'), 30, 2, L], [P(DAN, 'stand', 'worry'), 52, 2, L, 1]] }),
+        C({ bg: 'indoor', p: [], i: [[P(AVA, 'talk', 'calm'), 66, 2, R, 1], [T('Let’s divide the work fairly.', 'Ava', '#8E5BA8'), 6, 70]] }),
+        C({ bg: 'indoor', p: [], i: [[NOTE, 40, 20, 20], [PEN, 60, 30, 8]] }, 'A list: one part and one date each.', 1)),
+      pg(C({ bg: 'indoor', p: [], i: [[P(RYAN, 'sit', 'smile'), 32, 2, L], [LAPTOP, 56, 30, 10]] }, 'Ryan designed brilliant slides.'),
+        C({ bg: 'indoor', p: [], i: [[P(DAN, 'talk', 'smile'), 30, 2, R], [MIC, 52, 30, 6]] }, 'Daniel interviewed the cleaners.', 1),
+        C({ bg: 'indoor', p: [], i: [[P(SOF, 'hold', 'smile'), 40, 2, R], [CAM, 58, 34, 8]] }, 'Sofia made a video.', 1)),
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[TROPHY, 44, 40, 10], [P(AVA, 'stand', 'laugh'), 26, 2, 18], [P(DAN, 'stand', 'laugh'), 58, 2, 18, 1]] }, 'The highest mark in the class!'),
+        C({ bg: 'indoor', p: [], i: [[P(DAN, 'talk', 'smile'), 66, 2, R, 1], [T('Let’s plan from the start.', 'Daniel', '#D9534F'), 6, 70]] }),
+        C({ bg: 'indoor', p: [], i: [[P(AVA, 'stand', 'smile'), 44, 2, R]] }, 'Speaking up changed everything.', 1))];
+    window.COE_SCENES['new-school'] = [
+      pg(C({ bg: 'morning', p: [], i: [[SCHOOL, 46, 26, 30], [P(LENA, 'stand', 'worry'), 28, 2, L]] }, 'First morning at a new school'),
+        C({ bg: 'morning', p: [], i: [[P(LENA, 'hold', 'worry'), 44, 2, R], [BAG, 60, 30, 6]] }, 'She held her bag tightly.', 1),
+        C({ bg: 'morning', p: [], i: [[P(BD2, 'walk', 'calm'), 20, 2, 18], [P(BD1, 'walk', 'smile'), 60, 2, 18, 1]] }, 'Everyone knew where to go.', 1)),
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[P(TCH, 'talk', 'smile'), 30, 2, L], [P(LENA, 'stand', 'worry'), 54, 2, L, 1]] }, 'This is Lena.'),
+        C({ bg: 'indoor', p: [], i: [[P(LENA, 'stand', 'sad'), 44, 2, H]] }, 'Twenty faces turned to look at her.')),
+      pg(C({ bg: 'indoor', p: ['kitchen', 'table'], i: [[P(LENA, 'phone', 'sad'), 42, 2, H]] }, 'At lunch, she sat alone.'),
+        CH('Old friends', 5, [['Mia', 'Miss you, Lena!'], ['Jo', 'How’s the new school?'], ['me', 'It’s OK… I guess.']], '')),
+      pg(C({ bg: 'indoor', p: [], i: [[NOTES, 40, 50, 10], [DRUM, 44, 10, 18]] }, 'A poster: the school band needs a drummer.'),
+        C({ bg: 'indoor', p: [], i: [[P(LENA, 'think', 'wow'), 56, 2, 20, 1], [T('I can do this.', 'Lena', '#5FA35A', 1), 26, 78]] })),
+      pg(C({ bg: 'indoor', p: [], i: [[DRUM, 40, 6, 22], [P(LENA, 'sit', 'laugh'), 26, 2, L], [NOTES, 54, 54, 8]] }, 'She played a rhythm she knew well.'),
+        C({ bg: 'indoor', p: [], i: [[P(BD1, 'clap', 'laugh'), 24, 2, R], [P(BD2, 'clap', 'laugh'), 56, 2, R, 1]] }, 'Everyone cheered.', 1),
+        C({ bg: 'indoor', p: [], i: [[P(LENA, 'stand', 'laugh'), 44, 2, R]] })),
+      pg(C({ bg: 'dusk', p: [], i: [[DRUM, 40, 6, 16], [P(LENA, 'wave', 'laugh'), 26, 2, L], [STAR, 50, 66, 6]] }, 'A month later: the spring concert'),
+        C({ bg: 'indoor', p: [], i: [[P(LENA, 'talk', 'smile'), 66, 2, R, 1], [T('The first step was the hardest.', 'Lena', '#5FA35A'), 6, 70]] }),
+        C({ bg: 'morning', p: [], i: [[P(BD1, 'stand', 'smile'), 20, 2, 18], [P(LENA, 'stand', 'laugh'), 42, 2, 18], [P(BD2, 'stand', 'smile'), 64, 2, 18, 1]] }, 'New friends', 1))];
+    window.COE_SCENES['exam-night'] = [
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(CHLOE, 'sit', 'worry'), 32, 2, L], [BOOKS, 58, 30, 10], [ALARM, 64, 62, 6]] }, 'Midnight. The maths exam is tomorrow.'),
+        C({ bg: 'indoor', p: [], i: [[NOTE, 26, 30, 14], [NOTE, 50, 44, 12], [RULER, 64, 22, 10]] }, 'Notes she had never read', 1),
+        C({ bg: 'indoor', p: [], i: [[P(CHLOE, 'stand', 'worry'), 44, 2, R]] })),
+      pg(C({ bg: 'indoor', p: [], i: [[P(CHLOE, 'think', 'tired'), 36, 2, H], [Q, 66, 70, 6]] }, 'The numbers kept swimming…'),
+        C({ bg: 'indoor', p: [], i: [[P(CHLOE, 'stand', 'sad'), 56, 2, 20, 1], [T('I can’t remember it!', 'Chloe', '#B07AA8', 1), 26, 78]] })),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[P(CHLOE, 'phone', 'wow'), 40, 2, H]] }, 'Bzzz…'),
+        CH('Marcus', 0, [['Marcus', 'Still awake? Me too.'], ['Marcus', 'Revise together for 20 minutes, then sleep?'], ['me', 'Yes please!']], '')),
+      pg(C({ bg: 'indoor', p: [], i: [[P(CHLOE, 'phone', 'calm'), 40, 2, L], [NOTE, 58, 30, 8]] }, 'Three topics. Test each other.'),
+        CH('Marcus', 0, [['Marcus', 'Next time: a schedule two weeks before'], ['Marcus', 'with short breaks!'], ['me', 'Deal.']], ''),
+        C({ bg: 'indoor', p: [], i: [[CAL, 40, 20, 20]] }, 'A plan', 1)),
+      pg(C({ bg: 'indoor', p: ['bedroom'], i: [[BED, 26, 6, 46], [ZZ, 58, 46, 8], [MOON, 64, 70, 8]] }, '1 a.m.: sleep'),
+        C({ bg: 'morning', p: ['kitchen', 'table'], i: [[P(CHLOE, 'sit', 'calm'), 34, 2, R], [BOWL, 56, 34, 8]] }, 'Breakfast', 1),
+        C({ bg: 'indoor', p: ['classroom'], i: [[P(CHLOE, 'stand', 'calm'), 44, 2, R]] }, 'Three slow breaths', 1)),
+      pg(C({ bg: 'indoor', p: ['classroom'], i: [[P(CHLOE, 'sit', 'smile'), 32, 2, L], [NOTE, 56, 30, 8], [PEN, 62, 40, 6]] }, 'Not easy… but she felt confident.'),
+        C({ bg: 'indoor', p: [], i: [[P(CHLOE, 'stand', 'laugh'), 26, 2, 20], [P(MARCUS, 'stand', 'laugh'), 52, 2, 20, 1], [CAL, 74, 40, 8]] }, 'That weekend: a study plan', 1),
+        C({ bg: 'indoor', p: [], i: [[P(MARCUS, 'talk', 'smile'), 66, 2, R, 1], [T('Little and often!', 'Marcus', '#3E9B8A'), 16, 70]] }))];
+    window.COE_SCENES['first-job'] = [
+      pg(C({ bg: 'indoor', p: [], i: [[GUITAR, 52, 20, 16], [P(MARCO, 'think', 'wow'), 28, 2, L]] }, 'Marco wanted a new guitar.'),
+        C({ bg: 'indoor', p: [], i: [[TEA, 30, 20, 14], [TEA, 50, 20, 14], [TEA, 70, 20, 14]] }, 'A weekend job in a bubble tea shop', 1),
+        C({ bg: 'indoor', p: [], i: [[P(MARCO, 'stand', 'laugh'), 44, 2, R], [CASH, 62, 40, 8]] })),
+      pg(C({ bg: 'indoor', p: [], i: [[P(CUST, 'stand', 'calm'), 26, 2, 18], [P(DADF, 'stand', 'calm'), 44, 2, 18], [P(SOF, 'phone', 'calm'), 62, 2, 18, 1]] }, 'The first Saturday: a long line'),
+        C({ bg: 'indoor', p: [], i: [[P(MARCO, 'hold', 'worry'), 34, 2, H], [TEA, 56, 30, 8], [Q, 66, 70, 6]] }, 'So many drinks and sizes!')),
+      pg(C({ bg: 'indoor', p: [], i: [[P(MARCO, 'hold', 'calm'), 26, 2, L], [TEA, 46, 30, 8], [P(CUST, 'stand', 'calm'), 56, 2, L, 1]] }, 'No sugar, please.'),
+        C({ bg: 'indoor', p: [], i: [[P(CUST, 'talk', 'angry'), 66, 2, R, 1], [T('This is far too sweet!', 'Customer', '#6B5B95'), 8, 70]] }),
+        C({ bg: 'indoor', p: [], i: [[P(MARCO, 'stand', 'worry'), 44, 2, R]] }, 'Marco’s face went hot.', 1)),
+      pg(C({ bg: 'indoor', p: [], i: [[P(TAN, 'talk', 'smile'), 30, 2, L], [P(MARCO, 'stand', 'worry'), 54, 2, L, 1]] }, 'Mrs Tan, the manager'),
+        C({ bg: 'indoor', p: [], i: [[NOTE, 40, 20, 20]] }, 'Listen. Apologise. Make it again.', 1),
+        C({ bg: 'indoor', p: [], i: [[P(MARCO, 'stand', 'calm'), 44, 2, R]] })),
+      pg(C({ bg: 'indoor', p: [], i: [[P(MARCO, 'talk', 'calm'), 56, 2, 20, 1], [T('I’m really sorry!', 'Marco', '#D9534F'), 26, 78]] }),
+        C({ bg: 'indoor', p: [], i: [[P(CUST, 'hold', 'smile'), 40, 2, H], [TEA, 58, 30, 8]] }, 'She even said thank you.')),
+      pg(C({ bg: 'indoor', p: [], i: [[P(MARCO, 'hold', 'laugh'), 32, 2, L], [GUITAR, 52, 14, 16]] }, 'Three months later'),
+        C({ bg: 'indoor', p: [], i: [[P(MARCO, 'talk', 'smile'), 64, 2, 26, 1], [T('I can fix a mistake now.', 'Marco', '#D9534F'), 8, 74]] }),
+        C({ bg: 'indoor', p: [], i: [[CASH, 34, 30, 12], [HEART, 56, 40, 8]] }, 'Saved and earned', 1))];
   })();
 })();

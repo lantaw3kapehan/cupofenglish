@@ -214,8 +214,55 @@
       + '<circle cx="64" cy="58" r="22" fill="#F3CBA5"/><path d="M42 52q2-22 22-22t22 22q-6-10-22-10t-22 10z" fill="#C9C9CF"/>' + EYEZ(56, 58) + EYEZ(72, 58) + '<path d="M50 66q14 18 28 0q-4 12-14 13q-10-1-14-13z" fill="#C9C9CF"/>'
       + '<path d="M84 64q70-14 156 4v32H84z" fill="#7C9CC9"/><path d="M84 74q70-12 156 4" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/></svg>'
   };
-  function html(sc){ if(!sc) return ''; const bg = sc.bg || 'day';
-    let h = '<div class="scn ct" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
+  /* 3424 (Misty 7 Dec 18:12, picture style by age): TEENS get a grown-up figure: natural proportions (smaller head, longer body and legs),
+     thin outline, calm colours. Same box as person() (viewBox 0 -40 120 272), so a scene can swap one for the other. Faces right. */
+  function teenFig(o, pose, mood){ o = o || {}; pose = pose || 'stand'; mood = mood || 'calm';
+    const K = '#2F2752', S = o.skin || '#E9B99A', HC = o.hairCol || '#2E2A33', top = o.shirt || '#6E8FB3', pants = o.pants || '#3B4A5E', shoe = o.shoes || '#2B2B33';
+    const R = d => d * Math.PI / 180, pt = (x, y, a, L) => [x + Math.sin(R(a)) * L, y + Math.cos(R(a)) * L];
+    const A = { stand: [[-6, -2], [6, 2]], talk: [[-6, -2], [28, 100]], point: [[-6, -2], [82, 90]], wave: [[-6, -2], [150, 178]], hold: [[34, 92], [40, 96]],
+      phone: [[-6, -2], [26, 158]], think: [[-6, -2], [18, 168]], sit: [[18, 70], [22, 78]], walk: [[-22, -12], [24, 30]], shrug: [[-50, -150], [50, 150]], clap: [[40, 110], [46, 120]] }[pose] || [[-6, -2], [6, 2]];
+    const arm = (sx, sy, a, front) => { const [ex, ey] = pt(sx, sy, a[0], 38), [hx, hy] = pt(ex, ey, a[1], 36), d = 'M' + sx + ' ' + sy + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + 'L' + hx.toFixed(1) + ' ' + hy.toFixed(1);
+      let h = '<path d="' + d + '" stroke="' + K + '" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" stroke="' + top + '" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="5.6" fill="' + S + '" stroke="' + K + '" stroke-width="1.6"/>';
+      if(front && pose === 'phone') h += '<rect x="' + (hx - 4).toFixed(1) + '" y="' + (hy - 13).toFixed(1) + '" width="8" height="14" rx="2" fill="#3A3550" stroke="' + K + '" stroke-width="1.2"/>';
+      return h; };
+    let legs;
+    if(pose === 'sit') legs = '<rect x="34" y="128" width="58" height="8" rx="3" fill="#8C6545" stroke="' + K + '" stroke-width="1.5"/><path d="M40 136v86M86 136v86" stroke="#6E4E34" stroke-width="5" stroke-linecap="round"/>'
+      + ['M48 116L92 122L94 214', 'M70 116L102 120L104 212'].map(d => '<path d="' + d + '" stroke="' + K + '" stroke-width="19" fill="none" stroke-linejoin="round"/><path d="' + d + '" stroke="' + pants + '" stroke-width="15" fill="none" stroke-linejoin="round"/>').join('')
+      + '<ellipse cx="99" cy="220" rx="10" ry="5" fill="' + shoe + '"/><ellipse cx="109" cy="218" rx="10" ry="5" fill="' + shoe + '"/>';
+    else { const L = pose === 'walk' ? ['M51 116L40 216', 'M69 116L82 216'] : ['M51 116L49 218', 'M69 116L71 218'];
+      legs = L.map(d => '<path d="' + d + '" stroke="' + K + '" stroke-width="19" stroke-linecap="butt"/><path d="' + d + '" stroke="' + pants + '" stroke-width="15" stroke-linecap="butt"/>').join('')
+        + (pose === 'walk' ? '<ellipse cx="38" cy="221" rx="10" ry="5" fill="' + shoe + '"/><ellipse cx="86" cy="221" rx="10" ry="5" fill="' + shoe + '"/>' : '<ellipse cx="47" cy="223" rx="10" ry="5" fill="' + shoe + '"/><ellipse cx="75" cy="223" rx="10" ry="5" fill="' + shoe + '"/>'); }
+    const body = '<path d="M37 42Q37 28 51 27H69Q83 28 83 42L81 120Q60 126 39 120Z" fill="' + top + '" stroke="' + K + '" stroke-width="2"/>'
+      + (o.hood ? '<path d="M48 27Q60 44 72 27" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none"/><path d="M56 34v14M64 34v14" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/>' : '<path d="M52 27L60 37L68 27" fill="' + S + '" stroke="' + K + '" stroke-width="1.4"/>')
+      + (o.bag ? '<path d="M44 30L74 112" stroke="' + o.bag + '" stroke-width="4"/>' : '');
+    const hb = { long: '<path d="M41 -4Q38 -27 60 -26Q83 -27 80 -4L83 38Q60 44 38 38Z" fill="' + HC + '" stroke="' + K + '" stroke-width="1.5"/>', ponytail: '<path d="M44 -10Q28 -4 32 30" stroke="' + HC + '" stroke-width="11" fill="none" stroke-linecap="round"/>', bun: '<circle cx="48" cy="-22" r="9" fill="' + HC + '" stroke="' + K + '" stroke-width="1.5"/>' }[o.hair] || '';
+    const cap = '<path d="M41 1Q38 -25 60 -25Q83 -25 80 -1Q75 -15 61 -16Q49 -15 41 1Z" fill="' + HC + '" stroke="' + K + '" stroke-width="1.5"/>';
+    const hf = o.hair === 'curly' ? '<g fill="' + HC + '" stroke="' + K + '" stroke-width="1.2">' + [[44, -12], [50, -21], [60, -24], [70, -21], [77, -12], [42, -2]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="8"/>').join('') + '</g>'
+      : o.hair === 'long' ? '<path d="M41 2Q38 -26 60 -26Q83 -26 80 2Q76 -12 66 -14Q60 -6 46 -6Q43 -2 41 2Z" fill="' + HC + '"/>' : cap;
+    const F = { calm: '<ellipse cx="55" cy="-1" rx="2.1" ry="2.5" fill="' + K + '"/><ellipse cx="69" cy="-1" rx="2.1" ry="2.5" fill="' + K + '"/><path d="M58 11h8" stroke="' + K + '" stroke-width="2" stroke-linecap="round"/>',
+      smile: '<ellipse cx="55" cy="-1" rx="2.1" ry="2.5" fill="' + K + '"/><ellipse cx="69" cy="-1" rx="2.1" ry="2.5" fill="' + K + '"/><path d="M56 9q6 5 12 0" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      laugh: '<path d="M52 0q3-4 6 0M66 0q3-4 6 0" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M55 8h14q-1 8-7 8t-7-8z" fill="' + K + '"/>',
+      worry: '<path d="M51 -7l7-2M73 -7l-7-2" stroke="' + K + '" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="55" cy="0" rx="2.1" ry="2.5" fill="' + K + '"/><ellipse cx="69" cy="0" rx="2.1" ry="2.5" fill="' + K + '"/><path d="M57 12q5-3 10 0" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      sad: '<path d="M51 -6l7-3M73 -6l-7-3" stroke="' + K + '" stroke-width="1.8" stroke-linecap="round"/><path d="M52 0q3 2 6 0M66 0q3 2 6 0" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M57 13q5-4 10 0" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      tired: '<path d="M51 0q4 2 8 0M65 0q4 2 8 0" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M51 4q4 2 8 0M65 4q4 2 8 0" stroke="#B9877A" stroke-width="1.3" fill="none"/><path d="M58 12q4-2 8 0" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      angry: '<path d="M50 -8l9 4M74 -8l-9 4" stroke="' + K + '" stroke-width="2" stroke-linecap="round"/><ellipse cx="55" cy="0" rx="2.1" ry="2.4" fill="' + K + '"/><ellipse cx="69" cy="0" rx="2.1" ry="2.4" fill="' + K + '"/><path d="M57 12h10" stroke="' + K + '" stroke-width="2.2" stroke-linecap="round"/>',
+      wow: '<ellipse cx="55" cy="-1" rx="2.4" ry="2.9" fill="' + K + '"/><ellipse cx="69" cy="-1" rx="2.4" ry="2.9" fill="' + K + '"/><ellipse cx="62" cy="11" rx="3" ry="3.6" fill="' + K + '"/>' };
+    const face = (F[mood] || F.calm) + '<circle cx="50" cy="6" r="3" fill="#E9967A" opacity=".35"/><circle cx="74" cy="6" r="3" fill="#E9967A" opacity=".35"/>';
+    return '<svg viewBox="0 -40 120 272" class="cperson tfig" aria-hidden="true">' + hb + legs + arm(41, 36, A[0], 0) + body + '<rect x="55" y="14" width="12" height="15" fill="' + S + '" stroke="' + K + '" stroke-width="1.4"/>'
+      + '<ellipse cx="61" cy="-1" rx="18" ry="20.5" fill="' + S + '" stroke="' + K + '" stroke-width="2"/>' + face + hf + (o.glasses ? '<g fill="none" stroke="' + K + '" stroke-width="1.6"><circle cx="55" cy="-1" r="5.5"/><circle cx="69" cy="-1" r="5.5"/><path d="M60.5 -1h3"/></g>' : '')
+      + '<g' + (pose === 'talk' ? ' class="pa-talk"' : '') + ' style="transform-origin:79px 36px">' + arm(79, 36, A[1], 1) + '</g></svg>'; }
+  /* 3424 · comic page for Teens: 1–3 panels (a scene, a phone chat, or both) with caption boxes, like a graphic novel. Each panel shows the 4:3 scene
+     cropped to its middle, so a scene is drawn the usual way (keep the subject between x 25% and 75%). */
+  const escT = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function chatHTML(c){ return '<div class="cxph"><div class="cxpt"><b>' + escT(c.t) + '</b><i>' + escT(c.n ? c.n + ' people' : '') + '</i></div><div class="cxpm">'
+      + (c.m || []).map(m => '<div class="cxmg' + (m[0] === 'me' ? ' me' : '') + '">' + (m[0] === 'me' ? '' : '<b>' + escT(m[0]) + '</b>') + escT(m[1]) + '</div>').join('')
+      + (c.typing ? '<div class="cxty">' + escT(c.typing) + ' is typing…</div>' : '') + '</div></div>'; }
+  function comic(pg){ const P = pg.panels || [], lay = 'c' + Math.min(3, Math.max(1, P.length));
+    return '<div class="cx3424 ' + lay + '">' + P.map((p, k) => '<div class="cxp' + (k === 0 ? ' cxp0' : '') + (p.chat ? ' cxpc' : '') + '"' + (p.tint ? ' style="background:' + p.tint + '"' : '') + '>'
+      + (p.chat ? chatHTML(p.chat) : p.sc ? html(Object.assign({ teen: 1 }, p.sc)) : '') + (p.cap ? '<div class="cxcap' + (p.capB ? ' cb' : '') + '">' + escT(p.cap) + '</div>' : '') + '</div>').join('') + '</div>'; }
+  function html(sc){ if(!sc) return ''; if(sc.panels) return comic(sc); const bg = sc.bg || 'day';
+    let h = '<div class="scn ct' + (sc.teen ? ' tn' : '') + '" style="background:' + (BG[bg] || BG.day) + ';background-color:' + (FLAT[bg] || FLAT.day) + '">';
     if(['day', 'morning', 'water', 'winter', 'dusk'].includes(bg) && !(sc.p || []).some(k => /^(wellInside|waterView|pondDeep)$/.test(k))) h += CLOUDS_FOR(sc);
     if(bg !== 'indoor' || sc.ground) h += bg === 'indoor' ? '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>' : HILL(GROUND[bg] || GROUND.day, bg === 'night' ? '#1B2347' : INK);
     else h += '<div class="sp" style="left:0;right:0;bottom:0;height:22%;background:' + GROUND.indoor + '"></div>';
@@ -228,7 +275,7 @@
         h += '<span class="sw a-say" style="left:' + x + '%;bottom:' + y + '%;--d:' + (k * .12 + .3) + 's"><span class="si sayb' + (c.sign ? ' says' : '') + (flip ? ' sayr' : '') + '">' + tx + '</span></span>'; return; }
       if(typeof c === 'string' && SWAP[c]) return one([{ draw: SWAP[c], an }, x, y, s, flip, css], k);
       if(c && c.draw && (DRAW[c.draw] || CART[c.draw])){ h += '<span class="sw ' + (c.an || 'a-breathe') + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;transform-origin:50% 100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + (DRAW[c.draw] || CART[c.draw])() + '</span></span>'; return; }
-      if(c && typeof c === 'object'){ h += '<span class="sw a-person" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + person(c.o, c.pose, c.mood) + '</span></span>'; return; }
+      if(c && typeof c === 'object'){ h += '<span class="sw a-person" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><span class="si" style="display:block;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '">' + ((sc.teen || c.t) ? teenFig(c.o, c.pose, c.mood) : person(c.o, c.pose, c.mood)) + '</span></span>'; return; }
       h += '<span class="sw ' + an + '" style="left:' + x + '%;bottom:' + y + '%;width:' + s + '%;--d:' + (k * .12) + 's"><img class="si" alt="" src="' + PIC + c + '.svg" style="position:static;width:100%;' + (flip ? 'transform:scaleX(-1);' : '') + (css || '') + '"></span>'; };
     back.forEach(z => one(z[0], z[1]));
     (sc.p || []).forEach(k => { const a = String(k).split(':'), f = P[a[0]]; if(f) h += f(a[1]); });
@@ -261,7 +308,22 @@
     + 'body.fsm .scn{max-height:calc(100vh - 215px)}'
     /* 3347 · clean cartoon: one dark outline around every person, animal, object and prop */
     + '.scn.ct .sw>.si,.scn.ct .sp:not(.nol){filter:drop-shadow(1.6px 0 0 #2B2253) drop-shadow(-1.6px 0 0 #2B2253) drop-shadow(0 1.6px 0 #2B2253) drop-shadow(0 -1.6px 0 #2B2253) drop-shadow(0 4px 2px rgba(0,0,0,.12))}'
-    + '.scn.ct .a-say .si{filter:none}';
+    + '.scn.ct .a-say .si{filter:none}'
+    /* 3424 · Teens: thin outline, calmer colours; comic panels; phone chat; caption boxes */
+    + '.scn.tn{filter:saturate(.86)}.scn.tn.ct .sw>.si,.scn.tn.ct .sp:not(.nol){filter:drop-shadow(0 3px 2px rgba(0,0,0,.10))}.scn.tn .sayb{font-family:\'COE Card Inter\',Inter,sans-serif;font-weight:650;border-width:2px;border-radius:12px}.scn.tn .sayn{font-family:\'COE Card Inter\',Inter,sans-serif;font-weight:700}'
+    + '.cx3424{display:grid;gap:10px;width:100%;aspect-ratio:4/3;max-height:calc(100vh - 240px);margin:auto}body.fsm .cx3424{max-height:calc(100vh - 215px)}.cx3424.c1{grid-template-columns:1fr}.cx3424.c2{grid-template-columns:1fr 1fr}.cx3424.c3{grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr}.cx3424.c3 .cxp0{grid-row:1/3}'
+    + '.cxp{position:relative;border:3px solid #2F2752;border-radius:8px;overflow:hidden;background:#F3F0F7;min-height:0;min-width:0;container-type:size}.cxp .scn .sayb{font-size:clamp(13px,3.2cqw,40px)}.cxp .scn .sayn{font-size:.72em}.cxp .scn{position:absolute;top:0;left:50%;height:100%;width:auto;aspect-ratio:4/3;max-height:none;transform:translateX(-50%);border-radius:0;box-shadow:none}.cx3424.c1 .cxp .scn{width:100%;height:auto;top:50%;transform:translate(-50%,-50%)}'
+    + '.cxcap{position:absolute;left:8px;top:8px;max-width:78%;background:#FFF3C4;border:2px solid #2F2752;box-shadow:2px 2px 0 #2F2752;padding:4px 9px;font:700 clamp(12px,2.8cqw,16px)/1.35 \'COE Card Inter\',Inter,sans-serif;color:#2F2752;z-index:3}.cxcap.cb{top:auto;bottom:8px}'
+    + '.cxpc{background:#E9E6F1}.cxph{position:absolute;inset:7% 9%;background:#F7F7FA;border:3px solid #3A3550;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;font-family:\'COE Card Inter\',Inter,sans-serif;color:#2F2752}'
+    + '.cxpt{display:flex;justify-content:space-between;gap:8px;background:#fff;border-bottom:1px solid #E4E1EE;padding:6px 11px;font-size:clamp(12px,4cqw,16px)}.cxpt i{font-style:normal;color:#6B6880}'
+    + '.cxpm{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:7px 9px;min-height:0}.cxmg{max-width:86%;background:#fff;border:1px solid #E4E1EE;border-radius:13px;padding:5px 9px;font-size:clamp(12px,4.4cqw,18px);line-height:1.3}.cxmg b{display:block;font-size:.82em;color:#7A6FA8}.cxmg.me{align-self:flex-end;background:#8E5BA8;border-color:#8E5BA8;color:#fff}.cxty{font-size:clamp(11px,3.4cqw,14px);color:#6B6880;padding:0 3px}';
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-  window.COE_SCENE = { html };
+  /* 3424 · Early Years word cards: a picture for each taught word that has one (Twemoji full-body pictures only) */
+  const WORDPIC = { duck: '1f986', bed: '1f6cf', door: '1f6aa', box: '1f4e6', bath: '1f6c1', red: '1f534', yellow: '1f7e1', blue: '1f535', green: '1f7e2', orange: '1f7e0', colours: '1f3a8',
+    one: '31-20e3', two: '32-20e3', three: '33-20e3', four: '34-20e3', five: '35-20e3', fish: '1f41f', night: '1f319', teeth: '1f9b7', story: '1f4d6', sleep: '1f4a4', cow: '1f404', sheep: '1f411', pig: '1f416', dog: '1f415', cat: '1f408' };
+  const wordPic = w => { const k = WORDPIC[String(w).toLowerCase()]; return k ? PIC + k + '.svg' : ''; };
+  /* 3424: small spaces (library cards, retell pictures) show one picture: a comic page gives its first scene panel */
+  const one = sc => { if(sc && sc.panels){ const p = sc.panels.find(x => x.sc); if(!p) return ''; const k = .72, i = (p.sc.i || []).map(t => t && t[0] && t[0].o ? [t[0], +(t[1] + t[3] * (1 - k) / 2).toFixed(1), t[2], +(t[3] * k).toFixed(1)].concat(t.slice(4)) : t);   /* comic figures are drawn large; a card shows them smaller so heads are not cut */
+      return html(Object.assign({ teen: 1 }, p.sc, { i })); } return html(sc); };
+  window.COE_SCENE = { html, teenFig, comic, wordPic, one };
 })();

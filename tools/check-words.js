@@ -10,7 +10,8 @@ const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'wordlists/yle.json'),
 const w = { window: {} }; vm.createContext(w);
 vm.runInContext(fs.readFileSync(path.join(root, 'stories/stories.js'), 'utf8'), w);
 w.window.COE_SCENES = {}; try { vm.runInContext(fs.readFileSync(path.join(root, 'stories/scenes.js'), 'utf8'), w); } catch (e) { console.log('scenes.js did not load: ' + e.message); process.exit(1); }
-const bubbles = id => (w.window.COE_SCENES[id] || []).flatMap((sc, i) => (sc.i || []).filter(it => it && it[0] && it[0].say).map(it => ['picture ' + (i + 1), it[0].say]));
+const bubbles = id => (w.window.COE_SCENES[id] || []).flatMap((sc, i) => (sc.panels ? sc.panels.flatMap(x => (x.sc && x.sc.i) || []) : (sc.i || [])).filter(it => it && it[0] && it[0].say).map(it => ['picture ' + (i + 1), it[0].say])
+  .concat((sc.panels || []).flatMap(x => [x.cap].concat(x.chat ? (x.chat.m || []).map(m => m[1]) : [])).filter(Boolean).map(t => ['picture ' + (i + 1), t])));
 const levels = { 'Pre A1': ['S'], 'A1': ['S', 'M'], 'A2': ['S', 'M', 'F'] };
 // Grammar words the lists take for granted (pronoun forms, auxiliaries, contractions' parts).
 const BASE = 'let i me my mine you your yours he him his she her hers it its we us our ours they them their theirs myself yourself himself herself itself ourselves themselves this that these those am is are was were be been being do does did done have has had having will would can could shall should must may might not no yes a an the and or but so if of to in on at by for with from up down out off over under into onto than then there here what who whom whose which where when why how all some any every each one ones s t d ll re ve n\'t';

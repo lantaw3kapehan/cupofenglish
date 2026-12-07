@@ -756,6 +756,34 @@
       ['', 'The map glowed again. Whoosh! They were back in the attic. That night at dinner, Mia looked at her bowl of rice. “Now I know how hard farmers work!” she said.', '地图又发光了。呼——！他们回到了阁楼里。那天晚饭时，Mia看着自己的那碗米饭，说：“现在我知道农民有多辛苦了！”', 'What did Mia learn?']],
     qs: ['Why do you think the Ifugao people made fields like stairs?', 'What food do you eat that comes from a farm?', 'Would you like to visit the rice terraces? Why?'],
     retell: ['Mia touched some green islands on the map.', 'They saw rice terraces like huge green stairs.', 'A farmer told them about the walls.'] }
+  ,{ id: 'exam-night', own: true, quiz: [['Why did Chloe stay up late?', ['She hadn’t studied earlier, so she tried to learn everything in one night', 'She was watching a film', 'Her phone kept ringing'], 0], ['What did Marcus suggest?', ['A study plan with short breaks and sleep', 'Studying all night', 'Copying from a friend'], 0], ['What helped Chloe in the exam?', ['Sleeping well and taking slow breaths', 'Drinking lots of coffee', 'Reading the answers'], 0]], lv: ['Teens', 'B1'], line: 'Teens · B1 · a real-life story', cn: false, t: 'The Night Before the Exam', z: '考试前一晚', tag: 'Real life', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Teens',
+    note: 'Written by CupOfEnglish for teenagers at B1, about exam stress, planning and why sleep matters. Advice in the story is general study advice, not medical advice.',
+    lesson: ['A good plan and a good night’s sleep help more than studying all night.', '好的计划和充足的睡眠，比通宵学习更有用。'],
+    words: [['exam', '考试'], ['stressed', '有压力的'], ['revise', '复习'], ['schedule', '时间表'], ['break', '休息'], ['confident', '自信的']],
+    pages: [
+      ['', 'It was midnight, and Chloe’s maths *exam* was the next morning. Her desk was covered in notes she had never read. She felt sick with worry.', '已经半夜了，Chloe的数学考试就在第二天早上。她的桌上堆满了从没看过的笔记。她担心得都快难受了。', 'How did Chloe feel?'],
+      ['', 'She tried to learn everything at once, but the numbers kept swimming in front of her eyes. The more she read, the more *stressed* she felt.', '她想一下子把所有内容都记住，可是那些数字一直在她眼前打转。她看得越多，压力就越大。', 'Why wasn’t studying working?'],
+      ['', 'Her phone buzzed. It was her friend Marcus: “Still awake? Me too. Want to *revise* together for twenty minutes, and then sleep?”', '她的手机震了一下。是她的朋友Marcus：“还没睡？我也是。要不要一起复习二十分钟，然后睡觉？”', 'What did Marcus suggest?'],
+      ['', 'They chose the three most important topics and tested each other. Then Marcus said, “Next time, let’s make a *schedule* two weeks before, with short *breaks*.”', '他们选了三个最重要的知识点，互相提问。然后Marcus说：“下次我们提前两周做一个时间表，中间安排短暂的休息。”', 'What will they do next time?'],
+      ['', 'Chloe went to bed at one o’clock. In the morning, she ate breakfast and took three slow breaths before the exam began.', 'Chloe一点钟上床睡觉。第二天早上，她吃了早饭，在考试开始前慢慢地深呼吸了三次。', 'What did Chloe do before the exam?'],
+      ['', 'The exam wasn’t easy, but she felt more *confident* than she had expected. That weekend, she and Marcus made a study plan for the next test.', '考试并不简单，但她比自己想象的更有信心。那个周末，她和Marcus为下一次考试做了学习计划。', 'What did they do that weekend?']],
+    qs: ['What do you do when you feel stressed before a test?', 'Is it better to study a little every day or a lot the night before? Why?', 'Who can you ask for help when you feel worried about school?'],
+    retell: ['Chloe tried to learn everything at midnight.', 'Marcus helped her revise the most important topics.', 'They made a study plan for the next test.'] }
+  ,{ id: 'first-job', own: true, quiz: [['Where did Marco work?', ['In a bubble tea shop', 'In a bank', 'In a school'], 0], ['What mistake did Marco make?', ['He gave a customer the wrong drink', 'He broke a window', 'He came late every day'], 0], ['What did Marco learn?', ['To say sorry, stay calm and fix the problem', 'To blame other people', 'To quit when things are hard'], 0]], lv: ['Teens', 'B1'], line: 'Teens · B1 · a real-life story', cn: false, t: 'Marco’s First Job', z: 'Marco的第一份工作', tag: 'Real life', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Teens',
+    note: 'Written by CupOfEnglish for teenagers at B1, about a first weekend job, making mistakes at work and handling an unhappy customer politely.',
+    lesson: ['Everyone makes mistakes at work. Say sorry, stay calm and fix it.', '每个人工作时都会犯错。道歉、保持冷静，然后把问题解决。'],
+    words: [['save', '存钱'], ['customer', '顾客'], ['order', '点单'], ['manager', '经理'], ['apologise', '道歉'], ['earn', '挣钱']],
+    pages: [
+      ['', 'Marco wanted a new guitar, so at sixteen he got a weekend job in a bubble tea shop. He was excited to *save* his own money.', 'Marco想买一把新吉他，所以他十六岁时在一家奶茶店找了一份周末工作。能自己存钱，他很兴奋。', 'Why did Marco get a job?'],
+      ['', 'The first Saturday was busy. *Customers* waited in a long line, and Marco had to remember lots of different drinks and sizes.', '第一个星期六很忙。顾客排起了长队，Marco得记住很多种不同的饮料和杯型。', 'Why was the first day hard?'],
+      ['', 'In the rush, he gave a woman the wrong *order*. She had asked for no sugar. “This is far too sweet!” she said loudly. Marco’s face went hot.', '忙乱中，他把一位女士的饮料弄错了。她要的是无糖。“这太甜了！”她大声说。Marco的脸一下子红了。', 'What went wrong?'],
+      ['', 'His *manager*, Mrs Tan, came over. Quietly, she showed him what to do: listen, *apologise* and offer to make it again.', '他的经理Tan太太走了过来。她轻声地教他该怎么做：先听顾客说，再道歉，然后主动重新做一杯。', 'What did the manager teach him?'],
+      ['', '“I’m really sorry,” said Marco. “I’ll make you a new one right now.” The woman calmed down, and when she left, she even said thank you.', '“真的很抱歉，”Marco说，“我马上给您重新做一杯。”那位女士平静了下来，离开时还说了声谢谢。', 'How did the customer feel at the end?'],
+      ['', 'Three months later, Marco had *earned* enough for his guitar. “I learned more than how to make bubble tea,” he says. “I learned how to fix a mistake.”', '三个月后，Marco挣够了买吉他的钱。“我学会的不只是怎么做奶茶，”他说，“我还学会了怎样弥补错误。”', 'What did Marco learn?']],
+    qs: ['Would you like a weekend job? What kind?', 'What would you do if a customer was angry with you?', 'Why is it important to say sorry when you make a mistake?'],
+    retell: ['Marco got a job in a bubble tea shop.', 'He gave a woman the wrong drink.', 'He said sorry and made her a new one.'] }
   ];
   
   /* 3418 (Misty 14:57): a real photo on the matching page of the Chinese and World stories too: the openly licensed photos already in our storage (they load in China) */

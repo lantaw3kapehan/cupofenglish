@@ -21,6 +21,11 @@ try:
         pg.evaluate("""()=>{window.__jl=[];let last='';const f=()=>{const e=document.querySelector('.ink-t');if(e&&e.getBoundingClientRect().width){const r=e.getBoundingClientRect();const k=Math.round(r.top)+','+Math.round(r.height);if(k!==last){window.__jl.push(k);last=k}}if(window.__jl.length<50)requestAnimationFrame(f)};f()}""")
         for k in 'pvhetvp': pg.mouse.move(900,400); pg.keyboard.press(k); pg.wait_for_timeout(300)
         jl=pg.evaluate('window.__jl')
+        ok('Early Years story: big-word style and picture word cards (3424)', pg.evaluate("document.body.classList.contains('g-ey') && !!document.querySelector('.wcards img')"))
+        pg.click('#lb'); pg.wait_for_timeout(400); pg.click('.card[data-id="group-project"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(900)
+        ok('Teens story: comic page, phone-free text column and Think about it (3424)', pg.evaluate("document.body.classList.contains('g-tn') && !!document.querySelector('#stage .cx3424 .cxp') && /Think about it/.test(document.querySelector('.askw').textContent) && !document.querySelector('.cpm')"))
+        pg.click('#nx'); pg.wait_for_timeout(500)
+        ok('Teens comic chat stays inside its phone (3424)', pg.evaluate("(()=>{const ph=document.querySelector('#stage .cxph'); if(!ph) return false; const r=ph.getBoundingClientRect(); return [...ph.querySelectorAll('.cxmg')].every(m=>{const q=m.getBoundingClientRect(); return q.left>=r.left-1&&q.right<=r.right+1&&q.top>=r.top-1&&q.bottom<=r.bottom+1})})()"))
         ok('drawing tool bar stays still when tools are picked (3423)', len(jl)==1, jl)
         pg.click('#lb'); pg.wait_for_timeout(400)
         reals=[]; photo_cov=[]; SHOTS={'terraces-map','farm-sounds'}
