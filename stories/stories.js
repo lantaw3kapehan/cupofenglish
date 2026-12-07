@@ -42,7 +42,7 @@
 
   const S = [
   /* ───────── Chinese stories ───────── */
-  { id: 'sheep-pen', lv: ['YLE', 'A1'], cn: true, t: 'Fix the Sheep Pen', z: '亡羊补牢', tag: 'Fix mistakes', place: 'China',
+  { id: 'sheep-pen', quiz: [['How did the wolf get the sheep?', ['Through a hole in the pen', 'Over the roof', 'Through the open door'], 0], ['What did the neighbour tell the man?', ['Fix the sheep pen now', 'Buy more sheep', 'Catch the wolf'], 0], ['What did the man do in the end?', ['He fixed the hole', 'He sold the sheep', 'He moved house'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'Fix the Sheep Pen', z: '亡羊补牢', tag: 'Fix mistakes', place: 'China',
     from: 'Chinese idiom story', src: '《战国策·楚策四》 · 统编版《语文》二年级下册《寓言二则》',
     note: 'Minister Zhuang Xin told King Xiang of Chu an old saying: 亡羊而补牢，未为迟也 (mending the pen after losing a sheep is not too late). The story of the man and his sheep pen is the one Chinese children read at school; the Chinese here follows that text, shortened in places.',
     lesson: ['It is never too late to fix a mistake.', '亡羊补牢，为时未晚。'],
@@ -57,7 +57,7 @@
     qs: ['Who is in the story?', 'What went wrong, and what did the man do at the end?', 'Did you ever fix a mistake? What did you do?'],
     retell: ['One sheep was gone.', 'The man did not fix the hole.', 'He fixed the pen at last.'] },
 
-  { id: 'pull-plants', lv: ['YLE', 'A1'], cn: true, t: 'Pulling Up the Young Plants', z: '揠苗助长', tag: 'Be patient', place: 'China',
+  { id: 'pull-plants', quiz: [['What did the man want?', ['His plants to grow fast', 'More land', 'A new house'], 0], ['What did he do to the plants?', ['He pulled them up a little', 'He gave them water', 'He moved them'], 0], ['What happened to the plants?', ['They dried up', 'They grew tall', 'They had flowers'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'Pulling Up the Young Plants', z: '揠苗助长', tag: 'Be patient', place: 'China',
     from: 'Chinese idiom story', src: '《孟子·公孙丑上》 · 统编版《语文》二年级下册《寓言二则》',
     note: 'Mencius told this story about a man from the State of Song: 宋人有闵其苗之不长而揠之者 … 其子趋而往视之，苗则槁矣 (his son ran to look, and the plants had dried up). Today it is often called 拔苗助长. The Chinese here follows the school text, shortened in places.',
     lesson: ['Good things take time. Do not rush them.', '做事不能急于求成。'],
@@ -72,7 +72,7 @@
     qs: ['What did the man want?', 'What did he do, and what happened to the plants?', 'What do you need to learn slowly, step by step?'],
     retell: ['The plants grew slowly.', 'The man pulled them up.', 'The plants dried up.'] },
 
-  { id: 'tree-stump', lv: ['YLE', 'A1'], cn: true, t: 'Waiting by the Tree Stump', z: '守株待兔', tag: 'Work hard', place: 'China',
+  { id: 'tree-stump', quiz: [['What ran into the tree stump?', ['A hare', 'A dog', 'A fox'], 0], ['What did the farmer do next?', ['He sat by the stump and waited', 'He worked harder', 'He cut down the stump'], 0], ['Did another hare come?', ['No, no hare came again', 'Yes, many hares came', 'Yes, one more hare came'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'Waiting by the Tree Stump', z: '守株待兔', tag: 'Work hard', place: 'China',
     from: 'Chinese idiom story', src: '《韩非子·五蠹》 · 统编版《语文》三年级下册《守株待兔》',
     note: 'Han Feizi wrote: 宋人有耕者，田中有株，兔走触株，折颈而死。因释其耒而守株，冀复得兔。兔不可复得，而身为宋国笑。 Chinese children learn this short classical text in Grade 3.',
     lesson: ['Do not wait for luck. Work for what you want.', '不能心存侥幸、想着不劳而获，想要什么就要靠自己努力。'],
@@ -87,7 +87,7 @@
     qs: ['What happened to the hare?', 'What did the farmer do after that?', 'Why is it better to work than to wait for luck?'],
     retell: ['A hare ran into the stump.', 'The farmer stopped working.', 'No hare came again.'] },
 
-  { id: 'frog-well', lv: ['YLE', 'A1'], cn: true, t: 'The Frog in the Well', z: '坐井观天', tag: 'Learn more', place: 'China',
+  { id: 'frog-well', quiz: [['Where did the frog live?', ['In a well', 'In a river', 'In a tree'], 0], ['How big did the frog think the sky was?', ['As big as the top of the well', 'Very, very big', 'As big as a field'], 0], ['What did the bird tell the frog to do?', ['Jump out of the well and look', 'Stay in the well', 'Fly with him'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'The Frog in the Well', z: '坐井观天', tag: 'Learn more', place: 'China',
     from: 'Chinese fable', src: '统编版《语文》二年级上册《坐井观天》',
     note: 'Chinese children read this fable in Grade 2: a frog in a well and a little bird disagree about how big the sky is. The Chinese here is a short retelling of that lesson. An older story, the frog in the well (埳井之蛙) in 《庄子·秋水》, has the same idea.',
     lesson: ['The world is bigger than what we can see. Keep learning.', '世界很大，不能像井底的青蛙那样只看到一小块天。'],
@@ -102,7 +102,7 @@
     qs: ['Where does the frog live?', 'Why does the frog think the sky is small?', 'What new thing did you learn this week?'],
     retell: ['The bird sat on the well.', 'The frog said the sky is small.', 'The bird said, “Jump out and look!”'] },
 
-  { id: 'elephant', lv: ['YLE', 'A1'], cn: true, t: 'Cao Chong Weighs an Elephant', z: '曹冲称象', tag: 'Think smart', place: 'China',
+  { id: 'elephant', quiz: [['How old was Cao Chong?', ['Seven', 'Ten', 'Twelve'], 0], ['Where did they put the elephant?', ['On a big boat', 'On a big scale', 'In a river'], 0], ['What did they weigh in the end?', ['The stones', 'The boat', 'The water'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'Cao Chong Weighs an Elephant', z: '曹冲称象', tag: 'Think smart', place: 'China',
     from: 'Chinese history story', src: '《三国志·魏书·武文世王公传》（曹冲） · 统编版《语文》二年级上册《曹冲称象》（2017年版）',
     note: 'The history book 《三国志》 says Cao Chong was five or six years old and clever like a grown-up (生五六岁，智意所及，有若成人之智). The school text says he was seven; the Chinese here follows the school text, shortened in places.',
     lesson: ['When something is hard, think of a new way.', '遇到难题，要动脑筋想办法。'],
@@ -117,7 +117,7 @@
     qs: ['What did Cao Cao want to know?', 'How did Cao Chong weigh the elephant?', 'Tell me about a time you thought of a clever idea.'],
     retell: ['The elephant went on the boat.', 'They drew a line.', 'They weighed the stones.'] },
 
-  { id: 'sima-guang', lv: ['YLE', 'A1'], cn: true, t: 'Sima Guang Breaks the Jar', z: '司马光', tag: 'Be brave', place: 'China',
+  { id: 'sima-guang', quiz: [['What happened to the boy?', ['He fell into a water jar', 'He fell off a tree', 'He got lost'], 0], ['What did the other children do?', ['They ran away', 'They called the police', 'They jumped in'], 0], ['How did Sima Guang save him?', ['He broke the jar with a stone', 'He pulled him out', 'He called his mother'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'Sima Guang Breaks the Jar', z: '司马光', tag: 'Be brave', place: 'China',
     from: 'Chinese history story', src: '《宋史·司马光传》 · 统编版《语文》三年级上册《司马光》',
     note: '《宋史》 says: 群儿戏于庭，一儿登瓮，足跌没水中，众皆弃去，光持石击瓮破之，水迸，儿得活。 The old text says 瓮, a big jar with a small top; today the story is often called 司马光砸缸.',
     lesson: ['Stay calm and think fast to help others.', '遇事要沉着冷静，想办法帮助别人。'],
@@ -134,7 +134,7 @@
     retell: ['A boy fell into the jar.', 'Sima Guang hit the jar with a stone.', 'The boy was saved.'] },
 
   /* ───────── World stories ───────── */
-  { id: 'little-horse', lv: ['YLE', 'A1'], cn: true, t: 'The Little Horse Crosses the River', z: '小马过河', tag: 'Try it yourself', place: 'China',
+  { id: 'little-horse', quiz: [['What did the little horse carry?', ['Half a bag of wheat', 'A basket of apples', 'Some water'], 0], ['What did the squirrel say?', ['The water is very deep', 'The water is shallow', 'The water is cold'], 0], ['What did Mother say?', ['Think, and try it yourself', 'Listen to the cow', 'Go home'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'The Little Horse Crosses the River', z: '小马过河', tag: 'Try it yourself', place: 'China',
     from: 'Chinese fable', src: '统编版《语文》二年级下册《小马过河》',
     note: 'Chinese children read this fable in Grade 2. The old cow is big, so the water is shallow for him; the squirrel is small, so it is deep for him. The Chinese here follows the school text, shortened in places.',
     lesson: ['Listen to others, then think and try for yourself.', '遇到问题要多动脑筋，自己去试一试。'],
@@ -149,7 +149,7 @@
     qs: ['What did the cow say? What did the squirrel say?', 'Why did they say different things?', 'Tell me about something you tried for yourself.'],
     retell: ['The cow said the river was shallow.', 'The squirrel said it was deep.', 'The little horse tried and crossed it.'] },
 
-  { id: 'fox-tiger', lv: ['YLE', 'A1'], cn: true, t: 'The Fox and the Tiger', z: '狐假虎威', tag: 'Don’t be fooled', place: 'China',
+  { id: 'fox-tiger', quiz: [['Who caught the fox?', ['A tiger', 'A lion', 'A wolf'], 0], ['Why did the animals run away?', ['They were afraid of the tiger', 'They were afraid of the fox', 'It was raining'], 0], ['Whose power did the fox use?', ['The tiger’s', 'Its own', 'The lion’s'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'The Fox and the Tiger', z: '狐假虎威', tag: 'Don’t be fooled', place: 'China',
     from: 'Chinese idiom story', src: '《战国策·楚策一》 · 统编版《语文》二年级上册《狐假虎威》（2017年版）',
     note: 'An old story from 《战国策》 (about 2,000 years ago): 虎求百兽而食之，得狐 (a tiger looking for animals to eat caught a fox). Chinese children read it in Grade 2. Here the fox’s words are made simpler. The Chinese is based on the school text, shortened and simplified.',
     lesson: ['Don’t show off with someone else’s power, and don’t be fooled.', '不要借别人的威风吓唬人，也不要被假象蒙骗。'],
@@ -164,7 +164,7 @@
     qs: ['What did the fox say to the tiger?', 'Why did the animals run away?', 'How can we tell what is really true?'],
     retell: ['The tiger caught the fox.', 'The fox walked in front of the tiger.', 'The animals ran away.'] },
 
-  { id: 'boat-sword', lv: ['YLE', 'A1'], cn: true, t: 'Marking the Boat to Find the Sword', z: '刻舟求剑', tag: 'Think smart', place: 'China',
+  { id: 'boat-sword', quiz: [['What fell into the water?', ['His sword', 'His hat', 'His bag'], 0], ['Where did he make a mark?', ['On the side of the boat', 'On a tree', 'On a stone'], 0], ['Why could he not find the sword?', ['The boat had moved, but the sword had not', 'The water was too deep', 'A fish took it'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'Marking the Boat to Find the Sword', z: '刻舟求剑', tag: 'Think smart', place: 'China',
     from: 'Chinese idiom story', src: '《吕氏春秋·察今》',
     note: 'From 《吕氏春秋》 (about 2,200 years ago): 楚人有涉江者，其剑自舟中坠于水，遽契其舟，曰：“是吾剑之所从坠。”舟止，从其所契者入水求之。舟已行矣，而剑不行。The Chinese here is a simple retelling of that text.',
     lesson: ['Things change, so we must think again and not hold on to old ways.', '事物是变化的，不能死守老办法。'],
@@ -179,7 +179,7 @@
     qs: ['Why did the man make a mark on the boat?', 'Why could he not find his sword?', 'What should he have done?'],
     retell: ['The sword fell into the water.', 'The man made a mark on the boat.', 'He could not find the sword.'] },
 
-  { id: 'tadpoles', lv: ['YLE', 'A1'], cn: true, t: 'Little Tadpoles Look for Their Mother', z: '小蝌蚪找妈妈', tag: 'Learn more', place: 'China',
+  { id: 'tadpoles', quiz: [['Who did the tadpoles ask first?', ['Mother Carp', 'A turtle', 'A bird'], 0], ['What did they call the turtle?', ['Mother', 'Grandma', 'Teacher'], 0], ['What did the tadpoles become?', ['Little frogs', 'Little fish', 'Little turtles'], 0]], lv: ['YLE', 'A1'], cn: true, t: 'Little Tadpoles Look for Their Mother', z: '小蝌蚪找妈妈', tag: 'Learn more', place: 'China',
     from: 'Chinese children’s story', src: '统编版《语文》二年级上册《小蝌蚪找妈妈》（2017年版）',
     note: 'An early lesson in Grade 2 for Chinese children. It also shows how a tadpole grows into a frog: back legs, front legs, then the tail goes. The Chinese follows the school text, shortened in places.',
     lesson: ['Living things grow and change. Ask questions and keep looking.', '小动物会慢慢长大、变化；遇到问题要多问、多找。'],
@@ -195,7 +195,7 @@
     retell: ['The tadpoles grew back legs.', 'They called the turtle “Mother”.', 'They grew into little frogs.'] },
 
 
-  { id: 'tortoise-hare', lv: ['YLE', 'A1'], cn: false, t: 'The Tortoise and the Hare', z: '龟兔赛跑', tag: 'Never give up', place: 'Greece',
+  { id: 'tortoise-hare', quiz: [['Who laughed at the tortoise?', ['The hare', 'The fox', 'The dog'], 0], ['What did the hare do in the race?', ['He fell asleep', 'He ran all the way', 'He went home'], 0], ['Who won the race?', ['The tortoise', 'The hare', 'Nobody'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Tortoise and the Hare', z: '龟兔赛跑', tag: 'Never give up', place: 'Greece',
     from: 'Aesop’s fable · Greece', src: 'Aesop’s Fables, ancient Greece (Perry Index 226)',
     note: 'Aesop was a storyteller in ancient Greece. In China this fable is known as 龟兔赛跑.',
     lesson: ['Slow and steady wins the race.', '坚持不懈，慢慢来也能成功。'],
@@ -210,7 +210,7 @@
     qs: ['Who was fast, and who was slow?', 'Why did the tortoise win?', 'Tell me about something you did not give up on.'],
     retell: ['They started a race.', 'The hare fell asleep.', 'The tortoise won.'] },
 
-  { id: 'lion-mouse', lv: ['YLE', 'A1'], cn: false, t: 'The Lion and the Mouse', z: '狮子和老鼠', tag: 'Be kind', place: 'Greece',
+  { id: 'lion-mouse', quiz: [['Why did the lion wake up?', ['A mouse ran over his face', 'It was raining', 'A bird sang'], 0], ['What did the lion do with the mouse?', ['He let it go', 'He ate it', 'He kept it'], 0], ['How did the mouse help the lion?', ['It bit the ropes of the net', 'It called the hunter', 'It brought food'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Lion and the Mouse', z: '狮子和老鼠', tag: 'Be kind', place: 'Greece',
     from: 'Aesop’s fable · Greece', src: 'Aesop’s Fables, ancient Greece (Perry Index 150)',
     note: 'Aesop was a storyteller in ancient Greece. Lions live in Africa and India today; the photo is from Kenya.',
     lesson: ['Be kind to everyone. Small friends can be a big help.', '要善待每一个人，小小的朋友也能帮大忙。'],
@@ -225,7 +225,7 @@
     qs: ['Why did the lion let the mouse go?', 'How did the mouse help the lion?', 'When did someone small help you?'],
     retell: ['The lion let the mouse go.', 'The lion was in a net.', 'The mouse bit the ropes.'] },
 
-  { id: 'billy-goats', lv: ['YLE', 'A1'], cn: false, t: 'The Three Billy Goats Gruff', z: '三只山羊嘎啦嘎啦', tag: 'Think smart', place: 'Norway',
+  { id: 'billy-goats', quiz: [['Who lived under the bridge?', ['A troll', 'A wolf', 'A bear'], 0], ['Which goat knocked the troll into the river?', ['The big goat', 'The little goat', 'The middle goat'], 0], ['Why did the goats cross the bridge?', ['To eat grass on the hill', 'To find water', 'To go home'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Three Billy Goats Gruff', z: '三只山羊嘎啦嘎啦', tag: 'Think smart', place: 'Norway',
     from: 'Folk tale · Norway', src: 'Norwegian folk tale “De tre bukkene Bruse”, collected by Asbjørnsen and Moe (Norske Folkeeventyr, 1840s)',
     note: 'Peter Christen Asbjørnsen and Jørgen Moe collected Norway’s folk tales in the 1840s. A troll is a big creature from Norwegian folk tales.',
     lesson: ['Think smart and be brave.', '动脑筋、有勇气，就能战胜困难。'],
@@ -240,7 +240,7 @@
     qs: ['Who lived under the bridge?', 'How did the little goats get across?', 'When do you need to be brave?'],
     retell: ['The little goat crossed first.', 'The big goat came.', 'The goats ate the grass.'] },
 
-  { id: 'turnip', lv: ['YLE', 'A1'], cn: false, t: 'The Enormous Turnip', z: '拔萝卜', tag: 'Work together', place: 'Russia',
+  { id: 'turnip', quiz: [['Who planted the turnip?', ['Grandfather', 'Grandmother', 'The dog'], 0], ['Who came last to help?', ['A little mouse', 'The cat', 'The granddaughter'], 0], ['How did they pull up the turnip?', ['They all pulled together', 'Grandfather pulled alone', 'The dog dug it up'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Enormous Turnip', z: '拔萝卜', tag: 'Work together', place: 'Russia',
     from: 'Folk tale · Russia', src: 'Russian folk tale “Репка” (The Turnip), in Afanasyev’s Russian Fairy Tales (1860s)',
     note: 'Alexander Afanasyev collected Russian folk tales in the 1850s and 1860s. Many Chinese children know this story as 拔萝卜.',
     lesson: ['When we work together, we can do big things.', '团结起来，力量大。'],
@@ -255,7 +255,7 @@
     qs: ['Who planted the turnip?', 'Who came to help?', 'What do you do together with your family?'],
     retell: ['Grandfather could not pull it.', 'Many helpers came.', 'Up came the turnip!'] },
 
-  { id: 'lion-hare', lv: ['YLE', 'A1'], cn: false, t: 'The Clever Hare and the Lion', z: '聪明的兔子和狮子', tag: 'Think smart', place: 'India',
+  { id: 'lion-hare', quiz: [['Why was the hare late?', ['He walked very slowly', 'He was lost', 'He was ill'], 0], ['What did the lion see in the well?', ['His own face', 'Another hare', 'A fish'], 0], ['What happened to the lion?', ['He jumped in and never came out', 'He ate the hare', 'He went home'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Clever Hare and the Lion', z: '聪明的兔子和狮子', tag: 'Think smart', place: 'India',
     from: 'Fable · India', src: 'Panchatantra, Book 1 (“The Lion and the Hare”), an old collection of Indian fables',
     note: 'The Panchatantra is a very old book of animal stories from India. It was told to teach young princes to think wisely.',
     lesson: ['Being clever is stronger than being big.', '智慧比力气更强大。'],
@@ -270,7 +270,7 @@
     qs: ['Why was the hare late?', 'What did the lion see in the well?', 'When did you solve a problem by thinking?'],
     retell: ['The hare came late.', 'They went to the well.', 'The lion jumped in.'] },
 
-  { id: 'elves', lv: ['YLE', 'A1'], cn: false, t: 'The Elves and the Shoemaker', z: '小精灵和鞋匠', tag: 'Say thank you', place: 'Germany',
+  { id: 'elves', quiz: [['Who made the shoes at night?', ['Two little elves', 'The shoemaker’s wife', 'The shoemaker'], 0], ['What happened to the shoemaker?', ['He was not poor any more', 'He lost his shop', 'He stopped making shoes'], 0], ['How did they say thank you?', ['They made tiny clothes for the elves', 'They gave them shoes', 'They baked a cake'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Elves and the Shoemaker', z: '小精灵和鞋匠', tag: 'Say thank you', place: 'Germany',
     from: 'Fairy tale · Germany', src: 'Brothers Grimm, “Die Wichtelmänner” (The Elves), Children’s and Household Tales no. 39 (1812)',
     note: 'Jacob and Wilhelm Grimm collected German folk tales in the early 1800s. The first photo is a painting of a German shoemaker’s workshop by Max Liebermann (1881).',
     lesson: ['When someone helps you, say thank you.', '别人帮助我们，要懂得感谢。'],
@@ -284,7 +284,7 @@
       ['rothen', 'The shoemaker and his wife made tiny clothes for the elves to say *thank you*.', '鞋匠和妻子做了小小的衣服送给小精灵，来感谢它们。', 'How can you say thank you to someone?']],
     qs: ['Who made the shoes at night?', 'How did the shoemaker say thank you?', 'Who helps you? How do you say thank you?'],
     retell: ['The shoemaker cut the leather.', 'The elves made the shoes.', 'They made clothes for the elves.'] },
-  { id: 'ant-grasshopper', lv: ['YLE', 'A1'], cn: false, t: 'The Ant and the Grasshopper', z: '蚂蚁和蚱蜢', tag: 'Plan ahead', place: 'Greece',
+  { id: 'ant-grasshopper', quiz: [['What did the ant do in summer?', ['She saved food for winter', 'She sang all day', 'She slept'], 0], ['What did the grasshopper do in summer?', ['He sang and played', 'He worked hard', 'He built a house'], 0], ['What did the ant do in winter?', ['She shared her food', 'She closed her door', 'She went away'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Ant and the Grasshopper', z: '蚂蚁和蚱蜢', tag: 'Plan ahead', place: 'Greece',
     from: 'Fable · Greece', src: 'Aesop’s Fables (ancient Greece)',
     note: 'In the Greek original the insect is a cicada; English versions often use a grasshopper. In Aesop’s old fable the ants do not share their food. Many children’s books today end with the ant sharing, as we do here. You can talk with the student about both endings.',
     lesson: ['Work hard today and plan for tomorrow.', '今天努力，为明天做好准备。'],
@@ -299,7 +299,7 @@
     qs: ['What did the ant do in summer?', 'Why was the grasshopper hungry in winter?', 'What can you do today to get ready for tomorrow?'],
     retell: ['The ant worked in summer.', 'Winter came.', 'The ant shared her food.'] },
 
-  { id: 'cried-wolf', lv: ['YLE', 'A1'], cn: false, t: 'The Boy Who Cried Wolf', z: '狼来了', tag: 'Be honest', place: 'Greece',
+  { id: 'cried-wolf', quiz: [['Why did the boy shout ’Wolf!’ the first time?', ['He was bored', 'He saw a wolf', 'He was lost'], 0], ['How did the villagers feel?', ['Angry', 'Happy', 'Sleepy'], 0], ['Why did nobody come the last time?', ['Nobody believed him', 'They were asleep', 'They did not hear'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Boy Who Cried Wolf', z: '狼来了', tag: 'Be honest', place: 'Greece',
     from: 'Fable · Greece', src: 'Aesop’s Fables (ancient Greece)',
     note: 'In older versions the wolf eats the sheep. Here the wolf only chases the sheep away, which suits young learners. Many Chinese children know this story as 狼来了.',
     lesson: ['Always tell the truth, so people can believe you.', '要做诚实的孩子，不说谎，别人才会相信你。'],
@@ -314,7 +314,7 @@
     qs: ['What did the boy shout?', 'Why did nobody come the last time?', 'Why is it important to tell the truth?'],
     retell: ['The boy shouted “Wolf!” as a joke.', 'The villagers got angry.', 'A real wolf came, and nobody helped.'] },
 
-  { id: 'wind-sun', lv: ['YLE', 'A1'], cn: false, t: 'The North Wind and the Sun', z: '北风和太阳', tag: 'Be kind', place: 'Greece',
+  { id: 'wind-sun', quiz: [['What did the Wind and the Sun want to do?', ['Make the man take off his coat', 'Make it rain', 'Make the man run'], 0], ['What did the man do when the Wind blew?', ['He held his coat tighter', 'He took off his coat', 'He went home'], 0], ['Who won?', ['The Sun', 'The Wind', 'The man'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The North Wind and the Sun', z: '北风和太阳', tag: 'Be kind', place: 'Greece',
     from: 'Fable · Greece', src: 'Aesop’s Fables (ancient Greece)',
     note: 'One of Aesop’s best-known fables. It is also a good story for weather words: wind, cold, sun, warm, hot.',
     lesson: ['Being gentle and kind works better than force.', '温和友善比强硬更有力量。'],
@@ -329,7 +329,7 @@
     qs: ['What did the Wind do?', 'What did the Sun do?', 'When is being kind better than being strong?'],
     retell: ['The Wind blew hard.', 'The man held his coat tighter.', 'The Sun shone, and the man took off his coat.'] },
 
-  { id: 'red-hen', lv: ['YLE', 'A1'], cn: false, t: 'The Little Red Hen', z: '小红母鸡', tag: 'Work together', place: 'USA',
+  { id: 'red-hen', quiz: [['What did the hen find?', ['Wheat seeds', 'An egg', 'A worm'], 0], ['Who helped the hen?', ['Nobody', 'The cat', 'The duck'], 0], ['Who ate the bread?', ['The hen and her chicks', 'The cat, the dog and the duck', 'Everyone'], 0]], lv: ['YLE', 'A1'], cn: false, t: 'The Little Red Hen', z: '小红母鸡', tag: 'Work together', place: 'USA',
     from: 'Folk tale', src: 'American folk tale, first printed in St. Nicholas magazine (1874)',
     note: 'A folk tale first printed in the American children’s magazine St. Nicholas (1874), now told in many countries. In that first version the other animals are a rat, a cat, a dog, a duck and a pig. The hen asks for help at every step, and no one helps, so she keeps the bread for her chicks.',
     lesson: ['If you want to share the good things, help with the work.', '想分享成果，就要一起付出劳动。'],
@@ -564,7 +564,73 @@
       ['', 'When she finished, the class clapped. Her teacher smiled. “Great talk! Everyone forgets a word sometimes. What matters is that you kept going.”', '她讲完后，全班同学都鼓起掌来。老师笑着说：“讲得真好！每个人都会有忘词的时候，重要的是你坚持讲完了。”', 'What does Zara’s story teach you?']],
     qs: ['What makes you nervous when you speak English?', 'Which of Zara’s tips will you try?', 'Talk for one minute about your favourite place.'],
     retell: ['Zara’s teacher announced the talk.', 'Zara recorded her talk.', 'The class clapped.'] }
+  ,{ id: 'count-fish', own: true, quiz: [['There is one fish on page one.', ['Yes', 'No'], 0], ['There are ten fish at the end.', ['Yes', 'No'], 1], ['The fish say “Hello!”', ['Yes', 'No'], 0]], lv: ['Early Years', 'Pre A1'], line: 'Early Years · count from one to five', cn: false, t: 'One, Two, Three Fish!', z: '一、二、三条鱼！', tag: 'Find and say', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Early Years',
+    note: 'Written by CupOfEnglish for Early Years (about ages 3 to 6): one more fish on each page, so children count with you from one to five.',
+    lesson: ['Counting is fun: count the things around you!', '数数很有趣，数一数身边的东西吧！'],
+    words: [['one', '一'], ['two', '二'], ['three', '三'], ['four', '四'], ['five', '五'], ['fish', '鱼']],
+    pages: [
+      ['', 'Look! *One* little *fish*.', '看！一条小鱼。', 'How many fish?'],
+      ['', '*Two* fish. Swim, swim!', '两条鱼。游啊游！', 'Can you swim like a fish?'],
+      ['', '*Three* fish. Swim, swim!', '三条鱼。游啊游！', 'How many fish now?'],
+      ['', '*Four* fish. Splash!', '四条鱼。哗啦！', 'Count the fish with me!'],
+      ['', '*Five* fish say, “Hello!”', '五条鱼说：“你好！”', 'Can you say hello?'],
+      ['', 'How many fish? Five!', '一共有几条鱼？五条！', 'Show me five fingers!']],
+    qs: ['How many fingers do you have on one hand?', 'What can you count in your room?', 'Can you count to five in English?'],
+    retell: ['One little fish.', 'Three fish swim.', 'Five fish!'] }
+  ,{ id: 'teddy-night', own: true, quiz: [['Teddy has a bath.', ['Yes', 'No'], 0], ['Teddy reads a story to Mum.', ['Yes', 'No'], 1], ['Teddy goes to sleep.', ['Yes', 'No'], 0]], lv: ['Early Years', 'Pre A1'], line: 'Early Years · a bedtime routine', cn: false, t: 'Good Night, Teddy', z: '晚安，Teddy', tag: 'Find and say', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Early Years',
+    note: 'Written by CupOfEnglish for Early Years (about ages 3 to 6): the steps of going to bed, one short sentence each, for children to say and act out.',
+    lesson: ['A good bedtime routine helps us sleep well.', '好的睡前习惯能让我们睡得香。'],
+    words: [['night', '晚上'], ['bath', '洗澡'], ['teeth', '牙齿'], ['pyjamas', '睡衣'], ['story', '故事'], ['sleep', '睡觉']],
+    pages: [
+      ['', 'It is *night*. The moon is up.', '晚上了，月亮出来了。', 'Is it day or night?'],
+      ['', 'Teddy has a *bath*.', 'Teddy在洗澡。', 'Do you have a bath at night?'],
+      ['', 'Teddy brushes his *teeth*.', 'Teddy在刷牙。', 'Can you show me how you brush your teeth?'],
+      ['', 'Teddy puts on his *pyjamas*.', 'Teddy穿上了睡衣。', 'What colour are your pyjamas?'],
+      ['', 'Mum reads a *story*.', '妈妈讲了一个故事。', 'Do you like bedtime stories?'],
+      ['', 'Good night, Teddy! *Sleep* well.', '晚安，Teddy！睡个好觉。', 'Can you say “good night”?']],
+    qs: ['What do you do before bed?', 'Who reads you a story?', 'Can you say “good night” to Cuppy?'],
+    retell: ['It is night.', 'Teddy brushes his teeth.', 'Good night, Teddy!'] }
+  ,{ id: 'stranger-online', own: true, quiz: [['What did StarKid99 ask Ella to keep from her parents?', ['A plan to meet', 'Her game score', 'A birthday present'], 0], ['What did Ella do?', ['She showed the messages to her mum', 'She went to the mall', 'She sent a photo'], 0], ['What did the game company find?', ['The account was fake', 'He was fourteen', 'He lived next door'], 0]], lv: ['Teens', 'B1'], line: 'Teens · B1 · staying safe online', cn: false, t: 'The Message from a Stranger', z: '陌生人的消息', tag: 'Real life', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Teens',
+    note: 'Written by CupOfEnglish for teenagers at B1, about staying safe online: real friends do not ask you to keep secrets from your parents, and you can always tell a trusted adult.',
+    lesson: ['Never share personal information online, and tell a trusted adult if something feels wrong.', '不要在网上透露个人信息；感觉不对劲时，要告诉你信任的大人。'],
+    words: [['player', '玩家'], ['secret', '秘密'], ['uncomfortable', '不舒服的'], ['honest', '诚实的'], ['block', '拉黑'], ['report', '举报']],
+    pages: [
+      ['', 'Ella loved playing an online game. One day, a *player* called StarKid99 sent her a friendly message: “You are really good! Can we be friends?”', 'Ella很喜欢玩一款网络游戏。有一天，一个叫StarKid99的玩家给她发了一条友好的消息：“你玩得真好！我们能做朋友吗？”', 'What did StarKid99 write?'],
+      ['', 'They chatted every evening about the game. StarKid99 said he was fourteen, like Ella, and lived in her city.', '他们每天晚上都聊游戏。StarKid99说他十四岁，和Ella一样大，也住在她的城市。', 'What did StarKid99 say about himself?'],
+      ['', 'After two weeks, he asked for the name of her school and a photo. “Let’s meet at the mall on Saturday,” he wrote. “Don’t tell your parents. It’s our *secret*.”', '两个星期后，他问她学校的名字，还要她的照片。他写道：“星期六我们在商场见面吧。别告诉你爸妈，这是我们的秘密。”', 'Why is this a warning sign?'],
+      ['', 'Ella felt *uncomfortable*. A real friend wouldn’t ask her to keep secrets from her parents. She decided to show the messages to her mum.', 'Ella觉得很不舒服。真正的朋友不会让她对父母保守秘密。她决定把这些消息给妈妈看。', 'What did Ella decide to do?'],
+      ['', 'Her mum thanked her for being *honest*. Together they *blocked* the account and *reported* it to the game company.', '妈妈谢谢她这么诚实。她们一起拉黑了这个账号，并向游戏公司举报了它。', 'What did Ella and her mum do?'],
+      ['', 'Later, the company found that the account was fake. Ella still plays the game, but now she knows: if something online feels wrong, tell an adult you trust.', '后来，游戏公司发现这个账号是假的。Ella现在还玩这款游戏，但她明白了：如果网上有什么事让你觉得不对劲，就告诉你信任的大人。', 'Who are the adults you trust?']],
+    qs: ['What personal information should you never share online?', 'What are some warning signs that an online “friend” is not who they say?', 'Who could you talk to if something online felt wrong?'],
+    retell: ['StarKid99 sent Ella a message.', 'He asked for her school and a photo.', 'Ella still plays, but she stays safe.'] }
+  ,{ id: 'shelter-dog', own: true, quiz: [['Why did Noah go to the animal shelter?', ['His school asked for volunteer work', 'He wanted a dog', 'His friend worked there'], 0], ['How did Noah help Biscuit?', ['He sat with her and talked to her every Saturday', 'He took her home', 'He bought her toys'], 0], ['Why does Noah still go every Saturday?', ['The animals help him too', 'He needs more hours', 'He is paid'], 0]], lv: ['Teens', 'B1'], line: 'Teens · B1 · a real-life story', cn: false, t: 'Biscuit and the Volunteer', z: 'Biscuit和志愿者', tag: 'Real life', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Teens',
+    note: 'Written by CupOfEnglish for teenagers at B1: volunteering, patience, and how helping others can change us.',
+    lesson: ['Helping others can change us as much as it changes them.', '帮助别人，也会改变我们自己。'],
+    words: [['volunteer', '志愿者'], ['shelter', '收容所'], ['adopt', '领养'], ['trust', '信任'], ['calm', '平静的'], ['shy', '害羞的']],
+    pages: [
+      ['', 'Noah’s school asked every student to do ten hours of *volunteer* work. Noah sighed. He wanted to spend his Saturdays playing football, not working for free.', 'Noah的学校要求每个学生做十个小时的志愿服务。Noah叹了口气。他想星期六去踢足球，而不是去做没有报酬的工作。', 'Why did Noah sigh?'],
+      ['', 'He chose an animal *shelter* near his home because it was the closest. On the first day, he cleaned cages and filled water bowls. It was tiring and a bit smelly.', '他选了家附近的一家动物收容所，因为那里最近。第一天，他清理笼子，给水碗加水。这活儿很累，还有点儿臭。', 'What did Noah do on the first day?'],
+      ['', 'Then he met Biscuit, a *shy* brown dog who hid in the corner of her cage. Nobody had wanted to *adopt* her for months.', '后来他认识了Biscuit，一只害羞的棕色小狗，总是躲在笼子的角落里。好几个月都没有人想领养她。', 'Why did nobody adopt Biscuit?'],
+      ['', 'Every Saturday, Noah sat quietly next to Biscuit and talked to her. Slowly, she began to *trust* him. One day, she walked over and put her head on his knee.', '每个星期六，Noah都安静地坐在Biscuit旁边，和她说话。慢慢地，她开始信任他了。有一天，她走过来，把头靠在了他的膝盖上。', 'How did Biscuit show that she trusted Noah?'],
+      ['', 'A few weeks later, a family visited the shelter. Because Biscuit was *calmer* now, she let them stroke her, and they decided to adopt her.', '几个星期后，一家人来到收容所。因为Biscuit现在平静多了，她让他们摸了摸她，于是他们决定领养她。', 'Why could the family adopt Biscuit?'],
+      ['', 'Noah finished his ten hours long ago, but he still goes every Saturday. “I thought I was helping the animals,” he says. “But they helped me too.”', 'Noah早就做完了十个小时，但他每个星期六还是会去。他说：“我以为是我在帮助动物，其实它们也在帮助我。”', 'How did the animals help Noah?']],
+    qs: ['Have you ever helped someone without being paid? How did it feel?', 'What kind of volunteer work would you like to do?', 'Why do you think Biscuit was shy at first?'],
+    retell: ['Noah had to do volunteer work.', 'Noah met Biscuit.', 'Noah still goes every Saturday.'] }
   ];
+  
+  /* 3418 (Misty 14:57): a real photo on the matching page of the Chinese and World stories too: the openly licensed photos already in our storage (they load in China) */
+  const REAL = [['sheep-pen', 'A man had a few', 'sheep1', 'Real sheep on a farm in northern China'], ['pull-plants', 'Long ago, a man had young plants', 'wheat', 'Real young wheat in terraced fields, China'], ['pull-plants', 'His son ran to the field', 'dry', 'A real dried-up wheat field, China'],
+    ['tree-stump', 'Long ago, in the State of Song', 'farm', 'Real farmland in Shandong, China'], ['frog-well', 'A frog lived in a well', 'frog', 'A real dark-spotted frog, China'], ['frog-well', '“If you don’t believe me', 'well', 'A real old well in Hebei, China'],
+    ['elephant', 'Long ago, someone gave Cao Cao', 'eleph', 'Real Asian elephants in Yunnan, China'], ['sima-guang', 'One boy climbed onto', 'weng', 'A real old pottery jar (瓮) in a museum, China'], ['boat-sword', 'Long ago, a man from the State of Chu', 'boat', 'Real boats on the Li River, China'],
+    ['tadpoles', 'On a big leaf', 'frog', 'A real frog, China'], ['tortoise-hare', 'A hare laughed', 'tort', 'A real tortoise in Greece'], ['tortoise-hare', 'The hare ran very fast', 'hareEU', 'A real European hare'],
+    ['lion-mouse', 'A big lion was asleep', 'lion', 'A real lion in Kenya'], ['lion-mouse', 'A little mouse ran', 'mouse', 'A real wood mouse'], ['billy-goats', 'Three goats wanted', 'goats', 'Real goats in Norway'], ['billy-goats', 'They had to cross a bridge', 'bridge', 'A real small bridge in Norway'],
+    ['turnip', 'A grandfather planted', 'turnip', 'A real turnip'], ['lion-hare', 'In a forest lived', 'girlion', 'A real Asiatic lion in India'], ['lion-hare', 'The hare took him', 'stepwell', 'A real old well in Gujarat, India'], ['elves', 'In the morning, the shoes', 'shoes', 'Real handmade leather shoes']];
+  REAL.forEach(([id, start, key, cap]) => { const s = S.find(x => x.id === id); if(!s) return; const p = s.pages.find(q => String(q[1]).replace(/\*/g, '').indexOf(start) === 0); const h = PH[key]; if(!p || !h || p[4]) return;
+    p[4] = { url: W + h[0], cap, by: h[1] + ' · ' + h[2] + ' · Wikimedia Commons' }; });
   S.forEach(s => s.pages = s.pages.map(p => ({ ph: photo(p[0]), key: p[0], en: p[1], zh: p[2], ask: p[3], real: p[4] || null })));
   window.COE_STORIES = { list: S, photo, PH };
 })();

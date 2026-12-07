@@ -13,7 +13,7 @@ JS = r'''(sid)=>{ const out=[]; const sc=Array.isArray(COE_SCENES[sid])?COE_SCEN
    bub.forEach(b=>{ const r=R(b), t=b.textContent; const a=r.w*r.h;
      if(r.x<B.x-1||r.y<B.y-1||r.x+r.w>B.x+B.w+1||r.y+r.h>B.y+B.h+1) out.push([i+1,'bubble off picture',t]);
      cl.forEach(c=>{const v=inter(r,c); if(v>a*.03) out.push([i+1,'bubble on cloud '+Math.round(v/a*100)+'%',t]);});
-     items.forEach(it=>{const v=inter(r,it.r), m=Math.min(a,it.r.w*it.r.h); if(v>m*.08) out.push([i+1,'bubble on item '+it.n+' '+Math.round(v/m*100)+'%',t]);}); });
+     items.forEach(it=>{const v=inter(r,it.r), m=Math.min(a,it.r.w*it.r.h); if(v>m*.08) out.push([i+1,'bubble on item '+it.n+' '+Math.round(v/m*100)+'%',t]);}); /* 3418: a bubble on a drawn background shape (plane, board, clock, window, picture, bench) */ [...box.querySelectorAll('.busy')].forEach(bz=>{const q=R(bz), v=inter(r,q); if(v>a*.12) out.push([i+1,'bubble on background '+bz.getAttribute('data-n')+' '+Math.round(v/a*100)+'%',t]);}); });
    for(let x=0;x<items.length;x++) for(let y=x+1;y<items.length;y++){ const A=items[x].r,C=items[y].r,v=inter(A,C),m=Math.min(A.w*A.h,C.w*C.h); if(m>0&&v>m*.45) out.push([i+1,'item on item '+Math.round(v/m*100)+'%',items[x].n+' / '+items[y].n]); }
    items.forEach(it=>{const r=it.r; if(r.x<B.x-r.w*.3||r.x+r.w>B.x+B.w+r.w*.3||r.y<B.y-r.h*.3) out.push([i+1,'item cut off',it.n]);});
  }); return out; }'''
