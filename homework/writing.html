@@ -643,19 +643,37 @@ setMode(ed.textContent.trim() ? 'C' : 'T');
     const deco = (n, root) => { const o = []; for(let e = n; e && e !== root.parentNode; e = e.parentNode){ if(e.nodeType !== 1) continue; const cs = getComputedStyle(e), l = cs.textDecorationLine || '';
         if(/line-through/.test(l)) o.push(['s', cs.textDecorationColor || cs.color]); if(/underline/.test(l)) o.push(['u', cs.textDecorationColor || cs.color]); } return o; };
     const paint = (root) => { const walk = n => { if(n.nodeType === 1){ if(n.classList && (n.classList.contains('ink-c') || n.classList.contains('ink-in'))) return; const cs = getComputedStyle(n), r = n.getBoundingClientRect();
-          if(cs.display === 'none' || cs.visibility === 'hidden') return;
+          if(cs.display === 'none' || cs.visibility === 'hidden') return; if(n.tagName === 'BR'){ if(T.length) T[T.length - 1].br = true; return; }
           if(n !== ed && !tr(cs.backgroundColor)){ g.fillStyle = cs.backgroundColor; rr(r.left, r.top, r.width, r.height, parseFloat(cs.borderTopLeftRadius) || 0); g.fill(); }
           const bl = parseFloat(cs.borderLeftWidth) || 0; if(bl >= 3 && !tr(cs.borderLeftColor)){ g.fillStyle = cs.borderLeftColor; g.fillRect(r.left, r.top, bl, r.height); }
           if(n.tagName === 'IMG' && n.complete && n.naturalWidth){ try{ g.drawImage(n, r.left, r.top, r.width, r.height); }catch(e){} return; }
           n.childNodes.forEach(walk); return; }
-        if(n.nodeType !== 3 || !n.nodeValue.replace(/[\s\u200B]/g, '')) return; const el = n.parentNode, cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
-        const font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; g.font = font; g.fillStyle = cs.color; g.textBaseline = 'alphabetic'; const D = deco(el, root);
-        const m = g.measureText('Hg'), asc = m.fontBoundingBoxAscent || fs * 0.8, re = /[^\s\u200B]+/g, rg = document.createRange(); let k;
-        while((k = re.exec(n.nodeValue))){ rg.setStart(n, k.index); rg.setEnd(n, k.index + k[0].length); const q = rg.getClientRects()[0]; if(!q) continue; const by = q.top + asc;
-          g.fillText(k[0], q.left, by); D.forEach(([t, col]) => { g.fillStyle = col; if(t === 's') g.fillRect(q.left, by - fs * 0.3, q.width, 2); else g.fillRect(q.left, by + 4, q.width, 2); g.fillStyle = cs.color; });
-          /* the line under the gap to the next underlined / crossed-out word */
-          const nx = /\s+/y; nx.lastIndex = k.index + k[0].length; const sp = nx.exec(n.nodeValue); if(sp && D.length && nx.lastIndex < n.nodeValue.length){ rg.setStart(n, k.index + k[0].length); rg.setEnd(n, nx.lastIndex); const s2 = rg.getClientRects()[0]; if(s2 && Math.abs(s2.top - q.top) < 2) D.forEach(([t, col]) => { g.fillStyle = col; g.fillRect(s2.left, t === 's' ? by - fs * 0.3 : by + 4, s2.width, 2); }); } } };
-      walk(root); };
+        if(n.nodeType !== 3) return; const el = n.parentNode, v = n.nodeValue, re = /[㐀-鿿豈-﫿　-〿＀-￯]|[^\s​㐀-鿿豈-﫿　-〿＀-￯]+|\s+/g, rg = document.createRange(); let k;
+        while((k = re.exec(v))){ const t = k[0];
+          if(/^\s+$/.test(t)){ if(T.length){ T[T.length - 1].gap = true; if(/\n/.test(t)) T[T.length - 1].br = true; } continue; }
+          if(/^​+$/.test(t)) continue; rg.setStart(n, k.index); rg.setEnd(n, k.index + t.length); const q = rg.getClientRects()[0]; if(!q) continue;
+          let bk = el; while(bk && bk !== root && /^inline/.test(getComputedStyle(bk).display)) bk = bk.parentNode;
+          const pv = T[T.length - 1]; if(pv && pv.bk !== bk) pv.br = true;
+          T.push({ t: t.replace(/​/g, ''), el, bk: bk || root, q, sp: !!(pv && pv.gap && !pv.br), gap: false, br: false }); } };
+      const T = []; walk(root);
+      /* 3405 (Misty 7 Dec 09:52, Lucas's copy: lines after the first were indented and ran off the edge): some Chrome versions report the place
+         of each word wrongly on justified lines. The picture now takes only which words are on which line from the screen, and lays each line
+         out itself between the paragraph's left and right edges, justified like the screen (the last line of a paragraph starts at the left). */
+      const lines = []; T.forEach(w => { const L0 = lines[lines.length - 1], fs = parseFloat(getComputedStyle(w.el).fontSize) || 16;
+        if(L0 && L0.bk === w.bk && Math.abs(L0.top - w.q.top) < fs * 0.5 && !L0.w[L0.w.length - 1].br) L0.w.push(w); else lines.push({ bk: w.bk, top: w.q.top, w: [w] }); });
+      lines.forEach((ln, li) => { const bs = getComputedStyle(ln.bk), br = ln.bk.getBoundingClientRect(), X0 = br.left + (parseFloat(bs.borderLeftWidth) || 0) + (parseFloat(bs.paddingLeft) || 0), X1 = br.right - (parseFloat(bs.borderRightWidth) || 0) - (parseFloat(bs.paddingRight) || 0);
+        const W = ln.w.map(w => { const cs = getComputedStyle(w.el); g.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; return { w: g.measureText(w.t).width, sp: w.sp ? g.measureText(' ').width : 0, cs }; });
+        const nat = W.reduce((a, x) => a + x.w + x.sp, 0), gaps = ln.w.filter((w, i) => i && w.sp).length, last = ln.w[ln.w.length - 1], end = last.br || li === lines.length - 1 || lines[li + 1].bk !== ln.bk;
+        const ta = bs.textAlign; let x = X0, extra = 0;
+        if(ta === 'justify' && !end && gaps) extra = (X1 - X0 - nat) / gaps; else if(ta === 'center') x = X0 + (X1 - X0 - nat) / 2; else if(ta === 'right' || ta === 'end') x = X1 - nat;
+        if(extra < 0) extra = Math.max(extra, -0.6 * (W.find(z => z.sp) || { sp: 4 }).sp);
+        ln.w.forEach((w, i) => { const m = W[i], cs = m.cs, fs = parseFloat(cs.fontSize); if(i && w.sp) x += m.sp + extra;
+          g.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; g.fillStyle = cs.color; g.textBaseline = 'alphabetic';
+          const asc = g.measureText('Hg').fontBoundingBoxAscent || fs * 0.8, by = w.q.top + asc; g.fillText(w.t, x, by);
+          const D = deco(w.el, root), nx = ln.w[i + 1], gw = nx && nx.sp && nx.el === w.el ? W[i + 1].sp + extra : 0;
+          D.forEach(([t, col]) => { g.fillStyle = col; g.fillRect(x, t === 's' ? by - fs * 0.3 : by + 4, m.w + gw, 2); });
+          x += m.w; }); }); };
+
     const ic = c.querySelector('canvas.ink-c'); let yy = pad;
     parts.forEach((part, n) => { const r = box[n]; g.save(); g.translate(pad - L, yy - r.top); g.beginPath(); g.rect(L, r.top, Rr - L, r.height); g.clip(); paint(part);
       if(ic && ic.width){ const q = ic.getBoundingClientRect(), d = ic.width / q.width, x0 = Math.max(L, q.left), y0 = Math.max(r.top, q.top), x1 = Math.min(Rr, q.right), y1 = Math.min(r.bottom, q.bottom);
