@@ -7684,7 +7684,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2920;
+const COE_V = 2921;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52723,14 +52723,14 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
 <script>
 /* 3429 (Misty 21:38, "YES MAKE IT LIVE NOW"): Cuppy's Reading Course is booked like a book. Book codes ReadingEY · ReadingStarters · ReadingMovers · ReadingFlyers.
    One engine for every screen: the class card opens the next story in Story Time (student and story chosen, ticked at the end), the class note fills "Ended",
-   and the student page shows "Story n of 12" with the pace. Ticks live in coe_read_course (coe-talk ops rcGet / rcDone / rcMany); the story list is stories/rc-index.json. */
+   and the student page shows "Class n of 30" with the pace (3436: 12 stories, 12 Speak & Create or Play & Say classes, 4 reviews, a level check and the certificate). Ticks live in coe_read_course (coe-talk ops rcGet / rcDone / rcMany); the story list is stories/rc-index.json. */
 (function(){
   const API = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-talk';
   const LV = { EY: ['ey', 'Early Years', 'ReadingEY'], STARTERS: ['s', 'Starters', 'ReadingStarters'], MOVERS: ['m', 'Movers', 'ReadingMovers'], FLYERS: ['f', 'Flyers', 'ReadingFlyers'] }, NEXT = { ey: 'ReadingStarters', s: 'ReadingMovers', m: 'ReadingFlyers' };
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lvOf = b => { const L = String(b || '').split(/\s*[,;/]\s*/); for(const p of L){ const m = p.toUpperCase().replace(/[^A-Z]/g, '').match(/^READING(?:COURSE)?(EY|EARLYYEARS|STARTERS|MOVERS|FLYERS)$/); if(m){ const x = LV[m[1] === 'EARLYYEARS' ? 'EY' : m[1]]; return { k: x[0], name: x[1], code: x[2] }; } } return null; };
   window.rcLevelOf = lvOf;
-  let IDX = null, IDXP = null; const idx = () => IDX ? Promise.resolve(IDX) : (IDXP = IDXP || fetch('stories/rc-index.json?v=3429').then(r => r.json()).then(j => (IDX = j)).catch(() => { IDXP = null; return []; }));
+  let IDX = null, IDXP = null; const idx = () => IDX ? Promise.resolve(IDX) : (IDXP = IDXP || fetch('stories/rc-index.json?v=3436').then(r => r.json()).then(j => (IDX = j)).catch(() => { IDXP = null; return []; }));
   const TK = (() => { try{ return JSON.parse(localStorage.getItem('coe.rc.tk') || '{}') || {}; }catch(e){ return {}; } })();
   const save = () => { try{ const k = Object.keys(TK).sort((a, b) => TK[b].at - TK[a].at).slice(0, 80), o = {}; k.forEach(c => o[c] = TK[c]); localStorage.setItem('coe.rc.tk', JSON.stringify(o)); }catch(e){} };
   const pend = new Set(); let tmr = 0, RD = 0;
@@ -52753,10 +52753,10 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   /* 1 · the class card: "Story 7 · Kim's Robot" opens Story Time on that story */
   const _btn = window.bkBtn, _card = window.bkCard;
   window.bkBtn = function(c, s){ try{ const L = !c.cancelled && c.code ? lvOf(c.book || (s && s.book)) : null; if(!L) return _btn ? _btn.apply(this, arguments) : '';
-      const W = where(c.code, L), lab = !W || !W.known ? 'Reading Course' : W.next ? 'Story ' + (W.list.indexOf(W.next) + 1) + ' · ' + W.next.t : L.name + ' finished';
+      const W = where(c.code, L), lab = !W || !W.known ? 'Reading Course' : W.next ? 'Class ' + (W.list.indexOf(W.next) + 1) + ' · ' + W.next.t : L.name + ' finished';
       return `<button class="btn ghost sm bkb" style="--bc:#B7791F" title="Opens Story Time for this student" onclick="rcOpen('${E(c.code)}','${E(nm(c, s))}','${L.k}','${W && W.next ? W.next.id : ''}',1)"><i></i>${E(lab)}</button>`; }catch(e){ return _btn ? _btn.apply(this, arguments) : ''; } };
   window.bkCard = function(c, s){ try{ const L = lvOf((c && c.book) || (s && s.book)); if(!L) return _card ? _card.apply(this, arguments) : '';
-      const W = where(c.code, L); return ` · <a class="link" onclick="rcOpen('${E(c.code)}','${E(nm(c, s))}','${L.k}','${W && W.next ? W.next.id : ''}',1)">${E(W && W.next ? 'Story ' + (W.list.indexOf(W.next) + 1) + ' of ' + W.list.length + ' · ' + W.next.t : 'Reading Course ' + L.name)} ›</a>`; }catch(e){ return _card ? _card.apply(this, arguments) : ''; } };
+      const W = where(c.code, L); return ` · <a class="link" onclick="rcOpen('${E(c.code)}','${E(nm(c, s))}','${L.k}','${W && W.next ? W.next.id : ''}',1)">${E(W && W.next ? 'Class ' + (W.list.indexOf(W.next) + 1) + ' of ' + W.list.length + ' · ' + W.next.t : 'Reading Course ' + L.name)} ›</a>`; }catch(e){ return _card ? _card.apply(this, arguments) : ''; } };
 
   /* 2 · the class note: "Ended" fills from the story read today */
   const _ns = window.noteSheet;
@@ -52765,14 +52765,14 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
       setTimeout(() => { try{ const e = $('nE'); if(!e || $('rcNb')) return; const W = where(code, L); if(!W) return; const today = (typeof D !== 'undefined' && D.today) || new Date().toISOString().slice(0, 10);
         let st = null; try{ const o = JSON.parse(localStorage.getItem('coe.rc.end') || 'null'); if(o && o.code === code && Date.now() - o.at < 6 * 3600e3) st = W.list.find(x => x.id === o.story); }catch(x){}
         if(!st){ const t = W.list.filter(x => W.done[x.id] && String(W.done[x.id]).slice(0, 10) === today); st = t[t.length - 1] || null; }
-        const lab = st ? L.code + ' · Story ' + (W.list.indexOf(st) + 1) + ' · ' + st.t : '';
-        const html = '<div class="gx-c" id="rcNb" style="margin-bottom:6px">' + (st ? '<button type="button" onclick="(function(){var e=document.getElementById(\'nE\');e.value=\'' + E(lab).replace(/'/g, '’') + '\';e.dispatchEvent(new Event(\'input\',{bubbles:true}))})()">From Story Time today · Story ' + (W.list.indexOf(st) + 1) + ' · ' + E(st.t) + '</button>' : '') +
-          (W.next ? '<button type="button" onclick="rcOpen(\'' + E(code) + '\',\'' + E(nm(c, s)) + '\',\'' + L.k + '\',\'' + W.next.id + '\',1)">Open Story ' + (W.list.indexOf(W.next) + 1) + ' · ' + E(W.next.t) + ' ›</button>' : '') + '</div>';
+        const lab = st ? L.code + ' · Class ' + (W.list.indexOf(st) + 1) + ' · ' + st.t : '';
+        const html = '<div class="gx-c" id="rcNb" style="margin-bottom:6px">' + (st ? '<button type="button" onclick="(function(){var e=document.getElementById(\'nE\');e.value=\'' + E(lab).replace(/'/g, '’') + '\';e.dispatchEvent(new Event(\'input\',{bubbles:true}))})()">From Story Time today · Class ' + (W.list.indexOf(st) + 1) + ' · ' + E(st.t) + '</button>' : '') +
+          (W.next ? '<button type="button" onclick="rcOpen(\'' + E(code) + '\',\'' + E(nm(c, s)) + '\',\'' + L.k + '\',\'' + W.next.id + '\',1)">Open Class ' + (W.list.indexOf(W.next) + 1) + ' · ' + E(W.next.t) + ' ›</button>' : '') + '</div>';
         const box = $('epBox'); if(box){ box.insertAdjacentHTML('afterbegin', html); const g = box.querySelector('.ep-g'); if(g) g.style.display = 'none'; const tip = box.querySelector('.small.mute'); if(tip) tip.style.display = 'none'; } else e.insertAdjacentHTML('afterend', html);
         if(st && (!e.value.trim() || /^Reading/i.test(e.value.trim()) || /^book$/i.test(e.value.trim()) || e.value.trim() === L.code)){ e.value = lab; e.dispatchEvent(new Event('input', { bubbles: true })); } }catch(x){} }, 350); }catch(e){}
     return r; };
 
-  /* 3 · the student page: Reading Course card with "Story n of 12", the pace and the stories in order */
+  /* 3 · the student page: Reading Course card with "Class n of 30", the pace and the classes in order */
   function stuPaint(force){ try{ if(typeof STU === 'undefined' || !STU || !STU.code || !STU.s) return; const L = lvOf(STU.s.book); const old = $('stuRc');
       if(!L){ if(old) old.remove(); return; } if(old && old.dataset.k === STU.code + L.k && !force) return;
       const W = where(STU.code, L); const host = $('stuBk') || document.querySelector('#sheetBody .row.noprint'); if(!host) return;
@@ -52781,8 +52781,8 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
       else { const tot = W.list.length, pc = Math.max(2, Math.round(W.n / tot * 100));
         const ds = Object.values(W.done).map(d => new Date(d)).filter(d => !isNaN(d) && Date.now() - d < 180 * 864e5).sort((a, b) => a - b);
         let pace = ''; if(ds.length >= 3){ const wk = (ds[ds.length - 1] - ds[0]) / (7 * 864e5); if(wk >= 1.5){ const per = (ds.length - 1) / wk, left = (tot - W.n) / per, fin = new Date(Date.now() + left * 7 * 864e5);
-            pace = 'About ' + (per >= 1 ? Math.round(per * 10) / 10 + ' stories a week' : Math.round(1 / per * 10) / 10 + ' weeks a story') + (W.next ? ', finishing about ' + fin.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '') + '.'; } }
-        html += '<div class="small" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + W.n + ' of ' + tot + ' stories read</b><span class="mute">' + E(pace) + '</span></div>'
+            pace = 'About ' + (per >= 1 ? Math.round(per * 10) / 10 + ' classes a week' : Math.round(1 / per * 10) / 10 + ' weeks a class') + (W.next ? ', finishing about ' + fin.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '') + '.'; } }
+        html += '<div class="small" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + W.n + ' of ' + tot + ' classes done</b><span class="mute">' + E(pace) + '</span></div>'
           + '<div style="height:8px;border-radius:999px;background:#E6EEF0;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:' + pc + '%;background:#13636B;border-radius:999px"></i></div>'
           + '<div class="rc-g">' + W.list.map((x, i) => { const d = W.done[x.id], isN = W.next && W.next.id === x.id; return '<button type="button" class="' + (d ? 'dn' : isN ? 'nx' : '') + '" onclick="rcOpen(\'' + E(STU.code) + '\',\'' + E(String(STU.s.name || '').replace(/\'/g, '’')) + '\',\'' + L.k + '\',\'' + x.id + '\',0)"><b>' + (i + 1) + (d ? ' · ' + new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : isN ? ' · Next' : '') + '</b>' + E(x.t) + '</button>'; }).join('') + '</div>'
           + (W.next ? '' : (NEXT[L.k] ? '<div class="small" style="margin-top:8px"><b>' + E(L.name) + ' finished.</b> Ready for ' + E(LV[NEXT[L.k].replace('Reading', '').toUpperCase()][1]) + '? Book the next classes with ' + E(NEXT[L.k]) + '.</div>' : '<div class="small" style="margin-top:8px"><b>Flyers finished.</b> The whole Reading Course is done.</div>')); }

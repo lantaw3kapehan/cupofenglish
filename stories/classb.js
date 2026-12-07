@@ -1,0 +1,211 @@
+/* 3436 (Misty 7 Dec, "I like it" to the Class B mock): the 30 classes of each Reading Course level.
+   Every story has two classes: A reads the story (the story pages), B uses it (Speak & Create for Starters, Movers and Flyers;
+   Play & Say for Early Years). After stories 3, 6, 9 and 12 comes a review class; then the level check and the certificate.
+   Each class is 25 minutes in 5 steps, on the same class screen and bar as the story. Loaded before Story Time's own script:
+   everything here runs later, from Story Time's draw(), plan() and the Reading Course tab. */
+window.RCB = (function(){
+  const KIND = { A: ['Story', '#13636B'], B: ['Speak & Create', '#8E5BA8'], P: ['Play & Say', '#D9822B'], R: ['Review', '#2F7D4F'], C: ['Level check', '#B7791F'], Z: ['Celebrate', '#C2416B'] };
+  let CM = null;
+  const pic = c => '../games/pics/' + c + '.svg';
+  const wp = w => (window.COE_SCENE && COE_SCENE.wordPic && COE_SCENE.wordPic(w)) || '';
+  const h = s => esc(s);
+  const blank = (t, cls) => h(t).replace(/_{2,}/g, '<input class="cb-in ' + (cls || '') + '" size="6" aria-label="the child’s word">');
+  const sc = (s, k) => (window.COE_SCENES && COE_SCENES[s.id] && COE_SCENES[s.id][k]) ? (COE_SCENE.one && COE_SCENES[s.id][k].panels ? COE_SCENE.one(COE_SCENES[s.id][k]) : COE_SCENE.html(COE_SCENES[s.id][k])) : '';
+  const rk = s => (RP[s.id] || [0, 2, 5]).map(k => typeof k === 'number' ? k : 0);
+  const ss = n => { let x = n; return () => (x = (x * 9301 + 49297) % 233280) / 233280; };   /* a fixed shuffle: the same class looks the same each time */
+  const mix = (a, seed) => { const r = ss(seed), o = a.slice(); for(let i = o.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+  const seedOf = id => String(id).split('').reduce((a, c) => a + c.charCodeAt(0), 7);
+  const toast = (k, a, b) => { try{ if(window.CoeCuppy) CoeCuppy.toast(k, a, b); }catch(e){} };
+
+  /* the 30 classes of a level, in order (the same order as stories/rc-index.json) */
+  function seq(lv){ const C = rcList(lv), Q = [];
+    C.forEach((s, i) => { Q.push({ id: s.id, k: 'A', s, t: s.t }); Q.push({ id: s.id + '-b', k: lv === 'ey' ? 'P' : 'B', s, t: (lv === 'ey' ? 'Play & Say' : 'Speak & Create') + ' · ' + s.t });
+      if((i + 1) % 3 === 0){ const r = (i + 1) / 3; Q.push({ id: 'rc-' + lv + '-r' + r, k: 'R', r, set: C.slice(i - 2, i + 1), s: C[i - 2], t: 'Review ' + r + ' · Stories ' + (i - 1) + '–' + (i + 1) }); } });
+    if(C.length){ Q.push({ id: 'rc-' + lv + '-check', k: 'C', set: C, s: C[0], t: 'Level check' }); Q.push({ id: 'rc-' + lv + '-cert', k: 'Z', set: C, s: C[C.length - 1], t: 'Celebrate · certificate' }); }
+    Q.forEach((x, i) => { x.n = i + 1; x.lv = lv; }); return Q; }
+  const on = () => !!(CM && CM.s === S && CM.k !== 'A');
+  function item(){ if(on()) return CM; if(!S || !S.course) return null; return seq(S.course[0]).find(x => x.id === S.id) || null; }
+  function go(it){ if(!it) return; CM = it.k === 'A' ? null : Object.assign({}, it, { st: {} }); S = it.s; if(rcStu && !stu()) $('stu').value = rcStu.student; plan(); }
+
+  /* a quiz that works for picture answers and word answers */
+  function quiz(Qs, key){ return '<div class="cb-qz" data-k="' + key + '">' + Qs.map((q, i) => { const P = isPic(q[1][0]);
+      return '<div class="qz' + (P ? ' p' : '') + '" data-i="' + i + '"><p><b>' + (i + 1) + '</b>' + h(q[0]) + (P && q[3] ? ' <button type="button" class="cb-say" data-w="' + h(q[3]) + '" title="Hear the word">🔊</button>' : '') + '</p><div class="qo">'
+        + mix(q[1].map((o, j) => j), seedOf(q[0])).map(j => '<button type="button" class="qb" data-j="' + j + '">' + (P ? '<img src="' + pic(q[1][j]) + '" alt="">' : h(q[1][j])) + '</button>').join('') + '</div></div>'; }).join('') + '</div>'; }
+  function quizWire(Qs, key, done){ const box = document.querySelector('.cb-qz[data-k="' + key + '"]'); if(!box) return; const R = CM.st[key] = CM.st[key] || {};
+    box.querySelectorAll('.qz').forEach(it => { const i = +it.dataset.i; if(R[i] != null){ it.classList.add('done'); it.querySelector('.qb[data-j="' + Qs[i][2] + '"]').classList.add('ok'); } });
+    box.querySelectorAll('.cb-say').forEach(b => b.onclick = () => say(b.dataset.w));
+    box.querySelectorAll('.qb').forEach(b => b.onclick = () => { const it = b.closest('.qz'), i = +it.dataset.i, q = Qs[i]; if(it.classList.contains('done')) return;
+      if(+b.dataset.j === q[2]){ b.classList.add('ok'); it.classList.add('done'); if(R[i] == null) R[i] = it.classList.contains('miss') ? 0 : 1; const n = Object.keys(R).length; qzFx(n === Qs.length ? 'done' : 'yes'); toast(n === Qs.length ? 'cheer' : 'happy', n === Qs.length ? 'All done!' : ['Well done!', 'Great!', 'Correct!'][n % 3], ''); if(done) done(); }
+      else { it.classList.add('miss'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); qzFx('no'); toast('again', 'Try again!', ''); } }); }
+
+  /* stars the teacher gives (1 to 3) */
+  const stars = (key, lab) => '<div class="cb-stars" data-k="' + key + '">' + (lab ? '<span>' + h(lab) + '</span>' : '') + [1, 2, 3].map(n => '<button type="button" data-n="' + n + '" aria-label="' + n + ' stars">★</button>').join('') + '</div>';
+  function starsWire(){ document.querySelectorAll('.cb-stars').forEach(b => { const k = b.dataset.k, paint = () => b.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.n <= (CM.st[k] || 0)));
+    paint(); b.querySelectorAll('button').forEach(x => x.onclick = () => { CM.st[k] = +x.dataset.n === CM.st[k] ? 0 : +x.dataset.n; paint(); if(CM.st[k]) toast('happy', CM.st[k] === 3 ? 'Super!' : 'Good!', CM.st[k] + ' ★'); }); }); }
+  /* yes / not yet marks the teacher gives */
+  const mark = (key, i) => '<span class="cb-mk" data-k="' + key + '" data-i="' + i + '"><button type="button" data-v="1" title="Said it">✓</button><button type="button" data-v="0" title="Not yet">✗</button></span>';
+  function markWire(){ document.querySelectorAll('.cb-mk').forEach(m => { const k = m.dataset.k, i = m.dataset.i, R = CM.st[k] = CM.st[k] || {}, paint = () => m.querySelectorAll('button').forEach(x => x.classList.toggle('on', R[i] != null && +x.dataset.v === R[i]));
+    paint(); m.querySelectorAll('button').forEach(x => x.onclick = () => { R[i] = +x.dataset.v; paint(); if(R[i]) qzFx('yes'); }); }); }
+  /* tap to show (a sentence under a picture, a word under a cover) */
+  function peekWire(){ document.querySelectorAll('[data-peek]').forEach(b => { const k = 'pk:' + b.dataset.peek; if(CM.st[k]) b.classList.add('open'); b.onclick = e => { if(e.target.closest('input,button.cb-say')) return; b.classList.toggle('open'); CM.st[k] = b.classList.contains('open'); if(b.dataset.w && CM.st[k]) say(b.dataset.w); }; }); }
+  /* the child's words typed by the teacher stay while the class is open */
+  function inWire(){ document.querySelectorAll('.cb-in,.cb-ta').forEach((x, i) => { const k = 'in:' + pi + ':' + i; if(CM.st[k] != null) x.value = CM.st[k]; x.oninput = () => { CM.st[k] = x.value;
+    if(x.classList.contains('yt')) document.querySelectorAll('.cb-in.yt').forEach((y, j) => { if(y !== x){ y.value = x.value; CM.st['in:' + pi + ':' + [...document.querySelectorAll('.cb-in,.cb-ta')].indexOf(y)] = x.value; } }); }; }); }
+  const card = (img, body, cls, peek, w) => '<div class="cb-card ' + (cls || '') + '"' + (peek ? ' data-peek="' + h(peek) + '"' : '') + (w ? ' data-w="' + h(w) + '"' : '') + '>' + img + '<div class="cb-ct">' + body + '</div></div>';
+  const im = c => '<img class="cb-pic" src="' + pic(c) + '" alt="">';
+  const wordCard = (w, peek) => { const p = wp(w); return card(p ? '<img class="cb-pic" src="' + p + '" alt="">' : '<span class="cb-nopic">' + h(w.slice(0, 1).toUpperCase()) + '</span>', '<b class="cb-w">' + h(w) + '</b>', 'wd' + (peek ? ' peek' : ''), peek, w); };
+  const retell = s => '<div class="cb-row three">' + rk(s).map((k, i) => card('<span class="cb-sc">' + sc(s, k) + '</span>', '<span class="cb-hid">' + h(s.retell[i] || '') + '</span>', 'sca peek', s.id + ':rt' + i)).join('') + '</div>';
+  const tip = t => '<p class="cb-tip">' + t + '</p>';
+
+  /* ---------- the five steps of each kind of class ---------- */
+  function stepsB(s){ const c = s.cb || {}, P = s.pat || ['', ''];
+    return [
+      { t: 'Remember the story', zh: '回忆故事', m: 3, p: 'Three pictures from the story. The child tells what happens; tap a picture to show the sentence.',
+        html: () => tip('Look at the pictures. Ask: <b>What happens?</b> The child tells you. Tap a picture to show the sentence.') + retell(s) },
+      { t: 'Word → phrase → sentence', zh: '词 → 短语 → 句子', m: 5, p: 'Build up from one word to a phrase to a sentence. Then the child builds their own.',
+        html: () => { const p = wp(c.lad[0]); return '<div class="cb-two"><div class="cb-lad">' + (p ? '<img class="cb-pic big" src="' + p + '" alt="">' : '') + '<ol><li class="r1">' + h(c.lad[0]) + '</li><li class="r2">' + h(c.lad[1]) + '</li><li class="r3">' + h(c.lad[2]) + '</li></ol></div>'
+          + '<div class="cb-lad you"><h3>Your turn · 轮到你了</h3>' + im(c.your[0]) + '<ol><li class="r1">' + h(c.your[1]) + '</li><li class="r2">' + blank(c.your[2], 'yt') + '</li><li class="r3">' + blank(c.your[3], 'yt') + '</li></ol></div></div>' + tip('The child says each line, a bit longer each time. Type the child’s word in the gap: it fills both lines.'); } },
+      { t: 'Say it!', zh: '说一说', m: 6, p: 'The key sentence of the story, then four picture cards: the child changes the sentence to match each picture.',
+        html: () => '<div class="cb-pat"><b>' + h(P[0]) + '</b><small>' + h(P[1]) + '</small></div><div class="cb-row four">' + c.swap.map((x, i) => card(im(x[0]), '<span class="cb-hid">' + h(x[1]) + '</span>', 'peek', s.id + ':sw' + i)).join('') + '</div>' + tip('Show a picture. The child says the new sentence first; tap the card to check.') },
+      { t: 'Change the story', zh: '改编故事', m: 6, p: 'Three what-if cards. The child picks one and tells a new ending; the teacher writes it down.',
+        html: () => '<div class="cb-row three">' + c.what.map(x => card(im(x[0]), '<b class="cb-q">' + h(x[1]) + '</b>', 'what')).join('') + '</div><label class="cb-lab">Our new ending · 我们的新结局</label><textarea class="cb-ta" rows="2" placeholder="Type what the child says"></textarea>' },
+      { t: 'My sentence', zh: '我的句子', m: 5, p: 'A sentence about the child’s own life. Give stars, then copy the picture for the parents.',
+        html: () => '<div class="cb-me">' + blank(c.me) + '</div>' + stars('me', 'Stars for today') + tip('The child finishes the sentence about themselves. Type their words in the gaps, then <b>Copy Picture</b> for the parents.') + '<button class="b bp cb-copy" type="button">Copy Picture for the parents</button>' } ]; }
+
+  function stepsP(s){ const W = s.words.map(w => w[0]), ch = s.chant || [];
+    return [
+      { t: 'Peek-a-boo cards', zh: '躲猫猫卡片', m: 4, p: 'Each word is hidden under Cuppy. Tap to peek: the child says the word.',
+        html: () => '<div class="cb-row six big">' + W.map((w, i) => wordCard(w, s.id + ':pk' + i)).join('') + '</div>' + tip('Say: <b>Peek-a-boo!</b> Tap a card. The child says the word with you.') },
+      { t: 'Cuppy says', zh: 'Cuppy 说', m: 6, p: 'Do the actions from the story together. Tap each one when it is done.',
+        html: () => '<div class="cb-row six">' + s.pages.map((p, i) => card('<span class="cb-sc">' + sc(s, i) + '</span>', '<img class="cb-cup" src="../games/cuppy/sticker-talk.png" alt=""><b class="cb-q">' + h(p.ask) + '</b>', 'sca act peek', s.id + ':cs' + i)).join('') + '</div>' + tip('Say the action and do it together. Tap the card when the child has done it.') },
+      { t: 'Chant and clap', zh: '拍手唱一唱', m: 5, p: 'Say the chant, clapping on each dot. Say it slowly, then fast!',
+        html: () => '<div class="cb-chant">' + ch.map(l => '<p>' + l.split(/\s+/).map(x => '<span>' + h(x) + '<i></i></span>').join(' ') + '</p>').join('') + '</div><div class="cb-bt"><button class="b bp cb-clap" type="button">Clap along ▶</button><button class="b cb-clap f" type="button">Fast! ▶▶</button></div>' },
+      { t: 'Find it!', zh: '找一找', m: 6, p: 'The teacher says a word; the child points to the picture (or taps it).',
+        html: () => '<div class="cb-bt"><button class="b bp cb-find" type="button">Say a word 🔊</button><span class="cb-fd" id="cbFd"></span></div><div class="cb-row six big">' + mix(W, seedOf(s.id)).map(w => wordCard(w).replace('class="cb-card wd', 'data-f="' + h(w) + '" class="cb-card wd f')).join('') + '</div>' },
+      { t: 'Sticker time', zh: '贴纸时间', m: 4, p: 'Tap each word the child can say: it gets a star sticker. Copy the picture for the parents.',
+        html: () => '<div class="cb-row six">' + W.map((w, i) => wordCard(w).replace('class="cb-card wd', 'data-st="' + i + '" class="cb-card wd st')).join('') + '</div><p class="cb-tip" id="cbSt"></p><button class="b bp cb-copy" type="button">Copy Picture for the parents</button>' } ]; }
+
+  function stepsR(it){ const T = it.set, ey = it.lv === 'ey', W = []; T.forEach(s => s.words.forEach(w => { if(W.indexOf(w[0]) < 0) W.push(w[0]); }));
+    const which = mix(T.map((s, i) => ({ s, k: [1, 3, 4][i] })), seedOf(it.id)), Qs = []; T.forEach(s => (s.quiz || []).slice(0, 2).forEach(q => Qs.push(q)));
+    return [
+      { t: 'Word race', zh: '单词比赛', m: 5, p: 'All the words from the three stories. The child says each one; mark ✓ or ✗.',
+        html: () => '<div class="cb-row wr">' + W.map((w, i) => '<div class="cb-chip">' + (wp(w) ? '<img src="' + wp(w) + '" alt="">' : '') + '<b>' + h(w) + '</b>' + mark('wr', i) + '</div>').join('') + '</div>' },
+      { t: 'Which story?', zh: '哪个故事？', m: 5, p: 'A picture from each story. The child says which story it comes from.',
+        html: () => '<div class="cb-row three">' + which.map((x, i) => card('<span class="cb-sc">' + sc(x.s, x.k) + '</span>', '<div class="cb-ws" data-a="' + x.s.id + '">' + T.map(y => '<button type="button" class="qb" data-id="' + y.id + '">' + h(y.t) + '</button>').join('') + '</div>', 'sca')).join('') + '</div>' },
+      { t: ey ? 'Chant again' : 'Say it again', zh: ey ? '再唱一次' : '再说一次', m: 5, p: ey ? 'The three chants, with claps.' : 'The key sentence of each story. The child says it, then changes one word.',
+        html: () => '<div class="cb-row three">' + T.map(s => card('<span class="cb-sc">' + sc(s, 0) + '</span>', ey ? '<div class="cb-chant sm">' + (s.chant || []).map(l => '<p>' + h(l) + '</p>').join('') + '</div>' : '<b class="cb-q">' + h((s.pat || [''])[0]) + '</b><small class="cb-zh">' + h((s.pat || ['', ''])[1]) + '</small>', 'sca')).join('') + '</div>' },
+      { t: ey ? 'Listen and tap' : 'Quick check', zh: ey ? '听一听，点一点' : '小测验', m: 6, p: 'Two questions from each story.', html: () => quiz(Qs, 'rq'), wire: () => quizWire(Qs, 'rq') },
+      { t: 'Retell your favourite', zh: '讲讲你最喜欢的', m: 4, p: 'The child chooses a story and retells it with the pictures.',
+        html: () => '<div class="cb-bt">' + T.map(s => '<button type="button" class="b cb-fav' + (CM.st.fav === s.id ? ' bp' : '') + '" data-id="' + s.id + '">' + h(s.t) + '</button>').join('') + '</div>' + (CM.st.fav ? retell(T.find(s => s.id === CM.st.fav)) : tip('Which story do you like best? Tap it.')) } ]; }
+
+  function stepsC(it){ const T = it.set, ey = it.lv === 'ey', r = ss(seedOf(it.id)), W = [], Qs = [];
+    T.forEach((s, i) => { const w = s.words[Math.floor(r() * s.words.length)][0]; if(i % 1 === 0 && W.indexOf(w) < 0 && W.length < 10) W.push(w); });
+    [1, 3, 5, 7, 9, 11].forEach(i => { const s = T[i % T.length]; if(s && s.quiz && s.quiz.length) Qs.push(s.quiz[Math.floor(r() * s.quiz.length)]); });
+    const RD = [T[3], T[9]].filter(Boolean).map(s => ({ s, k: 2 })), SP = ey ? [T[1], T[6], T[10]].filter(Boolean).map(s => s.pages[2].ask) : [T[2], T[7], T[11]].filter(Boolean).map(s => s.cb ? s.cb.me : '');
+    return [
+      { t: 'Words', zh: '单词', m: 6, p: 'Ten words from the level. The child says each one; mark ✓ or ✗.',
+        html: () => '<div class="cb-row wr">' + W.map((w, i) => '<div class="cb-chip">' + (wp(w) ? '<img src="' + wp(w) + '" alt=""><b class="cb-hid on">' + h(w) + '</b>' : '<b>' + h(w) + '</b>') + mark('cw', i) + '</div>').join('') + '</div>' + tip(ey ? 'Point to the picture. The child says the word.' : 'The child says the word. For a picture, say it before you look at the word.') },
+      { t: ey ? 'Look and say' : 'Read a page', zh: ey ? '看一看，说一说' : '读一页', m: 6, p: ey ? 'Two pictures from the stories. The child says what they see.' : 'Two pages from the stories. The child reads; give stars.',
+        html: () => '<div class="cb-row ' + (ey ? 'two' : 'one') + '">' + RD.map((x, i) => card('<span class="cb-sc">' + sc(x.s, x.k) + '</span>', (ey ? '' : '<div class="cb-rd">' + wd(x.s.pages[x.k].en) + '</div>') + stars('rd' + i), 'sca' + (ey ? '' : ' hz'))).join('') + '</div>' },
+      { t: ey ? 'Listen and tap' : 'Listen and answer', zh: ey ? '听一听，点一点' : '听一听，答一答', m: 6, p: 'Six questions from across the level. The first try counts.', html: () => quiz(Qs, 'cq'), wire: () => quizWire(Qs, 'cq') },
+      { t: ey ? 'Cuppy says' : 'Speak', zh: ey ? 'Cuppy 说' : '说一说', m: 5, p: ey ? 'Three actions. Mark ✓ when the child does it.' : 'Three sentences about the child’s own life. Give stars.',
+        html: () => '<div class="cb-sp">' + SP.map((x, i) => '<div class="cb-spi"><b>' + (i + 1) + '</b>' + (ey ? '<span>' + h(x) + '</span>' + mark('sp', i) : '<span>' + blank(x) + '</span>' + stars('sp' + i)) + '</div>').join('') + '</div>' },
+      { t: 'Result', zh: '结果', m: 2, p: 'The score for each part. The child is ready for the certificate at 60% or more.', html: () => result(it, W.length, Qs.length, RD.length, SP.length, ey) } ]; }
+
+  function score(it, nw, nq, nr, ns, ey){ const st = CM.st, sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+    const P = [['Words', sum(st.cw), nw], [ey ? 'Look and say' : 'Reading', [...Array(nr)].reduce((a, _, i) => a + (st['rd' + i] || 0), 0), nr * 3], ['Questions', sum(st.cq), nq],
+      [ey ? 'Actions' : 'Speaking', ey ? sum(st.sp) : [...Array(ns)].reduce((a, _, i) => a + (st['sp' + i] || 0), 0), ey ? ns : ns * 3]];
+    const got = P.reduce((a, p) => a + p[1], 0), all = P.reduce((a, p) => a + p[2], 0); return { P, pc: all ? Math.round(got / all * 100) : 0 }; }
+  function result(it, nw, nq, nr, ns, ey){ const R = score(it, nw, nq, nr, ns, ey), ok = R.pc >= 60, l = RCL.find(x => x[0] === it.lv);
+    try{ if(rcStu) localStorage.setItem('coe.rc.chk.' + rcStu.code + '.' + it.lv, JSON.stringify({ pc: R.pc, at: Date.now() })); }catch(e){}
+    return '<div class="cb-res"><div class="cb-pc' + (ok ? ' ok' : '') + '">' + R.pc + '%</div><div><h3>' + (ok ? 'Ready for the certificate! · 可以领证书了！' : 'Practise a little more · 再练一练') + '</h3><table>' + R.P.map(p => '<tr><td>' + h(p[0]) + '</td><td><b>' + p[1] + '</b> of ' + p[2] + '</td></tr>').join('') + '</table>'
+      + tip(ok ? 'Next class: the certificate for ' + h(l[1]) + '.' : 'Tip: open the review classes again for the stories the child found hard, then try the check again.') + '</div></div>'; }
+
+  function stepsZ(it){ const T = it.set, l = RCL.find(x => x[0] === it.lv);
+    return [
+      { t: 'Look back', zh: '回顾', m: 5, p: 'All the stories of the level. The child points to the one they like best.',
+        html: () => '<div class="cb-row six sm">' + T.map(s => '<button type="button" class="cb-cv' + (CM.st.fav === s.id ? ' on' : '') + '" data-id="' + s.id + '"><span class="cb-sc">' + sc(s, 0) + '</span><b>' + s.course[1] + ' · ' + h(s.t) + '</b></button>').join('') + '</div>' + tip('Ask: <b>Which story do you like best? Why?</b> Tap it.') },
+      { t: 'Show what you know', zh: '展示一下', m: 8, p: 'The child retells the story they like best, with the pictures.',
+        html: () => { const s = T.find(x => x.id === CM.st.fav) || T[0]; return '<h3 class="cb-h3">' + h(s.t) + '</h3>' + retell(s); } },
+      { t: 'Certificate', zh: '证书', m: 12, p: 'The certificate with the child’s name. Copy the picture for the parents.',
+        html: () => '<div class="cb-cw">' + cert(it, l) + '<button class="b bp cb-copy" type="button">Copy Picture for the parents</button></div>' } ]; }
+  function cert(it, l){ const n = (rcStu && rcStu.student) || stu() || 'Our star student', d = (() => { try{ return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }catch(e){ return ''; } })();
+    let pc = null; try{ const o = JSON.parse(localStorage.getItem('coe.rc.chk.' + (rcStu ? rcStu.code : '') + '.' + it.lv) || 'null'); if(o) pc = o.pc; }catch(e){}
+    const zh = { ey: '启蒙级', s: '入门级', m: '进阶级', f: '提高级' }[it.lv];
+    return '<div class="cb-cert"><img class="cb-logo" src="../reader/logo.png" alt="CupOfEnglish"><p class="k">Certificate · 结业证书</p><h2>' + h(n) + '</h2><p>has finished · 完成了</p><h3>Cuppy’s Reading Course · ' + h(l[1]) + '</h3><p class="zh">Cuppy 分级绘本阅读 · ' + zh + ' (' + h(l[2]) + ')</p>'
+      + '<p class="tl">Read ' + it.set.length + ' stories · ' + it.set.length + (it.lv === 'ey' ? ' Play &amp; Say' : ' Speak &amp; Create') + ' classes · 4 reviews' + (pc != null ? ' · Level check ' + pc + '%' : '') + '</p><div class="cb-cf"><img src="../games/cuppy/sticker-happy.png" alt=""><span>' + h(d) + '</span></div></div>'; }
+
+  function steps(){ return !CM ? [] : CM.k === 'B' ? stepsB(CM.s) : CM.k === 'P' ? stepsP(CM.s) : CM.k === 'R' ? stepsR(CM) : CM.k === 'C' ? stepsC(CM) : CM.k === 'Z' ? stepsZ(CM) : []; }
+
+  /* ---------- the class screen ---------- */
+  let CLAP = 0;
+  function draw(){ const P = steps(), N = P.length; if(pi >= N) pi = N - 1; const x = P[pi], last = pi === N - 1, K = KIND[CM.k];
+    $('tm').textContent = 'Step ' + (pi + 1) + ' of ' + N + ' · ' + x.t + ' · ' + x.m + ' min'; $('pgU').style.width = Math.round((pi + 1) / N * 100) + '%';
+    $('dots').innerHTML = P.map((_, i) => '<i class="' + (i === pi ? 'on' : '') + '"></i>').join('');
+    $('bk').disabled = pi === 0; $('nx').style.visibility = last ? 'hidden' : ''; $('nx').textContent = pi === N - 2 ? 'Finish ✓' : 'Next ›'; $('ct7').textContent = 'Step ' + (pi + 1) + ' of ' + N; $('nm').textContent = CM.t;
+    clearInterval(CLAP);
+    $('stage').innerHTML = '<div class="cb" style="width:100%">' + (last ? rcEnd() : '') + '<div class="cb-hd"><span class="cb-k" style="background:' + K[1] + '">' + h(K[0]) + '</span><h2>' + h(x.t) + ' <small>' + h(x.zh || '') + '</small></h2><span class="cb-tt">' + h(CM.k === 'B' || CM.k === 'P' ? CM.s.t : CM.t) + '</span></div><div class="cb-bd">' + x.html() + '</div></div>';
+    if(x.wire) x.wire(); peekWire(); starsWire(); markWire(); inWire(); if(last) rcWire();
+    document.querySelectorAll('.cb .cb-say').forEach(b => b.onclick = () => say(b.dataset.w));
+    document.querySelectorAll('.cb-copy').forEach(b => b.onclick = () => { copyMenu(); $('cp1').click(); });
+    document.querySelectorAll('.cb-fav,.cb-cv').forEach(b => b.onclick = () => { CM.st.fav = b.dataset.id; draw(); });
+    document.querySelectorAll('.cb-ws').forEach(w => w.querySelectorAll('.qb').forEach(b => b.onclick = () => { if(w.classList.contains('done')) return; if(b.dataset.id === w.dataset.a){ b.classList.add('ok'); w.classList.add('done'); qzFx('yes'); toast('happy', 'Yes!', ''); } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); qzFx('no'); } }));
+    document.querySelectorAll('.cb-clap').forEach(b => b.onclick = () => { clearInterval(CLAP); const S2 = [...document.querySelectorAll('.cb-chant span')]; let i = 0; S2.forEach(y => y.classList.remove('on'));
+      CLAP = setInterval(() => { S2.forEach(y => y.classList.remove('on')); if(i >= S2.length){ clearInterval(CLAP); return; } S2[i++].classList.add('on'); }, b.classList.contains('f') ? 380 : 720); });
+    const fb = document.querySelector('.cb-find'); if(fb){ const F = CM.st.found = CM.st.found || {}; let tg = CM.st.tg || '';
+      const paint = () => { document.querySelectorAll('[data-f]').forEach(c => c.classList.toggle('ok', !!F[c.dataset.f])); $('cbFd').textContent = tg ? 'Find: ' + tg : Object.keys(F).length ? Object.keys(F).length + ' found' : ''; };
+      fb.onclick = () => { const left = [...document.querySelectorAll('[data-f]')].map(c => c.dataset.f).filter(w => !F[w]); if(!left.length){ toast('cheer', 'All found!', ''); return; } tg = CM.st.tg = left[Math.floor(Math.random() * left.length)]; say(tg); paint(); };
+      document.querySelectorAll('[data-f]').forEach(c => c.onclick = () => { if(!tg) return; if(c.dataset.f === tg){ F[tg] = 1; tg = CM.st.tg = ''; qzFx('yes'); toast('happy', 'You found it!', ''); } else { c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); qzFx('no'); } paint(); }); paint(); }
+    const stk = document.querySelectorAll('[data-st]'); if(stk.length){ const G = CM.st.stk = CM.st.stk || {}; const paint = () => { stk.forEach(c => c.classList.toggle('got', !!G[c.dataset.st])); const n = Object.keys(G).filter(k => G[k]).length; $('cbSt').textContent = n ? (rcStu ? rcStu.student : 'The child') + ' can say ' + n + ' of ' + stk.length + ' words! ★' : 'Tap each word the child can say.'; };
+      stk.forEach(c => c.onclick = () => { G[c.dataset.st] = !G[c.dataset.st]; if(G[c.dataset.st]){ say(c.querySelector('.cb-w').textContent); qzFx('yes'); } paint(); }); paint(); }
+    ink(); }
+
+  /* the Reading Course tab: the 30 classes in order */
+  function grid(lv){ const Q = seq(lv), nx = rcStu ? Q.find(x => !rcDone[x.id]) : null;
+    return Q.map(x => { const d = rcDone[x.id], isN = nx && nx.id === x.id, K = KIND[x.k], s = x.s;
+      const ph = x.k === 'A' || x.k === 'B' || x.k === 'P' ? (window.COE_SCENES && COE_SCENES[s.id] ? (COE_SCENE.one || COE_SCENE.html)(COE_SCENES[s.id][x.k === 'A' ? 0 : 5] || COE_SCENES[s.id][0]) : '')
+        : '<span class="cb-big" style="--kc:' + K[1] + '"><img src="../games/cuppy/' + (x.k === 'Z' ? 'sticker-happy' : x.k === 'C' ? 'sticker-think' : 'sticker-talk') + '.png' + (x.k === 'C' ? '?v=2' : '') + '" alt=""></span>';
+      const sub = x.k === 'A' ? 'Read the story' : x.k === 'B' ? 'Words, phrases, sentences, a new ending' : x.k === 'P' ? 'Peek-a-boo, actions, chant, find it' : x.k === 'R' ? x.set.map(y => y.t).join(' · ') : x.k === 'C' ? 'Words, reading, questions, speaking' : 'Look back, retell, certificate';
+      return '<button class="card rcc cb-g' + (d ? ' done' : '') + (isN ? ' next' : '') + (x.k !== 'A' ? ' k' + x.k : '') + '" data-q="' + x.id + '"><span class="ph">' + ph + '<b class="rcno">' + x.n + '</b><span class="cb-kb" style="background:' + K[1] + '">' + h(K[0]) + '</span>' + (d ? '<span class="rctk">✓ Done · ' + esc(rcDay(d)) + '</span>' : isN ? '<span class="rctk nx">Next</span>' : '') + '</span><span class="tx"><span class="t">' + h(x.k === 'B' || x.k === 'P' || x.k === 'A' ? s.t : x.t) + '</span><span class="src" style="font-size:12px">Class ' + x.n + ' of ' + Q.length + '</span><span class="ls"><span>' + h(sub) + '</span><span class="m">25 min</span></span></span></button>'; }).join(''); }
+
+  const css = document.createElement('style'); css.textContent = ''
+    + '.cb{display:flex;flex-direction:column;gap:14px;padding:16px 40px 20px;overflow:auto;align-self:stretch;min-height:0;box-sizing:border-box}'
+    + '.cb .rcend{margin:0}.cb-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cb-hd h2{margin:0;font:400 clamp(28px,2.6vw,44px)/1.15 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-hd h2 small{font:600 .5em/1 inherit;color:#6B6880;margin-left:6px;font-family:inherit}'
+    + '.cb-k{color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:5px 12px}.cb-tt{margin-left:auto;color:#6B6880;font-size:15px}'
+    + '.cb>*,.cb-bd>*,.cb-card>*,.cb-ct>*{flex:none}.cb-bd{display:flex;flex-direction:column;gap:14px}.cb-tip{margin:0;color:#4A4560;font-size:clamp(15px,1.15vw,19px)}'
+    + '.cb-row{display:grid;gap:clamp(10px,1.2vw,20px)}.cb-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cb-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}.cb-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}.cb-row.six{grid-template-columns:repeat(auto-fill,minmax(clamp(150px,13vw,220px),1fr))}.cb-row.six.sm{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}'
+    + '.cb-card{position:relative;background:#fff;border:2px solid #ECE9F3;border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:default}.cb-card[data-peek],.cb-card[data-f],.cb-card[data-st]{cursor:pointer}'
+    + '.cb-pic{width:clamp(80px,7.5vw,140px);height:clamp(80px,7.5vw,140px);object-fit:contain}.cb-pic.big{width:clamp(110px,10vw,180px);height:clamp(110px,10vw,180px)}.cb-nopic{width:clamp(80px,7.5vw,140px);height:clamp(80px,7.5vw,140px);display:flex;align-items:center;justify-content:center;font:400 clamp(48px,4.5vw,84px) "COE Card Fredoka","Fredoka One",sans-serif;color:#D9822B;background:#FFF6D8;border-radius:20px}'
+    + '.cb-sc{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;position:relative}.cb-sc>*{width:100%;height:100%}.cb-sc .sayb{display:none}'
+    + '.cb-ct{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}.cb-w{font:400 clamp(24px,2.1vw,38px)/1.1 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-q{font:400 clamp(19px,1.55vw,28px)/1.25 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-zh{color:#6B6880;font-size:15px}'
+    + '.cb-hid{font:400 clamp(19px,1.55vw,28px)/1.25 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253;visibility:hidden}.cb-card.open .cb-hid,.cb-hid.on{visibility:visible}.cb-card.peek:not(.open)::after{content:"Tap";position:absolute;right:10px;bottom:8px;font-size:12px;color:#8A86A0}'
+    + '.cb-card.wd.peek:not(.open) .cb-pic,.cb-card.wd.peek:not(.open) .cb-nopic,.cb-card.wd.peek:not(.open) .cb-w{visibility:hidden}.cb-card.wd.peek:not(.open){background:#FFF6D8 url(../games/cuppy/sticker-happy.png) center 30%/58% no-repeat;border-color:#F2C14E}'
+    + '.cb-card.act.open{border-color:#2F7D4F;background:#F2FAF5}.cb-card.act .cb-hid{visibility:visible}.cb-cup{width:44px;height:44px;position:absolute;left:8px;top:8px}'
+    + '.cb-card.ok{border-color:#2F7D4F;background:#F2FAF5}.cb-card.no{animation:qzShake .4s}.cb-card.st.got{border-color:#F2C14E;background:#FFFBF0}.cb-card.st.got::before{content:"★";position:absolute;right:10px;top:6px;font-size:34px;color:#F2B01E}'
+    + '.cb-two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,30px)}.cb-lad{background:#fff;border:2px solid #ECE9F3;border-radius:22px;padding:16px 20px;display:flex;flex-direction:column;align-items:center}.cb-lad.you{border-color:#D9C6E6;background:#FBF7FD}.cb-lad h3{margin:0 0 6px;color:#8E5BA8;font-size:18px}'
+    + '.cb-lad ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;font-family:"COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-lad .r1{font-size:clamp(28px,2.4vw,44px)}.cb-lad .r2{font-size:clamp(26px,2.2vw,40px)}.cb-lad .r3{font-size:clamp(24px,2vw,36px);background:#FFE9A8;border-radius:12px;padding:2px 12px}'
+    + '.cb-in{font:inherit;color:#8E5BA8;border:0;border-bottom:3px dashed #B48BCB;background:transparent;width:5.5em;text-align:center;padding:0 2px}.cb-in:focus{outline:none;border-bottom-style:solid}'
+    + '.cb-pat{background:#F2FAF5;border:2px solid #CFEBDB;border-radius:22px;padding:14px 20px;display:flex;flex-direction:column}.cb-pat b{font:400 clamp(30px,2.8vw,50px)/1.2 "COE Card Fredoka","Fredoka One",sans-serif;color:#1F5F45}.cb-pat small{color:#4A6B5C;font-size:17px}'
+    + '.cb-lab{font-weight:700;color:#2B2253}.cb-ta{font:400 clamp(22px,1.8vw,32px)/1.3 "COE Card Fredoka","Fredoka One",sans-serif;border:2px solid #D9C6E6;border-radius:16px;padding:10px 14px;resize:vertical;color:#2B2253}'
+    + '.cb-me{font:400 clamp(34px,3.2vw,58px)/1.35 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253;background:#fff;border:2px solid #ECE9F3;border-radius:22px;padding:18px 24px}'
+    + '.cb-stars{display:flex;align-items:center;gap:6px}.cb-stars span{font-weight:700;margin-right:8px;color:#2B2253}.cb-stars button{font-size:clamp(30px,2.6vw,46px);line-height:1;border:0;background:none;color:#DAD6E4;cursor:pointer;padding:0 2px}.cb-stars button.on{color:#F2B01E}'
+    + '.cb-copy{align-self:flex-start}.cb-bt{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.cb-fd{font:400 clamp(24px,2vw,36px) "COE Card Fredoka","Fredoka One",sans-serif;color:#8E5BA8}'
+    + '.cb-chant{background:#FFFBF0;border:2px solid #F2C14E;border-radius:22px;padding:14px 22px}.cb-chant p{margin:6px 0;font:400 clamp(34px,3.2vw,58px)/1.3 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-chant span{display:inline-flex;flex-direction:column;align-items:center;border-radius:12px;padding:0 6px;transition:background .15s}.cb-chant span i{width:12px;height:12px;border-radius:50%;background:#F2C14E}.cb-chant span.on{background:#FFE9A8}.cb-chant span.on i{background:#D9822B;transform:scale(1.5)}'
+    + '.cb-chant.sm{padding:8px 12px;width:100%;box-sizing:border-box}.cb-chant.sm p{font-size:clamp(18px,1.5vw,26px);margin:2px 0}'
+    + '.cb-row.wr{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.cb-chip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #ECE9F3;border-radius:16px;padding:8px 10px}.cb-chip img{width:46px;height:46px}.cb-chip b{flex:1;font:400 clamp(19px,1.5vw,26px) "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}'
+    + '.cb-mk{display:flex;gap:4px}.cb-mk button{width:34px;height:34px;border-radius:50%;border:1px solid #DAD6E4;background:#fff;cursor:pointer;font-size:16px;color:#8A86A0}.cb-mk button[data-v="1"].on{background:#2F7D4F;color:#fff;border-color:#2F7D4F}.cb-mk button[data-v="0"].on{background:#C2416B;color:#fff;border-color:#C2416B}'
+    + '.cb-ws{display:flex;flex-direction:column;gap:6px;width:100%}.cb-ws .qb,.cb-qz .qb{border:2px solid #E4E2EC;background:#fff;border-radius:14px;padding:8px 12px;font:inherit;font-size:clamp(15px,1.2vw,19px);cursor:pointer;color:#2B2253}.cb-ws .qb.ok,.cb-qz .qb.ok{border-color:#2F7D4F;background:#E5F5EC}.cb-ws .qb.no,.cb-qz .qb.no{animation:qzShake .4s;border-color:#E3A1B5}'
+    + '.cb-qz{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}.cb-qz .qz{background:#fff;border:2px solid #ECE9F3;border-radius:20px;padding:12px 16px}.cb-qz .qz p{margin:0 0 10px;font-size:clamp(17px,1.35vw,22px);color:#2B2253}.cb-qz .qz p b{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#13636B;color:#fff;align-items:center;justify-content:center;margin-right:8px;font-size:15px}.cb-qz .qo{display:flex;gap:10px;flex-wrap:wrap}.cb-qz .qz.p .qb{width:clamp(76px,6.4vw,110px);height:clamp(76px,6.4vw,110px);padding:8px}.cb-qz .qz.p .qb img{width:100%;height:100%}.cb-qz .qz.done{border-color:#CFEBDB}.cb-say{border:1px solid #E4E2EC;background:#fff;border-radius:999px;padding:1px 9px;cursor:pointer}'
+    + '.cb-sp{display:flex;flex-direction:column;gap:12px}.cb-spi{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #ECE9F3;border-radius:18px;padding:10px 16px;font:400 clamp(22px,1.9vw,34px)/1.3 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-spi>b{width:36px;height:36px;border-radius:50%;background:#B7791F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}.cb-spi>span{flex:1}'
+    + '.cb-rd{font:400 clamp(22px,1.9vw,34px)/1.3 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253;text-align:left}.cb-rd .w{background:#FFE9A8;border-radius:6px;padding:0 4px}'
+    + '.cb-row.one{grid-template-columns:1fr}.cb-card.hz{flex-direction:row;align-items:center;gap:22px;text-align:left}.cb-card.hz .cb-ct{align-items:flex-start;flex:1}.cb-card.hz .cb-sc{width:min(30vw,26vh*1.333);flex:none}'
+    + '.cb-res{display:flex;gap:28px;align-items:center;background:#fff;border:2px solid #ECE9F3;border-radius:22px;padding:20px 26px}.cb-pc{font:400 clamp(60px,6vw,110px)/1 "COE Card Fredoka","Fredoka One",sans-serif;color:#B7791F}.cb-pc.ok{color:#2F7D4F}.cb-res h3{margin:0 0 10px;font-size:clamp(22px,1.8vw,30px);color:#2B2253}.cb-res table{font-size:18px;border-collapse:collapse;margin-bottom:10px}.cb-res td{padding:4px 18px 4px 0}'
+    + '.cb-cv{border:2px solid #ECE9F3;background:#fff;border-radius:18px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;color:#2B2253;text-align:left}.cb-cv.on{border-color:#C2416B;background:#FFF3F7}.cb-h3{margin:0;font:400 clamp(26px,2.2vw,40px) "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}'
+    + '.cb-cert{position:relative;align-self:center;width:min(760px,100%);box-sizing:border-box;background:#FFFDF6;border:10px double #F2C14E;border-radius:26px;padding:14px 30px 12px;text-align:center;color:#2B2253}.cb-cert .cb-logo{height:46px}.cb-cert .k{margin:6px 0 0;letter-spacing:.14em;text-transform:uppercase;color:#B7791F;font-weight:700}.cb-cert h2{margin:6px 0 2px;font:400 clamp(34px,3.2vw,56px)/1.1 "COE Card Fredoka","Fredoka One",sans-serif;color:#C2416B}.cb-cert h3{margin:4px 0;font:400 clamp(24px,2.2vw,36px) "COE Card Fredoka","Fredoka One",sans-serif}.cb-cert p{margin:2px 0;font-size:17px}.cb-cert .zh{color:#6B6880}.cb-cert .tl{margin-top:6px;color:#13636B;font-weight:600}.cb-cf{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;color:#6B6880}.cb-cf img{width:52px;height:52px}'
+    + '.cb-cw{display:flex;align-items:flex-end;justify-content:center;gap:18px}.cb-cw .cb-cert{align-self:auto}'
+    + '.cb-g .cb-kb{position:absolute;left:10px;bottom:10px;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}.cb-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--kc) 14%,#fff)}.cb-big img{height:70%}'
+    + '.cb-row.big{grid-template-columns:repeat(3,minmax(0,1fr))}.cb-row.big .cb-pic,.cb-row.big .cb-nopic{width:min(12vw,17vh);height:min(12vw,17vh)}.cb-row.big .cb-w{font-size:clamp(30px,2.6vw,46px)}'
+    + '@media(max-width:900px){.cb-row.three,.cb-row.four,.cb-two{grid-template-columns:1fr 1fr}}';
+  document.head.appendChild(css);
+  return { seq, on, item, go, draw, steps, grid, kind: KIND, cur: () => CM };
+})();

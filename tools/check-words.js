@@ -42,6 +42,9 @@ for (const s of w.window.COE_STORIES.list.filter(x => x.own)) {
   s.pages.forEach((p, i) => { String(p.en).replace(/\*([^*]+)\*/g, (m, x) => x.toLowerCase().split(/\s+/).forEach(y => taught.add(y))); texts.push(['page ' + (i + 1), p.en]); if (p.ask) texts.push(['ask ' + (i + 1), p.ask]); });
   (s.qs || []).forEach((q, i) => texts.push(['question ' + (i + 1), q]));
   (s.retell || []).forEach((q, i) => texts.push(['retell ' + (i + 1), q]));
+  if(s.cb){ const c = s.cb; texts.push(['class B', [c.lad.join(' '), c.your.slice(1).join(' ').replace(/_+/g, ''), c.swap.map(x => x[1]).join(' '), c.what.map(x => x[1]).join(' '), String(c.me).replace(/_+/g, '')].join(' ')]); }   /* 3436 */
+  if(s.pat) texts.push(['key sentence', s.pat[0]]);
+  if(s.chant) texts.push(['chant', s.chant.join(' ')]);
   (s.quiz || []).forEach((q, i) => texts.push(['quiz ' + (i + 1), q[0] + ' ' + q[1].filter(o => !/^[0-9a-f]{2,5}(-[0-9a-f]{2,5})*$/.test(o)).join(' ')]));   /* 3432: picture-quiz options are picture codes, not words */
   if (s.lesson) texts.push(['lesson', s.lesson[0]]);
   texts.push(['title', String(s.t).toLowerCase()]); texts.push(...bubbles(s.id));

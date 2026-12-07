@@ -36,7 +36,7 @@ try:
             if want=='own': pg.click('#tOw')
             else: pg.click('#tRc'); pg.wait_for_timeout(150); pg.click('#fl [data-l="'+want[3:]+'"]')
             pg.wait_for_timeout(250); cur=want
-          pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
+          pg.click(f'.card[data-id="{sid}"],.card[data-q="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
           n=0
           for i in range(6):
             if pg.evaluate("!!document.querySelector('#stage .phw .sw, #stage .phw svg, #stage .phw .si')"): n+=1
@@ -83,12 +83,23 @@ try:
         ok('Reading Course: 4 levels', pg.evaluate("document.querySelectorAll('#fl [data-l]').length")==4)
         for lv in ['ey','s','m','f']:
           pg.click('#fl [data-l="'+lv+'"]'); pg.wait_for_timeout(300)
-          ok('Reading Course '+lv+': 12 stories in order, each with a picture', pg.evaluate("[...document.querySelectorAll('#grid .card.rcc')].map(c=>c.querySelector('.rcno').textContent+(c.querySelector('.scn')?'p':'')).join(',')")==','.join(str(i)+'p' for i in range(1,13)))
+          ok('Reading Course '+lv+': 30 classes in order, each with a picture (3436)', pg.evaluate("[...document.querySelectorAll('#grid .card.rcc')].map(c=>c.querySelector('.rcno').textContent+(c.querySelector('.scn,.cb-big img')?'p':'')).join(',')")==','.join(str(i)+'p' for i in range(1,31)))
+          ok('Reading Course '+lv+': 12 stories, 12 second classes, 4 reviews, a check and a certificate (3436)', pg.evaluate("(()=>{const Q=RCB.seq('"+lv+"');const c=k=>Q.filter(x=>x.k===k).length;return [c('A'),c('B')+c('P'),c('R'),c('C'),c('Z')].join()})()")=='12,12,4,1,1')
+          for q in pg.evaluate("RCB.seq('"+lv+"').filter(x=>x.k!=='A').map(x=>x.id)"):
+            pg.evaluate("id=>{const it=RCB.seq(id.split('-')[1].replace(/[0-9]+$/,'')).find(x=>x.id===id);RCB.go(it)}",q); pg.wait_for_timeout(120); pg.click('#go'); pg.wait_for_timeout(250)
+            n=pg.evaluate("RCB.steps().length"); bad=[]
+            for i in range(n):
+              r=pg.evaluate("(()=>{const c=document.querySelector('#stage .cb');if(!c)return 'no screen';const b=c.querySelector('.cb-bd');if(!b||!b.textContent.trim()&&!b.querySelector('img,.scn'))return 'empty';if([...c.querySelectorAll('img')].some(i=>i.complete&&i.naturalWidth===0))return 'broken picture';return ''})()")
+              if r: bad.append((i+1,r))
+              if i<n-1: pg.click('#nx'); pg.wait_for_timeout(150)
+            ok('class '+q+': all '+str(n)+' steps show (3436)', n==5 or (n==3 and q.endswith('cert')), bad[:3])
+            ok('class '+q+': last step has the tick strip and next class (3436)', pg.evaluate("!!document.querySelector('.cb .rcend')"))
+            pg.click('#lb'); pg.wait_for_timeout(150)
         ok('Reading Course: no course story in Cuppy’s Stories', True)
         pg.click('#grid .card.rcc >> nth=0'); pg.wait_for_timeout(300); pg.click('#go'); pg.wait_for_timeout(600)
         for i in range(6): pg.click('#nx'); pg.wait_for_timeout(250)
-        ok('Reading Course end: story n of 6 and Next story', pg.evaluate("!!document.querySelector('.rcend') && /Story 1 of 12/.test(document.querySelector('.rcend').textContent) && !!document.getElementById('rcX')"))
-        pg.click('#rcX'); pg.wait_for_timeout(500); ok('Next story opens story 2', pg.inner_text('#pT')=='Lost at the Airport' or pg.evaluate("document.body.classList.contains('pm')"), pg.inner_text('#pT'))
+        ok('Reading Course end: class n of 30 and Next class', pg.evaluate("!!document.querySelector('.rcend') && /Class 1 of 30/.test(document.querySelector('.rcend').textContent) && /Speak & Create/.test(document.getElementById('rcX').textContent)"))
+        pg.click('#rcX'); pg.wait_for_timeout(500); ok('Next class opens Speak & Create with its 5 steps', pg.evaluate("document.body.classList.contains('pm') && /Speak & Create/.test(document.getElementById('pT').textContent) && document.querySelectorAll('#steps .st').length===5"), pg.inner_text('#pT'))
         pg.click('#pb'); pg.wait_for_timeout(200); pg.click('#tOw'); pg.wait_for_timeout(300)
         ok('Cuppy’s Stories has no course stories', pg.evaluate("![...document.querySelectorAll('#grid .card')].some(c=>/^rc-/.test(c.dataset.id))"))
       ok(tag+' no page errors', not errs, errs[:3]); br.close()

@@ -212,9 +212,10 @@ body.rcs .pg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 <script src="../games/cuppy/cuppy.js?v=3383"></script>
 <script src="../homework/clock.js?v=2716"></script>
 <script src="../homework/tr.js?v=3341e"></script>
-<script src="stories.js?v=3435"></script>
-<script src="scene.js?v=3434"></script>
-<script src="scenes.js?v=3435"></script>
+<script src="stories.js?v=3436"></script>
+<script src="scene.js?v=3436"></script>
+<script src="scenes.js?v=3436"></script>
+<script src="classb.js?v=3436"></script>
 <script>
 /* 3326 · Story Time (Misty 4 Dec). Data in stories.js; drawing tools, copies and letterhead are the app's shared ones. */
 const $ = id => document.getElementById(id), L = COE_STORIES.list, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -260,39 +261,38 @@ async function call(fn, body){ const r = await fetch(API + fn, { method: 'POST',
 const rcList = lv => L.filter(s => s.course && s.course[0] === lv).sort((a, b) => a.course[1] - b.course[1]);
 const rcDay = d => { try{ return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }catch(e){ return ''; } };
 async function rcLoad(){ rcDone = {}; if(!rcStu || !TOKEN) return; try{ const j = await call('coe-talk', { op: 'rcGet', code: rcStu.code }); (j.rows || []).forEach(r => rcDone[r.story] = r.done_at); }catch(e){} }
-function rcLib(){ const C = rcList(rcLv), nx = rcStu ? C.find(s => !rcDone[s.id]) : null, n = C.filter(s => rcDone[s.id]).length;
+function rcLib(){ const C = RCB.seq(rcLv), n = C.filter(s => rcDone[s.id]).length;   /* 3436: the 30 classes of the level */
   $('fl').innerHTML = '<div class="lvr"><span class="lb">Level</span>' + RCL.map(l => '<button class="pill' + (l[0] === rcLv ? ' on' : '') + '" data-l="' + l[0] + '">' + esc(l[1]) + '<small>' + esc(l[2]) + '</small></button>').join('') + '</div>'
-    + '<div class="lvr"><span class="lb">Student</span>' + (TOKEN ? '<select id="rcS" class="rcsel"><option value="">' + (RCS ? 'Choose a student to keep the ticks' : 'Loading your students…') + '</option>' + (RCS || []).concat(rcStu && !(RCS || []).some(y => y.code === rcStu.code) ? [rcStu] : []).map(x => '<option value="' + esc(x.code) + '"' + (rcStu && rcStu.code === x.code ? ' selected' : '') + '>' + esc(x.student) + '</option>').join('') + '</select>' + (rcStu ? '<span class="rcpr">' + n + ' of ' + C.length + ' read</span>' : '') : '<span class="rcpr">Open Story Time from the teacher app to keep ticks for each student.</span>') + '</div>';
+    + '<div class="lvr"><span class="lb">Student</span>' + (TOKEN ? '<select id="rcS" class="rcsel"><option value="">' + (RCS ? 'Choose a student to keep the ticks' : 'Loading your students…') + '</option>' + (RCS || []).concat(rcStu && !(RCS || []).some(y => y.code === rcStu.code) ? [rcStu] : []).map(x => '<option value="' + esc(x.code) + '"' + (rcStu && rcStu.code === x.code ? ' selected' : '') + '>' + esc(x.student) + '</option>').join('') + '</select>' + (rcStu ? '<span class="rcpr">' + n + ' of ' + C.length + ' classes done</span>' : '') : '<span class="rcpr">Open Story Time from the teacher app to keep ticks for each student.</span>') + '</div>';
   $('fl').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { rcLv = b.dataset.l; try{ localStorage.setItem('coe.rc.lv', rcLv); }catch(e){} lib(); });
   const sel = $('rcS'); if(sel){ if(!RCS) call('coe-hw', { op: 'students' }).then(j => { RCS = (j.students || []).sort((a, b) => String(a.student).localeCompare(String(b.student))); if(tab === 'rc') lib(); }).catch(() => { RCS = []; if(tab === 'rc') lib(); });
     sel.onchange = async () => { const x = (RCS || []).find(y => y.code === sel.value); rcStu = x ? { code: x.code, student: x.student } : null; try{ localStorage.setItem('coe.rc.stu', JSON.stringify(rcStu)); }catch(e){} rcDone = {}; lib(); await rcLoad(); if(tab === 'rc') lib(); }; }
   const l = RCL.find(x => x[0] === rcLv);
-  $('grid').innerHTML = '<h3 class="grh">' + esc(l[1]) + ' <small>' + esc(l[2]) + ' · read them in order: the words build up from story to story</small></h3>' + C.map(s => { const d = rcDone[s.id], isN = nx && nx.id === s.id;
-    return '<button class="card rcc' + (d ? ' done' : '') + (isN ? ' next' : '') + '" data-id="' + s.id + '"><span class="ph">' + (window.COE_SCENES && COE_SCENES[s.id] ? (COE_SCENE.one || COE_SCENE.html)(COE_SCENES[s.id][0]) : '') + '<b class="rcno">' + s.course[1] + '</b>' + (d ? '<span class="rctk">✓ Read · ' + esc(rcDay(d)) + '</span>' : isN ? '<span class="rctk nx">Next</span>' : '') + '</span><span class="tx"><span class="t">' + esc(s.t) + '</span><span class="src" style="font-size:12px">Story ' + s.course[1] + ' of ' + C.length + '</span><span class="ls"><span class="lvb">' + esc(s.lv[0] + ' · ' + s.lv[1]) + '</span><span>' + esc(s.words.map(w => w[0]).slice(0, 3).join(', ')) + ' …</span><span class="m">6 pages · 8 min</span></span></span></button>'; }).join('');
-  $('grid').querySelectorAll('.card').forEach(b => b.onclick = () => { S = L.find(s => s.id === b.dataset.id); if(rcStu && !stu()) $('stu').value = rcStu.student; plan(); }); }
+  $('grid').innerHTML = '<h3 class="grh">' + esc(l[1]) + ' <small>' + esc(l[2]) + ' · 30 classes of 25 minutes, in order: each story is read, then used to speak and create</small></h3>' + RCB.grid(rcLv);
+  $('grid').querySelectorAll('.card').forEach(b => b.onclick = () => RCB.go(C.find(x => x.id === b.dataset.q))); }
 function rcFit(){ if(!document.body.classList.contains('rc') && !document.body.classList.contains('g-yle')) return; try{ if(document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => rcFit()); }catch(e){} const st = $('stage'), en = st.querySelector('.en'), tx = st.querySelector('.txt'); if(!en || !tx) return; en.style.fontSize = '';
   let f = parseFloat(getComputedStyle(en).fontSize), n = 0; const over = () => tx.scrollHeight > st.clientHeight - 8 || tx.getBoundingClientRect().bottom > st.getBoundingClientRect().bottom - 4;
   while(over() && f > 26 && n++ < 30){ f *= .94; en.style.fontSize = f.toFixed(1) + 'px'; }
   const wc = st.querySelector('.wcards'); if(over() && wc) wc.classList.add('tight');
   while(over() && f > 20 && n++ < 40){ f *= .95; en.style.fontSize = f.toFixed(1) + 'px'; } }
 addEventListener('resize', () => { try{ if(document.body.classList.contains('play')) rcFit(); }catch(e){} });
-function rcEnd(){ if(!S || !S.course) return ''; const C = rcList(S.course[0]), l = RCL.find(x => x[0] === S.course[0]), nx = C.find(s => s.course[1] === S.course[1] + 1);
-  return '<div class="box rcend"><h2>Cuppy’s Reading Course · ' + esc(l[1]) + ' · Story ' + S.course[1] + ' of ' + C.length + '</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
-    + (rcStu ? '<button class="b bp" id="rcM">' + (rcDone[S.id] ? '✓ Read by ' + esc(rcStu.student) + ' · tap to undo' : 'Mark as read for ' + esc(rcStu.student)) + '</button>' : '<p class="note" style="margin:0">To keep a tick, choose the student in the Cuppy’s Reading Course tab.</p>')
-    + (nx ? '<button class="b" id="rcX">Next story: ' + esc(nx.t) + ' ›</button>' : '<span class="note" style="margin:0">Last story of this level. Well done!</span>') + '</div></div>'; }
-function rcAuto(){ if(!RCA || !S || !S.course || !rcStu || RCA.done === S.id) return; RCA.done = S.id;
-  try{ localStorage.setItem('coe.rc.end', JSON.stringify({ code: rcStu.code, story: S.id, lv: S.course[0], n: S.course[1], t: S.t, at: Date.now() })); }catch(e){}
-  if(rcDone[S.id]) return; rcDone[S.id] = new Date().toISOString(); const m = $('rcM'); if(m) m.textContent = '✓ Read by ' + rcStu.student + ' · tap to undo';
-  call('coe-talk', { op: 'rcDone', code: rcStu.code, student: rcStu.student, story: S.id, course: S.course[0] }).then(() => lib()).catch(e => { delete rcDone[S.id]; const m2 = $('rcM'); if(m2) m2.textContent = 'Not saved · ' + e.message + ' · tap to try again'; }); }
-function rcWire(){ rcAuto(); const m = $('rcM'), x = $('rcX');
-  if(m) m.onclick = async () => { const undo = !!rcDone[S.id]; m.disabled = true; try{ await call('coe-talk', { op: 'rcDone', code: rcStu.code, student: rcStu.student, story: S.id, course: S.course[0], undo }); if(undo) delete rcDone[S.id]; else rcDone[S.id] = new Date().toISOString(); m.textContent = undo ? 'Mark as read for ' + rcStu.student : '✓ Read by ' + rcStu.student + ' · tap to undo'; lib(); }catch(e){ m.textContent = e.message; } m.disabled = false; };
-  if(x) x.onclick = () => { const nx = rcList(S.course[0]).find(s => s.course[1] === S.course[1] + 1); $('lb').click(); S = nx; plan(); }; }
-function plan(){ document.body.classList.add('pm'); $('pT').textContent = S.t;
+function rcEnd(){ if(!S || !S.course) return ''; const C = RCB.seq(S.course[0]), it = RCB.item(), l = RCL.find(x => x[0] === S.course[0]), nx = it && C[C.indexOf(C.find(x => x.id === it.id)) + 1]; if(!it) return '';
+  return '<div class="box rcend"><h2>Cuppy’s Reading Course · ' + esc(l[1]) + ' · Class ' + it.n + ' of ' + C.length + '</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
+    + (rcStu ? '<button class="b bp" id="rcM">' + (rcDone[it.id] ? '✓ Done by ' + esc(rcStu.student) + ' · tap to undo' : 'Mark as done for ' + esc(rcStu.student)) + '</button>' : '<p class="note" style="margin:0">To keep a tick, choose the student in the Cuppy’s Reading Course tab.</p>')
+    + (nx ? '<button class="b" id="rcX">Next class: ' + esc(nx.t) + ' ›</button>' : '<span class="note" style="margin:0">Last class of this level. Well done!</span>') + '</div></div>'; }
+function rcAuto(){ const it = RCB.item(); if(!RCA || !it || !rcStu || RCA.done === it.id) return; RCA.done = it.id;
+  try{ localStorage.setItem('coe.rc.end', JSON.stringify({ code: rcStu.code, story: it.id, lv: S.course[0], n: it.n, t: it.t, at: Date.now() })); }catch(e){}
+  if(rcDone[it.id]) return; rcDone[it.id] = new Date().toISOString(); const m = $('rcM'); if(m) m.textContent = '✓ Done by ' + rcStu.student + ' · tap to undo';
+  call('coe-talk', { op: 'rcDone', code: rcStu.code, student: rcStu.student, story: it.id, course: S.course[0] }).then(() => lib()).catch(e => { delete rcDone[it.id]; const m2 = $('rcM'); if(m2) m2.textContent = 'Not saved · ' + e.message + ' · tap to try again'; }); }
+function rcWire(){ rcAuto(); const m = $('rcM'), x = $('rcX'), it = RCB.item(); if(!it) return;
+  if(m) m.onclick = async () => { const undo = !!rcDone[it.id]; m.disabled = true; try{ await call('coe-talk', { op: 'rcDone', code: rcStu.code, student: rcStu.student, story: it.id, course: S.course[0], undo }); if(undo) delete rcDone[it.id]; else rcDone[it.id] = new Date().toISOString(); m.textContent = undo ? 'Mark as done for ' + rcStu.student : '✓ Done by ' + rcStu.student + ' · tap to undo'; lib(); }catch(e){ m.textContent = e.message; } m.disabled = false; };
+  if(x) x.onclick = () => { const C = RCB.seq(S.course[0]), nx = C[C.findIndex(y => y.id === it.id) + 1]; $('lb').click(); RCB.go(nx); }; }
+function plan(){ document.body.classList.add('pm'); const cm = RCB.on() ? RCB.cur() : null; $('pT').textContent = cm ? cm.t : S.t;
   /* 3427 (Misty 20:28): Early Years and YLE classes are 25 minutes, so only Teens get the 50-minute choice */
-  const short = ['g-ey', 'g-yle'].indexOf(grpCls(S)) >= 0; if(short) len = 25; $('l50').hidden = short; $('l25').style.maxWidth = short ? '50%' : '';
+  const short = !!cm || ['g-ey', 'g-yle'].indexOf(grpCls(S)) >= 0; if(short) len = 25; $('l50').hidden = short; $('l25').style.maxWidth = short ? '50%' : '';
   $('pS').textContent = short ? 'A 25-minute one-to-one online class; the bottom bar shows each step.' : 'Choose the class length. The steps fit a one-to-one online class; the bottom bar shows each step.';
   $('l25').classList.toggle('on', len === 25); $('l50').classList.toggle('on', len === 50);
-  $('steps').innerHTML = PLAN[len].map((x, i) => '<div class="st"><span class="k">' + (i + 1) + '</span><div><b>' + x[0] + '</b><p>' + x[1] + '</p></div><span class="mn">' + x[2] + ' min</span></div>').join(''); window.scrollTo(0, 0); }
+  $('steps').innerHTML = (cm ? RCB.steps().map(x => [x.t, x.p, x.m]) : PLAN[len]).map((x, i) => '<div class="st"><span class="k">' + (i + 1) + '</span><div><b>' + x[0] + '</b><p>' + x[1] + '</p></div><span class="mn">' + x[2] + ' min</span></div>').join(''); window.scrollTo(0, 0); }
 $('l25').onclick = () => { len = 25; plan(); }; $('l50').onclick = () => { len = 50; plan(); };
 function fsOn(){ try{ const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d); }catch(e){} }
 function fsLabel(){ const x = !!document.fullscreenElement; $('fs').title = x ? 'Exit Full Screen' : 'Full Screen'; $('fs').setAttribute('aria-label', $('fs').title); $('fs').innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (x ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5') + '"/></svg>'; document.body.classList.toggle('fsm', !!document.fullscreenElement); }
@@ -332,7 +332,7 @@ const wordsBox = () => '<div class="box"><h2>Story words · 故事词汇</h2><di
 const grpCls = s => ({ 'Early Years': 'g-ey', 'YLE': 'g-yle', 'Teens': 'g-tn' })[(s && s.lv && s.lv[0]) || ''] || '';
 function open(){ pi = 0; document.body.classList.remove('g-ey', 'g-yle', 'g-tn'); document.body.classList.toggle('rc', !!(S && S.course)); document.body.classList.toggle('rcs', !!(S && S.course && S.course[0] === 's')); { const g = grpCls(S); if(g) document.body.classList.add(g); } ORD = [0, 1, 2].sort(() => Math.random() - .5); if(ORD.join() === '0,1,2') ORD = [2, 0, 1]; document.body.classList.add('play'); try{ if(window.CoeInk) CoeInk.open(); }catch(e){} $('nm').textContent = S.t + ' · ' + S.z; draw(); }
 function say(t){ try{ const u = new SpeechSynthesisUtterance(plain(t).replace(/[“”]/g, '')); u.lang = 'en-US'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
-function draw(){ const N = S.pages.length, end = pi >= N, st = end ? 'Talk about it' : 'Read together', ix = PLAN[len].findIndex(x => x[0] === st);
+function draw(){ if(RCB.on()) return RCB.draw(); const N = S.pages.length, end = pi >= N, st = end ? 'Talk about it' : 'Read together', ix = PLAN[len].findIndex(x => x[0] === st);
   $('tm').textContent = 'Step ' + (ix + 1) + ' of ' + PLAN[len].length + ' · ' + st + ' · ' + PLAN[len][ix][2] + ' min'; $('pgU').style.width = Math.round(Math.min(pi + 1, N + 1) / (N + 1) * 100) + '%';
   $('dots').innerHTML = Array.from({ length: N + 1 }, (_, i) => '<i class="' + (i === pi ? 'on' : '') + '"></i>').join('');
   $('bk').disabled = pi === 0; $('nx').style.visibility = end ? 'hidden' : ''; $('nx').textContent = pi === N - 1 ? 'Finish ✓' : 'Next ›'; $('ct7').textContent = end ? 'Talk about it' : 'Page ' + (pi + 1) + ' of ' + N;
@@ -378,9 +378,9 @@ let RCA = null;
   if(!lv || !/^(ey|s|m|f)$/.test(lv)) return; rcLv = lv; try{ localStorage.setItem('coe.rc.lv', lv); }catch(e){}
   if(/^ST-\d{4}-\d{3}$/.test(code)){ rcStu = { code, student: q.get('name') || code }; try{ localStorage.setItem('coe.rc.stu', JSON.stringify(rcStu)); }catch(e){} }
   tab = 'rc'; Object.values(TB).forEach(id => $(id).classList.toggle('on', id === 'tRc')); lib(); await rcLoad(); lib();
-  const C = rcList(lv), st = C.find(x => x.id === q.get('story')) || C.find(x => !rcDone[x.id]) || C[C.length - 1]; if(!st) return;
+  const C = RCB.seq(lv), st = C.find(x => x.id === q.get('story')) || C.find(x => !rcDone[x.id]) || C[C.length - 1]; if(!st) return;
   if(q.get('cls') === '1' && rcStu) RCA = { done: '' };
-  S = st; if(rcStu) $('stu').value = rcStu.student; plan(); }catch(e){} })();
+  if(rcStu) $('stu').value = rcStu.student; RCB.go(st); }catch(e){} })();
 hsub(); lib();
 </script>
 <script>/* 3337 (Misty 18:11): the class clock, as on the books — time now and "n min left" for the class on now */
