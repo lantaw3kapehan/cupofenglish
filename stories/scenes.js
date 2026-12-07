@@ -808,6 +808,8 @@
         /* 3433: bigger main picture (x1.35, kept on the page) and the sunny burst on every Early Years course page */
     const BIG = L => L.map(sc => { const it = sc.i.map(x => { const o = x[0]; if(typeof o !== 'string' || x[3] < 14) return x; const w = Math.min(60, x[3] * 1.35), nx = Math.max(2, Math.min(98 - w, x[1] - (w - x[3]) / 2)); const y = x[2]; return [o, nx, y, w].concat(x.slice(4)); }); return Object.assign({}, sc, { p: (sc.p || []).concat(['burst']), i: it }); });
     S['rc-ey1'] = BIG(S['rc-ey1']);
+    /* 3435 Starters: the main picture a little bigger (no sunny burst, that is for ages 2–6) */
+    S.__bigS = L => L.map(sc => Object.assign({}, sc, { i: sc.i.map(x => { if(x[3] < 12 || typeof x[0] !== 'string') return x; const w = Math.min(54, x[3] * 1.18), nx = Math.max(2, Math.min(98 - w, x[1] - (w - x[3]) / 2)); return [x[0], nx, x[2], w].concat(x.slice(4)); }) }));
     S['rc-ey2'] = BIG([
       { bg: 'day', p: ['park'], i: [[BALLE, 38, 8, 24], [DOG, 70, 6, 14, 1]] },
       { bg: 'day', p: ['park'], i: [[CAR, 30, 6, 40], [DASH, 18, 14, 8]] },
@@ -885,5 +887,6 @@
       { bg: 'indoor', p: ['bedroom'], i: [[P(LMUM, 'hold', 'smile'), 26, 2, A + 4], [BOOKE, 46, 34, 12]] },
       { bg: 'indoor', p: ['bedroom'], i: [[BED, 30, 6, 44], [DOG, 46, 20, 16], [ZZE, 70, 46, 8]] },
       { bg: 'night', p: [], i: [[HOUSE, 36, 6, 30], [MOONE, 78, 70, 10], [ZZE, 62, 40, 8]] }]); }
+    for(let n = 1; n <= 12; n++) if(S['rc-s' + n]) S['rc-s' + n] = S.__bigS(S['rc-s' + n]); delete S.__bigS;
   })();
 })();
