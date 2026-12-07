@@ -3,6 +3,12 @@
 // or a scene points to a drawing that does not exist.
 const fs = require('fs'), vm = require('vm');
 const scene = fs.readFileSync(__dirname + '/../stories/scene.js', 'utf8'), scenes = fs.readFileSync(__dirname + '/../stories/scenes.js', 'utf8');
+/* 3411: every Story Time file must load: a broken file blanks the whole Story Time screen */
+['scene.js', 'scenes.js', 'stories.js'].forEach(f => { try{ new vm.Script(fs.readFileSync(__dirname + '/../stories/' + f, 'utf8'), { filename: f }); }catch(e){ console.log('Story Time file does not load: stories/' + f + ' · ' + e.message); process.exit(1); } });
+/* 3411 (Misty 7 Dec): in the Chinese lines, people's names are written in English, the same as in the English line */
+{ const w = {}; vm.runInNewContext(fs.readFileSync(__dirname + '/../stories/stories.js', 'utf8'), { window: w }); const badN = [];
+  w.COE_STORIES.list.filter(s => s.own).forEach(s => s.pages.forEach((pg, i) => { (pg.en.match(/\b[A-Z][a-z]+\b/g) || []).filter(n => /^(Ben|May|Leo|Mia|Tom|Nina|Sara|Lily|Max|Sam|Emma|Jack|Ana)$/.test(n)).forEach(n => { if(pg.zh.indexOf(n) < 0) badN.push(s.id + ' p' + (i + 1) + ' ' + n); }); }));
+  if(badN.length){ console.log('Names must stay in English in the Chinese line: ' + badN.join(', ')); process.exit(1); } }
 const swap = (scene.match(/const SWAP = \{([^}]*)\}/) || [])[1] || '';
 const swapped = new Set([...swap.matchAll(/'([0-9a-f-]+)'/g)].map(m => m[1]));
 const drawn = new Set([...scene.matchAll(/^\s{4}(\w+): \(\) =>/gm)].map(m => m[1]));

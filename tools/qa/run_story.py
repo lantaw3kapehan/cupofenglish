@@ -15,8 +15,9 @@ try:
       if w==1366:
         ok("Cuppy's Stories is the first tab and opens first", pg.evaluate("(()=>{const t=[...document.querySelectorAll('.tabs .tab')];return t[0].id==='tOw'&&t[0].classList.contains('on')})()"))
         ids=pg.evaluate("[...document.querySelectorAll('.card')].map(c=>c.dataset.id)")
-        ok("Cuppy's Stories shows only our own stories", set(ids)=={'red-kite','moon-map','new-kid'}, ids)
-        for sid in ['red-kite','moon-map','new-kid']:
+        own=pg.evaluate("COE_STORIES.list.filter(s=>s.own).map(s=>s.id)")
+        ok("Cuppy's Stories shows only our own stories, all of them", sorted(ids)==sorted(own) and len(own)>=7, ids)
+        for sid in own:
           pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
           n=0
           for i in range(6):

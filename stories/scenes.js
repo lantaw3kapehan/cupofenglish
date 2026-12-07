@@ -175,30 +175,68 @@
     const LEOh = { shirt: '#3E9B8A', pants: '#4B5B7A', hair: 'short', hairCol: '#3A2A1E' }, MIAh = { shirt: '#F2C14E', pants: '#7A4E2D', hair: 'braids', hairCol: '#3A2A1E' };
     const KITE = '1fa81', TREE = '1f333', BALL = '26bd', SUN = '2600', SPARK = '2728', HEART = '2764', SAD = '1f4a7', IDEA = '1f4a1', DASH = '1f4a8', MAP = '1f5fa', EARTH = '1f30d', FOOT = '1f463', ROCKET = '1f680', STAR = '2b50', Q = '2753', BOX = '1f4e6', ARROW = '2b06', SIGN = '1faa7';
     window.COE_SCENES['red-kite'] = [
-      { bg: 'day', p: [], i: [[P(BEN, 'hold', 'smile'), 22, 2, K], [P(MAY, 'stand', 'smile'), 6, 2, K], [KITE, 38, 30, 12], [TREE, 74, 14, 22], [SUN, 84, 78, 8]] },
-      { bg: 'day', p: [], i: [[KITE, 56, 72, 12], [DASH, 44, 62, 7], [P(BEN, 'hold', 'laugh'), 24, 2, K], [T('Look at my kite!'), 20, 56], [P(MAY, 'point', 'wow'), 6, 2, K], [SUN, 86, 80, 8]] },
-      { bg: 'day', p: [], i: [[TREE, 54, 14, 34], [KITE, 66, 50, 10], [P(BEN, 'stand', 'sad'), 24, 2, K], [T('I can’t get it.'), 16, 54], [P(MAY, 'stand', 'worry'), 6, 2, K]] },
-      { bg: 'day', p: [], i: [[TREE, 54, 14, 34], [KITE, 66, 50, 10], [BALL, 46, 44, 7], [P(MAY, 'throw', 'smile'), 24, 2, K], [P(BEN, 'stand', 'wow'), 6, 2, K]] },
-      { bg: 'day', p: [], i: [[TREE, 60, 14, 32], [KITE, 30, 28, 11], [P(BEN, 'hold', 'laugh'), 24, 2, K], [T('Thank you, May!'), 14, 56], [P(MAY, 'wave', 'laugh'), 6, 2, K], [BALL, 50, 4, 6]] },
-      { bg: 'day', p: [], i: [[KITE, 60, 70, 12], [P(BEN, 'hold', 'laugh'), 30, 2, K], [P(MAY, 'wave', 'laugh'), 14, 2, K], [HEART, 46, 48, 6], [TREE, 80, 14, 20], [SUN, 86, 80, 8]] }];
+      { bg: 'day', p: ['park'], i: [[P(BEN, 'hold', 'smile'), 22, 2, K], [P(MAY, 'stand', 'smile'), 6, 2, K], [KITE, 38, 30, 12], [TREE, 74, 14, 22], [SUN, 84, 78, 8]] },
+      { bg: 'day', p: ['park'], i: [[KITE, 56, 72, 12], [DASH, 44, 62, 7], [P(BEN, 'hold', 'laugh'), 24, 2, K], [T('Look at my kite!'), 20, 56], [P(MAY, 'point', 'wow'), 6, 2, K], [SUN, 86, 80, 8]] },
+      { bg: 'day', p: ['park'], i: [[TREE, 54, 14, 34], [KITE, 66, 50, 10], [P(BEN, 'stand', 'sad'), 24, 2, K], [T('I can’t get it.'), 16, 54], [P(MAY, 'stand', 'worry'), 6, 2, K]] },
+      { bg: 'day', p: ['park'], i: [[TREE, 54, 14, 34], [KITE, 66, 50, 10], [BALL, 46, 44, 7], [P(MAY, 'throw', 'smile'), 24, 2, K], [P(BEN, 'stand', 'wow'), 6, 2, K]] },
+      { bg: 'day', p: ['park'], i: [[TREE, 60, 14, 32], [KITE, 30, 28, 11], [P(BEN, 'hold', 'laugh'), 24, 2, K], [T('Thank you, May!'), 14, 56], [P(MAY, 'wave', 'laugh'), 6, 2, K], [BALL, 50, 4, 6]] },
+      { bg: 'day', p: ['park'], i: [[KITE, 60, 70, 12], [P(BEN, 'hold', 'laugh'), 30, 2, K], [P(MAY, 'wave', 'laugh'), 14, 2, K], [HEART, 46, 48, 6], [TREE, 80, 14, 20], [SUN, 86, 80, 8]] }];
     window.COE_SCENES['moon-map'] = [
-      { bg: 'indoor', p: [], i: [[BOX, 70, 6, 14], [MAP, 40, 30, 14], [SPARK, 52, 50, 7], [SPARK, 36, 48, 5], [P(LEOh, 'stand', 'wow'), 18, 2, K], [P(MIAh, 'point', 'wow'), 4, 2, K]] },
-      { bg: 'space', p: [], i: [[EARTH, 70, 62, 16], [P(LEO, 'stand', 'wow'), 22, 2, K], [P(MIA, 'point', 'wow'), 6, 2, K], [T('Look! The Earth!'), 4, 56]] },
-      { bg: 'space', p: [], i: [[EARTH, 78, 66, 12], [P(LEO, 'wave', 'laugh'), 40, 30, K], [ARROW, 54, 46, 6], [P(MIA, 'stand', 'wow'), 10, 2, K], [T('Less gravity!'), 34, 72]] },
-      { bg: 'space', p: [], i: [[FOOT, 44, 4, 9], [FOOT, 56, 8, 9], [P(MIA, 'point', 'wow'), 24, 2, K], [P(LEO, 'talk', 'smile'), 6, 2, K], [T('No wind, no rain!'), 2, 56], [EARTH, 80, 66, 11]] },
-      { bg: 'space', p: [], i: [[ROCKET, 62, 6, 18], [FOOT, 40, 4, 7], [P(LEO, 'point', 'wow'), 22, 2, K], [P(MIA, 'stand', 'smile'), 6, 2, K], [T('July 1969'), 44, 30]] },
-      { bg: 'indoor', p: [], i: [[MAP, 44, 30, 14], [SPARK, 56, 50, 7], [P(LEOh, 'stand', 'smile'), 20, 2, K], [P(MIAh, 'talk', 'laugh'), 4, 2, K], [T('Where shall we go next?'), 2, 56], [Q, 62, 52, 6]] }];
+      { bg: 'indoor', p: ['attic'], i: [[BOX, 70, 6, 14], [MAP, 40, 30, 14], [SPARK, 52, 50, 7], [SPARK, 36, 48, 5], [P(LEOh, 'stand', 'wow'), 18, 2, K], [P(MIAh, 'point', 'wow'), 4, 2, K]] },
+      { bg: 'space', p: ['moonGround'], i: [[EARTH, 70, 62, 16], [P(LEO, 'stand', 'wow'), 22, 2, K], [P(MIA, 'point', 'wow'), 6, 2, K], [T('Look! The Earth!'), 4, 56]] },
+      { bg: 'space', p: ['moonGround'], i: [[EARTH, 78, 66, 12], [P(LEO, 'wave', 'laugh'), 40, 30, K], [ARROW, 54, 46, 6], [P(MIA, 'stand', 'wow'), 10, 2, K], [T('Less gravity!'), 34, 72]] },
+      { bg: 'space', p: ['moonGround'], i: [[FOOT, 44, 4, 9], [FOOT, 56, 8, 9], [P(MIA, 'point', 'wow'), 24, 2, K], [P(LEO, 'talk', 'smile'), 6, 2, K], [T('No wind, no rain!'), 2, 56], [EARTH, 80, 66, 11]] },
+      { bg: 'space', p: ['moonGround'], i: [[ROCKET, 62, 6, 18], [FOOT, 40, 4, 7], [P(LEO, 'point', 'wow'), 22, 2, K], [P(MIA, 'stand', 'smile'), 6, 2, K], [T('July 1969'), 44, 30]] },
+      { bg: 'indoor', p: ['attic'], i: [[MAP, 44, 30, 14], [SPARK, 56, 50, 7], [P(LEOh, 'stand', 'smile'), 20, 2, K], [P(MIAh, 'talk', 'laugh'), 4, 2, K], [T('Where shall we go next?'), 2, 56], [Q, 62, 52, 6]] }];
   })();
 
   (function(){ const P = (o, pose, mood) => ({ o, pose, mood }), T = (say) => ({ say }), K = 13;
     const TOM = { shirt: '#3E9B8A', pants: '#4B5B7A', hair: 'short', hairCol: '#5A3E2B' }, NINA = { shirt: '#E8A33B', pants: '#6B5B95', hair: 'braids', hairCol: '#2E2A33' }, SARA = { shirt: '#D9534F', pants: '#3B4A6B', hair: 'buns', hairCol: '#B07A45' };
     const BOOK = '1f4da', APPLE = '1f34e', SANDW = '1f96a', FORK = '1f374', BALL = '26bd', HEART = '2764', SPARK = '2728', Q = '2753', HOUSE = '1f3eb', SUN = '2600', DASH = '1f4a8';
     window.COE_SCENES['new-kid'] = [
-      { bg: 'indoor', p: [], i: [[BOOK, 44, 30, 9], [P(NINA, 'stand', 'calm'), 60, 2, K], [P(TOM, 'stand', 'wow'), 14, 2, K], [T('A new girl!'), 8, 56]] },
-      { bg: 'indoor', p: [], i: [[P(NINA, 'sit', 'sad'), 62, 4, K + 2], [Q, 30, 52, 6], [P(TOM, 'stand', 'worry'), 14, 2, K], [T('Maybe she is shy.'), 6, 60]] },
-      { bg: 'indoor', p: [], i: [[SANDW, 40, 30, 8], [APPLE, 50, 30, 6], [P(TOM, 'wave', 'smile'), 18, 2, K], [T('Come and sit with us!'), 10, 58], [P(NINA, 'stand', 'calm'), 70, 2, K, 1]] },
-      { bg: 'indoor', p: [], i: [[FORK, 46, 34, 8], [P(SARA, 'hold', 'smile'), 28, 2, K], [T('We can share.'), 22, 58], [P(NINA, 'stand', 'smile'), 62, 2, K, 1], [P(TOM, 'stand', 'smile'), 8, 2, K]] },
-      { bg: 'day', p: [], i: [[BALL, 46, 40, 8], [DASH, 76, 20, 6], [P(NINA, 'run', 'laugh'), 60, 2, K, 1], [P(TOM, 'throw', 'laugh'), 22, 2, K], [P(SARA, 'wave', 'laugh'), 4, 2, K], [SUN, 86, 80, 8]] },
+      { bg: 'indoor', p: ['classroom'], i: [[BOOK, 44, 30, 9], [P(NINA, 'stand', 'calm'), 60, 2, K], [P(TOM, 'stand', 'wow'), 14, 2, K], [T('A new girl!'), 8, 56]] },
+      { bg: 'indoor', p: ['classroom'], i: [[P(NINA, 'sit', 'sad'), 62, 4, K + 2], [Q, 30, 52, 6], [P(TOM, 'stand', 'worry'), 14, 2, K], [T('Maybe she is shy.'), 6, 60]] },
+      { bg: 'indoor', p: ['classroom'], i: [[SANDW, 40, 30, 8], [APPLE, 50, 30, 6], [P(TOM, 'wave', 'smile'), 18, 2, K], [T('Come and sit with us!'), 10, 58], [P(NINA, 'stand', 'calm'), 70, 2, K, 1]] },
+      { bg: 'indoor', p: ['classroom'], i: [[FORK, 46, 34, 8], [P(SARA, 'hold', 'smile'), 28, 2, K], [T('We can share.'), 22, 58], [P(NINA, 'stand', 'smile'), 62, 2, K, 1], [P(TOM, 'stand', 'smile'), 8, 2, K]] },
+      { bg: 'day', p: ['park'], i: [[BALL, 46, 40, 8], [DASH, 76, 20, 6], [P(NINA, 'run', 'laugh'), 60, 2, K, 1], [P(TOM, 'throw', 'laugh'), 22, 2, K], [P(SARA, 'wave', 'laugh'), 4, 2, K], [SUN, 86, 80, 8]] },
       { bg: 'dusk', p: [], i: [[HOUSE, 76, 20, 18], [P(NINA, 'wave', 'laugh'), 50, 2, K, 1], [T('Thank you! See you tomorrow!'), 34, 58], [HEART, 40, 44, 6], [P(TOM, 'wave', 'smile'), 18, 2, K]] }];
+  })();
+
+  (function(){ const P = (o, pose, mood) => ({ o, pose, mood }), T = (say) => ({ say }), K = 13, A = 17;
+    const LILY = { shirt: '#E07A9B', pants: '#4B5B7A', hair: 'braids', hairCol: '#B07A45' }, BRO = { shirt: '#5FA35A', pants: '#3B4A6B', hair: 'short', hairCol: '#5A3E2B' };
+    const SAM = { shirt: '#3E9B8A', pants: '#4B5B7A', hair: 'short', hairCol: '#2E2A33' }, EMMA = { shirt: '#D9534F', pants: '#6B5B95', hair: 'braids', hairCol: '#C98E52' }, JACK = { shirt: '#E8A33B', pants: '#3B4A6B', hair: 'top', hairCol: '#5A3E2B' }, TCH = { shirt: '#6E8FB3', pants: '#4A3B2E', hair: 'short', hairCol: '#3A3A3A' };
+    const LEOh = { shirt: '#3E9B8A', pants: '#4B5B7A', hair: 'short', hairCol: '#3A2A1E' }, MIAh = { shirt: '#F2C14E', pants: '#7A4E2D', hair: 'braids', hairCol: '#3A2A1E' };
+    const ANA = { shirt: '#F2C14E', pants: '#5B6FB0', hair: 'buns', hairCol: '#3A2A1E' }, MUM = { robe: '#5B6FB0', sash: '#F2C14E', hair: 'scarf', scarf: '#E57373' };
+    const DOG = '1f415', SHOE = '1f45f', BED = '1f6cf', DOOR = '1f6aa', FLOWER = '1f338', PANCAKE = '1f95e', SUN = '2600', Q = '2753', EX = '2757', HEART = '2764', SPARK = '2728', DASH = '1f4a8', ZZ = '1f4a4',
+      ROBOT = '1f916', ROCKET = '1f680', BIRD = '1f426', PAINT = '1f3a8', SCISS = '2702', BOOM = '1f4a5', CRY = '1f4a7', TROPHY = '1f3c6', SCHOOL = '1f3eb', IDEA = '1f4a1', BOX = '1f4e6', MAP = '1f5fa',
+      SLOTH = '1f9a5', PALM = '1f334', TREE = '1f333', PARROT = '1f99c', ANT = '1f41c', LEAF = '1f343', RAIN = '1f327', WAVE = '1f30a', DROP = '1f4a6', VASE = '1f3fa', SOFA = '1f6cb', BALL = '26bd';
+    window.COE_SCENES['lost-shoe'] = [
+      { bg: 'morning', p: ['bedroom'], i: [[P(LILY, 'stand', 'worry'), 18, 2, K], [SHOE, 46, 4, 8], [Q, 62, 20, 7], [T('Where is my shoe?'), 8, 56], [SUN, 84, 78, 8]] },
+      { bg: 'indoor', p: ['bedroom'], i: [[BED, 54, 6, 30], [DOOR, 6, 6, 16], [P(LILY, 'point', 'worry'), 28, 2, K], [T('It isn’t here.'), 24, 58]] },
+      { bg: 'indoor', p: ['kitchen', 'table'], i: [[PANCAKE, 52, 34, 9], [P(BRO, 'sit', 'calm'), 66, 4, K + 2, 1], [P(LILY, 'talk', 'worry'), 18, 2, K], [T('Where’s my shoe?'), 10, 58], [T('Sorry, I don’t know.'), 56, 60, 0, 1]] },
+      { bg: 'day', p: ['park'], i: [[FLOWER, 70, 6, 8], [FLOWER, 82, 6, 7], [DOG, 48, 4, 18], [ZZ, 58, 30, 6], [P(LILY, 'stand', 'wow'), 12, 2, K], [SUN, 84, 78, 8]] },
+      { bg: 'day', p: ['park'], i: [[DOG, 52, 4, 18], [SHOE, 70, 18, 7], [P(LILY, 'point', 'laugh'), 18, 2, K], [T('Max! That’s my shoe!'), 8, 56], [EX, 66, 40, 6]] },
+      { bg: 'day', p: ['park'], i: [[P(LILY, 'run', 'laugh'), 30, 2, K], [DOG, 54, 4, 16, 1], [DASH, 12, 20, 7], [TREE, 78, 14, 20], [HEART, 46, 50, 6], [SUN, 84, 80, 8]] }];
+    window.COE_SCENES['bird-feeder'] = [
+      { bg: 'indoor', p: ['classroom'], i: [[SCHOOL, 72, 30, 16], [P(SAM, 'stand', 'smile'), 6, 2, K], [P(EMMA, 'stand', 'smile'), 22, 2, K], [P(JACK, 'wave', 'laugh'), 38, 2, K], [T('Let’s be a team!'), 20, 60]] },
+      { bg: 'indoor', p: ['classroom'], i: [[ROBOT, 24, 50, 9], [ROCKET, 44, 50, 9], [BIRD, 76, 52, 8], [P(EMMA, 'stand', 'smile'), 18, 2, K], [P(JACK, 'stand', 'smile'), 38, 2, K], [P(SAM, 'point', 'smile'), 62, 2, K, 1], [IDEA, 80, 30, 7]] },
+      { bg: 'indoor', p: ['classroom', 'table'], i: [[{ draw: 'feeder' }, 46, 34, 9], [SCISS, 30, 34, 7], [PAINT, 60, 34, 8], [P(JACK, 'stand', 'smile'), 4, 2, K], [P(EMMA, 'stand', 'smile'), 76, 2, K, 1]] },
+      { bg: 'indoor', p: ['classroom', 'table'], i: [[BOOM, 46, 6, 10], [P(EMMA, 'stand', 'sad'), 18, 2, K], [CRY, 30, 44, 5], [P(SAM, 'stand', 'worry'), 70, 2, K, 1], [EX, 52, 40, 6]] },
+      { bg: 'indoor', p: ['classroom', 'table'], i: [[{ draw: 'feeder' }, 46, 34, 9], [SPARK, 56, 52, 6], [P(SAM, 'talk', 'smile'), 18, 2, K], [T('Don’t worry. We can fix it.'), 6, 60], [P(EMMA, 'stand', 'smile'), 72, 2, K, 1]] },
+      { bg: 'day', p: [], i: [[{ draw: 'feeder' }, 66, 6, 8], [BIRD, 77, 30, 7, 1], [BIRD, 56, 42, 7], [TREE, 86, 12, 14], [P(TCH, 'stand', 'smile'), 6, 2, A - 2], [P(SAM, 'wave', 'laugh'), 24, 2, K], [P(EMMA, 'stand', 'laugh'), 38, 2, K], [HEART, 48, 50, 6]] }];
+    window.COE_SCENES['rainforest-map'] = [
+      { bg: 'indoor', p: ['attic'], i: [[BOX, 70, 6, 14], [MAP, 40, 30, 14], [SPARK, 52, 50, 7], [P(MIAh, 'stand', 'wow'), 4, 2, K], [P(LEOh, 'point', 'wow'), 18, 2, K]] },
+      { bg: 'day', p: ['jungle'], i: [[PALM, 70, 12, 24], [TREE, 84, 12, 18], [RAIN, 30, 70, 10], [RAIN, 54, 74, 9], [P(LEOh, 'stand', 'wow'), 20, 2, K], [P(MIAh, 'stand', 'wow'), 4, 2, K], [PARROT, 54, 40, 8]] },
+      { bg: 'day', p: ['jungle'], i: [[TREE, 54, 12, 36], [SLOTH, 64, 44, 10], [P(MIAh, 'point', 'wow'), 22, 2, K], [T('Its fur looks green!'), 14, 58], [P(LEOh, 'stand', 'smile'), 6, 2, K]] },
+      { bg: 'day', p: ['jungle'], i: [[ANT, 40, 4, 5], [LEAF, 44, 8, 5], [ANT, 52, 4, 5], [LEAF, 56, 8, 5], [ANT, 64, 4, 5], [LEAF, 68, 8, 5], [P(LEOh, 'talk', 'smile'), 6, 2, K], [T('They grow their food!'), 2, 56], [PALM, 82, 12, 18]] },
+      { bg: 'water', p: ['jungle', 'river'], i: [[WAVE, 50, 10, 8], [WAVE, 70, 12, 7], [P(LEOh, 'point', 'wow'), 20, 2, K], [P(MIAh, 'stand', 'wow'), 4, 2, K], [T('The Amazon River!'), 12, 56], [PALM, 84, 22, 14]] },
+      { bg: 'indoor', p: ['attic'], i: [[MAP, 44, 30, 14], [DROP, 30, 52, 5], [P(LEOh, 'stand', 'laugh'), 20, 2, K], [P(MIAh, 'talk', 'laugh'), 4, 2, K], [T('Somewhere cold next!'), 2, 58]] }];
+    window.COE_SCENES['blue-vase'] = [
+      { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 66, 6, 22], [VASE, 46, 6, 8], [BALL, 30, 30, 7], [P(ANA, 'throw', 'laugh'), 10, 2, K]] },
+      { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 66, 6, 22], [BOOM, 44, 8, 11], [BALL, 30, 4, 6], [P(ANA, 'stand', 'wow'), 10, 2, K], [EX, 26, 52, 6]] },
+      { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 62, 6, 24], [HEART, 30, 54, 6], [P(ANA, 'stand', 'worry'), 18, 2, K], [Q, 46, 46, 6]] },
+      { bg: 'indoor', p: ['livingRoom'], i: [[P(ANA, 'hold', 'calm'), 26, 2, K], [IDEA, 40, 54, 7], [DOOR, 76, 6, 16]] },
+      { bg: 'indoor', p: ['livingRoom'], i: [[P(ANA, 'talk', 'sad'), 20, 2, K], [T('Mum, I’m sorry.'), 12, 58], [P(MUM, 'stand', 'calm'), 58, 2, A, 1]] },
+      { bg: 'indoor', p: ['livingRoom'], i: [[P(MUM, 'hug', 'smile'), 40, 2, A], [P(ANA, 'stand', 'smile'), 26, 2, K], [HEART, 36, 56, 7], [T('Thank you for telling me the truth.'), 50, 60, 0, 1]] }];
   })();
 })();
