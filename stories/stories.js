@@ -343,6 +343,50 @@
       ['', '“No. I did all the work, so my chicks and I will eat it,” said the Hen.', '小红母鸡说：“不行。活儿都是我干的，面包我要和小鸡们一起吃。”', 'What should the others do next time?']],
     qs: ['Who helped the hen?', 'Why did the hen not share the bread?', 'How do you help at home or at school?'],
     retell: ['The hen planted the wheat.', 'She made the bread.', 'The others wanted to eat it.'] }
+  ,{ id: 'red-kite', own: true, cn: false, line: 'Pre A1 Starters · every word on the Starters list', t: "Ben's Red Kite", z: '本的红风筝', tag: 'Cambridge Starters', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Pre A1 Starters level',
+    note: 'Written by CupOfEnglish for Pre A1 Starters: short present-tense sentences, and every story word is on the Cambridge Pre A1 Starters wordlist (2018). The end questions are Starters-style yes or no questions.',
+    lesson: ['When something goes wrong, think of a way to fix it.', '遇到问题时，动动脑筋想办法。'],
+    words: [['kite', '风筝'], ['tree', '树'], ['ball', '球'], ['throw', '扔'], ['catch', '接住'], ['happy', '开心']],
+    pages: [
+      ['', 'It is a nice day. Ben and his sister May are in the park. Ben has a big red *kite*.', '今天天气很好。本和妹妹梅在公园里。本有一个大大的红风筝。', 'What colour is the kite?'],
+      ['', 'Ben flies his kite. “Look at my kite!” says Ben. “It’s beautiful!” says May.', '本在放风筝。本说：“看我的风筝！”梅说：“真漂亮！”', 'What is Ben doing?'],
+      ['', 'Oh no! Now the kite is in a *tree*. Ben is sad. “I can’t get it,” he says.', '哎呀！风筝挂到树上了。本很难过，他说：“我拿不到。”', 'Is Ben happy or sad?'],
+      ['', 'May looks at her *ball*. She *throws* the ball at the kite.', '梅看了看自己的球。她把球朝风筝扔过去。', 'What does May throw?'],
+      ['', 'Now the kite is not in the tree. Ben *catches* it! “Thank you, May!” he says.', '风筝从树上掉了下来，本一把接住！他说：“谢谢你，梅！”', 'Who catches the kite?'],
+      ['', 'Now Ben and May fly the kite. They are very *happy*.', '现在本和梅一起放风筝。他们非常开心。', 'What do you like to do in the park?']],
+    qs: ['Yes or no? The kite is blue.', 'Yes or no? The kite is in a tree.', 'Yes or no? May throws her ball.'],
+    retell: ['Ben has a red kite.', 'The kite is in a tree.', 'Ben and May fly the kite.'] }
+  ,{ id: 'moon-map', own: true, cn: false, line: 'The Glowing Map adventures · true facts from NASA', t: 'The Glowing Map: Footprints on the Moon', z: '发光的地图：月球上的脚印', tag: 'Adventure', place: 'The Moon',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · The Glowing Map adventures. Facts from NASA (moon.nasa.gov, NASA StarChild)',
+    note: 'The Glowing Map is a Cuppy’s Stories adventure series: Leo and his sister Mia visit a new place in each story and learn true facts. Facts in this story: on the Moon you weigh about one sixth of your weight on Earth; there is no wind or rain, so footprints can stay for millions of years; Apollo 11 astronauts first walked on the Moon on 20 July 1969 and left a small sign there.',
+    lesson: ['Ask questions and find out how the world works.', '多提问，去发现世界是怎样运转的。'],
+    words: [['map', '地图'], ['glow', '发光'], ['space suit', '宇航服'], ['gravity', '引力'], ['footprint', '脚印'], ['dust', '尘土']],
+    pages: [
+      ['', 'Leo and his little sister Mia found an old *map* in Grandma’s attic. Mia touched a picture of the Moon, and the map began to *glow*.', '利奥和妹妹米娅在奶奶家的阁楼里发现了一张旧地图。米娅摸了摸地图上的月亮，地图开始发光了。', 'What did they find?'],
+      ['', 'Whoosh! Now they were on the Moon, in *space suits*. The sky was black, and they could see the Earth, blue and white.', '呼——！他们一下子来到了月球上，身上穿着宇航服。天空是黑色的，他们还能看见蓝白相间的地球。', 'What colour was the sky?'],
+      ['', 'Leo jumped. He went up high and came down slowly! “The Moon has less *gravity*,” he said. “Here we weigh about one sixth of our weight on Earth.”', '利奥跳了一下，跳得很高，又慢慢落了下来！他说：“月球的引力比较小。在这里，我们的体重只有在地球上的六分之一左右。”', 'Why could Leo jump so high?'],
+      ['', 'Mia saw a *footprint* in the grey *dust*. “There is no wind or rain on the Moon,” said Leo, “so footprints can stay for millions of years.”', '米娅在灰色的尘土里看见一个脚印。利奥说：“月球上没有风，也没有雨，所以脚印可以保留几百万年。”', 'Why do footprints stay on the Moon?'],
+      ['', 'Near the footprints, they found part of an old spaceship. A small sign on it said that people from Earth first walked on the Moon in July 1969.', '在脚印旁边，他们发现了旧飞船留下的一部分。上面有一块小牌子，写着地球上的人在1969年7月第一次踏上月球。', 'When did people first walk on the Moon?'],
+      ['', 'The map glowed again. Whoosh! They were back in the attic. “Where shall we go next?” asked Mia.', '地图又发光了。呼——！他们回到了阁楼里。米娅问：“下次我们去哪儿呢？”', 'Where would you like to go?']],
+    qs: ['Why could Leo jump so high on the Moon?', 'Why can footprints stay on the Moon for a long time?', 'If you had the glowing map, where would you go?'],
+    retell: ['They found a glowing map.', 'Leo jumped high on the Moon.', 'They came back to the attic.'] }
+
+  ,{ id: 'new-kid', own: true, cn: false, line: 'Big question story · find the answers in the words', t: 'The New Girl', z: '新来的女孩', tag: 'Big question', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · big question stories',
+    note: 'A school-reader style story: a big question first, then the story, then questions that send you back to the words. Big question: How can we help a new friend feel welcome? Kind of story: realistic fiction (it could really happen). Reading skill: how a character feels and how we know it from the words.',
+    lesson: ['Small kind actions can help someone feel welcome.', '一个小小的善意举动，就能让别人感到被欢迎。'],
+    words: [['new', '新的'], ['shy', '害羞的'], ['lunch', '午饭'], ['share', '分享'], ['welcome', '欢迎'], ['smile', '微笑']],
+    pages: [
+      ['', 'Big question: How can we help a new friend feel welcome? Today there was a *new* girl in Tom’s class. Her name was Nina.', '大问题：我们怎样才能让新朋友感到被欢迎？今天，汤姆的班上来了一个新女孩，她叫尼娜。', 'Who is new in the class?'],
+      ['', 'Nina sat alone. She looked at the floor and did not talk. Tom thought, “Maybe she is *shy*.”', '尼娜一个人坐着。她低头看着地面，一句话也不说。汤姆心想：“她可能有点害羞。”', 'How do you know Nina feels shy?'],
+      ['', 'At *lunch*, Nina had no one to sit with. Tom waved. “Come and sit with us!” he said.', '午饭时，没有人和尼娜坐在一起。汤姆朝她招招手，说：“来和我们一起坐吧！”', 'What did Tom do?'],
+      ['', 'Nina forgot her fork. Tom’s friend Sara had two. “We can *share*,” said Sara.', '尼娜忘了带叉子。汤姆的朋友萨拉带了两把。萨拉说：“我们可以一起用。”', 'How did Sara help?'],
+      ['', 'After lunch, they played ball. Nina laughed and ran fast. She was very good at catching!', '午饭后，他们一起玩球。尼娜笑着跑得飞快。她接球接得特别好！', 'How does Nina feel now?'],
+      ['', 'At home time, Nina gave Tom a big *smile*. “Thank you for the *welcome*,” she said. “See you tomorrow!”', '放学时，尼娜对汤姆露出了大大的笑容。她说：“谢谢你们欢迎我。明天见！”', 'What changed for Nina from morning to home time?']],
+    qs: ['Find it in the story: which words tell us Nina was shy at first?', 'Find it in the story: what two things did Tom and Sara do to help?', 'Big question: how can you help a new friend feel welcome?'],
+    retell: ['Nina sat alone.', 'Tom asked Nina to sit with them.', 'Nina said thank you.'] }
+
   ];
   S.forEach(s => s.pages = s.pages.map(p => ({ ph: photo(p[0]), key: p[0], en: p[1], zh: p[2], ask: p[3] })));
   window.COE_STORIES = { list: S, photo, PH };

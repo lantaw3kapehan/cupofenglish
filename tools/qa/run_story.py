@@ -12,6 +12,19 @@ try:
       errs=[]; br,pg=page_for(pw,w,h,errs)
       pg.context.grant_permissions(['clipboard-read','clipboard-write'],origin='http://127.0.0.1:8765')
       pg.goto('http://127.0.0.1:8765/stories/index.html'); pg.wait_for_timeout(1300)
+      if w==1366:
+        ok("Cuppy's Stories is the first tab and opens first", pg.evaluate("(()=>{const t=[...document.querySelectorAll('.tabs .tab')];return t[0].id==='tOw'&&t[0].classList.contains('on')})()"))
+        ids=pg.evaluate("[...document.querySelectorAll('.card')].map(c=>c.dataset.id)")
+        ok("Cuppy's Stories shows only our own stories", set(ids)=={'red-kite','moon-map','new-kid'}, ids)
+        for sid in ['red-kite','moon-map','new-kid']:
+          pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
+          n=0
+          for i in range(6):
+            if pg.evaluate("!!document.querySelector('#stage .phw .sw, #stage .phw svg, #stage .phw .si')"): n+=1
+            pg.click('#nx'); pg.wait_for_timeout(250)
+          ok(f'{sid}: a cartoon scene on all 6 pages', n==6, n)
+          pg.click('#lb'); pg.wait_for_timeout(400)
+      pg.click('#tCn'); pg.wait_for_timeout(400)
       pg.click('.card[data-id="sheep-pen"]'); pg.wait_for_timeout(600); pg.click('#go'); pg.wait_for_timeout(1300)
       tag=f'{w}x{h}'; g=pg.evaluate(G)
       ok(tag+' bar one line, nothing cut', g['sw']<=g['cw']+1 and not g['out'], g)

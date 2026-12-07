@@ -6,10 +6,10 @@
   const PIC = '../games/pics/';
   const BG = {
     day: 'linear-gradient(#BFE6FF 0%,#E8F6FF 62%)', morning: 'linear-gradient(#FFE3C2 0%,#FFF4E2 62%)', dusk: 'linear-gradient(#F6B98B 0%,#FCE2C8 62%)',
-    night: 'linear-gradient(#1F2A55 0%,#3B4A80 62%)', indoor: 'linear-gradient(#F3E6D3 0%,#F9F1E6 70%)', water: 'linear-gradient(#BFE6FF 0%,#E8F6FF 55%)', winter: 'linear-gradient(#C9D8E6 0%,#EEF3F8 62%)'
+    night: 'linear-gradient(#1F2A55 0%,#3B4A80 62%)', indoor: 'linear-gradient(#F3E6D3 0%,#F9F1E6 70%)', water: 'linear-gradient(#BFE6FF 0%,#E8F6FF 55%)', winter: 'linear-gradient(#C9D8E6 0%,#EEF3F8 62%)', space: 'linear-gradient(#2A2530 0%,#4A4252 70%)'
   };
-  const FLAT = { day: '#D3EEFF', morning: '#FFEBD2', dusk: '#F9CDA9', night: '#2B3868', indoor: '#F6ECDD', water: '#D3EEFF', winter: '#DDE7F0' };   /* plain colour under each sky, so copies (which draw flat colours) keep the sky */
-  const GROUND = { day: '#9FD37B', morning: '#A9D684', dusk: '#B5C27A', night: '#3E6B4A', indoor: '#C9A27A', water: '#9FD37B', winter: '#F6F9FC' };
+  const FLAT = { day: '#D3EEFF', morning: '#FFEBD2', dusk: '#F9CDA9', night: '#2B3868', indoor: '#F6ECDD', water: '#D3EEFF', winter: '#DDE7F0', space: '#3A3440' };   /* plain colour under each sky, so copies (which draw flat colours) keep the sky */
+  const GROUND = { day: '#9FD37B', morning: '#A9D684', dusk: '#B5C27A', night: '#3E6B4A', indoor: '#C9A27A', water: '#9FD37B', winter: '#F6F9FC', space: '#C9C6C2' };
   const svg = (w, h, body, css) => '<svg class="sp" viewBox="0 0 ' + w + ' ' + h + '" style="' + css + '" aria-hidden="true">' + body + '</svg>';
   /* props drawn in plain shapes */
   const P = {
@@ -201,7 +201,7 @@
     back.forEach(z => one(z[0], z[1]));
     (sc.p || []).forEach(k => { const a = String(k).split(':'), f = P[a[0]]; if(f) h += f(a[1]); });
     /* 3373: a night star steps aside when the moon or anything else on the page sits on it (same rule as the clouds) */
-    if(bg === 'night') [[12, 82, 2.4], [30, 90, 1.8], [46, 78, 2.2], [62, 88, 1.6], [92, 64, 2]].filter(t => !(sc.i || []).map(itemBox).some(b => hits(b, itemBox([1, t[0], t[1], t[2]])))).forEach((t, k) => h += '<span class="sw a-tw" style="left:' + t[0] + '%;bottom:' + t[1] + '%;width:' + t[2] + '%;--d:' + (k * .4) + 's"><img class="si" alt="" src="' + PIC + '2b50.svg" style="position:static;width:100%"></span>');
+    if(bg === 'night' || bg === 'space') [[12, 82, 2.4], [30, 90, 1.8], [46, 78, 2.2], [62, 88, 1.6], [92, 64, 2]].filter(t => !(sc.i || []).map(itemBox).some(b => hits(b, itemBox([1, t[0], t[1], t[2]])))).forEach((t, k) => h += '<span class="sw a-tw" style="left:' + t[0] + '%;bottom:' + t[1] + '%;width:' + t[2] + '%;--d:' + (k * .4) + 's"><img class="si" alt="" src="' + PIC + '2b50.svg" style="position:static;width:100%"></span>');
     front.forEach(z => one(z[0], z[1]));
     return h + '</div>'; }
   const CSS = '.scn{container-type:inline-size}.scn .sw{position:absolute;display:block;animation:popin .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}.scn .sw>.si{display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.14))}'
