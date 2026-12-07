@@ -17,14 +17,17 @@ try:
         ids=pg.evaluate("[...document.querySelectorAll('.card')].map(c=>c.dataset.id)")
         own=pg.evaluate("COE_STORIES.list.filter(s=>s.own).map(s=>s.id)")
         ok("Cuppy's Stories shows only our own stories, all of them", sorted(ids)==sorted(own) and len(own)>=7, ids)
+        reals=[]
         for sid in own:
           pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
           n=0
           for i in range(6):
             if pg.evaluate("!!document.querySelector('#stage .phw .sw, #stage .phw svg, #stage .phw .si')"): n+=1
+            if pg.evaluate("!!document.querySelector('#stage .phw .real')"): reals.append((sid,i+1))
             pg.click('#nx'); pg.wait_for_timeout(250)
           ok(f'{sid}: a cartoon scene on all 6 pages', n==6, n)
           pg.click('#lb'); pg.wait_for_timeout(400)
+        ok('real photo card on the 7 Glowing Map fact pages only', sorted(reals)==sorted([('moon-map',4),('rainforest-map',3),('rainforest-map',4),('rainforest-map',5),('arctic-map',3),('arctic-map',4),('arctic-map',5)]), reals)
       pg.click('#tCn'); pg.wait_for_timeout(400)
       pg.click('.card[data-id="sheep-pen"]'); pg.wait_for_timeout(600); pg.click('#go'); pg.wait_for_timeout(1300)
       tag=f'{w}x{h}'; g=pg.evaluate(G)

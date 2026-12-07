@@ -227,7 +227,7 @@
     window.COE_SCENES['rainforest-map'] = [
       { bg: 'indoor', p: ['attic'], i: [[BOX, 70, 6, 14], [MAP, 40, 30, 14], [SPARK, 52, 50, 7], [P(MIAh, 'stand', 'wow'), 4, 2, K], [P(LEOh, 'point', 'wow'), 18, 2, K]] },
       { bg: 'day', p: ['jungle'], i: [[PALM, 70, 12, 24], [TREE, 84, 12, 18], [RAIN, 30, 70, 10], [RAIN, 54, 74, 9], [P(LEOh, 'stand', 'wow'), 20, 2, K], [P(MIAh, 'stand', 'wow'), 4, 2, K], [PARROT, 54, 40, 8]] },
-      { bg: 'day', p: ['jungle'], i: [[TREE, 54, 12, 36], [SLOTH, 64, 44, 10], [P(MIAh, 'point', 'wow'), 22, 2, K], [T('Its fur looks green!', 'Mia', '#F2C14E'), 14, 48], [P(LEOh, 'stand', 'smile'), 6, 2, K]] },
+      { bg: 'day', p: ['jungle'], i: [[TREE, 50, 12, 36], [SLOTH, 58, 30, 10], [P(MIAh, 'point', 'wow'), 22, 2, K], [T('Its fur looks green!', 'Mia', '#F2C14E'), 14, 48], [P(LEOh, 'stand', 'smile'), 6, 2, K]] },
       { bg: 'day', p: ['jungle'], i: [[ANT, 40, 4, 5], [LEAF, 44, 8, 5], [ANT, 52, 4, 5], [LEAF, 56, 8, 5], [ANT, 64, 4, 5], [LEAF, 68, 8, 5], [P(LEOh, 'talk', 'smile'), 6, 2, K], [T('They grow their food!', 'Leo', '#3E9B8A'), 2, 46], [PALM, 82, 12, 18]] },
       { bg: 'water', p: ['jungle', 'river'], i: [[WAVE, 50, 10, 8], [WAVE, 70, 12, 7], [P(LEOh, 'point', 'wow'), 20, 2, K], [P(MIAh, 'stand', 'wow'), 4, 2, K], [T('The Amazon River!', 'Leo', '#3E9B8A'), 12, 46], [PALM, 84, 22, 14]] },
       { bg: 'indoor', p: ['attic'], i: [[MAP, 44, 30, 14], [DROP, 34, 30, 5], [P(LEOh, 'stand', 'laugh'), 20, 2, K], [P(MIAh, 'talk', 'laugh'), 4, 2, K], [T('Somewhere cold next!', 'Mia', '#F2C14E'), 2, 48]] }];
