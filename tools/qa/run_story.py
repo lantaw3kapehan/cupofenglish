@@ -17,6 +17,12 @@ try:
         ids=pg.evaluate("[...document.querySelectorAll('.card')].map(c=>c.dataset.id)")
         own=pg.evaluate("COE_STORIES.list.filter(s=>s.own).map(s=>s.id)")
         ok("Cuppy's Stories shows only our own stories, all of them", sorted(ids)==sorted(own) and len(own)>=7, ids)
+        pg.click('.card[data-id="farm-sounds"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(1000)
+        pg.evaluate("""()=>{window.__jl=[];let last='';const f=()=>{const e=document.querySelector('.ink-t');if(e&&e.getBoundingClientRect().width){const r=e.getBoundingClientRect();const k=Math.round(r.top)+','+Math.round(r.height);if(k!==last){window.__jl.push(k);last=k}}if(window.__jl.length<50)requestAnimationFrame(f)};f()}""")
+        for k in 'pvhetvp': pg.mouse.move(900,400); pg.keyboard.press(k); pg.wait_for_timeout(300)
+        jl=pg.evaluate('window.__jl')
+        ok('drawing tool bar stays still when tools are picked (3423)', len(jl)==1, jl)
+        pg.click('#lb'); pg.wait_for_timeout(400)
         reals=[]; photo_cov=[]; SHOTS={'terraces-map','farm-sounds'}
         for sid in own:
           pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)

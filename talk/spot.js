@@ -77,7 +77,14 @@
       const i = D.findIndex(d => d.classList.contains('on')); D[(i + 1) % D.length].click(); e.preventDefault(); return; }
     const R = document.querySelector('.pic .rail'); if(R && R.getClientRects().length && HWK[k]){ const b = R.querySelector('[data-t="' + HWK[k] + '"]'); if(b){ b.click(); e.preventDefault(); } }   /* homework checking picture */
   });
-  const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(() => { place(); keysPaint(); }, 60); });
+  /* 3423 (Misty 7 Dec 18:01, "the tools seemed to be jumping"): a tool bar is rebuilt each time a tool is picked; the pointer and key letters
+     came back 60 ms later, so for a moment the bar was shorter and (centred on the screen) it jumped. A change inside a bar is now mended
+     at once, before the screen is drawn; other page changes still wait a little. */
+  let mending = false;
+  const inBar = M => M.some(m => bars().some(B => B === m.target || B.contains(m.target)));
+  const mo = new MutationObserver(M => { if(mending) return;
+    if(inBar(M)){ mending = true; try{ place(); keysPaint(); } finally { mo.takeRecords(); mending = false; } return; }
+    clearTimeout(mo.t); mo.t = setTimeout(() => { place(); keysPaint(); }, 60); });
 
   /* 3279 (Misty 1 Dec 18:26): the tool bars fade when the mouse is away from them, so the page is not crowded.
      Near the bar (or over it) → full strength at once. A tool key → the bar lights up for a moment so the teacher sees what she picked.
@@ -184,7 +191,7 @@
   document.addEventListener('click', e => { if(pop && !pop.contains(e.target)) shut(); });
   window.addEventListener('storage', e => { if(e.key === K) paint(); });
   document.addEventListener('fullscreenchange', () => { shut(); if(get()) paint(); });
-  function start(){ css(); place(); paint(); const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(() => { place(); if(get()) paint(); }, 80); }); mo.observe(document.body, { childList: true, subtree: true });
+  function start(){ css(); place(); paint(); const mo = new MutationObserver(M => { if(mo.busy) return; if(M.some(m => m.target && m.target.closest && m.target.closest('#tools, .ink-t, .pic .rail'))){ mo.busy = true; try{ place(); if(get()) paint(); } finally { mo.takeRecords(); mo.busy = false; } return; } clearTimeout(mo.t); mo.t = setTimeout(() => { place(); if(get()) paint(); }, 80); });   /* 3423: mended at once inside a bar (no jump) */ mo.observe(document.body, { childList: true, subtree: true });
     setInterval(() => { if(get() || box) paint(); }, 250); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
