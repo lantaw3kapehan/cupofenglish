@@ -568,6 +568,7 @@ setMode(ed.textContent.trim() ? 'C' : 'T');
 </script>
 <script src="fresh.js"></script>
 <script src="../ui/coebar.js?v=3354"></script>
+<script src="snap.js?v=3405"></script>
 <script src="../ui/ink.js?v=3404"></script>
 <script src="clock.js?v=2716"></script>
 <script src="tr.js?v=3341e"></script>
@@ -617,69 +618,14 @@ setMode(ed.textContent.trim() ? 'C' : 'T');
     ['.ink-t', '.ink-m'].forEach(q => { const n = c.querySelector(q); if(n) document.body.appendChild(n); }); };
   const tst = () => { const t = document.getElementById('toast'); if(!t) return; if(on()){ if(t.parentNode !== c) c.appendChild(t); } else if(t.parentNode === c) document.body.appendChild(t); };   /* 2708: messages show in full screen too */
   const on = () => document.fullscreenElement === c || c.classList.contains('fs'), lab = () => { tst(); b.textContent = on() ? '✕ Exit full screen' : '⛶ Full screen'; fb.style.display = on() && !document.fullscreenElement ? '' : 'none'; if(on()){ side(); task(); setTimeout(inkUp, 60); } else { inkDown(); unside(); } };
-  async function snap(btn){ const was = btn.textContent; const pic = withHead(trim(shot()));   /* before the button's words change (the header must not move) */
-    btn.disabled = true; btn.textContent = 'Copying…'; const bp = new Promise(z => pic.toBlob(z, 'image/png'));
-    try{ await Promise.race([navigator.clipboard.write([new ClipboardItem({ 'image/png': bp })]), new Promise((z, no) => setTimeout(() => no(new Error('slow')), 8000))]); btn.textContent = 'Copied ✓ · paste in WeChat'; }
-    catch(e){ try{ const bl = await bp, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'writing-screen.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); btn.textContent = 'Saved as a file'; }catch(x){ btn.textContent = 'Could not copy'; } }
-    setTimeout(() => { btn.textContent = was; btn.disabled = false; }, 2200); }
-  /* 2708 (Misty 22 Nov 18:23): the screen copy has the same header as the other pictures (logo, title, student, teacher, writing type),
-     and the empty space under the last words or drawings is cut off */
-  function trim(cv){ const g = cv.getContext('2d'), w = cv.width, d = g.getImageData(0, 0, w, cv.height).data; let last = 0;
-    for(let y = cv.height - 1; y >= 0 && !last; y--){ const o = y * w * 4; for(let x = 0; x < w; x += 2){ const k = o + x * 4; if(d[k] < 235 || d[k + 1] < 235 || d[k + 2] < 235){ last = y; break; } } }
-    const h = Math.min(cv.height, last + 56); if(h >= cv.height - 4) return cv; const o = document.createElement('canvas'); o.width = w; o.height = h; const og = o.getContext('2d'); og.fillStyle = '#fff'; og.fillRect(0, 0, w, h); og.drawImage(cv, 0, 0); return o; }
-  function withHead(cv){ try{ if(!window.coeHdr) return cv; const W = 1240, M = 50, lab = ((document.getElementById('kind') || {}).value || '').trim(), band = coeHdr.height(W, !!lab), sc = (W - 2 * M) / cv.width, ch = Math.round(cv.height * sc);
-      const o = document.createElement('canvas'); o.width = W; o.height = band + 20 + ch + 30; const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, o.height);
-      const stu = ((document.getElementById('stu') || {}).value || '').trim(); let logo = null, tch = ''; try{ const o = window.__wr2708 && window.__wr2708(); if(o){ logo = o.logo; tch = o.teacher || ''; } }catch(e){} if(!logo){ const im = document.querySelector('img.logo'); if(im && im.complete && im.naturalWidth) logo = im; }
-      coeHdr.draw(g, W, { logo, title: 'Writing Feedback / 写作批改', meta: [stu ? 'For / 学生: ' + stu : '', tch], label: lab });
-      g.imageSmoothingQuality = 'high'; g.drawImage(cv, M, band + 20, W - 2 * M, ch); return o; }catch(e){ return cv; } }
-  /* draws the task card and the writing as they are on the screen (each word where it sits, with its colour and lines), then the drawings */
-  function shot(){ const ed = document.getElementById('ed'), tk = c.querySelector('.fsTask'), parts = [tk, ed].filter(Boolean);
-    /* 2708: the task card and the writing one under the other (the tabs and buttons between them are left out) */
-    const box = parts.map(n => n.getBoundingClientRect()), L = Math.min(...box.map(r => r.left)), Rr = Math.max(...box.map(r => r.right)), GAP = 18;
-    const pad = 28, z = 2, tot = box.reduce((a, r) => a + r.height, 0) + GAP * (box.length - 1), cv = document.createElement('canvas'); cv.width = Math.round((Rr - L + 2 * pad) * z); cv.height = Math.round((tot + 2 * pad) * z);
-    const g = cv.getContext('2d'); g.scale(z, z); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
-    const tr = s => !s || s === 'transparent' || /rgba\(.*,\s*0\)$/.test(s);
-    const rr = (x, y, w, h, r) => { g.beginPath(); if(g.roundRect && r) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
-    const deco = (n, root) => { const o = []; for(let e = n; e && e !== root.parentNode; e = e.parentNode){ if(e.nodeType !== 1) continue; const cs = getComputedStyle(e), l = cs.textDecorationLine || '';
-        if(/line-through/.test(l)) o.push(['s', cs.textDecorationColor || cs.color]); if(/underline/.test(l)) o.push(['u', cs.textDecorationColor || cs.color]); } return o; };
-    const paint = (root) => { const walk = n => { if(n.nodeType === 1){ if(n.classList && (n.classList.contains('ink-c') || n.classList.contains('ink-in'))) return; const cs = getComputedStyle(n), r = n.getBoundingClientRect();
-          if(cs.display === 'none' || cs.visibility === 'hidden') return; if(n.tagName === 'BR'){ if(T.length) T[T.length - 1].br = true; return; }
-          if(n !== ed && !tr(cs.backgroundColor)){ g.fillStyle = cs.backgroundColor; rr(r.left, r.top, r.width, r.height, parseFloat(cs.borderTopLeftRadius) || 0); g.fill(); }
-          const bl = parseFloat(cs.borderLeftWidth) || 0; if(bl >= 3 && !tr(cs.borderLeftColor)){ g.fillStyle = cs.borderLeftColor; g.fillRect(r.left, r.top, bl, r.height); }
-          if(n.tagName === 'IMG' && n.complete && n.naturalWidth){ try{ g.drawImage(n, r.left, r.top, r.width, r.height); }catch(e){} return; }
-          n.childNodes.forEach(walk); return; }
-        if(n.nodeType !== 3) return; const el = n.parentNode, v = n.nodeValue, re = /[㐀-鿿豈-﫿　-〿＀-￯]|[^\s​㐀-鿿豈-﫿　-〿＀-￯]+|\s+/g, rg = document.createRange(); let k;
-        while((k = re.exec(v))){ const t = k[0];
-          if(/^\s+$/.test(t)){ if(T.length){ T[T.length - 1].gap = true; if(/\n/.test(t)) T[T.length - 1].br = true; } continue; }
-          if(/^​+$/.test(t)) continue; rg.setStart(n, k.index); rg.setEnd(n, k.index + t.length); const q = rg.getClientRects()[0]; if(!q) continue;
-          let bk = el; while(bk && bk !== root && /^inline/.test(getComputedStyle(bk).display)) bk = bk.parentNode;
-          const pv = T[T.length - 1]; if(pv && pv.bk !== bk) pv.br = true;
-          T.push({ t: t.replace(/​/g, ''), el, bk: bk || root, q, sp: !!(pv && pv.gap && !pv.br), gap: false, br: false }); } };
-      const T = []; walk(root);
-      /* 3405 (Misty 7 Dec 09:52, Lucas's copy: lines after the first were indented and ran off the edge): some Chrome versions report the place
-         of each word wrongly on justified lines. The picture now takes only which words are on which line from the screen, and lays each line
-         out itself between the paragraph's left and right edges, justified like the screen (the last line of a paragraph starts at the left). */
-      const lines = []; T.forEach(w => { const L0 = lines[lines.length - 1], fs = parseFloat(getComputedStyle(w.el).fontSize) || 16;
-        if(L0 && L0.bk === w.bk && Math.abs(L0.top - w.q.top) < fs * 0.5 && !L0.w[L0.w.length - 1].br) L0.w.push(w); else lines.push({ bk: w.bk, top: w.q.top, w: [w] }); });
-      lines.forEach((ln, li) => { const bs = getComputedStyle(ln.bk), br = ln.bk.getBoundingClientRect(), X0 = br.left + (parseFloat(bs.borderLeftWidth) || 0) + (parseFloat(bs.paddingLeft) || 0), X1 = br.right - (parseFloat(bs.borderRightWidth) || 0) - (parseFloat(bs.paddingRight) || 0);
-        const W = ln.w.map(w => { const cs = getComputedStyle(w.el); g.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; return { w: g.measureText(w.t).width, sp: w.sp ? g.measureText(' ').width : 0, cs }; });
-        const nat = W.reduce((a, x) => a + x.w + x.sp, 0), gaps = ln.w.filter((w, i) => i && w.sp).length, last = ln.w[ln.w.length - 1], end = last.br || li === lines.length - 1 || lines[li + 1].bk !== ln.bk;
-        const ta = bs.textAlign; let x = X0, extra = 0;
-        if(ta === 'justify' && !end && gaps) extra = (X1 - X0 - nat) / gaps; else if(ta === 'center') x = X0 + (X1 - X0 - nat) / 2; else if(ta === 'right' || ta === 'end') x = X1 - nat;
-        if(extra < 0) extra = Math.max(extra, -0.6 * (W.find(z => z.sp) || { sp: 4 }).sp);
-        ln.w.forEach((w, i) => { const m = W[i], cs = m.cs, fs = parseFloat(cs.fontSize); if(i && w.sp) x += m.sp + extra;
-          g.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; g.fillStyle = cs.color; g.textBaseline = 'alphabetic';
-          const asc = g.measureText('Hg').fontBoundingBoxAscent || fs * 0.8, by = w.q.top + asc; g.fillText(w.t, x, by);
-          const D = deco(w.el, root), nx = ln.w[i + 1], gw = nx && nx.sp && nx.el === w.el ? W[i + 1].sp + extra : 0;
-          D.forEach(([t, col]) => { g.fillStyle = col; g.fillRect(x, t === 's' ? by - fs * 0.3 : by + 4, m.w + gw, 2); });
-          x += m.w; }); }); };
-
-    const ic = c.querySelector('canvas.ink-c'); let yy = pad;
-    parts.forEach((part, n) => { const r = box[n]; g.save(); g.translate(pad - L, yy - r.top); g.beginPath(); g.rect(L, r.top, Rr - L, r.height); g.clip(); paint(part);
-      if(ic && ic.width){ const q = ic.getBoundingClientRect(), d = ic.width / q.width, x0 = Math.max(L, q.left), y0 = Math.max(r.top, q.top), x1 = Math.min(Rr, q.right), y1 = Math.min(r.bottom, q.bottom);
-        if(x1 > x0 && y1 > y0) try{ g.drawImage(ic, (x0 - q.left) * d, (y0 - q.top) * d, (x1 - x0) * d, (y1 - y0) * d, x0, y0, x1 - x0, y1 - y0); }catch(e){} }
-      g.restore(); yy += r.height + GAP; });
-    return cv; }
+  /* 3405: "Copy picture" uses the shared screen copy (homework/snap.js, as Speaking and Story time): the task card and the writing one under
+     the other, the drawings on top, the CupOfEnglish header (title, student, teacher, writing type), empty space under the last line cut off */
+  async function snap(btn){ if(!window.coeSnap) return; const ed = document.getElementById('ed'), tk = c.querySelector('.fsTask'), ic = c.querySelector('canvas.ink-c');
+    let logo = null, tch = ''; try{ const o = window.__wr2708 && window.__wr2708(); if(o){ logo = o.logo; tch = o.teacher || ''; } }catch(e){} if(!logo){ const im = document.querySelector('img.logo'); if(im && im.complete && im.naturalWidth) logo = im; }
+    const stu = ((document.getElementById('stu') || {}).value || '').trim(), lab = ((document.getElementById('kind') || {}).value || '').trim();
+    try{ await coeSnap.prep([tk, ed].filter(Boolean)); }catch(e){}
+    const pic = coeSnap.withHead(coeSnap.trim(coeSnap.shot([tk, ed], ic && !ic.classList.contains('hid') ? ic : null, { bare: [ed] })), { logo, title: 'Writing Feedback / 写作批改', meta: [stu ? 'For / 学生: ' + stu : '', tch], label: lab, wide: true });
+    coeSnap.copy(pic, btn, 'writing-screen'); }
   b.onclick = async () => { if(on()){ c.classList.remove('fs'); if(document.fullscreenElement) await document.exitFullscreen().catch(() => {}); lab(); return; }
     side(); c.classList.add('fs'); try{ await c.requestFullscreen(); }catch(e){} lab(); const ed = document.getElementById('ed'); if(ed) ed.focus(); };
   document.addEventListener('fullscreenchange', lab);
