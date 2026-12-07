@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-talk v24 (7 Dec: 3426 Cuppy's Reading Course ticks · ops rcGet / rcDone) · v21 (29 Nov: strand language) · v20 (20 Nov: op speak keeps a class that ran 3+ minutes with no notes, so the topic shows as used) · v19 (20 Nov: speakList returns set_id for "Used with" on the topic lists) · v18 (20 Nov: Speaking history ops speak / speakList, internal) · v17 (20 Nov: words and phrases keep a short meaning and Oxford IPA; IPA filled on approve and by op ipa) · v12 (19 Nov: a week of topics approved at once · teachers see each topic from its own day) · v11 (19 Nov: President sees taken-out topics and can put them back) · v10 (19 Nov: Early years picture phrases) · v9 (19 Nov: useful phrases) · v8 (19 Nov: morning-draft photos copied on approval) · v7 (19 Nov: word photos for Early years · mirror op) · v6 (19 Nov: picture words for Early years) · v5 (19 Nov: Early years · Pre-A1 level and phonics sound) · v4 (19 Nov: teachers also get the facts list) · v3 (19 Nov: CEFR band per level) · v2 (19 Nov: topics also Culture, Education, Travel, Daily life, Food, Sport, Nature) · v1 (19 Nov 2026 · 2425, Misty 14:33–14:40: "Talk of the Day" · class openers for YLE, Teens and Adults instead of "How are you?",
+// CupOfEnglish · coe-talk v26 (7 Dec: 3429 op rcMany, ticks for several students) · v24 (7 Dec: 3426 Cuppy's Reading Course ticks · ops rcGet / rcDone) · v21 (29 Nov: strand language) · v20 (20 Nov: op speak keeps a class that ran 3+ minutes with no notes, so the topic shows as used) · v19 (20 Nov: speakList returns set_id for "Used with" on the topic lists) · v18 (20 Nov: Speaking history ops speak / speakList, internal) · v17 (20 Nov: words and phrases keep a short meaning and Oxford IPA; IPA filled on approve and by op ipa) · v12 (19 Nov: a week of topics approved at once · teachers see each topic from its own day) · v11 (19 Nov: President sees taken-out topics and can put them back) · v10 (19 Nov: Early years picture phrases) · v9 (19 Nov: useful phrases) · v8 (19 Nov: morning-draft photos copied on approval) · v7 (19 Nov: word photos for Early years · mirror op) · v6 (19 Nov: picture words for Early years) · v5 (19 Nov: Early years · Pre-A1 level and phonics sound) · v4 (19 Nov: teachers also get the facts list) · v3 (19 Nov: CEFR band per level) · v2 (19 Nov: topics also Culture, Education, Travel, Daily life, Food, Sport, Nature) · v1 (19 Nov 2026 · 2425, Misty 14:33–14:40: "Talk of the Day" · class openers for YLE, Teens and Adults instead of "How are you?",
 //   factual and sourced, approved by the President, kept so teachers can go back to them). Used by talk/index.html and the teacher Today card.
 // POST { op, ... }:
 //   pub     { id }                         → one approved topic (no sign-in: the page a student or parent opens)
@@ -169,6 +169,21 @@ Deno.serve(async (req: Request) => {
       if (error) throw new Error(error.message);
       return out({ ok: true, rows: data || [] });
     }
+    /* 3429 · ticks for several students at once (class cards, student pages): only the students this person teaches; management sees all */
+    if (op === "rcMany") {
+      if (!staff) return out({ ok: false, error: "Not allowed." }, 403);
+      const want = (Array.isArray(b.codes) ? b.codes : []).map((x: any) => cl(x, 20).toUpperCase()).filter((x: string) => /^ST-\d{4}-\d{3}$/.test(x)).slice(0, 60);
+      if (!want.length) return out({ ok: true, by: {} });
+      let ok = want;
+      if (!(mgmt || role === "pres")) {
+        const from = new Date(Date.now() - 120 * 864e5).toISOString(), to = new Date(Date.now() + 60 * 864e5).toISOString(), me = name.trim().toLowerCase();
+        const { data } = await db.from("classes").select("code,teachers").in("code", want).gte("starts_at", from).lte("starts_at", to).limit(3000);
+        const mine = new Set((data || []).filter((c: any) => (Array.isArray(c.teachers) ? c.teachers : []).some((x: any) => String(x).trim().toLowerCase() === me)).map((c: any) => String(c.code).toUpperCase()));
+        ok = want.filter((c: string) => mine.has(c)); }
+      const by: Record<string, any[]> = {}; ok.forEach((c: string) => by[c] = []);
+      if (ok.length) { const { data, error } = await db.from("coe_read_course").select("code,story,course,done_at").in("code", ok).order("done_at");
+        if (error) throw new Error(error.message); (data || []).forEach((r: any) => (by[r.code] = by[r.code] || []).push({ story: r.story, course: r.course, done_at: r.done_at })); }
+      return out({ ok: true, by }); }
     if (op === "rcDone") {
       if (!staff) return out({ ok: false, error: "Not allowed." }, 403);
       const code = cl(b.code, 20).toUpperCase(), story = cl(b.story, 60), course = cl(b.course, 20);
