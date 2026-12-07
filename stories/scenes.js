@@ -281,7 +281,7 @@
       { bg: 'indoor', p: ['airport'], i: [[CASE, 60, 6, 10], [P(DAD, 'stand', 'smile'), 6, 2, A], [P(MUM, 'stand', 'smile'), 22, 2, A], [P(HARRY, 'stand', 'smile'), 40, 2, K]] },
       { bg: 'indoor', p: ['airport'], i: [[CASE, 64, 6, 10], [P(HARRY, 'stand', 'wow'), 36, 2, K], [T('My bag!', 'Harry', '#E8A33B'), 30, 44], [EX, 50, 42, 6], [P(MUM, 'stand', 'worry'), 8, 2, A]] },
       { bg: 'indoor', p: ['airport'], i: [[Q, 46, 30, 7], [P(HARRY, 'stand', 'sad'), 30, 2, K], [P(DAD, 'point', 'worry'), 6, 2, A], [P(MUM, 'stand', 'worry'), 64, 2, A, 1]] },
-      { bg: 'indoor', p: ['airport'], i: [[COFFEE, 82, 34, 7], [P(PILOT, 'hold', 'smile'), 62, 2, A, 1], [{ draw: 'greenBag' }, 56, 22, 8], [T('Is this yours?', 'Pilot', '#3E4A5A'), 50, 52, 0, 1], [P(HARRY, 'stand', 'wow'), 20, 2, K]] },
+      { bg: 'indoor', p: ['airport'], i: [[P(PILOT, 'hold', 'smile'), 62, 2, A, 1], [{ draw: 'greenBag' }, 56, 22, 8], [T('Is this yours?', 'Pilot', '#3E4A5A'), 50, 52, 0, 1], [P(HARRY, 'stand', 'wow'), 20, 2, K]] },
       { bg: 'indoor', p: ['airport'], i: [[P(PILOT, 'talk', 'smile'), 62, 2, A, 1], [P(HARRY, 'hold', 'laugh'), 24, 2, K], [{ draw: 'greenBag' }, 36, 22, 8], [T('Thank you so much!', 'Harry', '#E8A33B'), 10, 46], [HEART, 48, 40, 5]] },
       { bg: 'day', p: [], i: [[PLANE, 54, 54, 16], [P(PILOT, 'point', 'smile'), 62, 2, A, 1], [P(HARRY, 'wave', 'laugh'), 24, 2, K], [{ draw: 'greenBag' }, 38, 4, 6], [STAR, 44, 40, 5], [SUN, 86, 82, 7]] }];
     window.COE_SCENES['arctic-map'] = [
