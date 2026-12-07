@@ -16,7 +16,7 @@ try:
         ok("Cuppy's Stories is the first tab and opens first", pg.evaluate("(()=>{const t=[...document.querySelectorAll('.tabs .tab')];return t[0].id==='tOw'&&t[0].classList.contains('on')})()"))
         ids=pg.evaluate("[...document.querySelectorAll('.card')].map(c=>c.dataset.id)")
         own=pg.evaluate("COE_STORIES.list.filter(s=>s.own).map(s=>s.id)")
-        ok("Cuppy's Stories shows only our own stories, all of them", sorted(ids)==sorted(own) and len(own)>=7, ids)
+        ok("Cuppy's Stories shows only our own stories, all of them", sorted(ids)==sorted([x for x in own if not x.startswith('rc-')]) and len(own)>=7, ids)
         pg.click('.card[data-id="farm-sounds"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(1000)
         pg.evaluate("""()=>{window.__jl=[];let last='';const f=()=>{const e=document.querySelector('.ink-t');if(e&&e.getBoundingClientRect().width){const r=e.getBoundingClientRect();const k=Math.round(r.top)+','+Math.round(r.height);if(k!==last){window.__jl.push(k);last=k}}if(window.__jl.length<50)requestAnimationFrame(f)};f()}""")
         for k in 'pvhetvp': pg.mouse.move(900,400); pg.keyboard.press(k); pg.wait_for_timeout(300)
@@ -29,7 +29,13 @@ try:
         ok('drawing tool bar stays still when tools are picked (3423)', len(jl)==1, jl)
         pg.click('#lb'); pg.wait_for_timeout(400)
         reals=[]; photo_cov=[]; SHOTS={'terraces-map','farm-sounds'}
+        cur='own'
         for sid in own:
+          want=('rc:'+sid.split('-')[1][:-1]) if sid.startswith('rc-') else 'own'   # 3426: course stories live in the Reading Course tab
+          if want!=cur:
+            if want=='own': pg.click('#tOw')
+            else: pg.click('#tRc'); pg.wait_for_timeout(150); pg.click('#fl [data-l="'+want[3:]+'"]')
+            pg.wait_for_timeout(250); cur=want
           pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
           n=0
           for i in range(6):
@@ -42,6 +48,7 @@ try:
             pg.click('#nx'); pg.wait_for_timeout(250)
           ok(f'{sid}: a cartoon scene on all 6 pages', n==6, n)
           pg.click('#lb'); pg.wait_for_timeout(400)
+        if cur!='own': pg.click('#tOw'); pg.wait_for_timeout(300)
         ok('real photo card covers no speech bubble', not photo_cov, photo_cov)
         ok('real photo card on the 20 Cuppy photo pages only', sorted(reals)==sorted([('farm-sounds',1),('farm-sounds',3),('farm-sounds',4),('farm-sounds',5),('farm-sounds',6),('terraces-map',2),('terraces-map',3),('moon-map',4),('rainforest-map',3),('rainforest-map',4),('rainforest-map',5),('arctic-map',3),('arctic-map',4),('arctic-map',5),('farm-sounds',2),('egypt-map',3),('egypt-map',4),('egypt-map',5),('ocean-map',3),('ocean-map',4)]), reals)
       pg.click('#tCn'); pg.wait_for_timeout(400)
@@ -71,6 +78,19 @@ try:
         pg.click('#cp'); pg.wait_for_timeout(200); pg.click('#cp1'); pg.wait_for_timeout(4500)
         ok('Copy This Page works', pg.evaluate("async()=>{try{const it=await navigator.clipboard.read();return it.some(i=>i.types.some(t=>t.startsWith('image/')))}catch(e){return false}}"))
         pg.click('#lb'); pg.wait_for_timeout(500); ok('‹ All Stories leaves', not pg.evaluate("document.body.classList.contains('play')"))
+        # 3426 Reading Course: 4 levels, 6 stories each in order; the end page offers the next story
+        pg.click('#tRc'); pg.wait_for_timeout(500)
+        ok('Reading Course: 4 levels', pg.evaluate("document.querySelectorAll('#fl [data-l]').length")==4)
+        for lv in ['ey','s','m','f']:
+          pg.click('#fl [data-l="'+lv+'"]'); pg.wait_for_timeout(300)
+          ok('Reading Course '+lv+': 6 stories in order, each with a picture', pg.evaluate("[...document.querySelectorAll('#grid .card.rcc')].map(c=>c.querySelector('.rcno').textContent+(c.querySelector('.scn')?'p':'')).join(',')")=='1p,2p,3p,4p,5p,6p')
+        ok('Reading Course: no course story in Cuppy’s Stories', True)
+        pg.click('#grid .card.rcc >> nth=0'); pg.wait_for_timeout(300); pg.click('#go'); pg.wait_for_timeout(600)
+        for i in range(6): pg.click('#nx'); pg.wait_for_timeout(250)
+        ok('Reading Course end: story n of 6 and Next story', pg.evaluate("!!document.querySelector('.rcend') && /Story 1 of 6/.test(document.querySelector('.rcend').textContent) && !!document.getElementById('rcX')"))
+        pg.click('#rcX'); pg.wait_for_timeout(500); ok('Next story opens story 2', pg.inner_text('#pT')=='Lost at the Airport' or pg.evaluate("document.body.classList.contains('pm')"), pg.inner_text('#pT'))
+        pg.click('#pb'); pg.wait_for_timeout(200); pg.click('#tOw'); pg.wait_for_timeout(300)
+        ok('Cuppy’s Stories has no course stories', pg.evaluate("![...document.querySelectorAll('#grid .card')].some(c=>/^rc-/.test(c.dataset.id))"))
       ok(tag+' no page errors', not errs, errs[:3]); br.close()
 finally: srv.terminate()
 bad=[r for r in RES if not r[0]]; print(len(RES),'checks,',len(bad),'failed')

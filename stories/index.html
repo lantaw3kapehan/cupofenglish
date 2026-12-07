@@ -147,6 +147,12 @@ body.g-ey .wcards{display:flex;gap:clamp(10px,1vw,18px);flex-wrap:wrap}body.g-ey
 body.g-ey .pg .scn .sayb{font-size:4.6cqw}
 body.g-tn .pg .en{font-size:clamp(22px,1.85vw,36px);font-weight:520;line-height:1.55;max-width:38ch}body.g-tn .pg .en.mid,body.g-tn .pg .en.long{font-size:clamp(20px,1.7vw,33px)}
 body.g-tn .askw.tk .ask{background:#EEF0F6}body.g-tn .askw.tk .ask::before{display:none}body.g-tn .askw.tk .ask b{color:#4B4E7A}
+/* 3426 Reading Course */
+.rcsel{font:600 16px var(--fb,inherit);padding:8px 12px;border:2px solid #E4E2EC;border-radius:12px;background:#fff;min-width:280px}.rcpr{font-size:15px;color:var(--mute);margin-left:12px}
+.card.rcc .rcno{position:absolute;right:12px;top:10px;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--teal);font:700 20px/38px var(--fr,inherit);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.12);z-index:2}
+.card.rcc .rctk{position:absolute;left:12px;bottom:10px;background:#E5F6EC;color:#1F7A45;font-weight:700;font-size:14px;border-radius:999px;padding:4px 12px;z-index:2}.card.rcc .rctk.nx{background:#FFF3D6;color:#8A5A00}
+.card.rcc.next{border-color:#F2C14E;box-shadow:0 0 0 3px #FFF3D6}.card.rcc.done{border-color:#BFE5CE}
+.box.rcend{border:2px solid #F2C14E;background:#FFFBF0}
 </style>
 <link rel="stylesheet" href="../ui/coebar.css?v=3354">
 </head>
@@ -160,6 +166,7 @@ body.g-tn .askw.tk .ask{background:#EEF0F6}body.g-tn .askw.tk .ask::before{displ
 <button class="tab on" id="tOw"><b>Cuppy’s Stories</b><span>New stories you won’t find in school books</span></button>
 <button class="tab" id="tCn"><b>Chinese Stories</b><span>Idioms, fables and history stories</span></button>
 <button class="tab" id="tWd"><b>World Stories</b><span>Fables and folk tales</span></button>
+<button class="tab" id="tRc"><b>Reading Course</b><span>6 stories a level, in order, with a tick for each student</span></button>
 </div>
 <div class="fl" id="fl"></div>
 <div class="grid" id="grid"></div>
@@ -190,9 +197,9 @@ body.g-tn .askw.tk .ask{background:#EEF0F6}body.g-tn .askw.tk .ask::before{displ
 <script src="../games/cuppy/cuppy.js?v=3383"></script>
 <script src="../homework/clock.js?v=2716"></script>
 <script src="../homework/tr.js?v=3341e"></script>
-<script src="stories.js?v=3424"></script>
-<script src="scene.js?v=3424"></script>
-<script src="scenes.js?v=3424"></script>
+<script src="stories.js?v=3426"></script>
+<script src="scene.js?v=3426"></script>
+<script src="scenes.js?v=3426"></script>
 <script>
 /* 3326 · Story Time (Misty 4 Dec). Data in stories.js; drawing tools, copies and letterhead are the app's shared ones. */
 const $ = id => document.getElementById(id), L = COE_STORIES.list, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -216,7 +223,7 @@ const GRP = [['Early Years', 'ages 3–6'], ['YLE', 'Young Learners · ages 7–
 let grp = 'All', lvl = 'All';
 /* 3416 (Misty 14:45): each card shows the story's most telling page (not the same attic for every Glowing Map trip); speech bubbles are hidden on the small card pictures so none is cut off */
 const COVER = { 'red-kite': 1, 'moon-map': 2, 'rainforest-map': 2, 'arctic-map': 2, 'new-kid': 4, 'lost-shoe': 4, 'bird-feeder': 5, 'blue-vase': 1, 'little-duck': 4, 'garden-colours': 5, 'zoo-hat': 4, 'pirate-ship': 3, 'lost-bag': 5, 'phone-week': 2, 'speak-up': 5, 'red-hat': 4, 'farm-sounds': 0, 'market-puppy': 4, 'school-treasure': 3, 'egypt-map': 1, 'ocean-map': 3, 'group-project': 5, 'new-school': 4, 'terraces-map': 1, 'exam-night': 0, 'first-job': 5 };
-function lib(){ const A = L.filter(s => tab === 'own' ? !!s.own : (!s.own && s.cn === (tab === 'cn')));
+function lib(){ if(tab === 'rc') return rcLib(); const A = L.filter(s => tab === 'own' ? !!s.own && !s.course : (!s.own && s.cn === (tab === 'cn')));
   const G = GRP.filter(g => A.some(s => s.lv[0] === g[0])); if(grp !== 'All' && !G.some(g => g[0] === grp)) grp = 'All';
   const inG = A.filter(s => grp === 'All' || s.lv[0] === grp), C = CEFR.filter(c => inG.some(s => s.lv[1] === c)); if(lvl !== 'All' && C.indexOf(lvl) < 0) lvl = 'All';
   $('fl').innerHTML = '<div class="lvr"><span class="lb">Group</span>' + [['All', '']].concat(G).map(g => '<button class="pill' + (g[0] === grp ? ' on' : '') + '" data-g="' + esc(g[0]) + '">' + esc(g[0] === 'All' ? 'All groups' : g[0]) + (g[1] ? '<small>' + esc(g[1]) + '</small>' : '') + '</button>').join('') + '</div>'
@@ -230,6 +237,31 @@ function lib(){ const A = L.filter(s => tab === 'own' ? !!s.own : (!s.own && s.c
   $('grid').innerHTML = GRP.filter(g => show.some(s => s.lv[0] === g[0])).map(g => { const L2 = show.filter(s => s.lv[0] === g[0]).sort((a, b) => CEFR.indexOf(a.lv[1]) - CEFR.indexOf(b.lv[1]));
     return '<h3 class="grh">' + esc(g[0]) + ' <small>' + esc(g[1]) + '</small></h3>' + CEFR.filter(c => L2.some(s => s.lv[1] === c)).map(c => '<h4 class="cfh">CEFR ' + esc(c) + '</h4>' + L2.filter(s => s.lv[1] === c).map(card).join('')).join(''); }).join('') || '<p class="note">No stories at this level yet.</p>';
   $('grid').querySelectorAll('.card').forEach(b => b.onclick = () => { S = L.find(s => s.id === b.dataset.id); plan(); }); }
+/* 3426 (Misty 7 Dec 19:43): Cuppy's Reading Course · for students who want reading, not books. 6 stories a level, read in order (the words build up), and a tick for each story a student has read */
+const RCL = [['ey', 'Early Years', 'ages 3–6'], ['s', 'Starters', 'Pre A1'], ['m', 'Movers', 'A1'], ['f', 'Flyers', 'A2']], API = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/';
+const TOKEN = (() => { try{ return localStorage.getItem('coe.token') || ''; }catch(e){ return ''; } })();
+let rcLv = (() => { try{ return localStorage.getItem('coe.rc.lv') || 'ey'; }catch(e){ return 'ey'; } })(), rcStu = (() => { try{ return JSON.parse(localStorage.getItem('coe.rc.stu') || 'null'); }catch(e){ return null; } })(), rcDone = {}, RCS = null;
+async function call(fn, body){ const r = await fetch(API + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ token: TOKEN }, body)) }); const j = await r.json().catch(() => ({ ok: false, error: 'No answer. Try again.' })); if(!j.ok) throw new Error(j.error || 'Not saved. Try again.'); return j; }
+const rcList = lv => L.filter(s => s.course && s.course[0] === lv).sort((a, b) => a.course[1] - b.course[1]);
+const rcDay = d => { try{ return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }catch(e){ return ''; } };
+async function rcLoad(){ rcDone = {}; if(!rcStu || !TOKEN) return; try{ const j = await call('coe-talk', { op: 'rcGet', code: rcStu.code }); (j.rows || []).forEach(r => rcDone[r.story] = r.done_at); }catch(e){} }
+function rcLib(){ const C = rcList(rcLv), nx = rcStu ? C.find(s => !rcDone[s.id]) : null, n = C.filter(s => rcDone[s.id]).length;
+  $('fl').innerHTML = '<div class="lvr"><span class="lb">Level</span>' + RCL.map(l => '<button class="pill' + (l[0] === rcLv ? ' on' : '') + '" data-l="' + l[0] + '">' + esc(l[1]) + '<small>' + esc(l[2]) + '</small></button>').join('') + '</div>'
+    + '<div class="lvr"><span class="lb">Student</span>' + (TOKEN ? '<select id="rcS" class="rcsel"><option value="">' + (RCS ? 'Choose a student to keep the ticks' : 'Loading your students…') + '</option>' + (RCS || []).map(x => '<option value="' + esc(x.code) + '"' + (rcStu && rcStu.code === x.code ? ' selected' : '') + '>' + esc(x.student) + '</option>').join('') + '</select>' + (rcStu ? '<span class="rcpr">' + n + ' of ' + C.length + ' read</span>' : '') : '<span class="rcpr">Open Story Time from the teacher app to keep ticks for each student.</span>') + '</div>';
+  $('fl').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { rcLv = b.dataset.l; try{ localStorage.setItem('coe.rc.lv', rcLv); }catch(e){} lib(); });
+  const sel = $('rcS'); if(sel){ if(!RCS) call('coe-hw', { op: 'students' }).then(j => { RCS = (j.students || []).sort((a, b) => String(a.student).localeCompare(String(b.student))); if(tab === 'rc') lib(); }).catch(() => { RCS = []; if(tab === 'rc') lib(); });
+    sel.onchange = async () => { const x = (RCS || []).find(y => y.code === sel.value); rcStu = x ? { code: x.code, student: x.student } : null; try{ localStorage.setItem('coe.rc.stu', JSON.stringify(rcStu)); }catch(e){} rcDone = {}; lib(); await rcLoad(); if(tab === 'rc') lib(); }; }
+  const l = RCL.find(x => x[0] === rcLv);
+  $('grid').innerHTML = '<h3 class="grh">' + esc(l[1]) + ' <small>' + esc(l[2]) + ' · read them in order: the words build up from story to story</small></h3>' + C.map(s => { const d = rcDone[s.id], isN = nx && nx.id === s.id;
+    return '<button class="card rcc' + (d ? ' done' : '') + (isN ? ' next' : '') + '" data-id="' + s.id + '"><span class="ph">' + (window.COE_SCENES && COE_SCENES[s.id] ? (COE_SCENE.one || COE_SCENE.html)(COE_SCENES[s.id][0]) : '') + '<b class="rcno">' + s.course[1] + '</b>' + (d ? '<span class="rctk">✓ Read · ' + esc(rcDay(d)) + '</span>' : isN ? '<span class="rctk nx">Next</span>' : '') + '</span><span class="tx"><span class="t">' + esc(s.t) + '</span><span class="src" style="font-size:12px">Story ' + s.course[1] + ' of ' + C.length + '</span><span class="ls"><span class="lvb">' + esc(s.lv[0] + ' · ' + s.lv[1]) + '</span><span>' + esc(s.words.map(w => w[0]).slice(0, 3).join(', ')) + ' …</span><span class="m">6 pages · 8 min</span></span></span></button>'; }).join('');
+  $('grid').querySelectorAll('.card').forEach(b => b.onclick = () => { S = L.find(s => s.id === b.dataset.id); if(rcStu && !stu()) $('stu').value = rcStu.student; plan(); }); }
+function rcEnd(){ if(!S || !S.course) return ''; const C = rcList(S.course[0]), l = RCL.find(x => x[0] === S.course[0]), nx = C.find(s => s.course[1] === S.course[1] + 1);
+  return '<div class="box rcend"><h2>Reading Course · ' + esc(l[1]) + ' · Story ' + S.course[1] + ' of ' + C.length + '</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
+    + (rcStu ? '<button class="b bp" id="rcM">' + (rcDone[S.id] ? '✓ Read by ' + esc(rcStu.student) + ' · tap to undo' : 'Mark as read for ' + esc(rcStu.student)) + '</button>' : '<p class="note" style="margin:0">To keep a tick, choose the student in the Reading Course tab.</p>')
+    + (nx ? '<button class="b" id="rcX">Next story: ' + esc(nx.t) + ' ›</button>' : '<span class="note" style="margin:0">Last story of this level. Well done!</span>') + '</div></div>'; }
+function rcWire(){ const m = $('rcM'), x = $('rcX');
+  if(m) m.onclick = async () => { const undo = !!rcDone[S.id]; m.disabled = true; try{ await call('coe-talk', { op: 'rcDone', code: rcStu.code, student: rcStu.student, story: S.id, course: S.course[0], undo }); if(undo) delete rcDone[S.id]; else rcDone[S.id] = new Date().toISOString(); m.textContent = undo ? 'Mark as read for ' + rcStu.student : '✓ Read by ' + rcStu.student + ' · tap to undo'; lib(); }catch(e){ m.textContent = e.message; } m.disabled = false; };
+  if(x) x.onclick = () => { const nx = rcList(S.course[0]).find(s => s.course[1] === S.course[1] + 1); $('lb').click(); S = nx; plan(); }; }
 function plan(){ document.body.classList.add('pm'); $('pT').textContent = S.t; $('pS').textContent = 'Choose the class length. The steps fit a one-to-one online class; the bottom bar shows each step.';
   $('l25').classList.toggle('on', len === 25); $('l50').classList.toggle('on', len === 50);
   $('steps').innerHTML = PLAN[len].map((x, i) => '<div class="st"><span class="k">' + (i + 1) + '</span><div><b>' + x[0] + '</b><p>' + x[1] + '</p></div><span class="mn">' + x[2] + ' min</span></div>').join(''); window.scrollTo(0, 0); }
@@ -239,7 +271,7 @@ function fsLabel(){ const x = !!document.fullscreenElement; $('fs').title = x ? 
 document.addEventListener('fullscreenchange', fsLabel);
 $('go').onclick = () => { document.body.classList.remove('pm'); fsOn(); open(); hsub(); };
 $('fs').onclick = () => { if(document.fullscreenElement) document.exitFullscreen(); else fsOn(); }; $('pb').onclick = () => document.body.classList.remove('pm');
-const TB = { cn: 'tCn', wd: 'tWd', own: 'tOw' }; Object.keys(TB).forEach(k => $(TB[k]).onclick = () => { tab = k; grp = 'All'; lvl = 'All'; Object.values(TB).forEach(id => $(id).classList.toggle('on', id === TB[k])); lib(); });
+const TB = { cn: 'tCn', wd: 'tWd', own: 'tOw', rc: 'tRc' }; Object.keys(TB).forEach(k => $(TB[k]).onclick = () => { tab = k; grp = 'All'; lvl = 'All'; Object.values(TB).forEach(id => $(id).classList.toggle('on', id === TB[k])); lib(); });
 $('stu').oninput = hsub;
 function ink(){ try{ if(window.CoeInk) CoeInk.page($('stage').firstElementChild, 'story:' + S.id + ':' + pi); }catch(e){} }
 const seal = (z, big) => '<span class="' + (big ? 'bigseal' : 'seal') + '" style="' + (z.length === 4 ? '' : 'grid-template-columns:1fr 1fr 1fr;font-size:' + (big ? 30 : 16) + 'px') + '">' + z.split('').map(x => '<span>' + x + '</span>').join('') + '</span>';
@@ -275,10 +307,10 @@ function draw(){ const N = S.pages.length, end = pi >= N, st = end ? 'Talk about
   if(!end){ const p = S.pages[pi]; $('stage').innerHTML = '<div class="pg" style="width:100%"><div class="phw">' + (scn(pi) || '<img class="img" crossorigin="anonymous" src="' + p.ph.url + '?c=1" alt=""><div class="cr">' + credit(p.ph) + '</div>') + '' + (p.real ? '<button class="real" type="button" title="Tap to see it bigger"><img crossorigin="anonymous" src="' + p.real.url + '" alt="' + esc(p.real.cap) + '"><span class="rl">Real photo</span><span class="rc">' + esc(p.real.cap) + '<small>' + esc(p.real.by) + '</small></span></button>' : '') + '</div><div class="txt"><span class="n">PAGE ' + (pi + 1) + ' OF ' + N + '</span><div class="en' + (function(n){ return n > 30 ? ' long' : n > 22 ? ' mid' : ''; })(plain(p.en).split(/\s+/).length) + '">' + wd(p.en) + '</div>' + (grpCls(S) === 'g-ey' && window.COE_SCENE && COE_SCENE.wordPic ? (function(){ const W = [...new Set((String(p.en).match(/\*([^*]+)\*/g) || []).map(x => x.replace(/\*/g, '')))].filter(x => COE_SCENE.wordPic(x)); return W.length ? '<div class="wcards">' + W.map(x => '<span><img src="' + COE_SCENE.wordPic(x) + '" alt="">' + esc(x) + '</span>').join('') + '</div>' : ''; })() : '')
       + '<div class="zh">' + esc(p.zh) + '</div>' + (grpCls(S) === 'g-tn' ? '<div class="askw tk"><div class="ask"><b>Think about it:</b><span>' + esc(p.ask) + '</span></div></div>' : '<div class="askw"><img src="../games/cuppy/sticker-think.png?v=2" alt="Cuppy"><div class="ask"><b>Cuppy asks:</b><span>' + esc(p.ask) + '</span></div></div>') + '</div></div>';
     document.querySelectorAll('.en .w').forEach(w => w.onclick = () => say(w.textContent)); { const rp = document.querySelector('.real'); if(rp){ rp.onclick = () => rp.classList.toggle('big'); realSide(rp); } } ink(); return; }
-  $('stage').innerHTML = '<div class="end" style="width:100%">' + quizBox() + lessonBox() + qsBox() +
+  $('stage').innerHTML = '<div class="end" style="width:100%">' + rcEnd() + quizBox() + lessonBox() + qsBox() +
     '<div class="box"><h2>Retell it: put the parts in order</h2><div class="order">' + ORD.map(i => { const k = (RP[S.id] || [0, 2, 5])[i]; return '<div><span class="rsc">' + (typeof k === 'number' ? (COE_SCENE.one && COE_SCENES[S.id] && COE_SCENES[S.id][k] && COE_SCENES[S.id][k].panels ? COE_SCENE.one(COE_SCENES[S.id][k]) : scn(k)) : (window.COE_SCENE && COE_SCENES[S.id + ':' + k] ? COE_SCENE.html(COE_SCENES[S.id + ':' + k]) : '')) + '<b data-n="' + (i + 1) + '">?</b></span>' + esc(S.retell[i]) + '</div>'; }).join('') + '</div><div class="ans" id="ans" hidden><b>Answer · 答案</b><ol>' + S.retell.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol></div><button class="b" id="shA" style="margin-top:10px;height:36px">Show the answer</button></div>' +
     '<div class="box">' + '<h2>Story words · 故事词汇</h2><div class="wds">' + S.words.map(w => '<span>' + esc(w[0]) + '<small>' + esc(w[1]) + '</small></span>').join('') + '</div>' + (S.safety ? '<p class="note" style="color:#9B2C1F"><b>Safety · 安全:</b> ' + esc(S.safety) + '</p>' : '') + '<div style="display:flex;gap:10px;margin-top:12px"><button class="b bp" id="cpE">Copy Picture to Share</button></div></div></div>';
-  $('cpE').onclick = () => { copyMenu(); $('cp2').click(); }; quizWire();
+  $('cpE').onclick = () => { copyMenu(); $('cp2').click(); }; quizWire(); rcWire();
   $('shA').onclick = () => { const on = $('ans').hidden; $('ans').hidden = !on; document.querySelectorAll('.order b[data-n]').forEach(b => { b.textContent = on ? b.dataset.n : '?'; b.classList.toggle('ok', on); }); $('shA').textContent = on ? 'Hide the answer' : 'Show the answer'; }; ink(); }
 function copyMenu(){ let m = document.querySelector('.cpm'); if(m){ m.remove(); return; } m = document.createElement('div'); m.className = 'cpm';
   m.innerHTML = '<button id="cp1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00707A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>Copy This Screen<span>As it looks now, with any drawing or notes</span></b></button>'

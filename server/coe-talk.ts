@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-talk v21 (29 Nov: strand language) · v20 (20 Nov: op speak keeps a class that ran 3+ minutes with no notes, so the topic shows as used) · v19 (20 Nov: speakList returns set_id for "Used with" on the topic lists) · v18 (20 Nov: Speaking history ops speak / speakList, internal) · v17 (20 Nov: words and phrases keep a short meaning and Oxford IPA; IPA filled on approve and by op ipa) · v12 (19 Nov: a week of topics approved at once · teachers see each topic from its own day) · v11 (19 Nov: President sees taken-out topics and can put them back) · v10 (19 Nov: Early years picture phrases) · v9 (19 Nov: useful phrases) · v8 (19 Nov: morning-draft photos copied on approval) · v7 (19 Nov: word photos for Early years · mirror op) · v6 (19 Nov: picture words for Early years) · v5 (19 Nov: Early years · Pre-A1 level and phonics sound) · v4 (19 Nov: teachers also get the facts list) · v3 (19 Nov: CEFR band per level) · v2 (19 Nov: topics also Culture, Education, Travel, Daily life, Food, Sport, Nature) · v1 (19 Nov 2026 · 2425, Misty 14:33–14:40: "Talk of the Day" · class openers for YLE, Teens and Adults instead of "How are you?",
+// CupOfEnglish · coe-talk v24 (7 Dec: 3426 Cuppy's Reading Course ticks · ops rcGet / rcDone) · v21 (29 Nov: strand language) · v20 (20 Nov: op speak keeps a class that ran 3+ minutes with no notes, so the topic shows as used) · v19 (20 Nov: speakList returns set_id for "Used with" on the topic lists) · v18 (20 Nov: Speaking history ops speak / speakList, internal) · v17 (20 Nov: words and phrases keep a short meaning and Oxford IPA; IPA filled on approve and by op ipa) · v12 (19 Nov: a week of topics approved at once · teachers see each topic from its own day) · v11 (19 Nov: President sees taken-out topics and can put them back) · v10 (19 Nov: Early years picture phrases) · v9 (19 Nov: useful phrases) · v8 (19 Nov: morning-draft photos copied on approval) · v7 (19 Nov: word photos for Early years · mirror op) · v6 (19 Nov: picture words for Early years) · v5 (19 Nov: Early years · Pre-A1 level and phonics sound) · v4 (19 Nov: teachers also get the facts list) · v3 (19 Nov: CEFR band per level) · v2 (19 Nov: topics also Culture, Education, Travel, Daily life, Food, Sport, Nature) · v1 (19 Nov 2026 · 2425, Misty 14:33–14:40: "Talk of the Day" · class openers for YLE, Teens and Adults instead of "How are you?",
 //   factual and sourced, approved by the President, kept so teachers can go back to them). Used by talk/index.html and the teacher Today card.
 // POST { op, ... }:
 //   pub     { id }                         → one approved topic (no sign-in: the page a student or parent opens)
@@ -159,6 +159,26 @@ Deno.serve(async (req: Request) => {
       if (UUID.test(id)) { const { error } = await db.from("coe_talk").update(row).eq("id", id); if (error) throw new Error(error.message); await mirrorPhoto(id, row.photo); return out({ ok: true, id }); }
       row.drafted_by = name; const { data, error } = await db.from("coe_talk").insert(row).select("id").single(); if (error) throw new Error(error.message);
       await mirrorPhoto(data.id, row.photo); return out({ ok: true, id: data.id });
+    }
+    /* 3426 (Misty 7 Dec 19:43) · Cuppy's Reading Course: ticks per student (staff who teach the student; management sees all) */
+    if (op === "rcGet") {
+      if (!staff) return out({ ok: false, error: "Not allowed." }, 403);
+      const code = cl(b.code, 20).toUpperCase(); if (!/^ST-\d{4}-\d{3}$/.test(code)) return out({ ok: false, error: "Choose the student first." }, 400);
+      if (!(await teaches(code))) return out({ ok: true, rows: [] });
+      const { data, error } = await db.from("coe_read_course").select("story,course,teacher,done_at").eq("code", code).order("done_at");
+      if (error) throw new Error(error.message);
+      return out({ ok: true, rows: data || [] });
+    }
+    if (op === "rcDone") {
+      if (!staff) return out({ ok: false, error: "Not allowed." }, 403);
+      const code = cl(b.code, 20).toUpperCase(), story = cl(b.story, 60), course = cl(b.course, 20);
+      if (!/^ST-\d{4}-\d{3}$/.test(code)) return out({ ok: false, error: "Choose the student first." }, 400);
+      if (!/^[a-z0-9-]{2,60}$/.test(story) || !/^(ey|s|m|f)$/.test(course)) return out({ ok: false, error: "bad request" }, 400);
+      if (!(await teaches(code))) return out({ ok: false, error: "This student is not in your classes." }, 403);
+      if (b.undo === true) { const { error } = await db.from("coe_read_course").delete().eq("code", code).eq("story", story); if (error) throw new Error(error.message); return out({ ok: true, done: false }); }
+      const { error } = await db.from("coe_read_course").upsert({ code, story, course, student: cl(b.student, 80), teacher: name, done_at: new Date().toISOString() });
+      if (error) throw new Error(error.message);
+      return out({ ok: true, done: true });
     }
     if (op === "mirror") {   // copy an openly licensed photo into our own storage (loads in China)
       if (!mgmt) return out({ ok: false, error: "not allowed" }, 403);
