@@ -133,6 +133,10 @@ async function liveGap(db: any) {
     if (d && d <= nowM && (!sync || d > sync)) sync = d;
   });
   if (!sync) sync = nowM.slice(0, 10) + "T00:00:00";
+  // 3425 (Misty 7 Dec 18:47): the database now rebuilds ACTIVE from the classes every few minutes, so a class is "held, not counted yet" only if it
+  // came after that copy, not after Google's S-MONTHLY (which stopped on 4 Dec and made every class since then count twice).
+  try { const { data: tA } = await db.from("sheet_tabs").select("synced_at").eq("tab", "ACTIVE").maybeSingle(); const at = tA && tA.synced_at ? manila(new Date(tA.synced_at)) : "";
+    if (at && at > sync && at <= nowM) sync = at; } catch (_e) { /* keep S-MONTHLY's time */ }
   const syncT = new Date(sync + "+08:00").getTime(), out: Record<string, number> = {};
   const { data: cls, error } = await db.from("classes").select("day,data").gte("day", sync.slice(0, 10)).lte("day", nowM.slice(0, 10)).order("day").limit(2000);
   if (error) throw new Error("db");
@@ -164,7 +168,7 @@ async function activeFromTables(db: any) {
   const months = mcols.map((j) => { const s = String(mrow[j]); return MON[+s.slice(5, 7) - 1] + " " + s.slice(2, 4); });
   // 3102 (Misty 27 Nov 19:10 "ensure we no longer use Google here"): finished, available, deadline and the referral free lessons come from the
   // database's own calculation (coe_pkg_nums), not from the sheet's formula cells. The sheet copy only supplies the rows and month columns.
-  try { const N = await pkgNums(db); out.forEach((r) => { const k0 = String(r[1]).toUpperCase() + "|" + String(r[4] || "").trim().toLowerCase() + "|" + String(r[9] || ""), x = N[k0 + "|" + String(r[17] || "").trim().toLowerCase()] || N[k0]; if (!x) return;
+  try { const N = await pkgNums(db); out.forEach((r) => { const k0 = String(r[1]).toUpperCase() + "|" + String(r[4] || "").trim().toLowerCase() + "|" + String(r[9] || ""), x = N[k0 + "|" + String(r[17] || "").trim().toLowerCase()] || N[k0]; if (!x) return; (r as any).__db = 1;   /* 3425: this row's finished and available are the database's live count, which already includes today's held classes */
     r[6] = x[0] == null ? "" : x[0]; r[7] = x[1] == null ? "" : x[1]; r[10] = x[2] == null ? "" : String(x[2]); r[18] = x[3] == null ? 0 : x[3]; }); } catch (_e) {}
   const { data: t } = await db.from("sheet_tabs").select("synced_at").eq("tab", "ACTIVE").maybeSingle();
   return { months, rows: out, full: 1, at: t ? t.synced_at : null,
@@ -176,6 +180,7 @@ async function activeLive(db: any) {
   const per: Record<string, number> = {}; A.rows.forEach((r: any[]) => per[r[1]] = (per[r[1]] || 0) + 1);
   const rows = A.rows.map((r: any[]) => {
     const code = String(r[1]).toUpperCase(), ts = String(r[4] || "").split(/[,/&+]| and /).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if ((r as any).__db) return r.concat([0]);   // 3425 (Misty 7 Dec 18:47, Elaine "1 left" showed 0): the database's count already has every held class; subtracting "held, not counted yet" again took them off twice
     let g = ts.reduce((a, t) => a + (G[code + "|" + t] || 0), 0); if (!g && per[r[1]] === 1) g = G[code] || 0;
     if (!g) return r.concat([0]); const x = r.slice(); x[6] = x[6] === "" ? g : Math.round((Number(x[6]) + g) * 10) / 10; if (x[7] !== "") x[7] = Math.max(0, Math.round((Number(x[7]) - g) * 10) / 10); return x.concat([g]);
   });
@@ -195,7 +200,8 @@ async function studentsFromTables(db: any) {
   const act = tableOf(A, "STUDENTS CODE"), out: Record<string, any> = {}, leftBy: Record<string, any> = {}, nameBy: Record<string, string> = {};
   let NUM: Record<string, any[]> = {}; try { NUM = await pkgNums(db); } catch (_e) {}   // 3102: lessons left from the database's calculation
   const ccA = (A[0] || []).map((x: any) => String(x ?? "").trim().toUpperCase()).indexOf("COURSE");
-  const left46 = (r: any) => { const k0 = String(cell(r, 0)).toUpperCase() + "|" + String(cell(r, 3) || "").trim().toLowerCase() + "|" + dd(cell(r, 48)), x = (ccA > -1 ? NUM[k0 + "|" + String(cell(r, ccA) || "").trim().toLowerCase()] : null) || NUM[k0]; return x ? (x[1] == null ? "" : x[1]) : cell(r, 46); };
+  const fromDb: Record<string, number> = {};   // 3425: codes whose lessons left is the database's live count
+  const left46 = (r: any) => { const k0 = String(cell(r, 0)).toUpperCase() + "|" + String(cell(r, 3) || "").trim().toLowerCase() + "|" + dd(cell(r, 48)), x = (ccA > -1 ? NUM[k0 + "|" + String(cell(r, ccA) || "").trim().toLowerCase()] : null) || NUM[k0]; if (x && x[1] != null) fromDb[String(cell(r, 0)).toUpperCase()] = 1; return x ? (x[1] == null ? "" : x[1]) : cell(r, 46); };
   act.rows.forEach((r) => { const c = String(cell(r, 0)); if (!/^ST-/.test(c)) return; nameBy[c] = String(cell(r, 1)); const lv = left46(r); if (lv !== "" && leftBy[c] === undefined) leftBy[c] = lv; });
   act.rows.forEach((r) => {
     const code = String(cell(r, 0)); if (!/^ST-/.test(code)) return;
@@ -206,7 +212,7 @@ async function studentsFromTables(db: any) {
     if (cell(r, 47) !== true && !String(cell(r, 3) || "").split(/[,/&+]| and /).some((t) => TN[code] && TN[code][t.trim().toLowerCase()])) return;
     const o = out[code] || (out[code] = { code, name: String(cell(r, 1)), cn: String(cell(r, 2) || ""), teachers: [], left: null, book: books[code] || "" });
     String(cell(r, 3) || "").split(/[,/&]/).map((x) => x.trim()).filter(Boolean).forEach((t) => { if (o.teachers.indexOf(t) < 0) o.teachers.push(t); });
-    if (left !== "") o.left = Number(left);
+    if (left !== "") { o.left = Number(left); if (fromDb[String(code).toUpperCase()] || (sharedWith && fromDb[String(sharedWith).toUpperCase()])) o.leftDb = true; }   // 3425
     if (sharedWith) { o.shared = true; o.sharedWith = sharedWith; o.sharedName = nameBy[sharedWith] || ""; }
   });
   const seenDb: Record<string, number> = {};
@@ -261,7 +267,7 @@ async function studentsLive(db: any) {
       out[k] = { v, cw, mins, n: 0, plan: true, days: String(r.days || ""), hist: H[k] || null }; });
     Object.keys(H).forEach((k) => { if (!out[k]) out[k] = Object.assign({}, H[k], { histOnly: true }); });
     Object.keys(W).forEach((k) => delete W[k]); Object.assign(W, out); } catch (_e) { /* keep the averages */ }
-  return L.map((s: any) => { const g = G[s.code], w = W[s.code]; const x = w ? Object.assign({}, s, { wk: w }) : s; if (!g || s.left == null || s.shared) return x; return Object.assign({}, x, { left: Math.max(0, Math.round((s.left - g) * 10) / 10), today: g }); });
+  return L.map((s: any) => { const g = G[s.code], w = W[s.code]; const x = w ? Object.assign({}, s, { wk: w }) : s; if (!g || s.left == null || s.shared || s.leftDb) return x; return Object.assign({}, x, { left: Math.max(0, Math.round((s.left - g) * 10) / 10), today: g }); });   // 3425: never on the database's live count (it already has the held classes)
 }
 
 // ── a student's page (the server's mgmtStudent_): progress checks, class notes, trial report and monthly lessons from the
