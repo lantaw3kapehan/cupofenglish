@@ -7,7 +7,8 @@
      covered     (opt.end) at the end of the page, text hidden under a pinned (sticky / fixed) panel
    Used two ways: before every release on every class screen (tools/qa/run_layout.py, blocks the release), and quietly in the live app
    in each teacher's own browser (no text sent: screen, kind, where, how many px, window size, browser), so problems are fixed before anyone has to report them.
-   A part that is meant to scroll or overlap carries data-layout-ok="reason". */
+   A part that is meant to scroll or overlap carries data-layout-ok="reason" (nothing inside it is checked);
+   a part only meant to scroll by itself (Books' lesson list and page) carries data-layout-scroll="reason" (what is inside is still checked) · 3438. */
 (function(){
   if(window.CoeLayout) return;
   const vis = (el, cs) => { cs = cs || getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
@@ -26,7 +27,7 @@
         const rg = document.createRange(); rg.selectNodeContents(el); const t = rg.getBoundingClientRect(), bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
         const over = Math.max(t.right - (r.right - br), (r.left + bl) - t.left, r.height < 90 ? Math.max(t.bottom - (r.bottom - bb), (r.top + bt) - t.top) - 1 : 0); if(t.width && over > 1) add('text-out', el, over); }
       /* own-scroll: a column beside other columns that scrolls by itself */
-      if(/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 8 && r.height > 240 && r.width > 200 && el !== document.scrollingElement && el !== document.body){ const p = el.parentElement;
+      if(/(auto|scroll)/.test(cs.overflowY) && !el.hasAttribute('data-layout-scroll') && el.scrollHeight > el.clientHeight + 8 && r.height > 240 && r.width > 200 && el !== document.scrollingElement && el !== document.body){ const p = el.parentElement;
         if(p){ const ps = getComputedStyle(p), row = (ps.display.includes('flex') && !ps.flexDirection.startsWith('column')) || (ps.display.includes('grid') && ps.gridTemplateColumns.split(' ').length > 1);
           if(row && [...p.children].some(s => s !== el && vis(s) && s.getBoundingClientRect().width > 150)) add('own-scroll', el, el.scrollHeight - el.clientHeight); } }
       /* past-edge: wider than the window (the page would scroll sideways) */
@@ -56,7 +57,7 @@
         const fresh = items.filter(it => !sent.k[k + '|' + it.kind + '|' + it.where]).slice(0, 20); if(!fresh.length) return;
         fresh.forEach(it => { sent.k[k + '|' + it.kind + '|' + it.where] = 1; }); try{ localStorage.setItem('coe.layout3408', JSON.stringify(sent)); }catch(e){}
         fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-layout', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true,
-          body: JSON.stringify({ token: tok, items: fresh.map(it => Object.assign({ page: location.pathname, screen: (location.hash || '').split('?')[0].slice(0, 40) }, it)), vw: innerWidth, vh: innerHeight, ua: navigator.userAgent, ver: String(window.COE_V || '') }) }).catch(() => {}); }catch(e){} };
+          body: JSON.stringify({ token: tok, items: fresh.map(it => Object.assign({ page: location.pathname, screen: (location.hash || '').split('?')[0].slice(0, 40) }, it)), vw: innerWidth, vh: innerHeight, ua: navigator.userAgent, ver: String(window.COE_V || (typeof COE_V !== 'undefined' ? COE_V : '')) }) }).catch(() => {}); }catch(e){} };
     const soon = () => { if(T) return; T = setTimeout(() => { T = 0; (window.requestIdleCallback || setTimeout)(run, { timeout: 3000 }); }, 5000); };   /* a ticking clock must not keep putting it off */
     try{ new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); }catch(e){} addEventListener('hashchange', soon); addEventListener('resize', soon); soon(); }
   window.CoeLayout = { scan, watch };
