@@ -129,7 +129,9 @@ body.calm .stk{display:none}body.calm .pop{color:var(--teal)}body.calm .op{borde
 .rcl{margin-top:16px;display:flex;flex-direction:column;gap:8px}.rcr{display:flex;align-items:center;gap:16px;padding:12px 16px;border:1.5px solid #E7E5EF;border-radius:14px}.rcr>div{flex:1;min-width:0}.rcr b{font-size:17px}.rcr span{color:#5B5870}.rcr small{display:block;color:#8A8FA0;font-size:13px;margin-top:2px}.rcs{font-weight:700;color:#00707A!important;white-space:nowrap}
 </style>
 <script src="../ui/errs.js?v=3409"></script>
-<script src="../ui/pictext.js?v=3406"></script>
+<script src="../ui/copypic.js?v=3413"></script>
+<script src="../ui/keys.js?v=3413" defer></script>
+<script src="../ui/pictext.js?v=3413"></script>
 <script src="cuppy/cuppy.js?v=3383"></script>
 <style>/* 3358 (Misty 5 Dec): the shared class bar ../ui/coebar.css */ .cbar.coebar{height:60px;background:#fff;gap:6px;padding:0 14px}.coebar > .shr{flex:none}#plh{height:calc(100vh - 79px - 60px)}</style>
 <link rel="stylesheet" href="../ui/coebar.css?v=3354">
@@ -368,7 +370,7 @@ function save(){ if(!WHO){ S.saved = { ok: false, msg: 'Not saved: choose the st
 
 /* ── copy for WeChat ── */
 function copyText(t, done){ try{ navigator.clipboard.writeText(t).then(function(){ done('Copied · Paste in WeChat'); }, function(){ done('Copy blocked · Try again'); }); }catch(e){ done('Copy not supported here'); } }
-function copyCanvas(c, done){ try{ if(window.CoeCuppy) c = CoeCuppy.sign(c); }catch(e){} c.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ done('Copied · Paste in WeChat'); }, function(){ done('Copy blocked · Try again'); }); }catch(e){ done('Copy not supported here'); } }, 'image/png'); }
+function copyCanvas(c, done){ try{ if(window.CoeCuppy) c = CoeCuppy.sign(c); }catch(e){} CoeCopy.pic(c, { name: 'quiz' }).then(function(r){ done(r === 'copied' ? 'Copied · Paste in WeChat' : r === 'saved' ? 'Saved as a picture file' : 'Could not copy · Try again'); }); }
 function notes(){ var b = bk(), u = unitObj(), o = skills(), M = missed(), L = [];
   L.push('CupOfEnglish · ' + (WHO ? WHO + ' · ' : '') + hdrDate());
   L.push('After-Class Quiz: ' + b.name + ' · Unit ' + u.n + ' ' + u.t + (S.lesson ? ' · ' + b.lw + ' ' + S.lesson : ''));
@@ -378,7 +380,7 @@ function notes(){ var b = bk(), u = unitObj(), o = skills(), M = missed(), L = [
   L.push('Homework: Read the unit text again and use 3 of the new words in your own sentences.');
   if(TCH) L.push('Teacher: ' + TCH); return L.join('\n'); }
 var FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
-function fitFont(g, t, max, w, wt, fam){ var s = max; g.font = wt + ' ' + s + 'px ' + fam; while(g.measureText(t).width > w && s > 12){ s -= 1; g.font = wt + ' ' + s + 'px ' + fam; } return s; }
+function fitFont(g, t, max, w, wt, fam){ return CoePic.fit(g, t, w, function(s){ return wt + ' ' + s + 'px ' + fam; }, max, 12, 1); }
 /* 3215 (Misty 16:12): every picture ends with our template footer — a hairline and the "Learn with the best" tagline, as on the homework pictures */
 var TAG = null;
 function withLogo(cb){ var n = 2, lg = new Image(), tg = new Image(), end = function(){ if(--n === 0) cb(lg.width ? lg : null); };
@@ -394,7 +396,7 @@ function bars(g, x, y, w){ var o = skills(); Object.keys(o).forEach(function(k, 
 /* review items on the picture: whole items per line, up to n lines; the last line shrinks if it must */
 function wrapLines(g, items, w, n, size){ g.font = '600 ' + size + 'px ' + FI; var L = [], cur = '';
   items.forEach(function(it){ var t = cur ? cur + ' · ' + it : it; if(g.measureText(t).width <= w || !cur){ cur = t; } else { L.push(cur); cur = it; } }); if(cur) L.push(cur);
-  if(L.length > n){ L = L.slice(0, n); } var last = L[L.length - 1]; if(last && g.measureText(last).width > w){ var s2 = size; while(g.measureText(last).width > w && s2 > 14){ s2--; g.font = '600 ' + s2 + 'px ' + FI; } }
+  if(L.length > n){ L = L.slice(0, n); } var last = L[L.length - 1]; if(last && g.measureText(last).width > w){ var s2 = CoePic.fit(g, last, w, function(s){ return '600 ' + s + 'px ' + FI; }, size, 14, 1); }
   g.font = '600 ' + size + 'px ' + FI; return L; }
 function copyPic(done){ var W = 750, m = document.createElement('canvas').getContext('2d'), b = bk(), u = unitObj(), M = missed(), nb = Object.keys(skills()).length;
   /* 3215: the score card uses our letterhead (logo left, title right, For: name · date) and the template footer; its height follows the content, so nothing overlaps */
@@ -529,7 +531,7 @@ function loadBoard(){ call({ action: 'board' }, function(r){ S.board = r && r.ok
 
 /* ── pictures of the questions (3214) ── */
 function wrapT(g, t, w){ var L = CoePic.lines(g, t, w, null, { flat: true, blank: false });   /* 3406: the one picture text engine */
-  return L.map(function(l){ if(g.measureText(l).width <= w) return l; var k = l; while(k.length > 3 && g.measureText(k + '…').width > w) k = k.slice(0, -1); return k + '…'; }); }
+  return L.map(function(l){ if(g.measureText(l).width <= w) return l; return CoePic.clip(g, l, w); }); }
 function picHead(g, W, lg, title, y0){ if(lg){ var lh = 54, lw = lh * lg.width / lg.height; g.drawImage(lg, 44, y0 + 26, lw, lh); }
   g.textAlign = 'right'; g.fillStyle = '#2F2752'; g.font = '400 40px ' + FR; g.fillText(title, W - 44, y0 + 62); g.fillStyle = '#00707A'; rr(g, W - 100, y0 + 72, 56, 4, 2); g.fill();
   g.fillStyle = '#6B6880'; var who = whoLine(); fitFont(g, who, 22, W - 360, '500', FI); g.fillText(who, W - 44, y0 + 100);

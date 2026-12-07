@@ -20,8 +20,10 @@
   const U = W => W / 750;   /* 2752 (Misty 23 Nov 11:32): one letterhead size on every picture (books, Class Notes, homework, speaking), as on Class Notes · was W / 560 */   /* the design was drawn 560 px wide */
   /* height of the header (content starts here) */
   function height(W, hasLabel, unit){ const u = unit || U(W);   /* 2717: unit = the size of the header's parts (default: from the width) */ return Math.round(u * (22 + 38 + 16) + Math.max(1, u * 0.9) + u * (hasLabel ? 38 : 16)); }
-  function fit(g, t, font, size, min, room){ let s = size; g.font = font(s); while(g.measureText(t).width > room && s > min){ s -= 0.5; g.font = font(s); }
-    let x = t; if(g.measureText(x).width > room){ while(x.length > 4 && g.measureText(x + '…').width > room) x = x.slice(0, -1); x = x.trim() + '…'; } return x; }
+  /* 3413: uses the one fit/clip in ui/pictext.js when the page has it; the short copy below is only for a page that does not load it (own-lines-ok) */
+  function fit(g, t, font, size, min, room){ if(window.CoePic && CoePic.fit){ CoePic.fit(g, t, room, font, size, min, 0.5); return CoePic.clip(g, t, room); }
+    let s = size; g.font = font(s); while(g.measureText(t).width > room && s > min){ s -= 0.5; g.font = font(s); }   /* own-lines-ok: fallback without pictext.js */
+    let x = t; if(g.measureText(x).width > room){ while(x.length > 4 && g.measureText(x + '…').width > room) x = x.slice(0, -1); x = x.trim() + '…'; } return x; }   /* own-lines-ok: fallback without pictext.js */
   /* o: { logo: Image|null, title, meta: [parts], label } · paints a white header on g (canvas 2D) at the top; returns where content starts */
   function draw(g, W, o){ o = o || {}; const u = o.unit || U(W), P = Math.round(26 * u), hasL = !!(o.label && String(o.label).trim()), H = height(W, hasL, o.unit);
     g.save(); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';

@@ -195,8 +195,10 @@ input.tt{width:100%;height:42px;border:1px solid var(--out);border-radius:10px;p
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../ui/errs.js?v=3409"></script>
-<script src="../ui/pictext.js?v=3406"></script>
-<script src="hdr.js?v=3281"></script>
+<script src="../ui/copypic.js?v=3413"></script>
+<script src="../ui/keys.js?v=3413" defer></script>
+<script src="../ui/pictext.js?v=3413"></script>
+<script src="hdr.js?v=3413"></script>
 <script>
 function crisp(im, w){ let s = im, sw = im.width, sh = im.height; while(sw / 2 >= w * 1.4){ const c2 = document.createElement('canvas'); c2.width = Math.round(sw / 2); c2.height = Math.round(sh / 2); const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high'; g2.drawImage(s, 0, 0, c2.width, c2.height); s = c2; sw = c2.width; sh = c2.height; } return s; }   /* 18 Nov: logo shrunk in halves, high-quality smoothing (one big step looked pixelated) */
 (function(){
@@ -1024,7 +1026,7 @@ async function parentPic(){
     rr(c, W - 80 - pw, y + 22, pw, 48, 24); c.fillStyle = '#E3F6F6'; c.fill(); c.fillStyle = '#00737B'; c.textBaseline = 'middle'; c.fillText(pill, W - 80 - pw + 22, y + 47); c.textBaseline = 'alphabetic';
     y += 140; c.fillStyle = '#EEF0F4'; c.fillRect(80, y - 20, W - 160, 2);
     c.fillStyle = '#6F6B85'; c.font = '400 22px ' + F; c.fillText('Student / 学生', 80, y + 22);
-    c.fillStyle = '#2B2253'; { const nm = NAME || CODE; let fs = 54; c.font = '400 54px ' + B; while(fs > 26 && c.measureText(nm).width > W - 160){ fs -= 2; c.font = '400 ' + fs + 'px ' + B; } c.fillText(nm, 80, y + 82); }
+    c.fillStyle = '#2B2253'; { const nm = NAME || CODE; let fs = CoePic.fit(c, nm, W - 160, s => '400 ' + s + 'px ' + B, 54, 26, 2); c.fillText(nm, 80, y + 82); }
     c.fillStyle = '#4C4868'; c.font = '400 28px ' + F; c.fillText(idLine, 80, y + 126);
     y += 130 + 44;
     }
@@ -1032,9 +1034,9 @@ async function parentPic(){
     const fy = H - 40 - 100; c.fillStyle = '#EEF0F4'; c.fillRect(80, fy + 14, W - 160, 2);
     if(tag){ const tw = 190, th = tw * tag.height / tag.width; c.drawImage(tag, (W - tw) / 2, fy + 16 + (84 - th) / 2, tw, th); }
     c.restore();
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    let copied = false; try{ if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){ await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } }catch(e){}
-    showPic(blob, copied);
+    const blobP = new Promise(r => cv.toBlob(r, 'image/png'));   /* 3413: the picture goes to the clipboard while the tap still counts (Safari) */
+    let copied = false; try{ if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){ await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]); copied = true; } }catch(e){}
+    const blob = await blobP; showPic(blob, copied);
   }catch(e){ toast('The picture could not be made: ' + e.message, 4000); }
   finally{ btn.disabled = false; btn.textContent = lab; } }
 function showPic(blob, copied){

@@ -47,5 +47,10 @@
     T.split('\n').forEach(par => { const L = flow(g, split(par).map(t => ({ t, k: 0 })), maxW, [g.font]);
       const got = L.map(l => l.map(p => p.t).join('').replace(/\s+$/, '')).filter((x, i, A) => x || A.length === 1); if(got.length) out.push(...got); else if(opt.blank !== false) out.push(''); });   /* blank: false · a blank paragraph is left out */
     return out; }
-  window.CoePic = { segs, split, flow, wrap, lines, cjk, cut };
+  /* 3413 (Misty 12:40 "one fit-to-box routine"): the ONE way a picture makes a line fit its box.
+     fit(g, text, maxW, font, from, min, step) → sets g.font to the biggest size (from → min) at which the text fits; step < 1 shrinks by that factor. Returns the size.
+     clip(g, text, maxW, end = '…') → the text shortened so that it, with the "…", fits maxW. */
+  function fit(g, t, maxW, font, from, min, step){ let s = from; g.font = font(s); const st = step || 1; while(s > min && g.measureText(String(t)).width > maxW){ s = st < 1 ? s * st : s - st; if(s < min) s = min; g.font = font(s); } return s; }
+  function clip(g, t, maxW, end){ const e = end == null ? '…' : end; let k = String(t == null ? '' : t); if(g.measureText(k).width <= maxW) return k; while(k.length > 1 && g.measureText(k.trimEnd() + e).width > maxW) k = k.slice(0, -1); return k.trimEnd() + e; }
+  window.CoePic = { segs, split, flow, wrap, lines, cjk, cut, fit, clip };
 })();

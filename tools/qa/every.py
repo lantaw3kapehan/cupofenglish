@@ -73,7 +73,7 @@ try:
         br.close()
       # Story Time
       errs=[]; br,pg=page_for(pw,w,h,errs); pg.goto('http://127.0.0.1:8765/stories/index.html'); pg.wait_for_timeout(1300)
-      pg.click('.card[data-id="pull-plants"]'); pg.wait_for_timeout(600); pg.click('#go'); pg.wait_for_timeout(1300)
+      pg.click('#tCn'); pg.wait_for_timeout(400); pg.click('.card[data-id="pull-plants"]'); pg.wait_for_timeout(600); pg.click('#go'); pg.wait_for_timeout(1300)
       probs=[]
       for st in range(7):
         bad=pg.evaluate(REACH, ['[data-ctr]','[data-clk]']+(['#nx'] if st==6 else [])); probs+=[f'page {st+1}: {b["key"]} ({b["why"]})' for b in bad]

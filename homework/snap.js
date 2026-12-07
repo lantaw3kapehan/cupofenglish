@@ -92,6 +92,8 @@ const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can
       coeHdr.draw(g, W, { logo: o && o.logo, title: o && o.title, meta: (o && o.meta) || [], label: lab, unit: un });   /* 2751: a wide screen copy (o.wide) gets a letterhead sized like the screen, not like a phone picture */
       g.imageSmoothingQuality = 'high'; g.drawImage(cv, M, band + Math.round(20 * W / 1240), W - 2 * M, ch); return out; }catch(e){ return cv; } }
   async function copy(pic, btn, name){ const was = btn ? btn.textContent : ''; if(btn){ btn.disabled = true; btn.textContent = 'Copying…'; }
+    /* 3413: the one copy step lives in ui/copypic.js (CoeCopy); this keeps the button words */
+    if(window.CoeCopy){ const r = await CoeCopy.pic(pic, { name: name || 'screen' }); if(btn){ btn.textContent = r === 'copied' ? 'Copied ✓ · paste in WeChat' : r === 'saved' ? 'Saved as a file' : 'Could not copy'; setTimeout(() => { btn.textContent = was; btn.disabled = false; }, 2200); } return; }
     const bp = Promise.resolve(pic).then(c => new Promise(z => c.toBlob(z, 'image/png')));
     try{ await Promise.race([navigator.clipboard.write([new ClipboardItem({ 'image/png': bp })]), new Promise((z, no) => setTimeout(() => no(new Error('slow')), 8000))]); if(btn) btn.textContent = 'Copied ✓ · paste in WeChat'; }
     catch(e){ try{ const bl = await bp, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = (name || 'screen') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if(btn) btn.textContent = 'Saved as a file'; }catch(x){ if(btn) btn.textContent = 'Could not copy'; } }
