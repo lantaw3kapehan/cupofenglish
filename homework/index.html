@@ -192,6 +192,7 @@ input.tt{width:100%;height:42px;border:1px solid var(--out);border-radius:10px;p
   <div id="root"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../ui/pictext.js?v=3406"></script>
 <script src="hdr.js?v=3281"></script>
 <script>
 function crisp(im, w){ let s = im, sw = im.width, sh = im.height; while(sw / 2 >= w * 1.4){ const c2 = document.createElement('canvas'); c2.width = Math.round(sw / 2); c2.height = Math.round(sh / 2); const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high'; g2.drawImage(s, 0, 0, c2.width, c2.height); s = c2; sw = c2.width; sh = c2.height; } return s; }   /* 18 Nov: logo shrunk in halves, high-quality smoothing (one big step looked pixelated) */
@@ -676,11 +677,8 @@ function bbox(it){ const u = U();
   if(it.t === 'text'){ const c = document.createElement('canvas').getContext('2d'); c.font = '600 ' + it.s + 'px "COE Card Inter",Inter,sans-serif'; const T = txtL2747(c, it); return [it.x, it.y, it.x + T.w + it.s * .56, it.y + it.s * 1.22 + (T.L.length - 1) * it.s * 1.15]; } return [0, 0, 0, 0]; }
 /* 2747 (Misty 23 Nov 11:11: "ensure the same issue does not exist in other screens"): a mark typed near the right side of the
    student's picture ran past its edge and was cut in the copied picture. The words now wrap inside the picture. */
-function txtL2747(c, it){ const maxW = Math.max(it.s * 3, (PIC.base ? PIC.base.width : 1e9) - it.x - it.s * .7 - 6), L = []; let cur = '';
-  String(it.txt).split('\n').forEach((par, pi) => { if(pi){ L.push(cur); cur = ''; }   /* 2770: Enter makes a new line */
-  par.split(/\s+/).forEach(wd => { if(!wd) return; const t = cur ? cur + ' ' + wd : wd; if(cur && c.measureText(t).width > maxW){ L.push(cur); cur = wd; } else cur = t;
-    while(c.measureText(cur).width > maxW && cur.length > 1){ let k = cur.length - 1; while(k > 1 && c.measureText(cur.slice(0, k)).width > maxW) k--; L.push(cur.slice(0, k)); cur = cur.slice(k); } }); });
-  L.push(cur); return { L, w: Math.max(...L.map(t => c.measureText(t).width)) }; }
+function txtL2747(c, it){ const maxW = Math.max(it.s * 3, (PIC.base ? PIC.base.width : 1e9) - it.x - it.s * .7 - 6), L = CoePic.lines(c, it.txt, maxW);   /* 3406: the one picture text engine · 2770: Enter makes a new line */
+  return { L, w: Math.max(...L.map(t => c.measureText(t).width)) }; }
 function tbSync(){ try{ const t = $('tools'); document.documentElement.style.setProperty('--tb', (t ? t.offsetHeight : 0) + 'px'); }catch(e){} }
 window.addEventListener('resize', tbSync);
 function stampBar(){ setTimeout(tbSync, 0); const t = $('tools'); if(!t || MODE !== 'picture' || !PIC.base){ return; }
@@ -935,7 +933,7 @@ async function parentPic(){
     const note = $('note').value.trim(), zh = note ? await Promise.race([zhNow(), new Promise(z => setTimeout(() => z(ZH.src === note ? ZH.zh : ''), 6000))]) : '', logo = await img('../reader/logo.png'), tag = await img('tagline.png');
     const W = 900, S = 2, F = '"COE Card Inter",Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif', Z = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif', B = '"COE Card Fredoka","Fredoka One",' + F;
     const m = document.createElement('canvas').getContext('2d');
-    const wrap = (t, font, max) => { m.font = font; const out = []; String(t).split('\n').forEach(par => { let line = ''; for(const ch of par.split(/(\s+|(?=[　-鿿]))/).filter(Boolean)){ const tryL = line + ch; if(m.measureText(tryL).width > max && line.trim()){ out.push(line.trim()); line = ch.trim() ? ch : ''; } else line = tryL; } if(line.trim()) out.push(line.trim()); }); return out; };
+    const wrap = (t, font, max) => CoePic.lines(m, t, max, font, { blank: false });   /* 3406: the one picture text engine */
     const o = counts(), errN = ERR.reduce((s, k) => s + (o[k] || 0), 0);
     const blocks = [];   /* each: { h, draw(c, y) } */
     const label = (en, zhL) => ({ h: 36, draw: (c, y) => { c.fillStyle = '#6F6B85'; c.font = '400 20px ' + F; c.fillText(en + ' / ' + zhL, 80, y + 20); } });

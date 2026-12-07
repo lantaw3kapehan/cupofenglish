@@ -210,6 +210,7 @@ body.ink-on #tcCard.fs{padding-left:max(80px,calc((100vw - 1180px)/2))}body.ink-
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../ui/pictext.js?v=3406"></script>
 <script src="hdr.js?v=3281"></script>
 <script>
 (function(){
@@ -384,17 +385,11 @@ let LOGO = null; { const im = new Image(); im.onload = () => { LOGO = im; draw()
 function crisp(im, w){ let s = im, sw = im.width, sh = im.height; while(sw / 2 >= w * 1.4){ const c2 = document.createElement('canvas'); c2.width = Math.round(sw / 2); c2.height = Math.round(sh / 2); const g2 = c2.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(s, 0, 0, c2.width, c2.height); s = c2; sw = c2.width; sh = c2.height; } return s; }
 const F = { '': '400 33px "COE Serif", Georgia, serif', del: '400 33px "COE Serif", Georgia, serif', ins: '400 33px "COE Serif", Georgia, serif', cm: 'italic 400 30px "COE Serif", Georgia, serif' };   /* 2677 */
 const COL = { '': '#1F2937', del: '#E53935', ins: '#3D85C6', cm: '#2E7D32' };
-function plain(g, text, font, maxW){ g.font = font; const out = []; String(text || '').split(/\n/).forEach(p => { let line = ''; (p.match(/\s+|[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F][\u3000-\u303F\uFF0C\uFF0E\uFF1A\uFF1B\uFF01\uFF1F\u3001\u3002]*|[^\s\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]+/g) || ['']).reduce((a, t) => { if(!/\s/.test(t) && g.measureText(t).width > maxW){ let c = ''; [...t].forEach(ch => { if(g.measureText(c + ch).width > maxW && c){ a.push(c); c = ch; } else c += ch; }); if(c) a.push(c); } else a.push(t); return a; }, []).forEach(t => {   /* 3196 (Misty 29 Nov: Chinese ran outside the box): Chinese breaks between characters (punctuation stays with the character before it); a word longer than the line breaks too */ if(g.measureText(line + t).width > maxW && line.trim()){ out.push(line.trimEnd()); line = t.trimStart(); } else line += t; }); out.push(line.trimEnd()); (out.ends = out.ends || new Set()).add(out.length - 1); }); return out; }   /* 2681: ends = the last line of each paragraph */
+function plain(g, text, font, maxW){ return CoePic.lines(g, text, maxW, font); }   /* 3406: the one picture text engine (ui/pictext.js) — Chinese by character, long words broken (3196) */
 /* rich text: words with their own colour, wrapped to the width; returns lines of pieces */
-function layout(g, R, maxW){ const toks = []; R.forEach(r => { if(r.img){ toks.push({ img: r.img }); return; } r.t.split(/(\n|\s+)/).forEach(t => { if(t) toks.push({ t, k: r.k, u: r.u }); }); });
-  const lines = [[]]; let x = 0; const brk = soft => { const L = lines[lines.length - 1]; L.soft = soft; lines.push([]); x = 0; };
-  toks.forEach(tk => { if(tk.img){ if(lines[lines.length - 1].length) brk(false); const w = Math.min(maxW, tk.img.naturalWidth), h = Math.round(tk.img.naturalHeight * w / tk.img.naturalWidth); lines[lines.length - 1].img = { el: tk.img, w, h }; brk(false); return; }
-    if(tk.t === '\n'){ brk(false); return; } g.font = F[tk.k]; const w = g.measureText(tk.t).width, sp = /^\s+$/.test(tk.t);
-    if(x + w > maxW && x > 0 && !sp){ brk(true); } if(sp && x === 0) return; lines[lines.length - 1].push({ t: tk.t, k: tk.k, u: tk.u, x, w }); x += w; });
-  /* justify every full line (not the last line of a paragraph), like Word */
-  lines.forEach(L => { if(!L.soft || !L.length) return; while(L.length && /^\s+$/.test(L[L.length - 1].t)) L.pop(); const last = L[L.length - 1]; if(!last) return; const extra = maxW - (last.x + last.w), gaps = L.filter(p => /^\s+$/.test(p.t)).length; if(!gaps || extra <= 0 || extra > maxW * .25) return;
-    let add = 0; L.forEach(p => { p.x += add; if(/^\s+$/.test(p.t)) add += extra / gaps; }); });
-  return lines; }
+/* 3406: the essay uses the one picture text engine (ui/pictext.js): Chinese by character, long links broken, justified like Word (not past a quarter of the line) */
+function layout(g, R, maxW){ const toks = []; R.forEach(r => { if(r.img){ toks.push({ img: r.img }); return; } CoePic.split(r.t).forEach(t => toks.push({ t, k: r.k, u: r.u })); });
+  return CoePic.flow(g, toks, maxW, F, { totMax: maxW * .25 }); }
 /* 2664 (Misty 22 Nov 10:46 "bold or italic here, for highlight · like this"): the question box on the picture reads like a task card:
    "Topic: …" as a bold heading · the question in plain text · the instruction (Discuss… / To what extent… / Do you agree…) in bold ·
    Time / Word Count / Essay Type as small grey pills · **bold** and *italic* typed by the teacher are kept. */
@@ -411,11 +406,9 @@ function qBox(g, text, maxW){
   const FN = { n: '400 27px "COE Serif", Georgia, serif', b: '700 27px "COE Serif", Georgia, serif', i: 'italic 400 27px "COE Serif", Georgia, serif', bi: 'italic 700 27px "COE Serif", Georgia, serif', t: '700 32px "COE Serif", Georgia, serif' };   /* 2677 */
   const INSTR = /^(discuss|to what extent|do you agree|what is your opinion|in your opinion|give reasons|why|how|what are|what do you|write|describe|summari[sz]e|explain|compare)\b/i;
   const ops = [], chips = []; let h = 0, gap = false;
-  const segs = (t, base) => { const out = []; String(t).split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).forEach(x => { if(!x) return; const b = /^\*\*.+\*\*$/.test(x), it = !b && /^\*.+\*$/.test(x), tx = b ? x.slice(2, -2) : it ? x.slice(1, -1) : x;
-      const k = base === 't' ? 't' : (b || base === 'b') ? (it ? 'bi' : 'b') : it ? 'i' : 'n'; tx.split(/(\s+)/).forEach(w => { if(w) out.push({ t: w, k }); }); }); return out; };
-/* 2680 (Misty 22 Nov 11:40): justified · every line of a paragraph but its last is spread to the full width */
-  const just = (L) => { L.forEach((l, li) => { if(li === L.length - 1) return; let e = l.length; while(e > 0 && /^\s+$/.test(l[e - 1].t)) e--; if(e < 2) return; const last = l[e - 1]; g.font = FN[last.k]; const w = last.x + g.measureText(last.t).width, sp = l.slice(1, e).filter(p => /^\s+$/.test(p.t)).length; if(!sp) return; const add = (maxW - w) / sp; if(add > 14 || l.some(p => /_{3,}/.test(p.t))) return;   /* 2814: never stretch a line by more than a little, nor a fill-in line (___): it left big gaps in worksheet items */ let k = 0; l.forEach((p, i) => { if(i > 0 && i < e && /^\s+$/.test(p.t)) k++; p.x += k * add; }); }); return L; };
-  const wrap = (S, lh) => { const L = [[]]; let x = 0; S.forEach(p => { g.font = FN[p.k]; const w = g.measureText(p.t).width, sp = /^\s+$/.test(p.t); if(x + w > maxW && x > 0 && !sp){ L.push([]); x = 0; } if(sp && x === 0) return; L[L.length - 1].push({ t: p.t, k: p.k, x }); x += w; }); return just(L).map(l => ({ l, lh })); };
+  /* 3406: one text engine for the pictures (ui/pictext.js): pieces, wrapping, justifying, Chinese and long links */
+  const segs = (t, base) => CoePic.segs(t, base);
+  const wrap = (S, lh) => CoePic.wrap(g, S, maxW, FN, lh);
   String(text || '').split(/\n/).forEach(raw => { const t = raw.trim();
     if(!t){ if(ops.length) gap = true; return; }
     const pl = taskPill(t); if(pl){ chips.push(pl); return; }   /* 2668 */

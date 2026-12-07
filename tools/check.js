@@ -12,6 +12,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
   return Promise.resolve(require('./test-weekly-same-id.js')(file)).then((wk) => {   // 2052: an "I'm in" only on its own day (10 Nov, Jimmy)
     if (wk) { console.error('Weekly class check failed · an "I\'m in" shows on another day · see above'); process.exit(1); }
     if (require('./test-no-hover-move.js')(file)) { console.error('Hover check failed · see above'); process.exit(1); }   // 3387
+    try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'check-pictext.js')], { stdio: 'inherit' }); } catch (e) { process.exit(1); }   // 3406: one picture text engine
     if (require('./test-no-repeats.js')(file)) { console.error('No-repeats check failed · a removed repeat came back · see above'); process.exit(1); }   // 2055
     return require('./test-arrangers.js')(file);   // 2025: no screen may keep rearranging itself (9 Nov freeze)
   });
