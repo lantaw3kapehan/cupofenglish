@@ -42,7 +42,7 @@
 
   const S = [
   /* ───────── Chinese stories ───────── */
-  { id: 'sheep-pen', cn: true, t: 'Fix the Sheep Pen', z: '亡羊补牢', tag: 'Fix mistakes', place: 'China',
+  { id: 'sheep-pen', lv: ['YLE', 'A1'], cn: true, t: 'Fix the Sheep Pen', z: '亡羊补牢', tag: 'Fix mistakes', place: 'China',
     from: 'Chinese idiom story', src: '《战国策·楚策四》 · 统编版《语文》二年级下册《寓言二则》',
     note: 'Minister Zhuang Xin told King Xiang of Chu an old saying: 亡羊而补牢，未为迟也 (mending the pen after losing a sheep is not too late). The story of the man and his sheep pen is the one Chinese children read at school; the Chinese here follows that text, shortened in places.',
     lesson: ['It is never too late to fix a mistake.', '亡羊补牢，为时未晚。'],
@@ -57,7 +57,7 @@
     qs: ['Who is in the story?', 'What went wrong, and what did the man do at the end?', 'Did you ever fix a mistake? What did you do?'],
     retell: ['One sheep was gone.', 'The man did not fix the hole.', 'He fixed the pen at last.'] },
 
-  { id: 'pull-plants', cn: true, t: 'Pulling Up the Young Plants', z: '揠苗助长', tag: 'Be patient', place: 'China',
+  { id: 'pull-plants', lv: ['YLE', 'A1'], cn: true, t: 'Pulling Up the Young Plants', z: '揠苗助长', tag: 'Be patient', place: 'China',
     from: 'Chinese idiom story', src: '《孟子·公孙丑上》 · 统编版《语文》二年级下册《寓言二则》',
     note: 'Mencius told this story about a man from the State of Song: 宋人有闵其苗之不长而揠之者 … 其子趋而往视之，苗则槁矣 (his son ran to look, and the plants had dried up). Today it is often called 拔苗助长. The Chinese here follows the school text, shortened in places.',
     lesson: ['Good things take time. Do not rush them.', '做事不能急于求成。'],
@@ -72,7 +72,7 @@
     qs: ['What did the man want?', 'What did he do, and what happened to the plants?', 'What do you need to learn slowly, step by step?'],
     retell: ['The plants grew slowly.', 'The man pulled them up.', 'The plants dried up.'] },
 
-  { id: 'tree-stump', cn: true, t: 'Waiting by the Tree Stump', z: '守株待兔', tag: 'Work hard', place: 'China',
+  { id: 'tree-stump', lv: ['YLE', 'A1'], cn: true, t: 'Waiting by the Tree Stump', z: '守株待兔', tag: 'Work hard', place: 'China',
     from: 'Chinese idiom story', src: '《韩非子·五蠹》 · 统编版《语文》三年级下册《守株待兔》',
     note: 'Han Feizi wrote: 宋人有耕者，田中有株，兔走触株，折颈而死。因释其耒而守株，冀复得兔。兔不可复得，而身为宋国笑。 Chinese children learn this short classical text in Grade 3.',
     lesson: ['Do not wait for luck. Work for what you want.', '不能心存侥幸、想着不劳而获，想要什么就要靠自己努力。'],
@@ -87,7 +87,7 @@
     qs: ['What happened to the hare?', 'What did the farmer do after that?', 'Why is it better to work than to wait for luck?'],
     retell: ['A hare ran into the stump.', 'The farmer stopped working.', 'No hare came again.'] },
 
-  { id: 'frog-well', cn: true, t: 'The Frog in the Well', z: '坐井观天', tag: 'Learn more', place: 'China',
+  { id: 'frog-well', lv: ['YLE', 'A1'], cn: true, t: 'The Frog in the Well', z: '坐井观天', tag: 'Learn more', place: 'China',
     from: 'Chinese fable', src: '统编版《语文》二年级上册《坐井观天》',
     note: 'Chinese children read this fable in Grade 2: a frog in a well and a little bird disagree about how big the sky is. The Chinese here is a short retelling of that lesson. An older story, the frog in the well (埳井之蛙) in 《庄子·秋水》, has the same idea.',
     lesson: ['The world is bigger than what we can see. Keep learning.', '世界很大，不能像井底的青蛙那样只看到一小块天。'],
@@ -102,7 +102,7 @@
     qs: ['Where does the frog live?', 'Why does the frog think the sky is small?', 'What new thing did you learn this week?'],
     retell: ['The bird sat on the well.', 'The frog said the sky is small.', 'The bird said, “Jump out and look!”'] },
 
-  { id: 'elephant', cn: true, t: 'Cao Chong Weighs an Elephant', z: '曹冲称象', tag: 'Think smart', place: 'China',
+  { id: 'elephant', lv: ['YLE', 'A1'], cn: true, t: 'Cao Chong Weighs an Elephant', z: '曹冲称象', tag: 'Think smart', place: 'China',
     from: 'Chinese history story', src: '《三国志·魏书·武文世王公传》（曹冲） · 统编版《语文》二年级上册《曹冲称象》（2017年版）',
     note: 'The history book 《三国志》 says Cao Chong was five or six years old and clever like a grown-up (生五六岁，智意所及，有若成人之智). The school text says he was seven; the Chinese here follows the school text, shortened in places.',
     lesson: ['When something is hard, think of a new way.', '遇到难题，要动脑筋想办法。'],
@@ -117,7 +117,7 @@
     qs: ['What did Cao Cao want to know?', 'How did Cao Chong weigh the elephant?', 'Tell me about a time you thought of a clever idea.'],
     retell: ['The elephant went on the boat.', 'They drew a line.', 'They weighed the stones.'] },
 
-  { id: 'sima-guang', cn: true, t: 'Sima Guang Breaks the Jar', z: '司马光', tag: 'Be brave', place: 'China',
+  { id: 'sima-guang', lv: ['YLE', 'A1'], cn: true, t: 'Sima Guang Breaks the Jar', z: '司马光', tag: 'Be brave', place: 'China',
     from: 'Chinese history story', src: '《宋史·司马光传》 · 统编版《语文》三年级上册《司马光》',
     note: '《宋史》 says: 群儿戏于庭，一儿登瓮，足跌没水中，众皆弃去，光持石击瓮破之，水迸，儿得活。 The old text says 瓮, a big jar with a small top; today the story is often called 司马光砸缸.',
     lesson: ['Stay calm and think fast to help others.', '遇事要沉着冷静，想办法帮助别人。'],
@@ -134,7 +134,7 @@
     retell: ['A boy fell into the jar.', 'Sima Guang hit the jar with a stone.', 'The boy was saved.'] },
 
   /* ───────── World stories ───────── */
-  { id: 'little-horse', cn: true, t: 'The Little Horse Crosses the River', z: '小马过河', tag: 'Try it yourself', place: 'China',
+  { id: 'little-horse', lv: ['YLE', 'A1'], cn: true, t: 'The Little Horse Crosses the River', z: '小马过河', tag: 'Try it yourself', place: 'China',
     from: 'Chinese fable', src: '统编版《语文》二年级下册《小马过河》',
     note: 'Chinese children read this fable in Grade 2. The old cow is big, so the water is shallow for him; the squirrel is small, so it is deep for him. The Chinese here follows the school text, shortened in places.',
     lesson: ['Listen to others, then think and try for yourself.', '遇到问题要多动脑筋，自己去试一试。'],
@@ -149,7 +149,7 @@
     qs: ['What did the cow say? What did the squirrel say?', 'Why did they say different things?', 'Tell me about something you tried for yourself.'],
     retell: ['The cow said the river was shallow.', 'The squirrel said it was deep.', 'The little horse tried and crossed it.'] },
 
-  { id: 'fox-tiger', cn: true, t: 'The Fox and the Tiger', z: '狐假虎威', tag: 'Don’t be fooled', place: 'China',
+  { id: 'fox-tiger', lv: ['YLE', 'A1'], cn: true, t: 'The Fox and the Tiger', z: '狐假虎威', tag: 'Don’t be fooled', place: 'China',
     from: 'Chinese idiom story', src: '《战国策·楚策一》 · 统编版《语文》二年级上册《狐假虎威》（2017年版）',
     note: 'An old story from 《战国策》 (about 2,000 years ago): 虎求百兽而食之，得狐 (a tiger looking for animals to eat caught a fox). Chinese children read it in Grade 2. Here the fox’s words are made simpler. The Chinese is based on the school text, shortened and simplified.',
     lesson: ['Don’t show off with someone else’s power, and don’t be fooled.', '不要借别人的威风吓唬人，也不要被假象蒙骗。'],
@@ -164,7 +164,7 @@
     qs: ['What did the fox say to the tiger?', 'Why did the animals run away?', 'How can we tell what is really true?'],
     retell: ['The tiger caught the fox.', 'The fox walked in front of the tiger.', 'The animals ran away.'] },
 
-  { id: 'boat-sword', cn: true, t: 'Marking the Boat to Find the Sword', z: '刻舟求剑', tag: 'Think smart', place: 'China',
+  { id: 'boat-sword', lv: ['YLE', 'A1'], cn: true, t: 'Marking the Boat to Find the Sword', z: '刻舟求剑', tag: 'Think smart', place: 'China',
     from: 'Chinese idiom story', src: '《吕氏春秋·察今》',
     note: 'From 《吕氏春秋》 (about 2,200 years ago): 楚人有涉江者，其剑自舟中坠于水，遽契其舟，曰：“是吾剑之所从坠。”舟止，从其所契者入水求之。舟已行矣，而剑不行。The Chinese here is a simple retelling of that text.',
     lesson: ['Things change, so we must think again and not hold on to old ways.', '事物是变化的，不能死守老办法。'],
@@ -179,7 +179,7 @@
     qs: ['Why did the man make a mark on the boat?', 'Why could he not find his sword?', 'What should he have done?'],
     retell: ['The sword fell into the water.', 'The man made a mark on the boat.', 'He could not find the sword.'] },
 
-  { id: 'tadpoles', cn: true, t: 'Little Tadpoles Look for Their Mother', z: '小蝌蚪找妈妈', tag: 'Learn more', place: 'China',
+  { id: 'tadpoles', lv: ['YLE', 'A1'], cn: true, t: 'Little Tadpoles Look for Their Mother', z: '小蝌蚪找妈妈', tag: 'Learn more', place: 'China',
     from: 'Chinese children’s story', src: '统编版《语文》二年级上册《小蝌蚪找妈妈》（2017年版）',
     note: 'An early lesson in Grade 2 for Chinese children. It also shows how a tadpole grows into a frog: back legs, front legs, then the tail goes. The Chinese follows the school text, shortened in places.',
     lesson: ['Living things grow and change. Ask questions and keep looking.', '小动物会慢慢长大、变化；遇到问题要多问、多找。'],
@@ -195,7 +195,7 @@
     retell: ['The tadpoles grew back legs.', 'They called the turtle “Mother”.', 'They grew into little frogs.'] },
 
 
-  { id: 'tortoise-hare', cn: false, t: 'The Tortoise and the Hare', z: '龟兔赛跑', tag: 'Never give up', place: 'Greece',
+  { id: 'tortoise-hare', lv: ['YLE', 'A1'], cn: false, t: 'The Tortoise and the Hare', z: '龟兔赛跑', tag: 'Never give up', place: 'Greece',
     from: 'Aesop’s fable · Greece', src: 'Aesop’s Fables, ancient Greece (Perry Index 226)',
     note: 'Aesop was a storyteller in ancient Greece. In China this fable is known as 龟兔赛跑.',
     lesson: ['Slow and steady wins the race.', '坚持不懈，慢慢来也能成功。'],
@@ -210,7 +210,7 @@
     qs: ['Who was fast, and who was slow?', 'Why did the tortoise win?', 'Tell me about something you did not give up on.'],
     retell: ['They started a race.', 'The hare fell asleep.', 'The tortoise won.'] },
 
-  { id: 'lion-mouse', cn: false, t: 'The Lion and the Mouse', z: '狮子和老鼠', tag: 'Be kind', place: 'Greece',
+  { id: 'lion-mouse', lv: ['YLE', 'A1'], cn: false, t: 'The Lion and the Mouse', z: '狮子和老鼠', tag: 'Be kind', place: 'Greece',
     from: 'Aesop’s fable · Greece', src: 'Aesop’s Fables, ancient Greece (Perry Index 150)',
     note: 'Aesop was a storyteller in ancient Greece. Lions live in Africa and India today; the photo is from Kenya.',
     lesson: ['Be kind to everyone. Small friends can be a big help.', '要善待每一个人，小小的朋友也能帮大忙。'],
@@ -225,7 +225,7 @@
     qs: ['Why did the lion let the mouse go?', 'How did the mouse help the lion?', 'When did someone small help you?'],
     retell: ['The lion let the mouse go.', 'The lion was in a net.', 'The mouse bit the ropes.'] },
 
-  { id: 'billy-goats', cn: false, t: 'The Three Billy Goats Gruff', z: '三只山羊嘎啦嘎啦', tag: 'Think smart', place: 'Norway',
+  { id: 'billy-goats', lv: ['YLE', 'A1'], cn: false, t: 'The Three Billy Goats Gruff', z: '三只山羊嘎啦嘎啦', tag: 'Think smart', place: 'Norway',
     from: 'Folk tale · Norway', src: 'Norwegian folk tale “De tre bukkene Bruse”, collected by Asbjørnsen and Moe (Norske Folkeeventyr, 1840s)',
     note: 'Peter Christen Asbjørnsen and Jørgen Moe collected Norway’s folk tales in the 1840s. A troll is a big creature from Norwegian folk tales.',
     lesson: ['Think smart and be brave.', '动脑筋、有勇气，就能战胜困难。'],
@@ -240,7 +240,7 @@
     qs: ['Who lived under the bridge?', 'How did the little goats get across?', 'When do you need to be brave?'],
     retell: ['The little goat crossed first.', 'The big goat came.', 'The goats ate the grass.'] },
 
-  { id: 'turnip', cn: false, t: 'The Enormous Turnip', z: '拔萝卜', tag: 'Work together', place: 'Russia',
+  { id: 'turnip', lv: ['YLE', 'A1'], cn: false, t: 'The Enormous Turnip', z: '拔萝卜', tag: 'Work together', place: 'Russia',
     from: 'Folk tale · Russia', src: 'Russian folk tale “Репка” (The Turnip), in Afanasyev’s Russian Fairy Tales (1860s)',
     note: 'Alexander Afanasyev collected Russian folk tales in the 1850s and 1860s. Many Chinese children know this story as 拔萝卜.',
     lesson: ['When we work together, we can do big things.', '团结起来，力量大。'],
@@ -255,7 +255,7 @@
     qs: ['Who planted the turnip?', 'Who came to help?', 'What do you do together with your family?'],
     retell: ['Grandfather could not pull it.', 'Many helpers came.', 'Up came the turnip!'] },
 
-  { id: 'lion-hare', cn: false, t: 'The Clever Hare and the Lion', z: '聪明的兔子和狮子', tag: 'Think smart', place: 'India',
+  { id: 'lion-hare', lv: ['YLE', 'A1'], cn: false, t: 'The Clever Hare and the Lion', z: '聪明的兔子和狮子', tag: 'Think smart', place: 'India',
     from: 'Fable · India', src: 'Panchatantra, Book 1 (“The Lion and the Hare”), an old collection of Indian fables',
     note: 'The Panchatantra is a very old book of animal stories from India. It was told to teach young princes to think wisely.',
     lesson: ['Being clever is stronger than being big.', '智慧比力气更强大。'],
@@ -270,7 +270,7 @@
     qs: ['Why was the hare late?', 'What did the lion see in the well?', 'When did you solve a problem by thinking?'],
     retell: ['The hare came late.', 'They went to the well.', 'The lion jumped in.'] },
 
-  { id: 'elves', cn: false, t: 'The Elves and the Shoemaker', z: '小精灵和鞋匠', tag: 'Say thank you', place: 'Germany',
+  { id: 'elves', lv: ['YLE', 'A1'], cn: false, t: 'The Elves and the Shoemaker', z: '小精灵和鞋匠', tag: 'Say thank you', place: 'Germany',
     from: 'Fairy tale · Germany', src: 'Brothers Grimm, “Die Wichtelmänner” (The Elves), Children’s and Household Tales no. 39 (1812)',
     note: 'Jacob and Wilhelm Grimm collected German folk tales in the early 1800s. The first photo is a painting of a German shoemaker’s workshop by Max Liebermann (1881).',
     lesson: ['When someone helps you, say thank you.', '别人帮助我们，要懂得感谢。'],
@@ -284,7 +284,7 @@
       ['rothen', 'The shoemaker and his wife made tiny clothes for the elves to say *thank you*.', '鞋匠和妻子做了小小的衣服送给小精灵，来感谢它们。', 'How can you say thank you to someone?']],
     qs: ['Who made the shoes at night?', 'How did the shoemaker say thank you?', 'Who helps you? How do you say thank you?'],
     retell: ['The shoemaker cut the leather.', 'The elves made the shoes.', 'They made clothes for the elves.'] },
-  { id: 'ant-grasshopper', cn: false, t: 'The Ant and the Grasshopper', z: '蚂蚁和蚱蜢', tag: 'Plan ahead', place: 'Greece',
+  { id: 'ant-grasshopper', lv: ['YLE', 'A1'], cn: false, t: 'The Ant and the Grasshopper', z: '蚂蚁和蚱蜢', tag: 'Plan ahead', place: 'Greece',
     from: 'Fable · Greece', src: 'Aesop’s Fables (ancient Greece)',
     note: 'In the Greek original the insect is a cicada; English versions often use a grasshopper. In Aesop’s old fable the ants do not share their food. Many children’s books today end with the ant sharing, as we do here. You can talk with the student about both endings.',
     lesson: ['Work hard today and plan for tomorrow.', '今天努力，为明天做好准备。'],
@@ -299,7 +299,7 @@
     qs: ['What did the ant do in summer?', 'Why was the grasshopper hungry in winter?', 'What can you do today to get ready for tomorrow?'],
     retell: ['The ant worked in summer.', 'Winter came.', 'The ant shared her food.'] },
 
-  { id: 'cried-wolf', cn: false, t: 'The Boy Who Cried Wolf', z: '狼来了', tag: 'Be honest', place: 'Greece',
+  { id: 'cried-wolf', lv: ['YLE', 'A1'], cn: false, t: 'The Boy Who Cried Wolf', z: '狼来了', tag: 'Be honest', place: 'Greece',
     from: 'Fable · Greece', src: 'Aesop’s Fables (ancient Greece)',
     note: 'In older versions the wolf eats the sheep. Here the wolf only chases the sheep away, which suits young learners. Many Chinese children know this story as 狼来了.',
     lesson: ['Always tell the truth, so people can believe you.', '要做诚实的孩子，不说谎，别人才会相信你。'],
@@ -314,7 +314,7 @@
     qs: ['What did the boy shout?', 'Why did nobody come the last time?', 'Why is it important to tell the truth?'],
     retell: ['The boy shouted “Wolf!” as a joke.', 'The villagers got angry.', 'A real wolf came, and nobody helped.'] },
 
-  { id: 'wind-sun', cn: false, t: 'The North Wind and the Sun', z: '北风和太阳', tag: 'Be kind', place: 'Greece',
+  { id: 'wind-sun', lv: ['YLE', 'A1'], cn: false, t: 'The North Wind and the Sun', z: '北风和太阳', tag: 'Be kind', place: 'Greece',
     from: 'Fable · Greece', src: 'Aesop’s Fables (ancient Greece)',
     note: 'One of Aesop’s best-known fables. It is also a good story for weather words: wind, cold, sun, warm, hot.',
     lesson: ['Being gentle and kind works better than force.', '温和友善比强硬更有力量。'],
@@ -329,7 +329,7 @@
     qs: ['What did the Wind do?', 'What did the Sun do?', 'When is being kind better than being strong?'],
     retell: ['The Wind blew hard.', 'The man held his coat tighter.', 'The Sun shone, and the man took off his coat.'] },
 
-  { id: 'red-hen', cn: false, t: 'The Little Red Hen', z: '小红母鸡', tag: 'Work together', place: 'USA',
+  { id: 'red-hen', lv: ['YLE', 'A1'], cn: false, t: 'The Little Red Hen', z: '小红母鸡', tag: 'Work together', place: 'USA',
     from: 'Folk tale', src: 'American folk tale, first printed in St. Nicholas magazine (1874)',
     note: 'A folk tale first printed in the American children’s magazine St. Nicholas (1874), now told in many countries. In that first version the other animals are a rat, a cat, a dog, a duck and a pig. The hen asks for help at every step, and no one helps, so she keeps the bread for her chicks.',
     lesson: ['If you want to share the good things, help with the work.', '想分享成果，就要一起付出劳动。'],
@@ -343,7 +343,7 @@
       ['', '“No. I did all the work, so my chicks and I will eat it,” said the Hen.', '小红母鸡说：“不行。活儿都是我干的，面包我要和小鸡们一起吃。”', 'What should the others do next time?']],
     qs: ['Who helped the hen?', 'Why did the hen not share the bread?', 'How do you help at home or at school?'],
     retell: ['The hen planted the wheat.', 'She made the bread.', 'The others wanted to eat it.'] }
-  ,{ id: 'red-kite', own: true, cn: false, line: 'Pre A1 Starters · every word on the Starters list', t: "Ben's Red Kite", z: 'Ben的红风筝', tag: 'Cambridge Starters', place: 'New story',
+  ,{ id: 'red-kite', lv: ['YLE', 'Pre A1'], own: true, quiz: [['The kite is blue.', ['Yes', 'No'], 1], ['The kite is in a tree.', ['Yes', 'No'], 0], ['May throws her ball.', ['Yes', 'No'], 0], ['Ben catches the kite.', ['Yes', 'No'], 0]], cn: false, line: 'Pre A1 Starters · every word on the Starters list', t: "Ben's Red Kite", z: 'Ben的红风筝', tag: 'Cambridge Starters', place: 'New story',
     from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Pre A1 Starters level',
     note: 'Written by CupOfEnglish for Pre A1 Starters: short present-tense sentences, and every story word is on the Cambridge Pre A1 Starters wordlist (2018). The end questions are Starters-style yes or no questions.',
     lesson: ['When something goes wrong, think of a way to fix it.', '遇到问题时，动动脑筋想办法。'],
@@ -355,9 +355,9 @@
       ['', 'May looks at her *ball*. She *throws* the ball at the kite.', 'May看了看自己的球。她把球朝风筝扔过去。', 'What does May throw?'],
       ['', 'Now the kite is not in the tree. Ben *catches* it! “Thank you, May!” he says.', '风筝从树上掉了下来，Ben一把接住！他说：“谢谢你，May！”', 'Who catches the kite?'],
       ['', 'Now Ben and May fly the kite. They are very *happy*.', '现在Ben和May一起放风筝。他们非常开心。', 'What do you like to do in the park?']],
-    qs: ['Yes or no? The kite is blue.', 'Yes or no? The kite is in a tree.', 'Yes or no? May throws her ball.'],
+    qs: ['Do you like flying kites?', 'What do you like to do in the park?', 'How can you help a friend?'],
     retell: ['Ben has a red kite.', 'The kite is in a tree.', 'Ben and May fly the kite.'] }
-  ,{ id: 'moon-map', own: true, cn: false, line: 'The Glowing Map adventures · true facts from NASA', t: 'The Glowing Map: Footprints on the Moon', z: '发光的地图：月球上的脚印', tag: 'Adventure', place: 'The Moon',
+  ,{ id: 'moon-map', lv: ['YLE', 'A2'], own: true, quiz: [['What did Leo and Mia find in the attic?', ['A map', 'A ball', 'A kite'], 0], ['Why could Leo jump so high?', ['The Moon has less gravity', 'He had big shoes', 'It was windy'], 0], ['Why do footprints stay on the Moon?', ['There is no wind or rain', 'People clean them', 'The dust is wet'], 0], ['When did people first walk on the Moon?', ['1969', '1999', '2019'], 0]], cn: false, line: 'The Glowing Map adventures · true facts from NASA', t: 'The Glowing Map: Footprints on the Moon', z: '发光的地图：月球上的脚印', tag: 'Adventure', place: 'The Moon',
     from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · The Glowing Map adventures. Facts from NASA (moon.nasa.gov, NASA StarChild)',
     note: 'The Glowing Map is a Cuppy’s Stories adventure series: Leo and his sister Mia visit a new place in each story and learn true facts. Facts in this story: on the Moon you weigh about one sixth of your weight on Earth; there is no wind or rain, so footprints can stay for millions of years; Apollo 11 astronauts first walked on the Moon on 20 July 1969 and left a small sign there.',
     lesson: ['Ask questions and find out how the world works.', '多提问，去发现世界是怎样运转的。'],
@@ -372,7 +372,7 @@
     qs: ['Why could Leo jump so high on the Moon?', 'Why can footprints stay on the Moon for a long time?', 'If you had the glowing map, where would you go?'],
     retell: ['They found a glowing map.', 'Leo jumped high on the Moon.', 'They came back to the attic.'] }
 
-  ,{ id: 'new-kid', own: true, cn: false, line: 'Big question story · find the answers in the words', t: 'The New Girl', z: '新来的女孩', tag: 'Big question', place: 'New story',
+  ,{ id: 'new-kid', lv: ['YLE', 'A1'], own: true, quiz: [['Find it: which words tell us Nina was shy?', ['She looked at the floor and did not talk', 'She laughed and ran fast', 'She gave Tom a big smile'], 0], ['Find it: what did Sara share?', ['Her fork', 'Her ball', 'Her book'], 0], ['How did Nina feel at home time?', ['Happy', 'Shy', 'Angry'], 0]], cn: false, line: 'Big question story · find the answers in the words', t: 'The New Girl', z: '新来的女孩', tag: 'Big question', place: 'New story',
     from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · big question stories',
     note: 'A school-reader style story: a big question first, then the story, then questions that send you back to the words. Big question: How can we help a new friend feel welcome? Kind of story: realistic fiction (it could really happen). Reading skill: how a character feels and how we know it from the words.',
     lesson: ['Small kind actions can help someone feel welcome.', '一个小小的善意举动，就能让别人感到被欢迎。'],
@@ -387,7 +387,7 @@
     qs: ['Find it in the story: which words tell us Nina was shy at first?', 'Find it in the story: what two things did Tom and Sara do to help?', 'Big question: how can you help a new friend feel welcome?'],
     retell: ['Nina sat alone.', 'Tom asked Nina to sit with them.', 'Nina said thank you.'] }
 
-  ,{ id: 'lost-shoe', own: true, line: 'A1 Movers · every word on the Starters or Movers list', cn: false, t: 'Where Is My Shoe?', z: '我的鞋子在哪儿？', tag: 'Cambridge Movers', place: 'New story',
+  ,{ id: 'lost-shoe', lv: ['YLE', 'A1'], own: true, quiz: [['Where did Lily look first?', ['Under the bed', 'In the garden', 'In the park'], 0], ['Who was eating breakfast?', ['Her brother', 'Max', 'Lily'], 0], ['Who had the shoe?', ['Max', 'Her brother', 'Lily'], 0]], line: 'A1 Movers · every word on the Starters or Movers list', cn: false, t: 'Where Is My Shoe?', z: '我的鞋子在哪儿？', tag: 'Cambridge Movers', place: 'New story',
     from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · A1 Movers level',
     note: 'Written by CupOfEnglish for A1 Movers: past simple sentences, and every story word is on the Cambridge Pre A1 Starters or A1 Movers wordlist (2018).',
     lesson: ['Keep looking, and you will often find what you lost.', '东西丢了别着急，耐心找一找，常常就能找到。'],
@@ -401,7 +401,7 @@
       ['', 'Lily put on her shoes. Then she ran to the park with Max. Max was very happy too!', 'Lily穿好鞋，然后带着Max跑去了公园。Max也非常开心！', 'Where did Lily and Max go?']],
     qs: ['Where did Lily look for her shoe?', 'Who had the shoe?', 'What do you do when you can’t find something?'],
     retell: ['Lily couldn’t find her shoe.', 'She looked in the kitchen.', 'Lily and Max ran to the park.'] }
-  ,{ id: 'bird-feeder', own: true, line: 'A2 Flyers · story words on the Flyers list', cn: false, t: 'The Science Competition', z: '科学比赛', tag: 'Cambridge Flyers', place: 'New story',
+  ,{ id: 'bird-feeder', lv: ['YLE', 'A2'], own: true, quiz: [['What did the team make?', ['A bird feeder', 'A robot', 'A rocket'], 0], ['What happened on the morning of the competition?', ['The bird feeder broke', 'They won a prize', 'The birds came'], 0], ['How did they fix it?', ['With glue', 'With paint', 'With a new bottle'], 0], ['Where is the bird feeder now?', ['In the school garden', 'In the classroom', 'At Sam’s house'], 0]], line: 'A2 Flyers · story words on the Flyers list', cn: false, t: 'The Science Competition', z: '科学比赛', tag: 'Cambridge Flyers', place: 'New story',
     from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · A2 Flyers level',
     note: 'Written by CupOfEnglish for A2 Flyers: longer sentences, past simple and past continuous, and words from the Cambridge Flyers wordlist (2018), such as science, competition, team, agree, plastic and prize. “Bird feeder” is explained in the story.',
     lesson: ['A good team listens, shares the work and fixes problems together.', '好的团队会互相倾听、分工合作，一起解决问题。'],
@@ -415,7 +415,7 @@
       ['', 'They didn’t win a *prize*, but their teacher put the bird feeder in the school garden. Now birds visit it every day.', '他们没有得奖，但是老师把喂鸟器挂在了学校花园里。现在，小鸟每天都来这里。', 'Was the team happy in the end? Why?']],
     qs: ['How did the team share the work?', 'What did Sam say when the bird feeder broke?', 'Is winning a prize the most important thing? Why or why not?'],
     retell: ['Sam, Emma and Jack made a team.', 'They made a bird feeder.', 'Birds visit the bird feeder every day.'] }
-  ,{ id: 'rainforest-map', own: true, line: 'The Glowing Map adventures · true facts', cn: false, t: 'The Glowing Map: Into the Rainforest', z: '发光的地图：走进雨林', tag: 'Adventure', place: 'Amazon',
+  ,{ id: 'rainforest-map', lv: ['YLE', 'A2'], own: true, quiz: [['Where is the Amazon rainforest?', ['South America', 'Africa', 'Asia'], 0], ['Why is the sloth’s fur a bit green?', ['Tiny plants grow on it', 'Someone painted it', 'It eats green leaves'], 0], ['What do leaf-cutter ants do with leaves?', ['Use them to grow their food', 'Eat them', 'Build boats'], 0], ['What is special about the Amazon River?', ['It carries more water than any other river', 'It is the coldest river', 'It has no fish'], 0]], line: 'The Glowing Map adventures · true facts', cn: false, t: 'The Glowing Map: Into the Rainforest', z: '发光的地图：走进雨林', tag: 'Adventure', place: 'Amazon',
     from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · The Glowing Map adventures. Facts from Britannica Kids, WWF and PBS',
     note: 'The second Glowing Map adventure. Facts in this story: the Amazon in South America is the largest tropical rainforest in the world; tiny green plants called algae grow on a sloth’s fur and help it hide; leaf-cutter ants carry leaves to their nest and use them to grow the fungus they eat; the Amazon River carries more water than any other river in the world.',
     lesson: ['The natural world is full of surprises: look closely.', '大自然充满惊喜，要仔细观察。'],
@@ -429,7 +429,7 @@
       ['', 'The map glowed again. Whoosh! They were back in the attic, a little wet from the rain. Mia smiled. “Next time, let’s go somewhere cold!”', '地图又发光了。呼——！他们回到了阁楼里，身上还有点儿被雨淋湿。Mia笑着说：“下次我们去个冷一点的地方吧！”', 'Where would you like the map to take you?']],
     qs: ['How did the sloth move?', 'What surprised you most in the rainforest?', 'Why do you think we must take care of rainforests?'],
     retell: ['Leo touched a forest on the map.', 'They saw a sloth in a tree.', 'They came back to the attic.'] }
-  ,{ id: 'blue-vase', own: true, line: 'Big question story · find the answers in the words', cn: false, t: 'The Blue Vase', z: '蓝色花瓶', tag: 'Big question', place: 'New story',
+  ,{ id: 'blue-vase', lv: ['YLE', 'A1'], own: true, quiz: [['Find it: which words tell us Ana was scared?', ['Her heart was beating fast', 'She was playing ball', 'Ana felt much better'], 0], ['What did Ana want to do first?', ['Hide the pieces', 'Tell Mum', 'Fix the vase'], 0], ['Find it: why did Mum say thank you?', ['Ana told the truth', 'Ana fixed the vase', 'Ana cleaned the room'], 0]], line: 'Big question story · find the answers in the words', cn: false, t: 'The Blue Vase', z: '蓝色花瓶', tag: 'Big question', place: 'New story',
     from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · big question stories',
     note: 'A school-reader style story: a big question first, then the story, then questions that send you back to the words. Big question: What should we do when we make a mistake? Kind of story: realistic fiction. Reading skill: how a character feels, and why they change their mind.',
     lesson: ['When we make a mistake, telling the truth is the brave thing to do.', '犯了错误时，说实话才是勇敢的做法。'],
@@ -444,6 +444,126 @@
     qs: ['Find it in the story: which words tell us Ana was scared?', 'Find it in the story: why did Mum say thank you?', 'Big question: what should we do when we make a mistake?'],
     retell: ['Ana played ball inside.', 'She wanted to hide the pieces.', 'Mum gave Ana a big hug.'] }
 
+  ,{ id: 'little-duck', own: true, lv: ['Early Years', 'Pre A1'], line: 'Early Years · ask, point and find', cn: false, t: 'Where Is Little Duck?', z: '小鸭子在哪儿？', tag: 'Find and say', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Early Years',
+    note: 'Written by CupOfEnglish for Early Years (about ages 3 to 6): one short sentence on each page, a question that repeats, and things children can point to.',
+    lesson: ['Look carefully, and you can find it!', '仔细找一找，就能找到！'],
+    words: [['duck', '鸭子'], ['bed', '床'], ['door', '门'], ['box', '盒子'], ['bath', '浴缸'], ['yes', '是']],
+    quiz: [['Is Little Duck under the bed?', ['Yes', 'No'], 1], ['Is Little Duck in the box?', ['Yes', 'No'], 1], ['Is Little Duck in the bath?', ['Yes', 'No'], 0]],
+    pages: [
+      ['', 'Little *Duck* is hiding. Where is he?', '小鸭子藏起来了。它在哪儿呢？', 'Can you find Little Duck?'],
+      ['', 'Is he under the *bed*? No!', '它在床底下吗？不在！', 'Is Little Duck under the bed?'],
+      ['', 'Is he behind the *door*? No!', '它在门后面吗？不在！', 'Is Little Duck behind the door?'],
+      ['', 'Is he in the *box*? No!', '它在盒子里吗？不在！', 'What is in the box?'],
+      ['', 'Is he in the *bath*? *Yes*!', '它在浴缸里吗？在！', 'Where is Little Duck?'],
+      ['', '“Quack, quack!” says Little Duck. Splash!', '小鸭子说：“嘎嘎，嘎嘎！”哗啦！', 'Can you say “quack, quack”?']],
+    qs: ['Where do you like to hide?', 'What do you have in your bath?', 'Can you say “quack, quack”?'],
+    retell: ['Little Duck is hiding.', 'He is not behind the door.', '“Quack, quack!”'] }
+  ,{ id: 'garden-colours', own: true, lv: ['Early Years', 'Pre A1'], line: 'Early Years · colours to say and point to', cn: false, t: 'Colours in the Garden', z: '花园里的颜色', tag: 'Find and say', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Early Years',
+    note: 'Written by CupOfEnglish for Early Years (about ages 3 to 6): one colour on each page, the same pattern every time (“Look! A …”), and a picture to point to.',
+    lesson: ['The world is full of colours. Look around!', '世界充满了颜色，看一看身边吧！'],
+    words: [['red', '红色'], ['yellow', '黄色'], ['blue', '蓝色'], ['green', '绿色'], ['orange', '橙色'], ['colour', '颜色']],
+    quiz: [['The frog is green.', ['Yes', 'No'], 0], ['The sun is blue.', ['Yes', 'No'], 1], ['The cat is orange.', ['Yes', 'No'], 0]],
+    pages: [
+      ['', 'Look! A *red* flower.', '看！一朵红色的花。', 'What colour is the flower?'],
+      ['', 'Look! A *yellow* sun.', '看！一个黄色的太阳。', 'What colour is the sun?'],
+      ['', 'Look! A *blue* sky.', '看！蓝色的天空。', 'What colour is the sky?'],
+      ['', 'Look! A *green* frog.', '看！一只绿色的青蛙。', 'Can you jump like a frog?'],
+      ['', 'Look! An *orange* cat.', '看！一只橙色的猫。', 'What colour is the cat?'],
+      ['', 'What *colours* can you see?', '你能看到哪些颜色？', 'Can you point to something red?']],
+    qs: ['What is your favourite colour?', 'What is red in your room?', 'Can you find something blue?'],
+    retell: ['A red flower.', 'A blue sky.', 'So many colours!'] }
+  ,{ id: 'zoo-hat', own: true, lv: ['YLE', 'Pre A1'], line: 'Pre A1 Starters · every word on the Starters list', cn: false, t: 'The Monkey and the Hat', z: '猴子和帽子', tag: 'Cambridge Starters', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Pre A1 Starters level',
+    note: 'Written by CupOfEnglish for Pre A1 Starters: short present-tense sentences, and every story word is on the Cambridge Pre A1 Starters wordlist (2018).',
+    lesson: ['A funny surprise can make a great day.', '一个有趣的小意外，能让一天更开心。'],
+    words: [['monkey', '猴子'], ['giraffe', '长颈鹿'], ['banana', '香蕉'], ['hat', '帽子'], ['head', '头'], ['throw', '扔']],
+    quiz: [['Alex is at the zoo with his mum.', ['Yes', 'No'], 1], ['The monkey has a banana.', ['Yes', 'No'], 0], ['The monkey puts the hat on its head.', ['Yes', 'No'], 0], ['The monkey throws the hat to Alex.', ['Yes', 'No'], 0]],
+    pages: [
+      ['', 'Alex and his dad are at the zoo. It is a beautiful day.', 'Alex和爸爸在动物园里。今天天气真好。', 'Where are Alex and his dad?'],
+      ['', 'They look at a big *giraffe*. It is yellow and brown.', '他们在看一只大长颈鹿，它身上是黄色和棕色的。', 'What colour is the giraffe?'],
+      ['', 'Now they look at the *monkeys*. One monkey has a *banana*. It is very funny!', '他们又去看猴子。一只猴子拿着香蕉，样子特别好笑！', 'What does the monkey have?'],
+      ['', 'Oh no! Where is Alex’s *hat*? The monkey has it!', '哎呀！Alex的帽子呢？原来被猴子拿走了！', 'Who has Alex’s hat?'],
+      ['', 'The monkey puts the hat on its *head*. Alex and Dad smile.', '猴子把帽子戴在自己头上。Alex和爸爸都笑了。', 'Where is the hat now?'],
+      ['', 'Then the monkey *throws* the hat to Alex. “Thank you!” says Alex.', '然后猴子把帽子扔给了Alex。Alex说：“谢谢你！”', 'Do you like monkeys? Why?']],
+    qs: ['What animals do you like at the zoo?', 'What funny animals do you know?', 'Do you have a hat? What colour is it?'],
+    retell: ['Alex and Dad are at the zoo.', 'A monkey has a banana.', 'The monkey throws the hat to Alex.'] }
+  ,{ id: 'pirate-ship', own: true, lv: ['YLE', 'A1'], line: 'A1 Movers · every word on the Starters or Movers list', cn: false, t: 'The Rainy Day Pirates', z: '下雨天的小海盗', tag: 'Cambridge Movers', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · A1 Movers level',
+    note: 'Written by CupOfEnglish for A1 Movers: past simple sentences, and every story word is on the Cambridge Pre A1 Starters or A1 Movers wordlist (2018).',
+    lesson: ['With a little imagination, any day can be fun.', '只要发挥一点想象力，每一天都可以很有趣。'],
+    words: [['rain', '下雨'], ['cousin', '表兄弟姐妹'], ['pirate', '海盗'], ['ship', '船'], ['treasure', '宝藏'], ['hungry', '饿的']],
+    quiz: [['Why couldn’t they go to the beach?', ['It was raining', 'It was too hot', 'Grandma was ill'], 0], ['What did they build?', ['A pirate ship', 'A car', 'A house'], 0], ['What did Jane make from an old T-shirt?', ['A pirate hat', 'A map', 'A cake'], 0], ['Who brought the cake?', ['Grandma', 'Fred', 'Jane'], 0]],
+    pages: [
+      ['', 'It was raining on Sunday, so Fred and his *cousin* Jane couldn’t go to the beach.', '星期天下雨了，所以Fred和表妹Jane不能去海边玩。', 'Why couldn’t they go to the beach?'],
+      ['', '“What can we do?” asked Fred. Jane had an idea. “Let’s build a *pirate* *ship*!”', 'Fred问：“我们能做什么呢？”Jane想到一个好主意：“我们来造一艘海盗船吧！”', 'What was Jane’s idea?'],
+      ['', 'They got some big boxes, a blanket and two chairs from the kitchen.', '他们找来几个大纸箱、一条毯子，还从厨房搬来两把椅子。', 'What did they use to build the ship?'],
+      ['', 'Fred drew a *treasure* map, and Jane made a pirate hat from an old T-shirt.', 'Fred画了一张藏宝图，Jane用一件旧T恤做了一顶海盗帽。', 'What did Fred draw?'],
+      ['', 'Then Grandma came in with some cake. “Hello, pirates! Are you *hungry*?” she asked.', '这时奶奶端着蛋糕走了进来，问：“你们好呀，小海盗们！你们饿了吗？”', 'What did Grandma bring?'],
+      ['', 'They ate the cake on their ship. “This is the best rainy day!” said Fred.', '他们坐在“船”上吃蛋糕。Fred说：“这是最棒的下雨天！”', 'What do you like to do on rainy days?']],
+    qs: ['What can you build with boxes?', 'What do you do on rainy days?', 'Draw a treasure map. Where is the treasure?'],
+    retell: ['It was raining.', 'They got boxes and a blanket.', 'They ate cake on their ship.'] }
+  ,{ id: 'lost-bag', own: true, lv: ['YLE', 'A2'], line: 'A2 Flyers · story words on the Flyers list', cn: false, t: 'The Pilot and the Green Bag', z: '飞行员和绿色的包', tag: 'Cambridge Flyers', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · A2 Flyers level',
+    note: 'Written by CupOfEnglish for A2 Flyers: past simple and past continuous, and words from the Cambridge Flyers wordlist (2018), such as airport, suddenly, worried, pilot, arrive and keep. “Cockpit” is explained in the story.',
+    lesson: ['Look after your things, and say thank you to people who help.', '要看管好自己的东西，也要感谢帮助我们的人。'],
+    words: [['airport', '机场'], ['suddenly', '突然'], ['worried', '着急的'], ['pilot', '飞行员'], ['carry', '提着'], ['arrive', '到达']],
+    quiz: [['Where was the family going?', ['To an island', 'To the mountains', 'To a big city'], 0], ['What was in Harry’s bag?', ['His tablet and his favourite book', 'His dad’s ticket', 'Some cake'], 0], ['Where did the pilot find the bag?', ['Near the café', 'On the plane', 'In the shop'], 0], ['What did the pilot show Harry?', ['The cockpit', 'The café', 'A map'], 0]],
+    pages: [
+      ['', 'Harry and his family were travelling to an island for their holiday. They *arrived* at the *airport* early because Dad never wanted to be late.', 'Harry和家人要去一个小岛度假。他们很早就到了机场，因为爸爸从来不想迟到。', 'Why did they arrive early?'],
+      ['', 'While they were waiting for their plane, Harry *suddenly* shouted, “My bag! I can’t find my bag!” His tablet and his favourite book were inside it.', '他们在等飞机的时候，Harry突然大喊：“我的包！我的包找不到了！”包里有他的平板电脑和最喜欢的书。', 'What was inside Harry’s bag?'],
+      ['', 'They looked under the seats and in the shops, but the bag wasn’t there. Harry was very *worried*.', '他们在座位底下和商店里都找了，可是包不在那儿。Harry非常着急。', 'Where did they look?'],
+      ['', 'Then a *pilot* walked over to them. She was *carrying* a green bag. “Is this yours?” she asked. “I found it near the café.”', '这时，一位飞行员走了过来，手里提着一个绿色的包。她问：“这是你的吗？我在咖啡馆旁边找到的。”', 'Who found the bag?'],
+      ['', '“Yes! Thank you so much!” said Harry. The pilot smiled. “Always keep your bag with you at the airport,” she said.', 'Harry说：“是我的！太谢谢您了！”飞行员笑了笑，说：“在机场一定要把包带在身边哦。”', 'What did the pilot tell Harry?'],
+      ['', 'The pilot was flying their plane! When they arrived on the island, she showed Harry the cockpit, the small room where pilots sit. It was the best part of his holiday.', '原来她就是他们这趟航班的飞行员！到了岛上以后，她带Harry参观了驾驶舱，也就是飞行员坐的小房间。这是Harry这次假期里最棒的时刻。', 'Have you ever been on a plane?']],
+    qs: ['What do you always keep with you when you travel?', 'How would you feel if you lost your bag?', 'Would you like to be a pilot? Why or why not?'],
+    retell: ['They arrived at the airport early.', 'They looked under the seats.', 'The pilot showed Harry the cockpit.'] }
+  ,{ id: 'arctic-map', own: true, lv: ['YLE', 'A2'], line: 'The Glowing Map adventures · true facts', cn: false, t: 'The Glowing Map: The Frozen North', z: '发光的地图：冰雪北极', tag: 'Adventure', place: 'Arctic',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · The Glowing Map adventures. Polar bear facts from WWF and the US Fish and Wildlife Service',
+    note: 'The third Glowing Map adventure. Facts in this story: near the North Pole the sun does not rise for weeks in winter; the green northern lights can be seen in the Arctic sky; a polar bear’s hairs are clear and hollow and its skin is black (WWF, US Fish and Wildlife Service); Arctic foxes are white in winter and brown or grey in summer.',
+    lesson: ['Animals have amazing ways to live in hard places.', '动物有很多神奇的本领，能在艰苦的环境里生存。'],
+    words: [['Arctic', '北极'], ['coat', '外套'], ['northern lights', '北极光'], ['polar bear', '北极熊'], ['skin', '皮肤'], ['fox', '狐狸']],
+    quiz: [['Where did Leo and Mia go this time?', ['The Arctic', 'The Moon', 'The rainforest'], 0], ['What were the green lights in the sky?', ['The northern lights', 'Fireworks', 'Lamps'], 0], ['What colour is a polar bear’s skin?', ['Black', 'White', 'Pink'], 0], ['What colour is an Arctic fox in summer?', ['Brown or grey', 'Blue', 'Bright white'], 0]],
+    pages: [
+      ['', 'Mia wanted to go somewhere cold, so this time she touched a white picture at the top of the map. The map began to glow.', 'Mia想去个冷一点的地方，这一次她摸了摸地图最上面一块白色的图案。地图又开始发光了。', 'What did Mia touch?'],
+      ['', 'Whoosh! They were in the *Arctic*, near the North Pole, wearing thick *coats*. It was winter, and the sky was dark in the middle of the day.', '呼——！他们来到了北极，就在北极点附近，身上穿着厚厚的外套。现在是冬天，大中午天也是黑的。', 'Why was the sky dark?'],
+      ['', '“In winter, the sun doesn’t rise here for weeks,” said Leo. Above them, green lights were dancing across the sky. “The *northern lights*!” said Mia.', 'Leo说：“冬天，这里的太阳好几个星期都不会升起来。”天空中，绿色的光在舞动。Mia说：“是北极光！”', 'What colour were the lights?'],
+      ['', 'Far away, a *polar bear* walked across the ice. “Its fur looks white,” said Leo, “but each hair is clear and hollow, and its *skin* is black!”', '远处，一只北极熊从冰面上走过。Leo说：“它的毛看起来是白色的，其实每根毛都是透明的，中间是空的，而且它的皮肤是黑色的！”', 'What colour is a polar bear’s skin?'],
+      ['', 'Then they saw a small white *fox*. “Arctic foxes are white in winter,” said Leo. “In summer, their fur turns brown or grey.”', '接着，他们看见一只白色的小狐狸。Leo说：“北极狐冬天是白色的，到了夏天，它的毛会变成棕色或灰色。”', 'What colour is an Arctic fox in summer?'],
+      ['', 'The map glowed again. Whoosh! They were back in the warm attic. Mia took off her scarf and laughed. “I think I like warm places better!”', '地图又发光了。呼——！他们回到了暖和的阁楼里。Mia摘下围巾，笑着说：“我觉得我还是更喜欢暖和的地方！”', 'Do you like hot or cold places?']],
+    qs: ['What would you wear in the Arctic?', 'Which Arctic animal do you like best? Why?', 'Where should the map take Leo and Mia next?'],
+    retell: ['Mia touched a white picture.', 'They saw the northern lights.', 'They came back to the warm attic.'] }
+  ,{ id: 'phone-week', own: true, lv: ['Teens', 'B1'], line: 'Teens · B1 · a real-life story', cn: false, t: 'One Week Without Social Media', z: '一周不刷社交媒体', tag: 'Real life', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Teens',
+    note: 'Written by CupOfEnglish for teenagers at B1: longer sentences, the past perfect (“he had bought”), and a real-life choice to discuss.',
+    lesson: ['A phone is a tool: we can choose when and how to use it.', '手机是一种工具，我们可以选择什么时候、怎样使用它。'],
+    words: [['bet', '打赌'], ['accept', '接受'], ['notice', '注意到'], ['ignore', '忽略'], ['calm', '平静的'], ['choose', '选择']],
+    quiz: [['What was the bet?', ['To go one week without social media', 'To read ten books', 'To get up early every day'], 0], ['What did Kai do on the third day?', ['He read half of a novel', 'He bought a new phone', 'He went to the cinema'], 0], ['How did Kai feel by the end of the week?', ['Calmer, and he was sleeping better', 'More bored than ever', 'Angry with his sister'], 0]],
+    pages: [
+      ['', 'Kai checked his phone more than a hundred times a day. One evening, his sister made a *bet*: “I bet you can’t go one week without social media.” Kai laughed and *accepted*.', 'Kai每天要看一百多次手机。一天晚上，姐姐跟他打赌：“我赌你一个星期不刷社交媒体都做不到。”Kai笑了笑，接受了。', 'What was the bet?'],
+      ['', 'The first day was hard. Every few minutes, his hand reached for his pocket. He felt bored, and he worried that he was missing something important.', '第一天很难熬。每隔几分钟，他的手就不自觉地伸向口袋。他觉得很无聊，还担心自己错过了什么重要的事。', 'How did Kai feel on the first day?'],
+      ['', 'On the third day, he picked up a novel he had bought months ago. To his surprise, he read half of it in one afternoon.', '第三天，他拿起了几个月前买的一本小说。没想到，一个下午他就读完了一半。', 'What surprised Kai?'],
+      ['', 'He also began to *notice* things he had *ignored* before: his grandfather’s funny stories at dinner, and the colours of the city at sunset.', '他还开始注意到以前忽略的东西：晚饭时爷爷讲的有趣故事，还有日落时城市的颜色。', 'What did Kai notice?'],
+      ['', 'By the end of the week, he was sleeping better and felt *calmer*. He had missed a few jokes online, but nothing that really mattered.', '到了周末，他睡得更好了，心情也更平静。他错过了网上的几个笑话，但没有错过真正重要的事。', 'What changed for Kai?'],
+      ['', 'Kai won the bet. Now he leaves his phone in another room while he studies. “It’s not about never using it,” he says. “It’s about *choosing* when.”', 'Kai赢了这个赌。现在他学习的时候会把手机放在另一个房间。他说：“这不是说永远不用手机，而是要自己选择什么时候用。”', 'Do you agree with Kai? Why?']],
+    qs: ['How much time do you spend on your phone each day?', 'Could you go one week without social media? Why or why not?', 'What rule would help you use your phone well?'],
+    retell: ['Kai’s sister made a bet.', 'Kai read a novel.', 'Kai won the bet.'] }
+  ,{ id: 'speak-up', own: true, lv: ['Teens', 'B1'], line: 'Teens · B1 · a real-life story', cn: false, t: "Zara's Big Talk", z: 'Zara的演讲', tag: 'Real life', place: 'New story',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · Teens',
+    note: 'Written by CupOfEnglish for teenagers at B1, about something every English learner knows: being nervous about speaking. It gives three tips students can try: record yourself, look up and breathe, and keep going after a mistake.',
+    lesson: ['Practice builds confidence, and mistakes are part of learning.', '练习能带来自信，犯错也是学习的一部分。'],
+    words: [['talk', '演讲'], ['fear', '害怕'], ['record', '录音'], ['confident', '自信的'], ['mistake', '错误'], ['practise', '练习']],
+    quiz: [['What was Zara’s biggest fear?', ['Speaking in front of the class', 'Writing in English', 'Using her phone'], 0], ['How did she practise?', ['She recorded herself on her phone', 'She sang songs', 'She asked her teacher to read it'], 0], ['What did she do when she forgot a word?', ['She paused, took a breath and kept going', 'She stopped and sat down', 'She started again from the beginning'], 0]],
+    pages: [
+      ['', 'Zara’s teacher announced that every student had to give a three-minute *talk* in English. Zara’s heart sank. Speaking in front of the class was her biggest *fear*.', 'Zara的老师宣布，每个学生都要用英语做一个三分钟的演讲。Zara的心一下子沉了下去。在全班同学面前讲话是她最害怕的事。', 'What was Zara’s biggest fear?'],
+      ['', 'That night, she wrote a talk about her favourite place: her grandmother’s village. But when she tried to say it out loud, her voice shook.', '那天晚上，她写了一篇演讲稿，讲她最喜欢的地方：外婆住的村子。可是她试着大声念出来的时候，声音一直在发抖。', 'What was her talk about?'],
+      ['', 'Her older brother had an idea. “*Record* yourself on your phone,” he said. “Then listen and *practise* again.” Zara recorded her talk five times.', '哥哥给她出了个主意：“用手机把自己录下来，然后听一听，再练一遍。”Zara把演讲录了五遍。', 'How did Zara practise?'],
+      ['', 'Each time, she sounded a little more *confident*. She learned to look up, breathe slowly and smile, even when she made a *mistake*.', '每录一次，她听起来都更自信一点。她学会了抬头看大家、慢慢呼吸、保持微笑，就算说错了也一样。', 'What three things did Zara learn to do?'],
+      ['', 'On the big day, her hands were cold, but she began. In the middle, she forgot a word. She paused, took a breath and kept going.', '到了演讲那天，她的手冰凉，但她还是开始了。讲到一半，她忘了一个词。她停了一下，深吸一口气，接着讲了下去。', 'What did Zara do when she forgot a word?'],
+      ['', 'When she finished, the class clapped. Her teacher smiled. “Great talk! Everyone forgets a word sometimes. What matters is that you kept going.”', '她讲完后，全班同学都鼓起掌来。老师笑着说：“讲得真好！每个人都会有忘词的时候，重要的是你坚持讲完了。”', 'What does Zara’s story teach you?']],
+    qs: ['What makes you nervous when you speak English?', 'Which of Zara’s tips will you try?', 'Talk for one minute about your favourite place.'],
+    retell: ['Zara’s teacher announced the talk.', 'Zara recorded her talk.', 'The class clapped.'] }
   ];
   S.forEach(s => s.pages = s.pages.map(p => ({ ph: photo(p[0]), key: p[0], en: p[1], zh: p[2], ask: p[3] })));
   window.COE_STORIES = { list: S, photo, PH };
