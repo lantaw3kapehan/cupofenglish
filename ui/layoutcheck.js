@@ -20,7 +20,9 @@
     const all = root.querySelectorAll('*:not(script):not(style):not(link):not(meta):not(br)');
     for(const el of all){ if(el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue; if(ok(el)) continue; const cs = getComputedStyle(el); if(!vis(el, cs)) continue; const r = el.getBoundingClientRect();
       /* text-out: small boxes with text (pills, chips, tags, buttons, labels) */
-      if(boxed(cs) && el.children.length <= 6 && el.textContent.trim() && cs.overflowX === 'visible' && cs.overflowY === 'visible'){   /* the words themselves, not decorations such as a speech bubble's tail */
+      /* only plain text boxes: everything inside is inline (a closed section or a card with blocks inside is not a text box) */
+      const inl = () => !/^(DETAILS|SUMMARY|SECTION|ARTICLE|FORM|UL|OL|TABLE|TEXTAREA|SELECT)$/.test(el.tagName) && !el.isContentEditable && [...el.querySelectorAll('*')].every(d => { const ds = getComputedStyle(d).display; return /^inline|^contents|^none/.test(ds); });
+      if(boxed(cs) && el.children.length <= 6 && el.textContent.trim() && cs.overflowX === 'visible' && cs.overflowY === 'visible' && inl()){   /* the words themselves, not decorations such as a speech bubble's tail */
         const rg = document.createRange(); rg.selectNodeContents(el); const t = rg.getBoundingClientRect(), bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
         const over = Math.max(t.right - (r.right - br), (r.left + bl) - t.left, r.height < 90 ? Math.max(t.bottom - (r.bottom - bb), (r.top + bt) - t.top) - 1 : 0); if(t.width && over > 1) add('text-out', el, over); }
       /* own-scroll: a column beside other columns that scrolls by itself */
