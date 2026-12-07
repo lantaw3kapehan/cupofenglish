@@ -11,6 +11,12 @@
     sphinx: ['69c413ba-9150-4abd-b8b1-079157e5f370.jpg', 'Wikimedia Commons contributor', 'CC0', 'File:The_Great_Sphinx,_Giza,_GG,_EGY_(47902657121).jpg', 'Great Sphinx of Giza'],
     bwhale: ['6da568b7-38c6-4335-b770-65931b148431.jpg', 'NOAA', 'Public domain', 'File:Bluewhale877.jpg', 'Blue whale'],
     reef: ['442e11fa-7688-446f-887a-60cd52299ee0.jpg', 'Jerry Reid, US Fish and Wildlife Service', 'Public domain', 'File:Coral_Reef.jpg', 'Coral reef, Florida'],
+    cow: ['bb9682c1-c034-4957-88cd-22e8fd731ec1.jpg', 'Keith Weller, USDA', 'Public domain', 'File:Cow_female_black_white.jpg', 'Holstein cow'],
+    mallard: ['9b1e4d59-c6af-4775-98ad-37a146c3beb3.jpg', 'Alain Carpentier', 'CC BY 3.0', 'File:Male_mallard_duck.jpg', 'Male mallard duck'],
+    pigfarm: ['9fccbb78-9244-4fcd-9555-5b2dfa0e3c49.jpg', 'Gzen92', 'CC BY-SA 3.0', 'File:Cochon_domestique_(Sus_scrofa_domesticus)_(2).jpg', 'Farm pig, France'],
+    labrador: ['bc300ca6-55b2-47c9-a49f-af509e1b1640.jpg', 'chiemsee2016 (Pixabay)', 'CC0', 'File:Labrador_Retriever_(1210559).jpg', 'Labrador dog'],
+    catsnow: ['121da862-d79f-4a6b-a274-092f18a93ba1.jpg', 'Von.grzanka', 'CC BY-SA 3.0', 'File:Felis_catus-cat_on_snow.jpg', 'Cat in snow'],
+    batad: ['12d23205-4d02-4d50-83c6-8303351a6939.jpg', 'Photo by CEphoto, Uwe Aranas', 'CC BY-SA 4.0', 'File:Banaue_Philippines_Batad-Rice-Terraces-02.jpg', 'Batad Rice Terraces, Philippines'],
     sheep1: ['546b494d-8a53-4272-822f-8b5d68cac1d7.jpg', 'ILRI / Stevie Mann', 'CC BY 2.0', 'File:ILRI,_Stevie_Mann_-_Sheep_farm_in_northern_China.jpg', 'Sheep farm, northern China'],
     sheep2: ['caa17b2e-af9c-4016-ba9e-b583a03323a4.jpg', 'gill_penney', 'CC BY 2.0', 'File:Herding_sheep,_Inner_Mongolia_Oct_2001.jpg', 'Shepherd, Inner Mongolia, China'],
     wheat: ['e35db8a7-e56c-413a-88c7-53f598e1595b.jpg', 'dayu490301', 'CC BY 3.0', 'File:%E5%BD%93%E5%B9%B4%E7%9A%84%E6%A2%AF%E7%94%B0%E7%A7%8D%E4%B8%8A%E4%BB%8A%E5%B9%B4%E7%9A%84%E9%BA%A6%E8%8B%97_-_panoramio.jpg', 'Young wheat in terraced fields, China'],
@@ -736,6 +742,20 @@
       ['', 'A month later, Lena had a group of friends and a place on the stage. “The first step was the hardest,” she says. “After that, it got easier every day.”', '一个月后，Lena有了一群朋友，也在舞台上有了自己的位置。她说：“第一步最难，之后就一天比一天容易了。”', 'What was the hardest part for Lena?']],
     qs: ['Have you ever been the new person somewhere? How did it feel?', 'How could you help a new student in your class?', 'What club or activity would help you make friends?'],
     retell: ['Lena stood at the school gate.', 'Lena sat alone at lunchtime.', 'Lena had a group of friends.'] }
+  ,{ id: 'terraces-map', own: true, topic: ['attic', 'glow', 'terraces', 'terrace', 'mud', 'stone', 'stones'], quiz: [['Where did the map take Leo and Mia?', ['To the mountains of the Philippines', 'To a desert in Egypt', 'To the Moon'], 0], ['Who made the rice terraces?', ['The Ifugao people', 'Robots', 'Leo and Mia'], 0], ['Where does the water come from?', ['The forests at the top of the mountains', 'The sea', 'A big machine'], 0], ['What do the farmers do every year?', ['They fix the walls together', 'They paint the walls', 'They build a new mountain'], 0]], lv: ['YLE', 'A2'], line: 'The Glowing Map adventures · true facts', cn: false, t: 'The Glowing Map: The Giant Green Stairs', z: '发光的地图：巨大的绿色台阶', tag: 'Adventure', place: 'Philippines',
+    from: 'Cuppy’s Stories', src: 'Cuppy’s Stories · The Glowing Map adventures. Facts from UNESCO World Heritage Centre',
+    note: 'The sixth Glowing Map adventure. Facts (UNESCO World Heritage Centre, site 722, listed 1995): the Rice Terraces of the Philippine Cordilleras are in the mountains of northern Luzon and were made by the Ifugao people; their stone or mud walls follow the shape of the mountains; water is collected from the forests on the mountain tops and carried down through the terraces; the terraces lie between about 700 and 1,500 metres high; the Batad cluster in Banaue looks like a round theatre of steps with a village at the bottom. Their age is debated (UNESCO says about 2,000 years; newer archaeology suggests a few hundred), so the story says “hundreds of years ago”.',
+    lesson: ['People can work together to grow food on a mountain.', '只要齐心协力，人们在山上也能种出粮食。'],
+    words: [['mountain', '山'], ['rice', '稻米；米饭'], ['field', '田地'], ['forest', '森林'], ['wall', '墙；田埂'], ['farmer', '农民']],
+    pages: [
+      ['', 'This time, Mia touched some green islands on the map. “The Philippines!” said Leo. The map began to glow.', '这一次，Mia摸了摸地图上一些绿色的小岛。Leo说：“是菲律宾！”地图开始发光了。', 'What did Mia touch on the map?'],
+      ['', 'Whoosh! They were high in the *mountains* in the north of the Philippines. In front of them, the mountain looked like huge green stairs.', '呼——！他们来到了菲律宾北部高高的山上。在他们面前，整座山看起来像一级级巨大的绿色台阶。', 'What did the mountain look like?'],
+      ['', '“These are rice terraces,” said Leo. “The Ifugao people made them by hand, hundreds of years ago. Each step is a small, flat *field* of *rice*.”', 'Leo说：“这些是水稻梯田。几百年前，Ifugao人用双手建造了它们。每一级台阶都是一小块平平的稻田。”', 'Who made the rice terraces?'],
+      ['', '“Where does the water come from?” asked Mia. “From the *forests* at the top of the mountains,” said Leo. “It goes down from one field to the next.”', 'Mia问：“水是从哪儿来的？”Leo说：“从山顶的森林里来。水从一块田流到下一块田。”', 'Where does the water come from?'],
+      ['', 'A *farmer* smiled at them. “The *walls* are made of stones and mud,” she said. “Every year, we fix them together.”', '一位农民对他们笑了笑。她说：“田埂是用石头和泥土砌成的。每年，我们都一起修补它们。”', 'What are the walls made of?'],
+      ['', 'The map glowed again. Whoosh! They were back in the attic. That night at dinner, Mia looked at her bowl of rice. “Now I know how hard farmers work!” she said.', '地图又发光了。呼——！他们回到了阁楼里。那天晚饭时，Mia看着自己的那碗米饭，说：“现在我知道农民有多辛苦了！”', 'What did Mia learn?']],
+    qs: ['Why do you think the Ifugao people made fields like stairs?', 'What food do you eat that comes from a farm?', 'Would you like to visit the rice terraces? Why?'],
+    retell: ['Mia touched some green islands on the map.', 'They saw rice terraces like huge green stairs.', 'A farmer told them about the walls.'] }
   ];
   
   /* 3418 (Misty 14:57): a real photo on the matching page of the Chinese and World stories too: the openly licensed photos already in our storage (they load in China) */
@@ -747,6 +767,9 @@
     ['turnip', 'A grandfather planted', 'turnip', 'A real turnip'], ['lion-hare', 'In a forest lived', 'girlion', 'A real Asiatic lion in India'], ['lion-hare', 'The hare took him', 'stepwell', 'A real old well in Gujarat, India'], ['elves', 'In the morning, the shoes', 'shoes', 'Real handmade leather shoes']];
   REAL.push(['egypt-map', '“This is the Great Pyramid', 'pyramid', 'The real Great Pyramid of Giza, Egypt'], ['egypt-map', '“It is made of more than two million', 'pyramid', 'Real stone blocks of the Great Pyramid, Egypt'], ['egypt-map', 'Near the pyramids', 'sphinx', 'The real Great Sphinx of Giza, Egypt'],
     ['ocean-map', 'They came to a coral reef', 'reef', 'A real coral reef in Florida, USA'], ['ocean-map', 'Then something huge', 'bwhale', 'A real blue whale in the ocean'], ['farm-sounds', 'The sheep says', 'sheep1', 'Real sheep on a farm']);
+  REAL.push(['farm-sounds', 'The cow says', 'cow', 'A real cow on a farm'], ['farm-sounds', 'The duck says', 'mallard', 'A real duck on the water'], ['farm-sounds', 'The pig says', 'pigfarm', 'A real pig on a farm'],
+    ['farm-sounds', 'The dog says', 'labrador', 'A real dog'], ['farm-sounds', 'What does the cat say', 'catsnow', 'A real cat in the snow'],
+    ['terraces-map', 'Whoosh! They were high', 'batad', 'The real Batad Rice Terraces, Philippines'], ['terraces-map', '“These are rice terraces', 'batad', 'Real rice terraces in Banaue, Philippines']);
   REAL.forEach(([id, start, key, cap]) => { const s = S.find(x => x.id === id); if(!s) return; const p = s.pages.find(q => String(q[1]).replace(/\*/g, '').indexOf(start) === 0); const h = PH[key]; if(!p || !h || p[4]) return;
     p[4] = { url: W + h[0], cap, by: h[1] + ' · ' + h[2] + ' · Wikimedia Commons' }; });
   S.forEach(s => s.pages = s.pages.map(p => ({ ph: photo(p[0]), key: p[0], en: p[1], zh: p[2], ask: p[3], real: p[4] || null })));

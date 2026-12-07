@@ -407,4 +407,16 @@
       { bg: 'indoor', p: [], i: [[DRUM, 40, 6, 14], [P(LENA, 'sit', 'laugh'), 26, 4, TN], [NOTES, 50, 40, 7], [P(BAND1, 'wave', 'laugh'), 62, 2, TN, 1], [P(BAND2, 'wave', 'laugh'), 78, 2, TN, 1]] },
       { bg: 'dusk', p: [], i: [[DRUM, 40, 6, 12], [P(LENA, 'wave', 'laugh'), 24, 2, TN], [P(BAND1, 'stand', 'laugh'), 58, 2, TN, 1], [P(BAND2, 'stand', 'laugh'), 74, 2, TN, 1], [STAR, 46, 54, 6], [CLAP, 6, 50, 6]] }];
   })();
+  (function(){ const P = (o, pose, mood) => ({ o, pose, mood }), T = (say, n, c, think) => ({ say, n, c, think }), K = 13, A = 17;
+    const SPARK = '2728', SUN = '2600', MAP = '1f5fa', BOX = '1f4e6', RICE = '1f33e', BOWL = '1f35a', TREE = '1f333', DROP = '1f4a7', HEART = '2764';
+    const LEOh = { shirt: '#3E9B8A', pants: '#4B5B7A', hair: 'short', hairCol: '#3A2A1E' }, MIAh = { shirt: '#F2C14E', pants: '#7A4E2D', hair: 'braids', hairCol: '#3A2A1E' };
+    const LEOt = { shirt: '#5B8FC9', pants: '#5A4A3A', hair: 'short', hairCol: '#3A2A1E' }, MIAt = { shirt: '#E07A9B', pants: '#5A4A3A', hair: 'braids', hairCol: '#3A2A1E' }, FARMER = { robe: '#C9734A', sash: '#F2C14E', hair: 'scarf', scarf: '#E8D9B0' };
+    window.COE_SCENES['terraces-map'] = [
+      { bg: 'indoor', p: ['attic'], i: [[BOX, 70, 6, 14], [MAP, 40, 30, 14], [SPARK, 52, 50, 7], [P(MIAh, 'point', 'wow'), 4, 2, K], [P(LEOh, 'stand', 'wow'), 18, 2, K]] },
+      { bg: 'morning', p: ['terraces'], i: [[P(LEOt, 'point', 'wow'), 62, 2, K, 1], [P(MIAt, 'stand', 'wow'), 78, 2, K, 1], [SUN, 8, 80, 8]] },
+      { bg: 'morning', p: ['terraces'], i: [[RICE, 46, 8, 10], [P(LEOt, 'talk', 'smile'), 62, 2, K, 1], [T('Rice terraces!', 'Leo', '#5B8FC9'), 4, 72], [P(MIAt, 'stand', 'wow'), 80, 2, K, 1]] },
+      { bg: 'morning', p: ['terraces'], i: [[DROP, 40, 30, 6], [DROP, 30, 44, 5], [P(MIAt, 'talk', 'wow'), 62, 2, K, 1], [T('Where is the water from?', 'Mia', '#E07A9B'), 4, 72], [P(LEOt, 'stand', 'smile'), 80, 2, K, 1]] },
+      { bg: 'morning', p: ['terraces'], i: [[P(FARMER, 'talk', 'smile'), 30, 2, A], [T('We fix the walls every year.', 'Farmer', '#C9734A'), 4, 74], [P(MIAt, 'stand', 'smile'), 76, 2, K, 1], [P(LEOt, 'stand', 'smile'), 88, 2, K, 1], [RICE, 56, 6, 9]] },
+      { bg: 'indoor', p: ['kitchen', 'table'], i: [[BOWL, 46, 34, 9], [P(MIAh, 'sit', 'laugh'), 26, 4, K], [T('Thank you, farmers!', 'Mia', '#F2C14E'), 8, 52], [P(LEOh, 'sit', 'smile'), 64, 4, K, 1], [HEART, 50, 52, 5]] }];
+  })();
 })();

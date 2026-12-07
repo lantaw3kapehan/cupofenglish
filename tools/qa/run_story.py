@@ -17,7 +17,7 @@ try:
         ids=pg.evaluate("[...document.querySelectorAll('.card')].map(c=>c.dataset.id)")
         own=pg.evaluate("COE_STORIES.list.filter(s=>s.own).map(s=>s.id)")
         ok("Cuppy's Stories shows only our own stories, all of them", sorted(ids)==sorted(own) and len(own)>=7, ids)
-        reals=[]; photo_cov=[]; SHOTS={'egypt-map','ocean-map','farm-sounds'}
+        reals=[]; photo_cov=[]; SHOTS={'terraces-map','farm-sounds'}
         for sid in own:
           pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
           n=0
@@ -32,7 +32,7 @@ try:
           ok(f'{sid}: a cartoon scene on all 6 pages', n==6, n)
           pg.click('#lb'); pg.wait_for_timeout(400)
         ok('real photo card covers no speech bubble', not photo_cov, photo_cov)
-        ok('real photo card on the 13 Cuppy fact pages only', sorted(reals)==sorted([('moon-map',4),('rainforest-map',3),('rainforest-map',4),('rainforest-map',5),('arctic-map',3),('arctic-map',4),('arctic-map',5),('farm-sounds',2),('egypt-map',3),('egypt-map',4),('egypt-map',5),('ocean-map',3),('ocean-map',4)]), reals)
+        ok('real photo card on the 20 Cuppy photo pages only', sorted(reals)==sorted([('farm-sounds',1),('farm-sounds',3),('farm-sounds',4),('farm-sounds',5),('farm-sounds',6),('terraces-map',2),('terraces-map',3),('moon-map',4),('rainforest-map',3),('rainforest-map',4),('rainforest-map',5),('arctic-map',3),('arctic-map',4),('arctic-map',5),('farm-sounds',2),('egypt-map',3),('egypt-map',4),('egypt-map',5),('ocean-map',3),('ocean-map',4)]), reals)
       pg.click('#tCn'); pg.wait_for_timeout(400)
       pg.click('.card[data-id="sheep-pen"]'); pg.wait_for_timeout(600); pg.click('#go'); pg.wait_for_timeout(1300)
       tag=f'{w}x{h}'; g=pg.evaluate(G)
