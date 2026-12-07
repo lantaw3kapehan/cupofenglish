@@ -42,7 +42,7 @@ for (const s of w.window.COE_STORIES.list.filter(x => x.own)) {
   s.pages.forEach((p, i) => { String(p.en).replace(/\*([^*]+)\*/g, (m, x) => x.toLowerCase().split(/\s+/).forEach(y => taught.add(y))); texts.push(['page ' + (i + 1), p.en]); if (p.ask) texts.push(['ask ' + (i + 1), p.ask]); });
   (s.qs || []).forEach((q, i) => texts.push(['question ' + (i + 1), q]));
   (s.retell || []).forEach((q, i) => texts.push(['retell ' + (i + 1), q]));
-  (s.quiz || []).forEach((q, i) => texts.push(['quiz ' + (i + 1), q[0] + ' ' + q[1].join(' ')]));
+  (s.quiz || []).forEach((q, i) => texts.push(['quiz ' + (i + 1), q[0] + ' ' + q[1].filter(o => !/^[0-9a-f]{2,5}(-[0-9a-f]{2,5})*$/.test(o)).join(' ')]));   /* 3432: picture-quiz options are picture codes, not words */
   if (s.lesson) texts.push(['lesson', s.lesson[0]]);
   texts.push(['title', String(s.t).toLowerCase()]); texts.push(...bubbles(s.id));
   const miss = {};
