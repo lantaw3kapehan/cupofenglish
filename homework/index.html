@@ -39,7 +39,9 @@ h1{margin:0;font:400 28px/1.2 'COE Card Fredoka','Fredoka One',sans-serif;color:
 .side{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px}
 /* 2869 (Misty 25 Nov "when I scroll down … the header moves too so I can't see the tools"): beside the homework, the right column scrolls
    on its own, so the page is never longer than the homework and the tools stay pinned */
-@media(min-width:1000px){.side{position:sticky;top:12px;align-self:flex-start;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 12px 0;scrollbar-width:thin}.side>*{flex-shrink:0}#saveCard{position:sticky;bottom:0;z-index:3;box-shadow:0 -6px 16px rgba(16,24,40,.08)}#saveCard{gap:4px!important;padding-top:10px;padding-bottom:8px}}
+/* 3407 (Misty 7 Dec 10:38: the right column scrolled on its own, "confusing · not user-friendly"): one page scroll only. The column runs the full height
+   beside the homework; Save · Copy picture stays pinned at the bottom of the screen, under everything else in the column, so nothing is hidden behind it. */
+@media(min-width:1000px){.side{align-self:stretch;padding:0 4px 0 0}.side>*{flex-shrink:0}#saveCard{position:sticky;bottom:12px;margin-top:auto;z-index:3;box-shadow:0 -6px 16px rgba(16,24,40,.08)}#saveCard{gap:4px!important;padding-top:10px;padding-bottom:8px}}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .pad{padding:16px 18px}
 .h2{font-size:18px;font-weight:600;color:var(--navy);margin:0 0 10px}
@@ -387,12 +389,12 @@ function layout(){
       <label class="h2" for="ttl" style="display:block">Homework title <span class="mute xs" style="font-weight:400">(optional)</span></label>
       <input id="ttl" class="tt" placeholder="e.g. My weekend" autocomplete="off">
     </div>
+    <div class="card pad"><div class="h2">Earlier checks</div><div id="hist" class="hist small mute">Loading…</div></div>   <!-- 3407 (Misty 7 Dec 10:37): above Save, so the pinned Save card never covers it -->
     <div class="card pad" id="saveCard" style="display:flex;flex-direction:column;gap:10px">
       <div class="sv73"><button class="btn pri" id="bSave" type="button" title="Save to ${esc(nm)}'s homework">Save</button>
       <button class="btn out" id="bPic" type="button" title="Copy the picture for the parent or student">Copy picture</button></div>
       <div class="xs mute" id="saveInfo">Save keeps the corrected copy with ${esc(nm)}'s homework.</div>
     </div>
-    <div class="card pad"><div class="h2">Earlier checks</div><div id="hist" class="hist small mute">Loading…</div></div>
   </div>
 </div>`;
   $('mT').onclick = () => setMode('text'); $('mP').onclick = () => setMode('picture');
@@ -693,9 +695,7 @@ function stTool(){ try{ const b = document.querySelector('.tb[data-t="stamp"]');
     const n = (STAMPS.find(x => x[0] === STAMP) || [])[1] || (/^own:/.test(STAMP) ? STAMP.slice(4) : ''); b.title = 'Stamp · ' + (n || 'stamp') + ' · tap the picture to place it, or pick another stamp above'; b.setAttribute('aria-label', b.title); }catch(e){} }
 setInterval(stTool, 1500);
 /* 2872: the right column always ends at the bottom of the window (it starts below the header), so the pinned Save card is always on screen */
-function sideFit(){ try{ const sd = document.querySelector('.side'); if(!sd) return; if(innerWidth < 1000){ if(sd.style.maxHeight) sd.style.maxHeight = ''; return; }
-  const t = Math.max(12, sd.getBoundingClientRect().top), h = Math.max(320, innerHeight - t - 12) + 'px'; if(sd.style.maxHeight !== h) sd.style.maxHeight = h; }catch(e){} }
-addEventListener('scroll', sideFit, { passive: true }); addEventListener('resize', sideFit); setInterval(sideFit, 1000);
+/* 3407: the column no longer gets its own height and scroll bar (one page scroll) */
 function askOwn(){ const v = (prompt('Your own stamp words (short, e.g. "Lovely story!"):', OWN) || '').trim().slice(0, 24); if(v){ OWN = v; try{ localStorage.setItem('coe.hw.own', v); }catch(e){} } return v; }
 const SIMG = {};
 function stampImg(k){ if(SIMG[k]) return SIMG[k]; try{ const wide = !!stB(k), s = 120, cv = document.createElement('canvas'); cv.width = wide ? Math.ceil(stHalfW(k, s) * 2 + s * .3) : s * 1.2; cv.height = s * 1.2; const c = cv.getContext('2d'); drawStamp(c, { k, x: cv.width / 2, y: cv.height / 2, s }); SIMG[k] = cv.toDataURL('image/png'); }catch(e){ SIMG[k] = ''; } return SIMG[k]; }
