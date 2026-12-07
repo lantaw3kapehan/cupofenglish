@@ -17,17 +17,22 @@ try:
         ids=pg.evaluate("[...document.querySelectorAll('.card')].map(c=>c.dataset.id)")
         own=pg.evaluate("COE_STORIES.list.filter(s=>s.own).map(s=>s.id)")
         ok("Cuppy's Stories shows only our own stories, all of them", sorted(ids)==sorted(own) and len(own)>=7, ids)
-        reals=[]
+        reals=[]; photo_cov=[]; SHOTS={'egypt-map','ocean-map','farm-sounds'}
         for sid in own:
           pg.click(f'.card[data-id="{sid}"]'); pg.wait_for_timeout(500); pg.click('#go'); pg.wait_for_timeout(800)
           n=0
           for i in range(6):
             if pg.evaluate("!!document.querySelector('#stage .phw .sw, #stage .phw svg, #stage .phw .si')"): n+=1
-            if pg.evaluate("!!document.querySelector('#stage .phw .real')"): reals.append((sid,i+1))
+            if pg.evaluate("!!document.querySelector('#stage .phw .real')"):
+              reals.append((sid,i+1)); pg.wait_for_timeout(700)
+              cov=pg.evaluate("(()=>{const r=document.querySelector('#stage .phw .real').getBoundingClientRect();let m=0;document.querySelectorAll('#stage .phw .a-say .si').forEach(e=>{const q=e.getBoundingClientRect();const x=Math.max(0,Math.min(r.right,q.right)-Math.max(r.left,q.left)),y=Math.max(0,Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top));m=Math.max(m,x*y/(q.width*q.height||1))});return m})()")
+              if cov>0.1: photo_cov.append((sid,i+1,round(cov,2)))
+              if w==1366 and sid in SHOTS: pg.screenshot(path=f'/home/claude/style/real-{sid}-{i+1}.png')
             pg.click('#nx'); pg.wait_for_timeout(250)
           ok(f'{sid}: a cartoon scene on all 6 pages', n==6, n)
           pg.click('#lb'); pg.wait_for_timeout(400)
-        ok('real photo card on the 7 Glowing Map fact pages only', sorted(reals)==sorted([('moon-map',4),('rainforest-map',3),('rainforest-map',4),('rainforest-map',5),('arctic-map',3),('arctic-map',4),('arctic-map',5)]), reals)
+        ok('real photo card covers no speech bubble', not photo_cov, photo_cov)
+        ok('real photo card on the 13 Cuppy fact pages only', sorted(reals)==sorted([('moon-map',4),('rainforest-map',3),('rainforest-map',4),('rainforest-map',5),('arctic-map',3),('arctic-map',4),('arctic-map',5),('farm-sounds',2),('egypt-map',3),('egypt-map',4),('egypt-map',5),('ocean-map',3),('ocean-map',4)]), reals)
       pg.click('#tCn'); pg.wait_for_timeout(400)
       pg.click('.card[data-id="sheep-pen"]'); pg.wait_for_timeout(600); pg.click('#go'); pg.wait_for_timeout(1300)
       tag=f'{w}x{h}'; g=pg.evaluate(G)

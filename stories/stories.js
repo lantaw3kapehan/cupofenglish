@@ -7,6 +7,10 @@
   const W = 'https://rlxkiahqjsabopmuhern.supabase.co/storage/v1/object/public/talk/w/';
   /* key: [file, author, licence, Commons page, place] */
   const PH = {
+    pyramid: ['c8bd17d3-d01f-4e20-9be1-18ab1114e8e6.jpg', 'Nina Aldin Thune', 'CC BY-SA 3.0', 'File:Kheops-Pyramid.jpg', 'Great Pyramid of Giza'],
+    sphinx: ['69c413ba-9150-4abd-b8b1-079157e5f370.jpg', 'Wikimedia Commons contributor', 'CC0', 'File:The_Great_Sphinx,_Giza,_GG,_EGY_(47902657121).jpg', 'Great Sphinx of Giza'],
+    bwhale: ['6da568b7-38c6-4335-b770-65931b148431.jpg', 'NOAA', 'Public domain', 'File:Bluewhale877.jpg', 'Blue whale'],
+    reef: ['442e11fa-7688-446f-887a-60cd52299ee0.jpg', 'Jerry Reid, US Fish and Wildlife Service', 'Public domain', 'File:Coral_Reef.jpg', 'Coral reef, Florida'],
     sheep1: ['546b494d-8a53-4272-822f-8b5d68cac1d7.jpg', 'ILRI / Stevie Mann', 'CC BY 2.0', 'File:ILRI,_Stevie_Mann_-_Sheep_farm_in_northern_China.jpg', 'Sheep farm, northern China'],
     sheep2: ['caa17b2e-af9c-4016-ba9e-b583a03323a4.jpg', 'gill_penney', 'CC BY 2.0', 'File:Herding_sheep,_Inner_Mongolia_Oct_2001.jpg', 'Shepherd, Inner Mongolia, China'],
     wheat: ['e35db8a7-e56c-413a-88c7-53f598e1595b.jpg', 'dayu490301', 'CC BY 3.0', 'File:%E5%BD%93%E5%B9%B4%E7%9A%84%E6%A2%AF%E7%94%B0%E7%A7%8D%E4%B8%8A%E4%BB%8A%E5%B9%B4%E7%9A%84%E9%BA%A6%E8%8B%97_-_panoramio.jpg', 'Young wheat in terraced fields, China'],
@@ -741,6 +745,8 @@
     ['tadpoles', 'On a big leaf', 'frog', 'A real frog, China'], ['tortoise-hare', 'A hare laughed', 'tort', 'A real tortoise in Greece'], ['tortoise-hare', 'The hare ran very fast', 'hareEU', 'A real European hare'],
     ['lion-mouse', 'A big lion was asleep', 'lion', 'A real lion in Kenya'], ['lion-mouse', 'A little mouse ran', 'mouse', 'A real wood mouse'], ['billy-goats', 'Three goats wanted', 'goats', 'Real goats in Norway'], ['billy-goats', 'They had to cross a bridge', 'bridge', 'A real small bridge in Norway'],
     ['turnip', 'A grandfather planted', 'turnip', 'A real turnip'], ['lion-hare', 'In a forest lived', 'girlion', 'A real Asiatic lion in India'], ['lion-hare', 'The hare took him', 'stepwell', 'A real old well in Gujarat, India'], ['elves', 'In the morning, the shoes', 'shoes', 'Real handmade leather shoes']];
+  REAL.push(['egypt-map', '“This is the Great Pyramid', 'pyramid', 'The real Great Pyramid of Giza, Egypt'], ['egypt-map', '“It is made of more than two million', 'pyramid', 'Real stone blocks of the Great Pyramid, Egypt'], ['egypt-map', 'Near the pyramids', 'sphinx', 'The real Great Sphinx of Giza, Egypt'],
+    ['ocean-map', 'They came to a coral reef', 'reef', 'A real coral reef in Florida, USA'], ['ocean-map', 'Then a huge shadow', 'bwhale', 'A real blue whale in the ocean'], ['farm-sounds', 'The sheep says', 'sheep1', 'Real sheep on a farm']);
   REAL.forEach(([id, start, key, cap]) => { const s = S.find(x => x.id === id); if(!s) return; const p = s.pages.find(q => String(q[1]).replace(/\*/g, '').indexOf(start) === 0); const h = PH[key]; if(!p || !h || p[4]) return;
     p[4] = { url: W + h[0], cap, by: h[1] + ' · ' + h[2] + ' · Wikimedia Commons' }; });
   S.forEach(s => s.pages = s.pages.map(p => ({ ph: photo(p[0]), key: p[0], en: p[1], zh: p[2], ask: p[3], real: p[4] || null })));
