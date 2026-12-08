@@ -144,12 +144,63 @@ window.RCB = (function(){
       { t: 'Show what you know', zh: '展示一下', m: 8, p: 'The child retells the story they like best, with the pictures.',
         html: () => { const s = T.find(x => x.id === CM.st.fav) || T[0]; return '<h3 class="cb-h3">' + h(s.t) + '</h3>' + retell(s); } },
       { t: 'Certificate', zh: '证书', m: 12, p: 'The certificate with the child’s name. Copy the picture for the parents.',
-        html: () => '<div class="cb-cw">' + cert(it, l) + '<button class="b bp cb-copy" type="button">Copy Picture for the parents</button></div>' } ]; }
-  function cert(it, l){ const n = (rcStu && rcStu.student) || stu() || 'Our star student', d = (() => { try{ return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }catch(e){ return ''; } })();
+        html: () => '<div class="cb-cw"><img class="cb-certimg" id="cbCert" alt="Certificate"><button class="b bp" id="cbCertCp" type="button">Copy the certificate for the parents</button></div>',
+        wire: () => certWire(it, l) } ]; }
+  /* 3440 (Misty 8 Dec: "can it also follow our milestone template? but aligned with Cuppy's Program"): the same layout as the app's Learning
+     Milestone Certificate (cream paper, one thin line in the level colour, the official logo, Presented to, the name, the level, a two-line
+     message in English then Chinese, the shared closing, the cup badge, the date and Misty's signature). Copy copies the certificate only. */
+  const LVC = { ey: { col: '#D9822B', zh: '启蒙级', age: 'Early Years (ages 2–6)', title: 'Little Reader', tzh: '小小阅读者',
+      en: 'You listened, pointed, sang and said your first English words with a big smile.', z: '你认真听、开心指、快乐唱，还勇敢地说出了第一批英语单词。' },
+    s: { col: '#13A3AD', zh: '入门级', age: 'Starters · Pre-A1', title: 'Story Starter', tzh: '故事小达人',
+      en: 'You read twelve stories and learned to say your own sentences about them.', z: '你读完了十二个故事，还学会了用自己的句子来表达。' },
+    m: { col: '#8E5BA8', zh: '进阶级', age: 'Movers · A1', title: 'Story Explorer', tzh: '故事探索者',
+      en: 'You read twelve stories, retold them in your own words, and even changed their endings.', z: '你读完了十二个故事，能用自己的话复述，还能改编故事的结局。' },
+    f: { col: '#2F7D4F', zh: '提高级', age: 'Flyers · A2', title: 'Confident Reader', tzh: '自信阅读者',
+      en: 'You read twelve longer stories and shared your own ideas in clear English.', z: '你读完了十二个更长的故事，并能用清楚的英语表达自己的想法。' } };
+  const CLOSE = ['Thank you for being a valued part of our learning community.', '感谢你成为一杯英语学习社群中珍贵的一员。'];
+  const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const loadImg = u => new Promise(ok => { if(!u) return ok(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
+  let SIG;   /* Misty's saved signature, as on the milestone certificates (left out if this computer can't read it) */
+  async function sig(){ if(SIG !== undefined) return SIG; SIG = null; try{ if(!TOKEN) return null;
+      const r = await (await fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:memosig'] }) })).json();
+      const d = r && r.ok && r.docs && r.docs['sys:memosig'], m = d && d.data, src = m && (m.misty || (m.t && m.t.misty)); if(src) SIG = await loadImg(src); }catch(e){} return SIG; }
+  const wrapT = (x, t, w) => { const cjk = /[　-鿿＀-￯]/.test(t), parts = cjk ? [...t] : t.split(' '), out = []; let cur = '';
+    parts.forEach(pt => { const nx = cur ? (cjk ? cur + pt : cur + ' ' + pt) : pt; if(x.measureText(nx).width > w && cur){ out.push(cur); cur = pt; } else cur = nx; }); if(cur) out.push(cur); return out; };
+  async function certCanvas(it){ const L = LVC[it.lv], col = L.col, W = 1600, H = 1130, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const name = (rcStu && rcStu.student) || stu() || 'Our Star Reader', d = new Date();
     let pc = null; try{ const o = JSON.parse(localStorage.getItem('coe.rc.chk.' + (rcStu ? rcStu.code : '') + '.' + it.lv) || 'null'); if(o) pc = o.pc; }catch(e){}
-    const zh = { ey: '启蒙级', s: '入门级', m: '进阶级', f: '提高级' }[it.lv];
-    return '<div class="cb-cert"><img class="cb-logo" src="../reader/logo.png" alt="CupOfEnglish"><p class="k">Certificate · 结业证书</p><h2>' + h(n) + '</h2><p>has finished · 完成了</p><h3>Cuppy’s Reading Course · ' + h(l[1]) + '</h3><p class="zh">Cuppy 分级绘本阅读 · ' + zh + ' (' + h(l[2]) + ')</p>'
-      + '<p class="tl">Read ' + it.set.length + ' stories · ' + it.set.length + (it.lv === 'ey' ? ' Play &amp; Say' : ' Speak &amp; Create') + ' classes · 4 reviews' + (pc != null ? ' · Level check ' + pc + '%' : '') + '</p><div class="cb-cf"><img src="../games/cuppy/sticker-happy.png" alt=""><span>' + h(d) + '</span></div></div>'; }
+    try{ await document.fonts.load('400 60px "COE Card Fredoka"'); await document.fonts.load('600 30px Inter'); }catch(e){}
+    const F = 'Inter, "PingFang SC", "Microsoft YaHei", sans-serif', B = '"COE Card Fredoka", "Fredoka One", Fredoka, Inter, sans-serif';
+    x.fillStyle = '#FFFDF8'; x.fillRect(0, 0, W, H); x.fillStyle = col; x.globalAlpha = .05; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+    x.strokeStyle = col; x.lineWidth = 4; x.strokeRect(40, 40, W - 80, H - 80);
+    const logo = await loadImg('../reader/logo.png'), cup = await loadImg('../cup.png'), sg = await sig(); x.textAlign = 'center';
+    if(logo){ const lw = 360, lh = Math.round(logo.height * lw / logo.width); x.imageSmoothingQuality = 'high'; x.drawImage(logo, W / 2 - lw / 2, 88, lw, lh); }
+    const T1 = (t, f, cl, y) => { x.font = f + ' ' + (/\bB$/.test(f) ? B : F); x.fillStyle = cl; x.fillText(t, W / 2, y); };
+    x.font = '400 56px ' + B; x.fillStyle = '#2B2253'; x.fillText('Reading Course Certificate', W / 2, 268); T1('分级绘本阅读证书', '500 26px', '#6F6B85', 306);
+    T1('Presented to', '400 24px', '#6F6B85', 350); T1('颁发给', '400 22px', '#8C88A3', 380);
+    x.font = '400 80px ' + B; x.fillStyle = col; x.fillText(name, W / 2, 458);
+    x.strokeStyle = '#E2DFEA'; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 330, 500); x.lineTo(W / 2 + 330, 500); x.stroke();
+    T1('Cuppy’s Reading Course · ' + L.age, '600 22px', '#6F6B85', 538); T1('Cuppy 分级绘本阅读 · ' + L.zh, '500 20px', '#8C88A3', 566);
+    T1(L.title, '700 30px', col, 608); T1(L.tzh, '600 24px', col, 640);
+    let y = 686; x.font = 'italic 400 22px ' + F;
+    ['Congratulations on finishing Cuppy’s Reading Course · ' + L.age.split(' (')[0] + '!', L.en].forEach(t => wrapT(x, t, 1220).forEach(l => { T1(l, 'italic 400 22px', '#2B2253', y); y += 31; }));
+    y += 8; x.font = '400 21px ' + F; wrapT(x, '祝贺' + (rcStu && rcStu.student ? name + '同学' : '你') + '完成Cuppy分级绘本阅读·' + L.zh + '！' + L.z, 1220).forEach(l => { T1(l, '400 21px', '#4C4868', y); y += 31; });
+    y += 10; T1(CLOSE[0], '500 20px', '#6F6B85', y); T1(CLOSE[1], '400 19px', '#8C88A3', y + 28);
+    const by = Math.max(y + 86, 906); x.beginPath(); x.arc(W / 2, by, 40, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 5; x.strokeStyle = col; x.stroke();
+    if(cup){ const t = document.createElement('canvas'); t.width = 46; t.height = 53; const g = t.getContext('2d'); g.drawImage(cup, 0, 0, 46, 53); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, 46, 53); x.drawImage(t, W / 2 - 23, by - 28); }
+    T1(L.title + ' Badge', '700 22px', col, by + 70); T1(L.tzh + '徽章', '600 20px', col, by + 98);
+    x.strokeStyle = '#CFCBDA'; x.lineWidth = 2; x.beginPath(); x.moveTo(W - 440, 978); x.lineTo(W - 150, 978); x.stroke(); x.beginPath(); x.moveTo(150, 978); x.lineTo(440, 978); x.stroke();
+    if(sg){ const S = 6, c2 = document.createElement('canvas'); c2.width = sg.width * S; c2.height = sg.height * S; const g = c2.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c2.width, c2.height); g.imageSmoothingQuality = 'high'; try{ g.filter = 'blur(' + (S * .5) + 'px)'; }catch(e){} g.drawImage(sg, 0, 0, c2.width, c2.height); try{ g.filter = 'none'; }catch(e){}
+      const dd = g.getImageData(0, 0, c2.width, c2.height), a = dd.data, sm = (e0, e1, v) => { const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+      for(let i = 0; i < a.length; i += 4){ const lum = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, dk = (255 - lum) / 255; a[i] = 26; a[i + 1] = 35; a[i + 2] = 92; a[i + 3] = Math.round(255 * sm(.2, .45, dk)); }
+      g.putImageData(dd, 0, 0); const sh = 104, sw = Math.min(310, c2.width * sh / c2.height); x.save(); x.translate(W - 295, 978 - sh / 2 + 4); x.rotate(-0.05); x.drawImage(c2, -sw / 2, -sh / 2, sw, sh); x.restore(); }
+    x.textAlign = 'left'; x.fillStyle = '#2B2253'; x.font = '600 24px ' + F; x.fillText(d.getDate() + ' ' + MN[d.getMonth()] + ' ' + d.getFullYear(), 150, 1012);
+    x.fillStyle = '#8C88A3'; x.font = '400 20px ' + F; x.fillText('12 stories · 30 classes' + (pc != null ? ' · level check ' + pc + '%' : ''), 150, 1042);
+    x.textAlign = 'right'; x.fillStyle = '#2B2253'; x.font = '600 24px ' + F; x.fillText('Misty Dagyapen', W - 150, 1012); x.fillStyle = '#8C88A3'; x.font = '400 20px ' + F; x.fillText('President, CupOfEnglish', W - 150, 1042);
+    return c; }
+  async function certWire(it){ const im = $('cbCert'), b = $('cbCertCp'); if(!im) return; const cv = certCanvas(it); try{ im.src = (await cv).toDataURL('image/png'); }catch(e){}
+    if(b) b.onclick = async () => { const r = await CoeCopy.pic(cv, { name: 'Certificate ' + ((rcStu && rcStu.student) || '') }); toast(r === 'copied' ? 'cheer' : 'think', CoeCopy.say(r), ''); }; }
 
   function steps(){ return !CM ? [] : CM.k === 'B' ? stepsB(CM.s) : CM.k === 'P' ? stepsP(CM.s) : CM.k === 'R' ? stepsR(CM) : CM.k === 'C' ? stepsC(CM) : CM.k === 'Z' ? stepsZ(CM) : []; }
 
@@ -218,7 +269,7 @@ window.RCB = (function(){
     + '.cb-res{display:flex;gap:28px;align-items:center;background:#fff;border:2px solid #ECE9F3;border-radius:22px;padding:20px 26px}.cb-pc{font:400 clamp(60px,6vw,110px)/1 "COE Card Fredoka","Fredoka One",sans-serif;color:#B7791F}.cb-pc.ok{color:#2F7D4F}.cb-res h3{margin:0 0 10px;font-size:clamp(22px,1.8vw,30px);color:#2B2253}.cb-res table{font-size:18px;border-collapse:collapse;margin-bottom:10px}.cb-res td{padding:4px 18px 4px 0}'
     + '.cb-cv{border:2px solid #ECE9F3;background:#fff;border-radius:18px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;color:#2B2253;text-align:left}.cb-cv.on{border-color:#C2416B;background:#FFF3F7}.cb-h3{margin:0;font:400 clamp(26px,2.2vw,40px) "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}'
     + '.cb-cert{position:relative;align-self:center;width:min(760px,100%);box-sizing:border-box;background:#FFFDF6;border:10px double #F2C14E;border-radius:26px;padding:14px 30px 12px;text-align:center;color:#2B2253}.cb-cert .cb-logo{height:46px}.cb-cert .k{margin:6px 0 0;letter-spacing:.14em;text-transform:uppercase;color:#B7791F;font-weight:700}.cb-cert h2{margin:6px 0 2px;font:400 clamp(34px,3.2vw,56px)/1.1 "COE Card Fredoka","Fredoka One",sans-serif;color:#C2416B}.cb-cert h3{margin:4px 0;font:400 clamp(24px,2.2vw,36px) "COE Card Fredoka","Fredoka One",sans-serif}.cb-cert p{margin:2px 0;font-size:17px}.cb-cert .zh{color:#6B6880}.cb-cert .tl{margin-top:6px;color:#13636B;font-weight:600}.cb-cf{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;color:#6B6880}.cb-cf img{width:52px;height:52px}'
-    + '.cb-cw{display:flex;align-items:flex-end;justify-content:center;gap:18px}.cb-cw .cb-cert{align-self:auto}'
+    + '.cb-cw{display:flex;align-items:flex-end;justify-content:center;gap:18px}.cb-certimg{height:min(51vh,44vw);width:auto;border-radius:6px;box-shadow:0 8px 24px rgba(43,34,83,.14)}'
     + '.cb-card.wd .cb-sc{width:auto;height:clamp(80px,7.5vw,140px)}.cb-row.big .cb-card.wd .cb-sc{height:min(12vw,17vh)}.cb-card.wd.peek:not(.open) .cb-sc{visibility:hidden}'
     + '.cb-row.big.r1 .cb-card.wd .cb-sc{height:min(15vw,34vh)}.cb-row.big.r1 .cb-pic,.cb-row.big.r1 .cb-nopic{width:min(15vw,30vh);height:min(15vw,30vh)}'
     + '.cb-one{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,2.4vw,44px);align-items:center}.cb-one>.cb-sc{border-radius:24px;box-shadow:0 6px 0 #E4E2EC}.cb-oneT{display:flex;flex-direction:column;gap:clamp(14px,2vh,26px);align-items:flex-start}.cb-oneT>b{font:400 clamp(40px,4.2vw,80px)/1.15 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-cup1{width:clamp(70px,6vw,110px);height:auto}.cb-oneT .b{font-size:clamp(18px,1.5vw,26px);padding:12px 22px}.cb-csd{display:flex;gap:8px;flex-wrap:wrap}.cb-csd button{width:clamp(38px,3vw,52px);height:clamp(38px,3vw,52px);border-radius:50%;border:2px solid #E4E2EC;background:#fff;font:700 clamp(16px,1.3vw,22px) inherit;color:#6B6880;cursor:pointer}.cb-csd button.on{border-color:#D9822B;color:#D9822B}.cb-csd button.ok{background:#FFF3D0;color:#F2B01E;border-color:#F2C14E}'
