@@ -7684,7 +7684,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2937;
+const COE_V = 2938;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52828,18 +52828,47 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
 })();
 </script>
 <script id="b3447">
-/* 3447 (Misty 8 Dec: "one engine … automate … so we don't keep coming back"): every package number (completed, left, months, carried,
-   compensation, incentive, Ops month corrections) is worked out once, in the database. The browser only shows it (AT.engine).
-   The database checks the numbers every hour (coe_engine_check → mgmt:enginecheck). Anything that does not add up is listed here,
-   on the management Overview, so Operations sees it before a parent sees a Lesson Summary. Nothing shows when all is well. */
+/* 3447 (Misty 8 Dec: "one engine … automate … so we don't keep coming back"): every package number is worked out once, in the database.
+   The database checks the numbers every hour (coe_engine_check → mgmt:enginecheck) and lists here, on the Overview, anything that does not
+   add up, so Operations sees it before a parent does. 3451 (Misty 8 Dec: "put action for Celine or management to reconcile or act"):
+   each item has its action (open the student / Packages / Sales) and "Checked · it's fine" with a short why (coe-ops engineok), which hides
+   it while the same problem stays unchanged. Nothing shows when all is well. */
 (function(){
-  let at = 0, L = [];
-  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let at = 0, L = [], open = '';
+  const OPS = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops';
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ACT = {   /* kind → [label, what to do] */
+    class_not_counted: [['Open student', 'stu'], ['Packages', 'pkg']],
+    package_no_payment: [['Open student', 'stu'], ['Finance › Sales', 'sales']],
+    payment_no_package: [['Finance › Sales', 'sales'], ['Packages', 'pkg']],
+    payment_price: [['Finance › Sales', 'sales']],
+    left_below_zero: [['Open student', 'stu']], done_below_zero: [['Open student', 'stu']], correction_and_compensation: [['Open student', 'stu']],
+    copy_stopped: [] };
+  const HOW = { class_not_counted: 'Add the package for this teacher, or record the class as a substitute class.', package_no_payment: 'Add the payment in Sales, or fix the name on the receipt.',
+    payment_no_package: 'Add the student’s package, or fix the name on the receipt.', payment_price: 'Correct the amount or the lessons in Sales.',
+    left_below_zero: 'Check the package total or a lesson correction.', done_below_zero: 'Check the lesson corrections for this student.',
+    correction_and_compensation: 'Remove the correction if the compensation already covers it.', copy_stopped: 'Tell Misty / Claude.' };
+  window.ec3451 = function(i, what){ const x = L[i]; if(!x) return; try{
+    if(what === 'stu' && /^ST-/.test(x.code)) return openStudent(x.code);
+    if(what === 'pkg'){ location.hash = '#active-students'; return; }
+    if(what === 'sales'){ location.hash = '#payroll'; return; }   /* Finance › Sales */
+    if(what === 'ok'){ open = open === x.k ? '' : x.k; draw(); setTimeout(() => { const n = document.getElementById('ecN3451'); if(n) n.focus(); }, 30); return; } }catch(e){} };
+  window.ec3451save = async function(i){ const x = L[i], n = document.getElementById('ecN3451'), b = document.getElementById('ecB3451'); if(!x || !n) return; const note = n.value.trim();
+    if(note.length < 4){ toast('Write what you checked'); return; } if(b){ b.disabled = true; b.textContent = 'Saving…'; }
+    try{ const r = await fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'engineok', k: x.k, note, kind: x.kind, code: x.code }) }).then(r => r.json());
+      if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved'); L.splice(i, 1); open = ''; draw(); toast('Marked as checked'); at = 0; setTimeout(load, 1500); }
+    catch(e){ toast(String(e.message || e)); if(b){ b.disabled = false; b.textContent = 'Save'; } } };
   function draw(){ try{ const h = document.getElementById('v-home'); if(!h) return; let b = document.getElementById('ec3447');
       if(!L.length){ if(b) b.remove(); return; }
       if(!b){ b = document.createElement('div'); b.id = 'ec3447'; b.style.cssText = 'background:#FFF8EE;border:1px solid #F1D3A6;border-radius:14px;padding:12px 16px;margin:0 0 14px;order:2'; h.prepend(b); }
-      b.innerHTML = '<b style="color:#2B2253">Package numbers to check (' + L.length + ')</b><div class="small mute">The hourly check found these. Fix them before sending a Lesson Summary.</div>'
-        + L.map(x => '<div style="padding:6px 0;border-top:1px solid #F3E3C8;font-size:14px"><a class="link" onclick="openStudent(\'' + E(x.code) + '\')">' + E(x.name || x.code) + '</a> <span class="small mute">' + E(x.code) + (x.teacher ? ' · ' + E(x.teacher) : '') + '</span><div class="small">' + E(x.why) + '</div></div>').join(''); }catch(e){} }
+      b.innerHTML = '<b style="color:#2B2253">Package numbers to check (' + L.length + ')</b><div class="small mute">The hourly check found these. Fix them before sending a Lesson Summary, or mark them as checked.</div>'
+        + L.map((x, i) => '<div style="padding:8px 0;border-top:1px solid #F3E3C8;font-size:14px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px">'
+          + (/^ST-/.test(x.code) ? '<a class="link" onclick="ec3451(' + i + ',\'stu\')">' + E(x.name || x.code) + '</a> <span class="small mute">' + E(x.code) + (x.teacher ? ' · ' + E(x.teacher) : '') + '</span>' : '<b>' + E(x.code) + '</b>')
+          + '<div class="small">' + E(x.why) + '</div><div class="small mute">' + E(HOW[x.kind] || '') + '</div></div>'
+          + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (ACT[x.kind] || []).filter(a => a[1] !== 'stu' || /^ST-/.test(x.code)).map(a => '<button class="btn sm ghost" onclick="ec3451(' + i + ',\'' + a[1] + '\')">' + a[0] + '</button>').join('')
+          + (x.kind !== 'copy_stopped' && x.k ? '<button class="btn sm ghost" onclick="ec3451(' + i + ',\'ok\')">Checked · it’s fine</button>' : '') + '</div></div>'
+          + (open && open === x.k ? '<div style="display:flex;gap:8px;margin-top:8px"><input id="ecN3451" class="in-t" style="flex:1" maxlength="300" placeholder="What did you check? (e.g. paid by her aunt · receipt name Zoe)"><button id="ecB3451" class="btn sm teal" onclick="ec3451save(' + i + ')">Save</button></div>' : '')
+          + '</div>').join(''); }catch(e){} }
   function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 300000) return draw(); at = Date.now();
       fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck'] }) }).then(r => r.json())
         .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; draw(); }).catch(() => {}); }catch(e){} }
