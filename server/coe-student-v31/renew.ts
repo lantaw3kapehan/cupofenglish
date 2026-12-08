@@ -39,6 +39,9 @@ async function build(db: any) {
   const CD = await pages((a, b) => db.from("coe_cls_days").select("code,t,day,h,hb").order("code").order("t").order("day").range(a, b));
   CD.forEach((x: any) => { const k = String(x.code).toUpperCase() + "|" + String(x.t || "").toLowerCase(), d = String(x.day).slice(0, 10);
     if (!cal.has(k)) cal.set(k, []); cal.get(k)!.push([d, Number(x.h) || 0]); if (Number(x.hb) > 0) HB.set(k + "|" + d, Number(x.hb)); });
+  // 3469 (Misty/Celine 8 Dec 19:59): a month management confirmed by hand (sys:lessonfix) is settled · not "being checked"
+  const LFX = new Set<string>(); try { const { data: lf } = await db.from("docs").select("data").eq("key", "sys:lessonfix").maybeSingle();
+    Object.keys((lf && lf.data && lf.data.fix) || {}).forEach((k) => LFX.add(k.toUpperCase())); } catch (_e) { /* none */ }
   const out = new Map<string, any>();
   own.forEach((o) => { const mo = o.buy.slice(0, 7), m1 = mo + "-01"; let c = 0, pre = 0, post = 0, bd = 0, fa = 0; const codes = new Set<string>([o.code]);
     const paid = PAID.has(String(o.code).toUpperCase() + "|" + String(o.buy).slice(0, 10));
@@ -47,6 +50,7 @@ async function build(db: any) {
     const mem0 = mem.get(o.id) || [];
     const first = mem0.every((r) => !(Number(r.carry) > 0)) && !mem0.some((r) => { for (const [k, v] of mon) { if (k.startsWith(r.id + "|") && k.slice(-10) < m1 && v > 0) return true; } return false; });
     if (first) return;
+    if (LFX.has(String(o.code).toUpperCase() + "|" + o.buy.slice(0, 7))) return;
     (mem.get(o.id) || []).forEach((r) => { codes.add(r.code); fa += Number(r.fin_adj) || 0; const t = String(r.teacher || "").trim().toLowerCase(), k = String(r.code).toUpperCase() + "|" + t;
       const U = ((mo >= CAL ? cal : units).get(k) || []).filter(([d]) => d.slice(0, 7) === mo && d <= today);   // 1540: planned (future) DAILY days are not taught yet
       if (!U.length && mo < CAL) return;   // 1546: no DAILY record for this teacher row that month: nothing to compare with
