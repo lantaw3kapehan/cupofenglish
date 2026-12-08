@@ -7684,7 +7684,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2934;
+const COE_V = 2935;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52815,7 +52815,7 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   const prev = api;
   api = function(fn, ...args){
     if(fn !== 'mgmtActive' || typeof D === 'undefined' || !D || !D.mgr) return prev(fn, ...args);
-    if(last && Date.now() - at < 60000) return Promise.resolve(last);
+    if(last && Date.now() - at < 60000 && !(typeof SB_LASTW !== 'undefined' && SB_LASTW > at)) return Promise.resolve(last);   /* 3450: a save since the last answer → ask the database again at once */
     if(!fly) fly = live().finally(() => { fly = null; });
     return fly.catch(() => prev(fn, ...args)); };
   try{ window.api = api; }catch(e){}
@@ -52840,6 +52840,18 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
       fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck'] }) }).then(r => r.json())
         .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; draw(); }).catch(() => {}); }catch(e){} }
   setTimeout(load, 5000); setInterval(load, 60000); window.addEventListener('hashchange', () => setTimeout(draw, 300));
+})();
+</script>
+<script id="b3450">
+/* 3450 (Misty 8 Dec: "when we are editing, changing, modifying, it reflects instantly in one engine"): any save sent straight to a
+   database function (Schedule changes, lesson fixes, package checks, renewals, enrolments …) counts as a save, so the next screen asks the
+   engine again instead of showing an answer from before the save. Reads are left alone. */
+(function(){
+  const W = /^(classEdit|editClass|addClass|save|fix|pkgFix|decide|apply|renew|enrol|refund|credit|set|del|remove|mark|tag|waive|cancel|restore|move|confirm|undo|add|edit|put|write|done|release|pay)/i;
+  const of = window.fetch; if(!of || window.__f3450) return; window.__f3450 = 1;
+  window.fetch = function(u, o){ try{ if(o && o.method === 'POST' && typeof o.body === 'string' && /supabase\.co\/functions\/v1\/coe/.test(String(u))){ const b = JSON.parse(o.body); const op = String(b.op || b.action || ''), fn = String(b.fn || '');
+        if(op !== 'docs' && op !== 'screen' && op !== 'list' && (W.test(op) || (op === 'screen' ? false : W.test(fn)))){ try{ SB_LASTW = Date.now(); }catch(e){} try{ (globalThis.__ttl3186 || []).forEach(f => { try{ f(); }catch(x){} }); }catch(e){} } } }catch(e){}
+    return of.apply(this, arguments); };
 })();
 </script>
 </body>
