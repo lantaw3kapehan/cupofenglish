@@ -7684,7 +7684,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2928;
+const COE_V = 2929;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8275,7 +8275,7 @@ async function lvOpen1878(code){   /* 1878: lessons with their class videos */
   $('sheetBody').innerHTML = h; }
 function lsHtml(code){ const S = lsRows(code); if(!S) return ''; const { C, r, G } = S, o = G.owner || r, n1 = x => Math.round(x * 10) / 10, up = s => String(s || '').trim().toUpperCase();
 const multi = AT.rows.filter(y => up(y[C.code]) === up(code) && y[C.enrolled] !== '').length > 1;
-const rows0 = (G.members && G.members.length ? G.members : [o]).filter(x => up(x[C.code]) === up(code));   /* the whole package: every teacher's lessons (Nico OD2/REF = Julia + Mayi) */ const T = [...new Set(rows0.map(x => String(x[C.teacher] || '')).filter(Boolean))];
+const rows0 = (G.members && G.members.length ? G.members : [o]).filter(x => up(x[C.code]) === up(code));   /* the whole package: every teacher's lessons (Nico OD2/REF = Julia + Mayi) */ const T = [...new Set(rows0.filter(x => x === o || (+x[C.finished] || 0) > 0).map(x => String(x[C.teacher] || '')).filter(Boolean))];   /* 3445: a teacher with no lesson yet (Martin's classes are next week) is not listed */
 const months = (AT.months || []).map(() => 0); rows0.forEach(x => (x[C.months] || []).forEach((v, i) => { months[i] = n1(months[i] + (+v || 0)); }));
 const done = n1(rows0.reduce((a, x) => a + (+x[C.finished] || 0), 0)), enrolled = +o[C.enrolled] || 0, carry = (x => x == null ? (+o[C.carry] || 0) : x)(window.coeRenewPkg && (coeRenewPkg(code) || {}).carryAll), incRaw = C.incentive != null ? (rows0.concat([o]).map(x => x[C.incentive]).filter(v => v !== '' && v != null).sort((a, b) => (+b || 0) - (+a || 0))[0] ?? o[C.incentive]) : '', inc = +incRaw || 0,   /* 1727: any row of the package */ incTx = !inc && incRaw !== '' && incRaw != null && !/^\s*0*(\.0+)?\s*$/.test(String(incRaw)) ? String(incRaw) : '';   /* 2130: not "0" */   /* 14 Oct: ACTIVE › I incentive */
 const left = o[C.available] === '' ? n1(enrolled + carry + inc - done) : n1(+o[C.available] + (G.extra || 0))   /* 3099: the referral incentive counts when the sheet row has no total */, over = left < 0 ? n1(-left) : 0, total = over ? n1(done - over) : n1(done + left), pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;   /* over: more lessons taken than the package has (Damon 33 of 31) */
@@ -52798,6 +52798,26 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   if(!document.getElementById('rcCss')) document.head.insertAdjacentHTML('beforeend', '<style id="rcCss">#stuRc .rc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}#stuRc .rc-g button{text-align:left;border:1px solid #E3E1EC;background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;color:#2B2253;cursor:pointer;line-height:1.3}#stuRc .rc-g button b{display:block;font-size:12.5px;color:#6B6880;font-weight:600}#stuRc .rc-g button.dn{background:#F2FAF5;border-color:#CFEBDB}#stuRc .rc-g button.nx{border:2px solid #F2C14E;background:#FFFBF0}</style>');
   try{ let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => stuPaint(false), 120); }).observe(document.body, { childList: true, subtree: true }); }catch(e){}
   window.addEventListener('focus', () => { try{ if(typeof STU !== 'undefined' && STU && STU.code && lvOf(STU.s && STU.s.book)){ ticks(STU.code, true); } }catch(e){} });
+})();
+</script>
+<script>
+/* 3445 (Misty 8 Dec 11:08, Mandy's Lesson Summary: "she had class with me but it's not included", November missing, "Earlier records"):
+   the Packages list and every Lesson Summary read ONE engine, the database's live package list (coe_lists_active: lessons completed,
+   lessons left and every month from October counted from the classes themselves). A stored copy of that list (7 Dec, months only to
+   October, 19 done) was being served first. Management now always asks the database; the last good answer is kept 60 s. */
+(function(){
+  let last = null, at = 0, fly = null;
+  const live = async () => { const r = await fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'screen', fn: 'mgmtActive', args: [], token: TOKEN }) }).then(x => x.json());
+    if(!(r && r.ok && r.data && r.data.rows && r.data.months)) throw new Error('no data'); let v = r.data; try{ if(window.coeFixActive) v = window.coeFixActive(v) || v; }catch(e){} last = v; at = Date.now(); return v; };
+  const prev = api;
+  api = function(fn, ...args){
+    if(fn !== 'mgmtActive' || typeof D === 'undefined' || !D || !D.mgr) return prev(fn, ...args);
+    if(last && Date.now() - at < 60000) return Promise.resolve(last);
+    if(!fly) fly = live().finally(() => { fly = null; });
+    return fly.catch(() => prev(fn, ...args)); };
+  try{ window.api = api; }catch(e){}
+  /* drop the copy already on screen so the next open reads the database */
+  try{ if(typeof AT !== 'undefined') AT = null; }catch(e){}
 })();
 </script>
 </body>
