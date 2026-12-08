@@ -588,21 +588,23 @@ async function payReady() {
   const [B, RFall, P, G] = await Promise.all([fbBase(), rfRows(""), peerRows(), doc("mgmt:mgmtPayReady|[]")]);
   const g = (G && G.data) || {}, gt = g.t || {}, label = MONL[+pk.slice(5, 7) - 1] + " " + pk.slice(0, 4), gOk = g.month === label;
   const out: Record<string, any> = {}, get = (k: string) => out[k] || (out[k] = { fb: [], peer: [], vid: [] });
+  const VMp = pk >= "2026-11" ? db.rpc("coe_vid_missing", { p_month: pk + "-01" }) : null;   // 3462: started now, read below
   const D = fbDoneMap(B, RFall, fk);
-  for (const t of teachersOf(B.U)) (await fbPending(B, RFall, t.name, fk, D)).forEach((x) => get(String(t.name).toLowerCase()).fb.push(x.name));
+  const TT = teachersOf(B.U), FP = await Promise.all(TT.map((t: any) => fbPending(B, RFall, t.name, fk, D)));   // 3462: all teachers at once (was one after another)
+  TT.forEach((t: any, i: number) => FP[i].forEach((x: any) => get(String(t.name).toLowerCase()).fb.push(x.name)));
   P.filter((r: any) => r.status === "Assigned" && peerYm(r) === pk).forEach((r: any) => get(String(r.evaluator).trim().toLowerCase()).peer.push(String(r.teacher || "")));
   let vidSrc = "Google's last list " + (G ? G.at : "none");
   if (pk >= "2026-11") {   // 3064 (26 Nov 2026): from November the video checklist comes from the database (coe_class_video_days + coe_vid_log); videos stay in Drive
-    const { data: VM, error: vErr } = await db.rpc("coe_vid_missing", { p_month: pk + "-01" });
+    const { data: VM, error: vErr } = await (VMp as any);
     if (vErr) throw new Error("db vid: " + vErr.message);
     Object.keys(VM || {}).forEach((k) => { if (Array.isArray(VM[k]) && VM[k].length) get(k).vid = VM[k].slice(); }); vidSrc = "database (coe_vid_missing)";
   } else if (gOk) Object.keys(gt).forEach((k) => { if (!gt[k].ops && (gt[k].vid || []).length) get(k).vid = gt[k].vid.slice(); });
   const ops = B.U.filter((u: any) => /operation|ops/i.test(String(u.role || "")));
   if (ops.length) {
-    const R = (await reports(pk, B)).data, tr = ((await trials()).data.rows || []).filter((x: any) => String(x.date).slice(0, 7) === pk), pr = P.filter((x: any) => peerYm(x) === pk && x.status !== "Cancelled");
+    const [R0, T0, TI] = await Promise.all([reports(pk, B), trials(), loadTab("T-TIMEIN", 1, 1501)]);   // 3462: together
+    const R = R0.data, tr = ((T0.data.rows) || []).filter((x: any) => String(x.date).slice(0, 7) === pk), pr = P.filter((x: any) => peerYm(x) === pk && x.status !== "Cancelled");
     const rep = ((R && R.rows) || []).filter((x: any) => !/^Sent/.test(x.status) && x.status !== "Returned").map((x: any) => x.student + " (" + x.teacher + ")");
     const trlX = tr.filter((x: any) => x.status !== "Sent"), trl = trlX.map((x: any) => x.student + " · trial " + x.date.slice(5)), trlIds = trlX.map((x: any) => x.label).filter(Boolean);
-    const TI = await loadTab("T-TIMEIN", 1, 1501);
     ops.forEach((u: any) => { const lc = String(u.name).toLowerCase(), go = gOk && gt[lc] && gt[lc].ops ? gt[lc] : null;
       const auto = TI.slice(1, 1501).filter((r) => ymd(cell(r, 0)).slice(0, 7) === pk && sv(cell(r, 1)).trim().toLowerCase() === lc && cell(r, 13) !== "Class" && /^Auto/.test(sv(or(cell(r, 20))))).map((r) => ymd(cell(r, 0)).slice(5));
       out[lc] = { ops: true, rep, trl, trlIds, set: pr.length ? [] : ["No peer-review class set for " + MONL[+pk.slice(5, 7) - 1]],
