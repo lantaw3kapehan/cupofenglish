@@ -1,0 +1,80 @@
+
+/* 3455 · one screen engine (Misty 8 Dec 14:13: "the screen still auto adjusts and keeps showing twice … can it also use one-engine so this
+   do not happen repeatedly"). Measured on Misty's Overview at 1440 px: opening it redrew the whole screen 24 times in 21 s, because every
+   piece of data that arrived (renewals, trial follow-ups, fixes, messages, contracts …) called renderHome on its own, and a timer called
+   it again every 4 s. 3391 put boxes back after each redraw; it did not stop the redraws. Now every screen draw goes through one gate:
+   · a screen that is not drawn yet, or that you just tapped/typed on or saved, draws at once (actions stay instant);
+   · otherwise calls that come close together are joined into one draw (at most one per 1.2 s, the latest one wins);
+   · after a draw, if the screen shows exactly the same thing as before (same words, same bars and pictures), the boxes already on screen
+     stay as they were, with their folded rows and scroll, so nothing moves;
+   · a screen in a hidden tab or a hidden pane waits and draws once when it is shown again. */
+(function(){ if(window.__b3455) return; window.__b3455 = 1;
+  var MAP = { renderHome: 'v-home', renderMToday: 'v-mtoday', renderAStudents: 'v-astudents', renderSchedule: 'v-schedule', renderMsgs: 'v-msgs',
+    renderTeachers: 'v-teachers', renderPayroll: 'v-payroll', renderMoney: 'v-money', renderPerf: 'v-perf', renderActions: 'v-actions', renderMore: 'v-more',
+    renderToday: 'v-today', renderStudents: 'v-students', renderPay: 'v-pay', renderReports: 'v-reports', renderLeave: 'v-leave', renderDb: 'v-db',
+    renderActive: 'v-active', renderMyPay: 'v-mypay' };
+  var GAP = 1200, INPUT = 0, IN = 0, ST = {}, STAT = window.__s3455 = { calls: 0, drawn: 0, joined: 0, same: 0 };
+  ['pointerdown', 'keydown', 'change'].forEach(function(e){ document.addEventListener(e, function(){ INPUT = Date.now(); }, true); });
+  var acted = function(){ var w = 0; try{ w = window.SB_LASTW || 0; }catch(e){} return Date.now() - INPUT < 1500 || Date.now() - w < 5000; };
+  var shown = function(v){ return !document.hidden && v.isConnected && !v.classList.contains('hide') && v.getClientRects().length > 0; };
+  function sig(v){ var a = [v.textContent.replace(/\s+/g, ' ')];
+    v.querySelectorAll('[style], img, canvas, svg [d], svg [points], input, select, textarea, details').forEach(function(e){
+      a.push(e.tagName + (e.getAttribute('style') || '') + (e.getAttribute('src') || '') + (e.getAttribute('d') || '') + (e.getAttribute('points') || '') + (e.value != null ? '=' + e.value : '') + (e.open ? 'o' : '')); });
+    return a.join('\u0001'); }
+  function draw(name, f, self, args){ var v = document.getElementById(MAP[name]), st = ST[name];
+    if(!v || !v.firstChild){ st.at = Date.now(); STAT.drawn++; return f.apply(self, args); }
+    var y = window.scrollY, before = sig(v), old = [].slice.call(v.childNodes), r;
+    IN++; try{ r = f.apply(self, args); } finally { IN--; }
+    st.at = Date.now();
+    try{ if(sig(v) === before){ v.replaceChildren.apply(v, old); STAT.same++; if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); } else STAT.drawn++; }catch(e){ STAT.drawn++; }
+    return r; }
+  function wrap(name){ var f = window[name]; if(typeof f !== 'function' || f.__g3455) return;
+    if(!ST[name]) ST[name] = { at: 0, t: 0, self: null, args: null }; ST[name].f = f;
+    var g = function(){ STAT.calls++; var st = ST[name];
+      if(IN) return f.apply(this, arguments);   /* a draw already going through the gate (another layer wrapped around this one) */
+      var v = document.getElementById(MAP[name]);
+      if(!v || !v.firstChild || acted() || (shown(v) && Date.now() - st.at >= GAP)){ clearTimeout(st.t); st.t = 0; return draw(name, f, this, arguments); }
+      st.self = this; st.args = arguments; STAT.joined++;
+      if(!st.t){ var go = function(){ st.t = 0; var vv = document.getElementById(MAP[name]); if(vv && !shown(vv) && vv.firstChild){ st.wait = 1; return; } try{ draw(name, f, st.self, st.args || []); }catch(e){ console.warn('3455', name, e); } };
+        st.t = setTimeout(go, Math.max(60, GAP - (Date.now() - st.at))); }
+    };
+    g.__g3455 = 1; try{ Object.keys(f).forEach(function(k){ if(!(k in g)) g[k] = f[k]; }); }catch(e){}
+    window[name] = g; }
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) return; Object.keys(ST).forEach(function(n){ var st = ST[n]; if(!st.wait) return; st.wait = 0;
+    var v = document.getElementById(MAP[n]); if(v && shown(v)) try{ draw(n, st.f, st.self, st.args || []); }catch(e){} }); });
+  /* box memory: boxes that other parts of the app add to a screen after their own data arrives (Package numbers to check, Christmas card,
+     From Operations …) are remembered per screen; when the screen is drawn and such a box is not there yet, its last copy is shown in its
+     last place at once (not clickable until the fresh one comes), and the fresh copy takes its place when it arrives. A remembered box that
+     does not come back within 20 s is taken away (its own code decided it is not needed now). */
+  var MEM = {}, HOLD = [], BOXID = /^[a-z]{1,6}\d{2,5}[a-z]?$/i;
+  var memKey = function(id){ return 'coe.box3455.' + id; };
+  function boxes(v){ var out = []; v.querySelectorAll('[id]').forEach(function(e){ if(!BOXID.test(e.id) || e.hasAttribute('data-c3455')) return;
+      var p = e.parentElement; if(!p || (p !== v && !p.id)) return; for(var q = p; q && q !== v; q = q.parentElement){ if(q.id && BOXID.test(q.id) && q !== p) return; }
+      if(e.getBoundingClientRect().height < 8) return; var pr = e.previousElementSibling, nx = e.nextElementSibling;
+      while(pr && !pr.id) pr = pr.previousElementSibling; while(nx && !nx.id) nx = nx.nextElementSibling;
+      out.push({ id: e.id, p: p === v ? '' : p.id, a: pr ? pr.id : '', b: nx ? nx.id : '', h: e.outerHTML.length < 60000 ? e.outerHTML : '' }); });
+    return out; }
+  function remember(vid){ var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
+    (MEM[vid] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; })) L.push(x); });
+    MEM[vid] = L; try{ localStorage.setItem(memKey(vid), JSON.stringify(L)); }catch(e){} }
+  function fill(vid){ var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[vid];
+    if(!L){ try{ L = MEM[vid] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[vid] = []; } }
+    L.forEach(function(x){ if(document.getElementById(x.id)) return; var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
+      var a = x.a && document.getElementById(x.a), b = x.b && document.getElementById(x.b), T = document.createElement('template'); T.innerHTML = x.h;
+      var el = T.content.firstElementChild; if(!el) return; el.setAttribute('data-c3455', '1'); el.inert = true;
+      if(a && a.parentElement === par) a.after(el); else if(b && b.parentElement === par) b.before(el); else return;
+      HOLD.push({ el: el, id: x.id, at: Date.now() }); }); }
+  new MutationObserver(function(recs){ if(!HOLD.length) return; var now = Date.now();
+    HOLD = HOLD.filter(function(o){ if(!o.el.isConnected) return false;
+      /* its own code wrote into the shown copy (box.innerHTML = …): it is the fresh box now */
+      for(var i = 0; i < recs.length; i++){ var t = recs[i].target; if(t === o.el || o.el.contains(t)){ o.el.removeAttribute('data-c3455'); o.el.inert = false; return false; } }
+      var all = document.querySelectorAll('[id="' + o.id + '"]'), fresh = null; all.forEach(function(e){ if(e !== o.el && !e.hasAttribute('data-c3455')) fresh = e; });
+      if(fresh){ var y = window.scrollY; o.el.replaceWith(fresh); if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); return false; }
+      if(now - o.at > 20000){ o.el.remove(); return false; } return true; }); }).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(function(){ HOLD = HOLD.filter(function(o){ if(o.el.isConnected && Date.now() - o.at > 20000){ o.el.remove(); return false; } return o.el.isConnected; }); }, 5000);
+  var drawn0 = draw; draw = function(name){ var r = drawn0.apply(this, arguments); try{ fill(MAP[name]); }catch(e){} return r; };
+  setInterval(function(){ Object.keys(MAP).forEach(function(n){ try{ remember(MAP[n]); }catch(e){} }); }, 8000);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) Object.keys(MAP).forEach(function(n){ try{ remember(MAP[n]); }catch(e){} }); });
+  var all = function(){ Object.keys(MAP).forEach(wrap); };
+  all(); window.addEventListener('load', function(){ all(); setTimeout(all, 0); }); setTimeout(all, 3000); setTimeout(all, 15000); setInterval(all, 30000);
+})();
