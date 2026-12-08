@@ -682,8 +682,9 @@ async function check(only?: string) {
     res.classinfo = { of: L.length, same: L.filter((x) => x.same).length, onlyNewer: L.filter((x) => x.newer).length, kinds: kinds(all, (d) => d.path.replace(/\[\d+\]/g, "[]").replace(/\.(ci|day)\..*$/, ".$1.*")) }; }
   if (want("trialfus")) res.trialfus = await one("mgmtTrialFus", "mgmt:mgmtTrialFus|[]", trialFus);
   if (want("reports")) { const L: any[] = [];
-    for (const [k, m] of [["mgmt:mgmtReports|[\"\"]", ""], ["mgmt:mgmtReports|[\"2026-10\"]", "2026-10"], ["mgmt:mgmtReports|[\"2026-11\"]", "2026-11"]] as any[]) L.push(await one("mgmtReports " + (m || "current"), k, () => reports(m), undefined, waitSets));
-    for (const m of ["2026-11", "2026-10"]) L.push(await one("mgmtReportsWait " + m, "mgmt:mgmtReportsWait|" + JSON.stringify([m]), () => reportsWait(m), (x) => { delete x.stale; return x; }, waitSets));
+    const m1 = prevYm(manila().slice(0, 7)), m2 = prevYm(m1);   // 3457: the last two months, not fixed ones
+    for (const [k, m] of [["mgmt:mgmtReports|[\"\"]", ""], ["mgmt:mgmtReports|" + JSON.stringify([m2]), m2], ["mgmt:mgmtReports|" + JSON.stringify([m1]), m1]] as any[]) L.push(await one("mgmtReports " + (m || "current"), k, () => reports(m), undefined, waitSets));
+    for (const m of [m1, m2]) L.push(await one("mgmtReportsWait " + m, "mgmt:mgmtReportsWait|" + JSON.stringify([m]), () => reportsWait(m), (x) => { delete x.stale; return x; }, waitSets));
     res.reports = L; }
   if (want("payready")) { const L: any[] = [await one("mgmtPayReady", "mgmt:mgmtPayReady|[]", payReady, (x) => { delete x.at; return x; }, fbSets)];
     const { data } = await db.from("docs").select("key").like("key", "%:tPayReady|[]"); const U = users(await loadTab("MASTERLIST"));
