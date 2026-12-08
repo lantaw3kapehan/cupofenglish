@@ -439,7 +439,12 @@ async function teacherHomeLive(db: any, who: any, base: any) {
   Object.keys(TM).forEach((c) => Object.keys(TM[c] || {}).forEach((t) => addTN(c, t)));
   const leftByCode: Record<string, any> = {}; act.rows.forEach((r) => { if (/^ST-/.test(String(cell(r, iCode))) && cell(r, iLeft) !== "") leftByCode[String(cell(r, iCode))] = cell(r, iLeft); });
   const students: any[] = [], seen: Record<string, number> = {};
-  act.rows.forEach((r) => {
+  // 3463 (Misty 8 Dec "teacher side, one source"): a student with packages of two teachers (or two packages) took the first row found, often
+  // another teacher's package (Emma on Pam's list showed Julia's 30.5, not Pam's 6). Now, per student: this teacher's own row first, then the
+  // ticked (active) one, then the newest start.
+  const rank3463 = (r: any) => (nameIn(cell(r, iT), lc) ? 4 : 0) + (cell(r, 47) === true ? 2 : 0);
+  const rows3463 = act.rows.slice().sort((x: any, y: any) => (rank3463(y) - rank3463(x)) || String(ymdOf(cell(y, 48)) || "").localeCompare(String(ymdOf(cell(x, 48)) || "")));
+  rows3463.forEach((r) => {
     const code = String(cell(r, iCode)), cal = TM[code] && TM[code][lc]; if (!/^ST-/.test(code) || !(nameIn(cell(r, iT), lc) || (cal && cal.next))) return;
     const shared = cell(r, 50) || ""; let left = cell(r, iLeft); if (left === "" && shared) left = leftByCode[shared] !== undefined ? leftByCode[shared] : "";
     if (left !== "" && Number(left) <= 0) return; if (cell(r, 47) !== true && !(TN[code] && TN[code][lc])) return;
@@ -505,6 +510,7 @@ async function teacherHomeLive(db: any, who: any, base: any) {
     adj.push({ date: dt, type: cell(r, 6), subject: cell(r, 1), student: String(cell(r, 8)).replace(/\n/g, " · "), plus, minus, points: num(cell(r, 14)), cond: String(cell(r, 9) || ""), by, detail: String(cell(r, 17) || "").replace(/ · (PEN|INC)-\d+.*$/, ""), id: cell(r, 0) }); });
   adj.sort((a, b) => b.date.localeCompare(a.date)); me.monthBonus = monthBonus; me.monthDeduct = monthDeduct;
   Object.assign(me, { name: (U && U.name) || name, code: (U && U.code) || me.code || "", role: (U && U.role) || "", email: (U && U.email) || "" });
+  me.activeStudents = students.length;   // 3463: the count is the list the teacher sees (T-DASH's count differed: Rose 0 with 7 listed)
   let timeIn: any = null; const classIns: Record<string, any> = {};
   TI.slice(1, 401).forEach((r) => { if (ymdOf(cell(r, 0)) !== today || String(cell(r, 1)).trim().toLowerCase() !== lc) return; const rec = logRec(r);
     if (cell(r, 13) === "Class") { const id = String(cell(r, 14)).split(" · ").pop() as string; if (!classIns[id]) classIns[id] = rec; } else if (!timeIn) timeIn = rec; });
