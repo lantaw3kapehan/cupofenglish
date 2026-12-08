@@ -29,9 +29,9 @@
     IN++; try{ r = f.apply(self, args); } finally { IN--; }
     st.at = Date.now();
     /* boxes on screen that this redraw did not make (other parts of the app add them) stay in their place, so nothing pops out and back */
-    try{ kept.forEach(function(e, i){ if(e.isConnected || document.getElementById(e.id)) return; var a = null;
+    QUIET++; try{ kept.forEach(function(e, i){ if(e.isConnected || document.getElementById(e.id)) return; var a = null;
       for(var j = i - 1; j >= 0 && !a; j--){ var q = document.getElementById(kept[j].id); if(q && q.parentElement === v) a = q; }
-      if(a) a.after(e); else v.prepend(e); }); }catch(e){}
+      if(a) a.after(e); else v.prepend(e); }); }catch(e){} QUIET--;
     try{ if(sig(v) === before){ v.replaceChildren.apply(v, old); STAT.same++; } else STAT.drawn++; }catch(e){ STAT.drawn++; }
     if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
     if(shown(v)) st.shownAt = Date.now();
@@ -54,7 +54,11 @@
      From Operations …) are remembered per screen; when the screen is drawn and such a box is not there yet, its last copy is shown in its
      last place at once (not clickable until the fresh one comes), and the fresh copy takes its place when it arrives. A remembered box that
      does not come back within 20 s is taken away (its own code decided it is not needed now). */
-  var MEM = {}, HOLD = [], BOXID = /^[A-Za-z][\w-]{2,40}$/;
+  var MEM = {}, HOLD = [], BOXID = /^[A-Za-z][\w-]{2,40}$/, QUIET = 0;
+  function live(e){ e.removeAttribute('data-c3455'); e.inert = false; e.__h3455 = 0; HOLD = HOLD.filter(function(o){ return o.el !== e; }); }
+  /* a shown copy is confirmed when its own code looks it up to update it (it may then write nothing, because the copy already says the same) */
+  var gEBI = Document.prototype.getElementById;
+  Document.prototype.getElementById = function(id){ var e = gEBI.call(this, id); if(e && e.__h3455 && !IN && !QUIET) live(e); return e; };
   var memKey = function(id){ return 'coe.box3455.' + id; };
   function boxes(v){ var out = []; v.querySelectorAll('[id]').forEach(function(e){ if(!BOXID.test(e.id) || e.hasAttribute('data-c3455')) return;
       var p = e.parentElement; if(!p || (p !== v && !p.id)) return; for(var q = p; q && q !== v; q = q.parentElement){ if(q.id && BOXID.test(q.id) && q !== p) return; }
@@ -63,21 +67,23 @@
       for(q = e.nextElementSibling; q && B.length < 8; q = q.nextElementSibling) if(q.id) B.push(q.id);
       out.push({ id: e.id, p: p === v ? '' : p.id, a: A, b: B, h: e.outerHTML.length < 60000 ? e.outerHTML : '' }); });
     return out; }
-  function remember(vid){ var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
+  function remember(vid){ QUIET++; try{ remember0(vid); } finally { QUIET--; } }
+  function remember0(vid){ var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
     (MEM[vid] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; })) L.push(x); });
     MEM[vid] = L; try{ localStorage.setItem(memKey(vid), JSON.stringify(L)); }catch(e){} }
-  function fill(vid){ var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[vid];
+  function fill(vid){ QUIET++; try{ fill0(vid); } finally { QUIET--; } }
+  function fill0(vid){ var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[vid];
     if(!L){ try{ L = MEM[vid] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[vid] = []; } }
     L.forEach(function(x){ if(document.getElementById(x.id)) return; var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
       var near = function(L){ L = Array.isArray(L) ? L : (L ? [L] : []); for(var i = 0; i < L.length; i++){ var n = document.getElementById(L[i]); if(n && n.parentElement === par) return n; } return null; };
       var a = near(x.a), b = near(x.b), T = document.createElement('template'); T.innerHTML = x.h;
-      var el = T.content.firstElementChild; if(!el) return; el.setAttribute('data-c3455', '1'); el.inert = true;
+      var el = T.content.firstElementChild; if(!el) return; el.setAttribute('data-c3455', '1'); el.inert = true; el.__h3455 = 1;
       if(a) a.after(el); else if(b) b.before(el); else if(!x.a || !x.a.length) par.prepend(el); else if(!x.b || !x.b.length) par.append(el); else return;
       HOLD.push({ el: el, id: x.id, at: Date.now() }); }); }
   new MutationObserver(function(recs){ if(!HOLD.length) return; var now = Date.now();
     HOLD = HOLD.filter(function(o){ if(!o.el.isConnected) return false;
       /* its own code wrote into the shown copy (box.innerHTML = …): it is the fresh box now */
-      for(var i = 0; i < recs.length; i++){ var t = recs[i].target; if(t === o.el || o.el.contains(t)){ o.el.removeAttribute('data-c3455'); o.el.inert = false; return false; } }
+      for(var i = 0; i < recs.length; i++){ var t = recs[i].target; if(t === o.el || o.el.contains(t)){ o.el.removeAttribute('data-c3455'); o.el.inert = false; o.el.__h3455 = 0; return false; } }
       var all = document.querySelectorAll('[id="' + o.id + '"]'), fresh = null; all.forEach(function(e){ if(e !== o.el && !e.hasAttribute('data-c3455')) fresh = e; });
       if(fresh){ var y = window.scrollY; o.el.replaceWith(fresh); if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); return false; }
       if(now - o.at > 20000){ o.el.remove(); return false; } return true; }); }).observe(document.documentElement, { childList: true, subtree: true });
