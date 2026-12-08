@@ -7684,7 +7684,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2938;
+const COE_V = 2939;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52828,50 +52828,66 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
 })();
 </script>
 <script id="b3447">
-/* 3447 (Misty 8 Dec: "one engine … automate … so we don't keep coming back"): every package number is worked out once, in the database.
-   The database checks the numbers every hour (coe_engine_check → mgmt:enginecheck) and lists here, on the Overview, anything that does not
-   add up, so Operations sees it before a parent does. 3451 (Misty 8 Dec: "put action for Celine or management to reconcile or act"):
-   each item has its action (open the student / Packages / Sales) and "Checked · it's fine" with a short why (coe-ops engineok), which hides
-   it while the same problem stays unchanged. Nothing shows when all is well. */
+/* 3447 · 3451 · 3452 (Misty 8 Dec: one engine; actions for Operations; "can it be better?" → approved mock): the database checks the package
+   numbers, Schedule and payments every hour (coe_engine_check → mgmt:enginecheck). Each item shows what happened and the choices that fix it:
+   link a payment to the student (Zoe's payment is Vita's), free / transfer package, free or trial class, special price, payment still coming
+   (hidden 3 days), or open the right screen. Every choice is saved with who and when (coe-ops engineok) and listed under "Resolved this week". */
 (function(){
-  let at = 0, L = [], open = '';
+  let at = 0, L = [], R = [], open = '', pick = {}, showR = false;
   const OPS = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const ACT = {   /* kind → [label, what to do] */
-    class_not_counted: [['Open student', 'stu'], ['Packages', 'pkg']],
-    package_no_payment: [['Open student', 'stu'], ['Finance › Sales', 'sales']],
-    payment_no_package: [['Finance › Sales', 'sales'], ['Packages', 'pkg']],
-    payment_price: [['Finance › Sales', 'sales']],
-    left_below_zero: [['Open student', 'stu']], done_below_zero: [['Open student', 'stu']], correction_and_compensation: [['Open student', 'stu']],
-    copy_stopped: [] };
-  const HOW = { class_not_counted: 'Add the package for this teacher, or record the class as a substitute class.', package_no_payment: 'Add the payment in Sales, or fix the name on the receipt.',
-    payment_no_package: 'Add the student’s package, or fix the name on the receipt.', payment_price: 'Correct the amount or the lessons in Sales.',
-    left_below_zero: 'Check the package total or a lesson correction.', done_below_zero: 'Check the lesson corrections for this student.',
-    correction_and_compensation: 'Remove the correction if the compensation already covers it.', copy_stopped: 'Tell Misty / Claude.' };
-  window.ec3451 = function(i, what){ const x = L[i]; if(!x) return; try{
-    if(what === 'stu' && /^ST-/.test(x.code)) return openStudent(x.code);
-    if(what === 'pkg'){ location.hash = '#active-students'; return; }
-    if(what === 'sales'){ location.hash = '#payroll'; return; }   /* Finance › Sales */
-    if(what === 'ok'){ open = open === x.k ? '' : x.k; draw(); setTimeout(() => { const n = document.getElementById('ecN3451'); if(n) n.focus(); }, 30); return; } }catch(e){} };
-  window.ec3451save = async function(i){ const x = L[i], n = document.getElementById('ecN3451'), b = document.getElementById('ecB3451'); if(!x || !n) return; const note = n.value.trim();
-    if(note.length < 4){ toast('Write what you checked'); return; } if(b){ b.disabled = true; b.textContent = 'Saving…'; }
-    try{ const r = await fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'engineok', k: x.k, note, kind: x.kind, code: x.code }) }).then(r => r.json());
-      if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved'); L.splice(i, 1); open = ''; draw(); toast('Marked as checked'); at = 0; setTimeout(load, 1500); }
-    catch(e){ toast(String(e.message || e)); if(b){ b.disabled = false; b.textContent = 'Save'; } } };
+  const DT = d => { const x = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(x) ? String(d || '') : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  const PH = n => '₱' + Math.round(+n || 0).toLocaleString('en-US');
+  const B = (lbl, js, main) => '<button class="btn sm ' + (main ? 'teal' : 'ghost') + '" onclick="' + js + '">' + lbl + '</button>';
+  const CH = {   /* kind → choices: [label, action] */
+    package_no_payment: x => [ (x.x && x.x.cands && x.x.cands.length ? ['Paid under another name › pick payment', 'link'] : null), ['Free or transfer package', 'res:free'], ['Payment still coming · remind in 3 days', 'res:snooze'], ['Finance › Sales', 'go:sales'] ].filter(Boolean),
+    payment_no_package: x => [ (x.x && x.x.cands && x.x.cands.length ? ['It’s this student’s › pick', 'link'] : null), ['Packages', 'go:pkg'], ['Finance › Sales', 'go:sales'] ].filter(Boolean),
+    payment_price: x => [ ['Special price is correct', 'note:special'], ['Open Sales to fix', 'go:sales'] ],
+    class_not_counted: x => [ ['Free or trial class', 'res:trial'], ['Add a package', 'go:pkg'], ['Open student', 'go:stu'] ],
+    left_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], done_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ],
+    correction_and_compensation: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], copy_stopped: x => [] };
+  async function send(x, body){ const r = await fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN, op: 'engineok', k: x.k, kind: x.kind, code: x.code, name: x.name }, body)) }).then(r => r.json());
+    if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved'); }
+  window.ec3452 = async function(i, a){ const x = L[i]; if(!x) return; try{
+      if(a === 'go:stu' && /^ST-/.test(x.code)) return openStudent(x.code);
+      if(a === 'go:pkg'){ location.hash = '#active-students'; return; }
+      if(a === 'go:sales'){ location.hash = '#payroll'; return; }
+      if(a === 'link' || a.startsWith('note:')){ open = open === x.k + a ? '' : x.k + a; draw(); return; }
+      if(a.startsWith('res:')){ await send(x, { res: a.slice(4) }); done(i, a === 'res:snooze' ? 'Hidden for 3 days' : 'Resolved'); } }catch(e){ toast(String(e.message || e)); } };
+  window.ec3452pick = function(i, v){ pick[i] = v; };
+  window.ec3452save = async function(i, a){ const x = L[i]; if(!x) return; const n = document.getElementById('ecN3452'), note = n ? n.value.trim() : '';
+    try{ if(a === 'link'){ const c = (x.x && x.x.cands) || [], v = pick[i] != null ? pick[i] : 0, y = c[v]; if(!y) return toast('Pick one');
+        const body = x.kind === 'package_no_payment' ? { res: 'linked', sale: y.id, code2: x.code, inv: y.inv, note } : { res: 'linked', sale: x.x.sale, code2: y.code, inv: x.code, note };
+        await send(x, body); return done(i, 'Linked'); }
+      const res = a.slice(5); if(res === 'other' && note.length < 4) return toast('Write what you checked'); await send(x, { res, note }); done(i, 'Resolved'); }catch(e){ toast(String(e.message || e)); } };
+  window.ec3452r = function(){ showR = !showR; draw(); };
+  function done(i, msg){ L.splice(i, 1); open = ''; pick = {}; draw(); toast(msg); at = 0; setTimeout(load, 1500); }
+  function extra(x, i){ const a = open.slice(x.k.length); if(!open || open.indexOf(x.k) !== 0) return '';
+    if(a === 'link'){ const c = (x.x && x.x.cands) || [];
+      const rows = x.kind === 'package_no_payment'
+        ? c.map((y, j) => '<label style="display:block;margin:2px 0"><input type="radio" name="ecp' + i + '"' + (j === 0 ? ' checked' : '') + ' onchange="ec3452pick(' + i + ',' + j + ')"> ' + E(DT(y.day) + ' · ' + y.inv + ' · ' + y.pkg + (y.free ? ' + ' + y.free : '') + ' lessons · ' + PH(y.php) + (y.partner ? ' · ' + y.partner : '')) + '</label>').join('')
+        : c.map((y, j) => '<label style="display:block;margin:2px 0"><input type="radio" name="ecp' + i + '"' + (j === 0 ? ' checked' : '') + ' onchange="ec3452pick(' + i + ',' + j + ')"> ' + E(y.name + ' · ' + y.code + ' · ' + y.enrolled + ' lessons from ' + DT(y.buy) + (y.teacher ? ' · ' + y.teacher : '')) + '</label>').join('');
+      return '<div style="margin-top:8px;background:#fff;border:1px solid #F1D3A6;border-radius:10px;padding:8px 10px;font-size:13px"><div class="small mute" style="margin-bottom:4px">' + (x.kind === 'package_no_payment' ? 'Pick the payment for ' + E(x.name) + ':' : 'Pick the student this payment is for:') + '</div>' + rows
+        + '<div style="display:flex;gap:8px;margin-top:6px"><input id="ecN3452" class="in-t" style="flex:1" maxlength="300" placeholder="Note (optional), e.g. receipt name is her English name"><button class="btn sm teal" onclick="ec3452save(' + i + ',\'link\')">Link</button></div></div>'; }
+    if(a.startsWith('note:')) return '<div style="display:flex;gap:8px;margin-top:8px"><input id="ecN3452" class="in-t" style="flex:1" maxlength="300" placeholder="' + (a === 'note:special' ? 'Why, e.g. approved by Misty · two students on one receipt' : 'What did you check?') + '"><button class="btn sm teal" onclick="ec3452save(' + i + ',\'' + a + '\')">Save</button></div>';
+    return ''; }
   function draw(){ try{ const h = document.getElementById('v-home'); if(!h) return; let b = document.getElementById('ec3447');
-      if(!L.length){ if(b) b.remove(); return; }
-      if(!b){ b = document.createElement('div'); b.id = 'ec3447'; b.style.cssText = 'background:#FFF8EE;border:1px solid #F1D3A6;border-radius:14px;padding:12px 16px;margin:0 0 14px;order:2'; h.prepend(b); }
-      b.innerHTML = '<b style="color:#2B2253">Package numbers to check (' + L.length + ')</b><div class="small mute">The hourly check found these. Fix them before sending a Lesson Summary, or mark them as checked.</div>'
-        + L.map((x, i) => '<div style="padding:8px 0;border-top:1px solid #F3E3C8;font-size:14px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px">'
-          + (/^ST-/.test(x.code) ? '<a class="link" onclick="ec3451(' + i + ',\'stu\')">' + E(x.name || x.code) + '</a> <span class="small mute">' + E(x.code) + (x.teacher ? ' · ' + E(x.teacher) : '') + '</span>' : '<b>' + E(x.code) + '</b>')
-          + '<div class="small">' + E(x.why) + '</div><div class="small mute">' + E(HOW[x.kind] || '') + '</div></div>'
-          + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (ACT[x.kind] || []).filter(a => a[1] !== 'stu' || /^ST-/.test(x.code)).map(a => '<button class="btn sm ghost" onclick="ec3451(' + i + ',\'' + a[1] + '\')">' + a[0] + '</button>').join('')
-          + (x.kind !== 'copy_stopped' && x.k ? '<button class="btn sm ghost" onclick="ec3451(' + i + ',\'ok\')">Checked · it’s fine</button>' : '') + '</div></div>'
-          + (open && open === x.k ? '<div style="display:flex;gap:8px;margin-top:8px"><input id="ecN3451" class="in-t" style="flex:1" maxlength="300" placeholder="What did you check? (e.g. paid by her aunt · receipt name Zoe)"><button id="ecB3451" class="btn sm teal" onclick="ec3451save(' + i + ')">Save</button></div>' : '')
-          + '</div>').join(''); }catch(e){} }
+      if(!L.length && !R.length){ if(b) b.remove(); return; }
+      if(!b){ b = document.createElement('div'); b.id = 'ec3447'; b.style.cssText = 'border-radius:14px;padding:12px 16px;margin:0 0 14px;order:2'; h.prepend(b); }
+      b.style.background = L.length ? '#FFF8EE' : '#fff'; b.style.border = '1px solid ' + (L.length ? '#F1D3A6' : '#ECEAF2');
+      b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b style="color:#2B2253">' + (L.length ? 'Package numbers to check (' + L.length + ')' : 'Package numbers · all clear') + '</b>'
+        + (R.length ? '<a class="link small" onclick="ec3452r()">Resolved this week: ' + R.length + (showR ? ' ▴' : ' ›') + '</a>' : '') + '</div>'
+        + (L.length ? '<div class="small mute">Choose what happened. The app fixes or links it, and logs who did it.</div>' : '')
+        + L.map((x, i) => '<div style="padding:9px 0;border-top:1px solid #F3E3C8;font-size:14px">'
+          + (/^ST-/.test(x.code) ? '<a class="link" onclick="ec3452(' + i + ',\'go:stu\')">' + E(x.name || x.code) + '</a> <span class="small mute">' + E(x.code) + (x.teacher ? ' · ' + E(x.teacher) : '') + '</span>' : '<b>' + E(String(x.code).replace(/\.pdf$/i, '')) + '</b>')
+          + '<div class="small">' + E(x.why) + '</div>'
+          + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">' + (CH[x.kind] ? CH[x.kind](x) : []).map((c, j) => B(c[0], 'ec3452(' + i + ',\'' + c[1] + '\')', j === 0 && c[1] === 'link')).join('') + '</div>'
+          + extra(x, i) + '</div>').join('')
+        + (showR && R.length ? '<div style="border-top:1px solid #ECEAF2;margin-top:6px;padding-top:8px;font-size:13px"><b style="color:#2B2253">Resolved this week</b>'
+          + R.map(r => '<div class="small" style="margin-top:3px">' + E(new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + (r.by || '') + ' · ' + (r.who || '') + ': ' + (r.label || r.res || '') + (r.note ? ' · ' + r.note : '')) + '</div>').join('') + '</div>' : ''); }catch(e){} }
   function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 300000) return draw(); at = Date.now();
       fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck'] }) }).then(r => r.json())
-        .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; draw(); }).catch(() => {}); }catch(e){} }
+        .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; R = d && Array.isArray(d.resolved) ? d.resolved.filter(x => x.res !== 'undo') : []; draw(); }).catch(() => {}); }catch(e){} }
   setTimeout(load, 5000); setInterval(load, 60000); window.addEventListener('hashchange', () => setTimeout(draw, 300));
 })();
 </script>
