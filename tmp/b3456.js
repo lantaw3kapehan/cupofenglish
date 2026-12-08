@@ -31,6 +31,7 @@
       + '<div id="refOk3456" class="small hide" style="margin-top:8px;background:#E8F6EE;color:#1E6B45;border-radius:10px;padding:8px 12px"></div></div>';
     (lab || src).before(w); if(lab) lab.classList.add('hide');
     var K = kindOf(src.value), P = null, all = null;
+    try{ if(!(typeof AT !== 'undefined' && AT && AT.cols) && typeof api === 'function' && typeof TOKEN !== 'undefined' && TOKEN) api('mgmtActive', TOKEN).then(function(v){ if(v && v.cols){ AT = v; all = null; if(P && b.isConnected){ var np = people()[P.code]; if(np){ P = np; showP(); } } } }).catch(function(){}); }catch(e){}
     var pickedFromValue = function(){ var m = String(src.value || '').match(/^(ST-\d{4}-\d{3})/i); if(!m) return null; all = all || people(); return all[m[1].toUpperCase()] || { code: m[1].toUpperCase(), en: String(src.value).replace(/^ST-\d{4}-\d{3}\s*[–-]?\s*/i, ''), cn: '', t: '', left: null }; };
     function me(){ var t = (b.querySelector('.mute.small') || {}).textContent || ''; var m = t.match(/ST-\d{4}-\d{3}/i); return m ? m[0].toUpperCase() : ''; }
     function nm(){ return (($('sEn') || {}).value || ($('sCn') || {}).value || 'the new student').trim(); }
