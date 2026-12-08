@@ -62,7 +62,7 @@
     L.forEach(function(x){ if(document.getElementById(x.id)) return; var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
       var a = x.a && document.getElementById(x.a), b = x.b && document.getElementById(x.b), T = document.createElement('template'); T.innerHTML = x.h;
       var el = T.content.firstElementChild; if(!el) return; el.setAttribute('data-c3455', '1'); el.inert = true;
-      if(a && a.parentElement === par) a.after(el); else if(b && b.parentElement === par) b.before(el); else return;
+      if(a && a.parentElement === par) a.after(el); else if(b && b.parentElement === par) b.before(el); else if(!x.a) par.prepend(el); else if(!x.b) par.append(el); else return;
       HOLD.push({ el: el, id: x.id, at: Date.now() }); }); }
   new MutationObserver(function(recs){ if(!HOLD.length) return; var now = Date.now();
     HOLD = HOLD.filter(function(o){ if(!o.el.isConnected) return false;
