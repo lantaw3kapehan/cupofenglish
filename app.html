@@ -7684,7 +7684,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2931;
+const COE_V = 2932;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -32474,7 +32474,7 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
       .finally(function(){ BUSY = null; clearTimeout(t); });
     return BUSY; };
   function apply(v){
-    try{ if(!DBM || !v || !Array.isArray(v.cols) || !Array.isArray(v.rows) || !Array.isArray(v.months)) return v; if(v.__mon1196 === AT0) return v;
+    try{ if(!DBM || !v || v.engine || !Array.isArray(v.cols) || !Array.isArray(v.rows) || !Array.isArray(v.months)) return v; if(v.__mon1196 === AT0) return v;   /* 3447: engine months are already the database's */
       var C = {}; v.cols.forEach(function(c, i){ C[c] = i; }); if(C.months == null) return v; var Y = v.months.map(ym);
       v.rows.forEach(function(r){ var code = String(r[C.code] || '').toUpperCase(), te = String(r[C.teacher] || '').trim().toLowerCase(), k = null;
         var br = C.row != null ? DBM.byR[r[C.row]] : null; if(br && br.code === code && br.t === te) k = br.m; else { var bk = DBM.byK[code + '|' + te]; if(bk) k = bk; }
@@ -45603,7 +45603,7 @@ document.addEventListener('click', function(e){ var t = e.target && e.target.clo
 </script>
 <style id="u2465">#v-talk [data-c2368]{display:none!important}</style>
 <script id="b2466">
-window.lf2466 = function(v){ try{ var F = v && v.fixes; if(!F || !F.length || !Array.isArray(v.cols)) return; var C = {}; v.cols.forEach(function(c, i){ C[c] = i; }); if(C.months == null) return;
+window.lf2466 = function(v){ try{ if(v && v.engine) return;   /* 3447: the database engine already applies Ops month corrections */ var F = v && v.fixes; if(!F || !F.length || !Array.isArray(v.cols)) return; var C = {}; v.cols.forEach(function(c, i){ C[c] = i; }); if(C.months == null) return;
   var Y = (v.months || []).map(function(l){ return window.coeMonYm ? window.coeMonYm(l) : ''; }), r1 = function(x){ return Math.round(x * 10) / 10; };
   F.forEach(function(f){ var j = Y.indexOf(f.ym); if(j < 0 || typeof f.v !== 'number') return; var R = v.rows.filter(function(r){ return String(r[C.code] || '').toUpperCase() === f.code; }); if(!R.length) return;
     var val = function(r){ return +((r[C.months] || [])[j]) || 0; }, tot = r1(R.reduce(function(a, r){ return a + val(r); }, 0)), d = r1(f.v - tot); if(!d) return;
@@ -45664,7 +45664,7 @@ window.dots2471 = function(done, total, label){ try{ done = Math.max(0, +done ||
   function load(){ try{ if(!(typeof D !== 'undefined' && D && D.mgr && typeof TOKEN !== 'undefined' && TOKEN)) return;
     fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:lessonfix'] }) }).then(function(r){ return r.json(); })
       .then(function(r){ var d = r && r.ok && r.docs && r.docs['sys:lessonfix']; if(r && r.ok){ F = d && d.data ? conv(d.data.fix) : []; try{ localStorage.setItem(K, JSON.stringify(F)); }catch(e){} } }).catch(function(){}); }catch(e){} }
-  function fixAT(){ try{ if(typeof AT === 'undefined' || !AT || !Array.isArray(AT.cols) || !Array.isArray(AT.rows) || !window.lf2466) return; var L = F && F.length ? F : (AT.fixes || []); if(!L.length) return;
+  function fixAT(){ try{ if(typeof AT === 'undefined' || !AT || AT.engine || !Array.isArray(AT.cols) || !Array.isArray(AT.rows) || !window.lf2466) return;   /* 3447: AT.engine → numbers come whole from the database */ var L = F && F.length ? F : (AT.fixes || []); if(!L.length) return;
     var C = {}; AT.cols.forEach(function(c, i){ C[c] = i; }); if(C.months == null || C.code == null) return;
     var codes = {}; L.forEach(function(f){ codes[f.code] = 1; }); var R = AT.rows.filter(function(r){ return codes[String(r[C.code] || '').toUpperCase()]; });
     var Ym = (AT.months || []).map(function(l){ return window.coeMonYm ? window.coeMonYm(l) : ''; }), sm = function(r){ return C.start != null ? String(r[C.start] || '').slice(0, 7) : ''; };   /* 3446: a fix for a month before this package started belongs to the previous package */
@@ -52820,6 +52820,25 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   try{ window.api = api; }catch(e){}
   /* drop the copy already on screen so the next open reads the database */
   try{ if(typeof AT !== 'undefined') AT = null; }catch(e){}
+})();
+</script>
+<script id="b3447">
+/* 3447 (Misty 8 Dec: "one engine … automate … so we don't keep coming back"): every package number (completed, left, months, carried,
+   compensation, incentive, Ops month corrections) is worked out once, in the database. The browser only shows it (AT.engine).
+   The database checks the numbers every hour (coe_engine_check → mgmt:enginecheck). Anything that does not add up is listed here,
+   on the management Overview, so Operations sees it before a parent sees a Lesson Summary. Nothing shows when all is well. */
+(function(){
+  let at = 0, L = [];
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function draw(){ try{ const h = document.getElementById('v-home'); if(!h) return; let b = document.getElementById('ec3447');
+      if(!L.length){ if(b) b.remove(); return; }
+      if(!b){ b = document.createElement('div'); b.id = 'ec3447'; b.style.cssText = 'background:#FFF8EE;border:1px solid #F1D3A6;border-radius:14px;padding:12px 16px;margin:0 0 14px;order:2'; h.prepend(b); }
+      b.innerHTML = '<b style="color:#2B2253">Package numbers to check (' + L.length + ')</b><div class="small mute">The hourly check found these. Fix them before sending a Lesson Summary.</div>'
+        + L.map(x => '<div style="padding:6px 0;border-top:1px solid #F3E3C8;font-size:14px"><a class="link" onclick="openStudent(\'' + E(x.code) + '\')">' + E(x.name || x.code) + '</a> <span class="small mute">' + E(x.code) + (x.teacher ? ' · ' + E(x.teacher) : '') + '</span><div class="small">' + E(x.why) + '</div></div>').join(''); }catch(e){} }
+  function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 300000) return draw(); at = Date.now();
+      fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck'] }) }).then(r => r.json())
+        .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; draw(); }).catch(() => {}); }catch(e){} }
+  setTimeout(load, 5000); setInterval(load, 60000); window.addEventListener('hashchange', () => setTimeout(draw, 300));
 })();
 </script>
 </body>
