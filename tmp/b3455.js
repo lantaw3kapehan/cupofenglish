@@ -22,11 +22,19 @@
       a.push(e.tagName + (e.getAttribute('style') || '') + (e.getAttribute('src') || '') + (e.getAttribute('d') || '') + (e.getAttribute('points') || '') + (e.value != null ? '=' + e.value : '') + (e.open ? 'o' : '')); });
     return a.join('\u0001'); }
   function draw(name, f, self, args){ var v = document.getElementById(MAP[name]), st = ST[name];
-    if(!v || !v.firstChild){ st.at = Date.now(); STAT.drawn++; return f.apply(self, args); }
+    if(!v || !v.firstChild){ st.at = Date.now(); STAT.drawn++; var r0 = f.apply(self, args); st.open = 1; return r0; }
+    st.open = Date.now() - (st.shownAt || 0) > 3000;   /* the screen is being opened (not a redraw of the screen you are looking at) */
     var y = window.scrollY, before = sig(v), old = [].slice.call(v.childNodes), r;
+    var kept = [].slice.call(v.children).filter(function(e){ return e.id; });
     IN++; try{ r = f.apply(self, args); } finally { IN--; }
     st.at = Date.now();
-    try{ if(sig(v) === before){ v.replaceChildren.apply(v, old); STAT.same++; if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); } else STAT.drawn++; }catch(e){ STAT.drawn++; }
+    /* boxes on screen that this redraw did not make (other parts of the app add them) stay in their place, so nothing pops out and back */
+    try{ kept.forEach(function(e, i){ if(e.isConnected || document.getElementById(e.id)) return; var a = null;
+      for(var j = i - 1; j >= 0 && !a; j--){ var q = document.getElementById(kept[j].id); if(q && q.parentElement === v) a = q; }
+      if(a) a.after(e); else v.prepend(e); }); }catch(e){}
+    try{ if(sig(v) === before){ v.replaceChildren.apply(v, old); STAT.same++; } else STAT.drawn++; }catch(e){ STAT.drawn++; }
+    if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+    if(shown(v)) st.shownAt = Date.now();
     return r; }
   function wrap(name){ var f = window[name]; if(typeof f !== 'function' || f.__g3455) return;
     if(!ST[name]) ST[name] = { at: 0, t: 0, self: null, args: null }; ST[name].f = f;
@@ -46,7 +54,7 @@
      From Operations …) are remembered per screen; when the screen is drawn and such a box is not there yet, its last copy is shown in its
      last place at once (not clickable until the fresh one comes), and the fresh copy takes its place when it arrives. A remembered box that
      does not come back within 20 s is taken away (its own code decided it is not needed now). */
-  var MEM = {}, HOLD = [], BOXID = /^[a-z]{1,6}\d{2,5}[a-z]?$/i;
+  var MEM = {}, HOLD = [], BOXID = /^[A-Za-z][\w-]{2,40}$/;
   var memKey = function(id){ return 'coe.box3455.' + id; };
   function boxes(v){ var out = []; v.querySelectorAll('[id]').forEach(function(e){ if(!BOXID.test(e.id) || e.hasAttribute('data-c3455')) return;
       var p = e.parentElement; if(!p || (p !== v && !p.id)) return; for(var q = p; q && q !== v; q = q.parentElement){ if(q.id && BOXID.test(q.id) && q !== p) return; }
@@ -72,8 +80,9 @@
       if(fresh){ var y = window.scrollY; o.el.replaceWith(fresh); if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); return false; }
       if(now - o.at > 20000){ o.el.remove(); return false; } return true; }); }).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(function(){ HOLD = HOLD.filter(function(o){ if(o.el.isConnected && Date.now() - o.at > 20000){ o.el.remove(); return false; } return o.el.isConnected; }); }, 5000);
-  var drawn0 = draw; draw = function(name){ var r = drawn0.apply(this, arguments); try{ fill(MAP[name]); }catch(e){} return r; };
+  var drawn0 = draw; draw = function(name){ var r = drawn0.apply(this, arguments); try{ if(ST[name].open) fill(MAP[name]); }catch(e){} return r; };   /* last copies only when a screen opens, never after a change you made */
   setInterval(function(){ Object.keys(MAP).forEach(function(n){ try{ remember(MAP[n]); }catch(e){} }); }, 8000);
+  setInterval(function(){ Object.keys(ST).forEach(function(n){ var v = document.getElementById(MAP[n]); if(v && shown(v)) ST[n].shownAt = Date.now(); }); }, 1000);
   document.addEventListener('visibilitychange', function(){ if(document.hidden) Object.keys(MAP).forEach(function(n){ try{ remember(MAP[n]); }catch(e){} }); });
   var all = function(){ Object.keys(MAP).forEach(wrap); };
   all(); window.addEventListener('load', function(){ all(); setTimeout(all, 0); }); setTimeout(all, 3000); setTimeout(all, 15000); setInterval(all, 30000);
