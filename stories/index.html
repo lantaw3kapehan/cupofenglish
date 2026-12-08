@@ -214,8 +214,8 @@ body.rcs .pg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 <script src="../homework/tr.js?v=3341e"></script>
 <script src="stories.js?v=3436"></script>
 <script src="scene.js?v=3436"></script>
-<script src="scenes.js?v=3437"></script>
-<script src="classb.js?v=3436"></script>
+<script src="scenes.js?v=3439"></script>
+<script src="classb.js?v=3439"></script>
 <script>
 /* 3326 · Story Time (Misty 4 Dec). Data in stories.js; drawing tools, copies and letterhead are the app's shared ones. */
 const $ = id => document.getElementById(id), L = COE_STORIES.list, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -331,7 +331,13 @@ const wordsBox = () => '<div class="box"><h2>Story words · 故事词汇</h2><di
    pictures, very big rounded words, a picture card for each taught word. g-yle YLE: the cartoon style. g-tn Teens: comic panels, calmer type, "Think about it". */
 const grpCls = s => ({ 'Early Years': 'g-ey', 'YLE': 'g-yle', 'Teens': 'g-tn' })[(s && s.lv && s.lv[0]) || ''] || '';
 function open(){ pi = 0; document.body.classList.remove('g-ey', 'g-yle', 'g-tn'); document.body.classList.toggle('rc', !!(S && S.course)); document.body.classList.toggle('rcs', !!(S && S.course && S.course[0] === 's')); { const g = grpCls(S); if(g) document.body.classList.add(g); } ORD = [0, 1, 2].sort(() => Math.random() - .5); if(ORD.join() === '0,1,2') ORD = [2, 0, 1]; document.body.classList.add('play'); try{ if(window.CoeInk) CoeInk.open(); }catch(e){} $('nm').textContent = S.t + ' · ' + S.z; draw(); }
-function say(t){ try{ const u = new SpeechSynthesisUtterance(plain(t).replace(/[“”]/g, '')); u.lang = 'en-US'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+/* 3439 (Misty 8 Dec: "the woman audio ... sounds stiff"): pick the most natural English voice on the computer instead of the default one.
+   Order: natural / neural voices (Edge), premium / enhanced voices (Mac, if downloaded), Google's voices (Chrome), then the better standard ones. */
+function bestVoice(){ try{ const V = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)); if(!V.length) return null;
+  const rank = v => { const n = v.name; return /natural|neural/i.test(n) ? 0 : /premium|enhanced/i.test(n) ? 1 : /^Google (US|UK) English/i.test(n) ? (/US/.test(n) ? 2 : 3) : /\b(Ava|Allison|Zoe|Susan|Serena|Karen|Moira|Tessa|Jenny|Aria)\b/i.test(n) ? 4 : /Samantha/i.test(n) ? 5 : /en[-_]US/i.test(v.lang) ? 6 : 7; };
+  return V.slice().sort((a, b) => rank(a) - rank(b))[0]; }catch(e){ return null; } }
+try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }catch(e){}
+function say(t){ try{ const u = new SpeechSynthesisUtterance(plain(t).replace(/[“”]/g, '')), v = bestVoice(); if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-US'; u.rate = .92; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
 function draw(){ if(RCB.on()) return RCB.draw(); const N = S.pages.length, end = pi >= N, st = end ? 'Talk about it' : 'Read together', ix = PLAN[len].findIndex(x => x[0] === st);
   $('tm').textContent = 'Step ' + (ix + 1) + ' of ' + PLAN[len].length + ' · ' + st + ' · ' + PLAN[len][ix][2] + ' min'; $('pgU').style.width = Math.round(Math.min(pi + 1, N + 1) / (N + 1) * 100) + '%';
   $('dots').innerHTML = Array.from({ length: N + 1 }, (_, i) => '<i class="' + (i === pi ? 'on' : '') + '"></i>').join('');

@@ -53,7 +53,14 @@ window.RCB = (function(){
     if(x.classList.contains('yt')) document.querySelectorAll('.cb-in.yt').forEach((y, j) => { if(y !== x){ y.value = x.value; CM.st['in:' + pi + ':' + [...document.querySelectorAll('.cb-in,.cb-ta')].indexOf(y)] = x.value; } }); }; }); }
   const card = (img, body, cls, peek, w) => '<div class="cb-card ' + (cls || '') + '"' + (peek ? ' data-peek="' + h(peek) + '"' : '') + (w ? ' data-w="' + h(w) + '"' : '') + '>' + img + '<div class="cb-ct">' + body + '</div></div>';
   const im = c => '<img class="cb-pic" src="' + pic(c) + '" alt="">';
-  const wordCard = (w, peek) => { const p = wp(w); return card(p ? '<img class="cb-pic" src="' + p + '" alt="">' : '<span class="cb-nopic">' + h(w.slice(0, 1).toUpperCase()) + '</span>', '<b class="cb-w">' + h(w) + '</b>', 'wd' + (peek ? ' peek' : ''), peek, w); };
+  /* 3439 (Misty 8 Dec: "these are suitable?"): people and actions show the story's own picture (Lily's mum, not an emoji face); words with no picture (see, like, my) are left out of the picture games */
+  const STORYPIC = { hello: 1, mum: 1, dad: 1, grandma: 1, grandpa: 1, brother: 1, run: 1, jump: 1, swim: 1, happy: 1, birthday: 1, night: 1, bath: 1, teeth: 1 }, NOPIC = { see: 1, like: 1, can: 1, this: 1, my: 1, where: 1 };
+  const pageOf = (s, w) => s ? s.pages.findIndex(p => new RegExp('\\*' + w + '\\*', 'i').test(p.en)) : -1;
+  const wordCard = (w, peek, s) => { const k = STORYPIC[w] ? pageOf(s, w) : -1, p = wp(w); return card(k >= 0 ? '<span class="cb-sc">' + sc(s, k) + '</span>' : p ? '<img class="cb-pic" src="' + p + '" alt="">' : '<span class="cb-nopic">' + h(w.slice(0, 1).toUpperCase()) + '</span>', '<b class="cb-w">' + h(w) + '</b>', 'wd' + (peek ? ' peek' : ''), peek, w); };
+  /* the words of a picture game: this story's picture words, topped up to 4 from the stories before it (a quick review) */
+  function picWords(s){ const out = []; const add = (x, w) => { if(!NOPIC[w] && !out.some(o => o[0] === w) && (STORYPIC[w] ? pageOf(x, w) >= 0 : wp(w))) out.push([w, x]); };
+    s.words.forEach(w => add(s, w[0])); const C = rcList('ey'); for(let i = C.indexOf(s) - 1; i >= 0 && out.length < 4; i--) C[i].words.forEach(w => { if(out.length < 4) add(C[i], w[0]); }); return out; }
+  const bigRow = n => '<div class="cb-row six big' + (n <= 4 ? ' r1' : '') + '" style="grid-template-columns:repeat(' + (n === 4 ? 4 : Math.min(3, n)) + ',minmax(0,1fr))">';
   const retell = s => '<div class="cb-row three">' + rk(s).map((k, i) => card('<span class="cb-sc">' + sc(s, k) + '</span>', '<span class="cb-hid">' + h(s.retell[i] || '') + '</span>', 'sca peek', s.id + ':rt' + i)).join('') + '</div>';
   const tip = t => '<p class="cb-tip">' + t + '</p>';
 
@@ -75,15 +82,24 @@ window.RCB = (function(){
   function stepsP(s){ const W = s.words.map(w => w[0]), ch = s.chant || [];
     return [
       { t: 'Peek-a-boo cards', zh: '躲猫猫卡片', m: 4, p: 'Each word is hidden under Cuppy. Tap to peek: the child says the word.',
-        html: () => '<div class="cb-row six big">' + W.map((w, i) => wordCard(w, s.id + ':pk' + i)).join('') + '</div>' + tip('Say: <b>Peek-a-boo!</b> Tap a card. The child says the word with you.') },
+        html: () => { const G = picWords(s); return bigRow(G.length) + G.map((x, i) => wordCard(x[0], s.id + ':pk' + i, x[1])).join('') + '</div>' + tip('Say: <b>Peek-a-boo!</b> Tap a card. The child says the word with you.'); } },
       { t: 'Cuppy says', zh: 'Cuppy 说', m: 6, p: 'Do the actions from the story together. Tap each one when it is done.',
-        html: () => '<div class="cb-row six">' + s.pages.map((p, i) => card('<span class="cb-sc">' + sc(s, i) + '</span>', '<img class="cb-cup" src="../games/cuppy/sticker-talk.png" alt=""><b class="cb-q">' + h(p.ask) + '</b>', 'sca act peek', s.id + ':cs' + i)).join('') + '</div>' + tip('Say the action and do it together. Tap the card when the child has done it.') },
+        /* 3439 (Misty 8 Dec: "for a 2-6 y/o this maybe small"): one action at a time, as big as a story page */
+        html: () => { const i = CM.st.cs || 0, p = s.pages[i], D = CM.st.csd || {};
+          return '<div class="cb-one"><span class="cb-sc">' + sc(s, i) + '</span><div class="cb-oneT"><img class="cb-cup1" src="../games/cuppy/sticker-talk.png" alt=""><b>' + h(p.ask) + '</b>'
+            + '<div class="cb-bt"><button type="button" class="b cb-csb"' + (i ? '' : ' disabled') + '>‹</button><button type="button" class="b bp cb-csn">' + (D[i] ? '✓ Done' : 'Done ✓') + (i < s.pages.length - 1 ? ' · next ›' : '') + '</button></div>'
+            + '<div class="cb-csd">' + s.pages.map((_, j) => '<button type="button" data-j="' + j + '" class="' + (j === i ? 'on ' : '') + (D[j] ? 'ok' : '') + '">' + (D[j] ? '★' : j + 1) + '</button>').join('') + '</div></div></div>'; },
+        wire: () => { const N = s.pages.length, D = CM.st.csd = CM.st.csd || {}, go = j => { CM.st.cs = Math.max(0, Math.min(N - 1, j)); draw(); };
+          const n = document.querySelector('.cb-csn'), b = document.querySelector('.cb-csb');
+          if(n) n.onclick = () => { const i = CM.st.cs || 0; D[i] = 1; qzFx(Object.keys(D).length === N ? 'done' : 'yes'); toast(Object.keys(D).length === N ? 'cheer' : 'happy', Object.keys(D).length === N ? 'All done!' : 'Well done!', ''); go(i + 1); };
+          if(b) b.onclick = () => go((CM.st.cs || 0) - 1);
+          document.querySelectorAll('.cb-csd button').forEach(x => x.onclick = () => go(+x.dataset.j)); } },
       { t: 'Chant and clap', zh: '拍手唱一唱', m: 5, p: 'Say the chant, clapping on each dot. Say it slowly, then fast!',
         html: () => '<div class="cb-chant">' + ch.map(l => '<p>' + l.split(/\s+/).map(x => '<span>' + h(x) + '<i></i></span>').join(' ') + '</p>').join('') + '</div><div class="cb-bt"><button class="b bp cb-clap" type="button">Clap along ▶</button><button class="b cb-clap f" type="button">Fast! ▶▶</button></div>' },
       { t: 'Find it!', zh: '找一找', m: 6, p: 'The teacher says a word; the child points to the picture (or taps it).',
-        html: () => '<div class="cb-bt"><button class="b bp cb-find" type="button">Say a word 🔊</button><span class="cb-fd" id="cbFd"></span></div><div class="cb-row six big">' + mix(W, seedOf(s.id)).map(w => wordCard(w).replace('class="cb-card wd', 'data-f="' + h(w) + '" class="cb-card wd f')).join('') + '</div>' },
+        html: () => '<div class="cb-bt"><button class="b bp cb-find" type="button">Say a word 🔊</button><span class="cb-fd" id="cbFd"></span></div>' + (G => bigRow(G.length) + mix(G, seedOf(s.id)).map(x => wordCard(x[0], '', x[1]).replace('class="cb-card wd', 'data-f="' + h(x[0]) + '" class="cb-card wd f')).join(''))(picWords(s)) + '</div>' },
       { t: 'Sticker time', zh: '贴纸时间', m: 4, p: 'Tap each word the child can say: it gets a star sticker. Copy the picture for the parents.',
-        html: () => '<div class="cb-row six">' + W.map((w, i) => wordCard(w).replace('class="cb-card wd', 'data-st="' + i + '" class="cb-card wd st')).join('') + '</div><p class="cb-tip" id="cbSt"></p><button class="b bp cb-copy" type="button">Copy Picture for the parents</button>' } ]; }
+        html: () => '<div class="cb-row six">' + W.map((w, i) => wordCard(w, '', NOPIC[w] ? null : s).replace('class="cb-card wd', 'data-st="' + i + '" class="cb-card wd st')).join('') + '</div><p class="cb-tip" id="cbSt"></p><button class="b bp cb-copy" type="button">Copy Picture for the parents</button>' } ]; }
 
   function stepsR(it){ const T = it.set, ey = it.lv === 'ey', W = []; T.forEach(s => s.words.forEach(w => { if(W.indexOf(w[0]) < 0) W.push(w[0]); }));
     const which = mix(T.map((s, i) => ({ s, k: [1, 3, 4][i] })), seedOf(it.id)), Qs = []; T.forEach(s => (s.quiz || []).slice(0, 2).forEach(q => Qs.push(q)));
@@ -169,7 +185,7 @@ window.RCB = (function(){
       return '<button class="card rcc cb-g' + (d ? ' done' : '') + (isN ? ' next' : '') + (x.k !== 'A' ? ' k' + x.k : '') + '" data-q="' + x.id + '"><span class="ph">' + ph + '<b class="rcno">' + x.n + '</b><span class="cb-kb" style="background:' + K[1] + '">' + h(K[0]) + '</span>' + (d ? '<span class="rctk">✓ Done · ' + esc(rcDay(d)) + '</span>' : isN ? '<span class="rctk nx">Next</span>' : '') + '</span><span class="tx"><span class="t">' + h(x.k === 'B' || x.k === 'P' || x.k === 'A' ? s.t : x.t) + '</span><span class="src" style="font-size:12px">Class ' + x.n + ' of ' + Q.length + '</span><span class="ls"><span>' + h(sub) + '</span><span class="m">25 min</span></span></span></button>'; }).join(''); }
 
   const css = document.createElement('style'); css.textContent = ''
-    + '.cb{display:flex;flex-direction:column;gap:14px;padding:16px 40px 20px;overflow:auto;align-self:stretch;min-height:0;box-sizing:border-box}'
+    + '.cb{display:flex;flex-direction:column;gap:14px;padding:16px 40px 20px;overflow-y:auto;overflow-x:hidden;align-self:stretch;min-height:0;box-sizing:border-box}'
     + '.cb .rcend{margin:0}.cb-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cb-hd h2{margin:0;font:400 clamp(28px,2.6vw,44px)/1.15 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-hd h2 small{font:600 .5em/1 inherit;color:#6B6880;margin-left:6px;font-family:inherit}'
     + '.cb-k{color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:5px 12px}.cb-tt{margin-left:auto;color:#6B6880;font-size:15px}'
     + '.cb>*,.cb-bd>*,.cb-card>*,.cb-ct>*{flex:none}.cb-bd{display:flex;flex-direction:column;gap:14px}.cb-tip{margin:0;color:#4A4560;font-size:clamp(15px,1.15vw,19px)}'
@@ -203,6 +219,9 @@ window.RCB = (function(){
     + '.cb-cv{border:2px solid #ECE9F3;background:#fff;border-radius:18px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;color:#2B2253;text-align:left}.cb-cv.on{border-color:#C2416B;background:#FFF3F7}.cb-h3{margin:0;font:400 clamp(26px,2.2vw,40px) "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}'
     + '.cb-cert{position:relative;align-self:center;width:min(760px,100%);box-sizing:border-box;background:#FFFDF6;border:10px double #F2C14E;border-radius:26px;padding:14px 30px 12px;text-align:center;color:#2B2253}.cb-cert .cb-logo{height:46px}.cb-cert .k{margin:6px 0 0;letter-spacing:.14em;text-transform:uppercase;color:#B7791F;font-weight:700}.cb-cert h2{margin:6px 0 2px;font:400 clamp(34px,3.2vw,56px)/1.1 "COE Card Fredoka","Fredoka One",sans-serif;color:#C2416B}.cb-cert h3{margin:4px 0;font:400 clamp(24px,2.2vw,36px) "COE Card Fredoka","Fredoka One",sans-serif}.cb-cert p{margin:2px 0;font-size:17px}.cb-cert .zh{color:#6B6880}.cb-cert .tl{margin-top:6px;color:#13636B;font-weight:600}.cb-cf{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;color:#6B6880}.cb-cf img{width:52px;height:52px}'
     + '.cb-cw{display:flex;align-items:flex-end;justify-content:center;gap:18px}.cb-cw .cb-cert{align-self:auto}'
+    + '.cb-card.wd .cb-sc{width:auto;height:clamp(80px,7.5vw,140px)}.cb-row.big .cb-card.wd .cb-sc{height:min(12vw,17vh)}.cb-card.wd.peek:not(.open) .cb-sc{visibility:hidden}'
+    + '.cb-row.big.r1 .cb-card.wd .cb-sc{height:min(15vw,34vh)}.cb-row.big.r1 .cb-pic,.cb-row.big.r1 .cb-nopic{width:min(15vw,30vh);height:min(15vw,30vh)}'
+    + '.cb-one{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,2.4vw,44px);align-items:center}.cb-one>.cb-sc{border-radius:24px;box-shadow:0 6px 0 #E4E2EC}.cb-oneT{display:flex;flex-direction:column;gap:clamp(14px,2vh,26px);align-items:flex-start}.cb-oneT>b{font:400 clamp(40px,4.2vw,80px)/1.15 "COE Card Fredoka","Fredoka One",sans-serif;color:#2B2253}.cb-cup1{width:clamp(70px,6vw,110px);height:auto}.cb-oneT .b{font-size:clamp(18px,1.5vw,26px);padding:12px 22px}.cb-csd{display:flex;gap:8px;flex-wrap:wrap}.cb-csd button{width:clamp(38px,3vw,52px);height:clamp(38px,3vw,52px);border-radius:50%;border:2px solid #E4E2EC;background:#fff;font:700 clamp(16px,1.3vw,22px) inherit;color:#6B6880;cursor:pointer}.cb-csd button.on{border-color:#D9822B;color:#D9822B}.cb-csd button.ok{background:#FFF3D0;color:#F2B01E;border-color:#F2C14E}'
     + '.cb-g .cb-kb{position:absolute;left:10px;bottom:10px;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}.cb-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--kc) 14%,#fff)}.cb-big img{height:70%}'
     + '.cb-row.big{grid-template-columns:repeat(3,minmax(0,1fr))}.cb-row.big .cb-pic,.cb-row.big .cb-nopic{width:min(12vw,17vh);height:min(12vw,17vh)}.cb-row.big .cb-w{font-size:clamp(30px,2.6vw,46px)}'
     + '@media(max-width:900px){.cb-row.three,.cb-row.four,.cb-two{grid-template-columns:1fr 1fr}}';
