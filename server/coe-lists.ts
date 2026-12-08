@@ -507,9 +507,9 @@ function teacherStudents(B: any, lc: string) {
 const TAUGHT: Record<string, { t: number; v: any }> = {};
 async function taughtMap(ym: string) {
   if (TAUGHT[ym] && Date.now() - TAUGHT[ym].t < 60e3) return TAUGHT[ym].v;
-  const mi = +ym.slice(5, 7) - 1, full = MONL[mi].toUpperCase() + "-DAILY", short = MONL[mi].slice(0, 3).toUpperCase() + "-DAILY";
-  const { data } = await db.from("sheet_tabs").select("tab").in("tab", [full, short]); const names = (data || []).map((x: any) => x.tab);
-  const nm = names.indexOf(full) > -1 ? full : names.indexOf(short) > -1 ? short : ""; const out: Record<string, Record<string, number>> = {};
+  // 3457: the month's own tab, found by the month in its row 1 (a month from 2027 is "<MONTH> <YEAR>-DAILY"; the name alone would also match last year's)
+  const { data: dt } = await db.rpc("coe_daily_tab", { p_month: ym + "-01" }); const want = String(dt || "");
+  const { data } = await db.from("sheet_tabs").select("tab").eq("tab", want); const nm = (data || []).length ? want : ""; const out: Record<string, Record<string, number>> = {};
   if (nm) (await loadTab(nm)).slice(2).forEach((r) => { const code = sv(cell(r, 0)).trim(); if (!/^ST-/.test(code)) return; let u = 0; for (let j = 4; j < 36; j++) u += Number(cell(r, j)) || 0; if (!u) return;
     sv(cell(r, 2) || "").split(/[,/&+]| and /).forEach((t) => { t = t.trim().toLowerCase(); if (t) (out[code] = out[code] || {})[t] = 1; }); });
   TAUGHT[ym] = { t: Date.now(), v: out }; return out;
