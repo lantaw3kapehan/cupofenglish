@@ -1016,6 +1016,7 @@ async function lessonFixes(db: any): Promise<Record<string, any>> {
   try { const { data } = await db.from("docs").select("data").eq("key", "sys:lessonfix").maybeSingle(); return (data && data.data && data.data.fix) || {}; } catch (_e) { return {}; }
 }
 function fixOut(fn: string, data: any, F: Record<string, any>) {
+  if (fn === "mgmtActive" || fn === "mgmtStudents") return data;   // 3450 (Misty 8 Dec "one engine"): the database engine (coe_pkg_lf_t, 3447) already applies Ops month corrections; applying them here again counted them twice (Students list: Andrew 8 for 7.5, ST-2026-008 −15)
   const keys = Object.keys(F || {}); if (!data || !keys.length) return data;
   const r1 = (x: number) => Math.round(x * 10) / 10;
   if (fn === "mgmtActive" && Array.isArray(data.rows) && Array.isArray(data.months) && Array.isArray(data.cols)) {
