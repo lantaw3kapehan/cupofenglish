@@ -38,7 +38,7 @@
     return r; }
   function wrap(name){ var f = window[name]; if(typeof f !== 'function' || f.__g3455) return;
     if(!ST[name]) ST[name] = { at: 0, t: 0, self: null, args: null }; ST[name].f = f;
-    var g = function(){ STAT.calls++; var st = ST[name];
+    var g = function gate3455(){ STAT.calls++; var st = ST[name];
       if(IN) return f.apply(this, arguments);   /* a draw already going through the gate (another layer wrapped around this one) */
       var v = document.getElementById(MAP[name]);
       if(!v || !v.firstChild || acted() || (shown(v) && Date.now() - st.at >= GAP)){ clearTimeout(st.t); st.t = 0; return draw(name, f, this, arguments); }
