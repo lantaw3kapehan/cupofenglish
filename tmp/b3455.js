@@ -29,7 +29,10 @@
     IN++; try{ r = f.apply(self, args); } finally { IN--; }
     st.at = Date.now();
     /* boxes on screen that this redraw did not make (other parts of the app add them) stay in their place, so nothing pops out and back */
-    QUIET++; try{ kept.forEach(function(e, i){ if(e.isConnected || document.getElementById(e.id)) return; var a = null;
+    QUIET++; try{ kept.forEach(function(e, i){ if(e.isConnected) return; var nw = document.getElementById(e.id);
+      /* the redraw left an empty place for this box (its own code fills it a moment later): the filled box stays until that code updates it */
+      if(nw){ if(v.contains(nw) && nw.tagName === e.tagName && !nw.textContent.trim() && e.textContent.trim()) nw.replaceWith(e); return; }
+      var a = null;
       for(var j = i - 1; j >= 0 && !a; j--){ var q = document.getElementById(kept[j].id); if(q && q.parentElement === v) a = q; }
       if(a) a.after(e); else v.prepend(e); }); }catch(e){} QUIET--;
     try{ if(sig(v) === before){ v.replaceChildren.apply(v, old); STAT.same++; } else STAT.drawn++; }catch(e){ STAT.drawn++; }
