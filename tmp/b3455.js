@@ -21,20 +21,41 @@
     v.querySelectorAll('[style], img, canvas, svg [d], svg [points], input, select, textarea, details').forEach(function(e){
       a.push(e.tagName + (e.getAttribute('style') || '') + (e.getAttribute('src') || '') + (e.getAttribute('d') || '') + (e.getAttribute('points') || '') + (e.value != null ? '=' + e.value : '') + (e.open ? 'o' : '')); });
     return a.join('\u0001'); }
+  /* boxes with an id (at any depth) that are on screen before a redraw: if the redraw does not make them, they go back into the same place;
+     if it leaves an empty place for one (its own code fills it a moment later), the filled one stays until that code updates it */
+  function pathOf(v, el){ var P = []; for(var n = el; n && n !== v; n = n.parentElement){ if(n.id){ P.unshift({ id: n.id }); break; }
+      var k = 0, c = (n.className && typeof n.className === 'string') ? n.className.split(' ')[0] : ''; for(var q = n.previousElementSibling; q; q = q.previousElementSibling) if(q.tagName === n.tagName && ((typeof q.className === 'string' ? q.className.split(' ')[0] : '') === c)) k++;
+      P.unshift({ t: n.tagName, c: c, k: k }); }
+    return P; }
+  function walk(v, P){ var n = v; for(var i = 0; i < P.length && n; i++){ var p = P[i]; if(p.id){ n = document.getElementById(p.id); if(n && !v.contains(n)) n = null; continue; }
+      var k = -1, hit = null; for(var q = n.firstElementChild; q; q = q.nextElementSibling){ if(q.tagName === p.t && ((typeof q.className === 'string' ? q.className.split(' ')[0] : '') === p.c)){ k++; if(k === p.k){ hit = q; break; } } } n = hit; }
+    return n; }
+  function keepList(v){ var L = [];
+    v.querySelectorAll('[id]').forEach(function(e){ if(e.__h3455 || !e.textContent.trim()) return; for(var q = e.parentElement; q && q !== v; q = q.parentElement) if(q.id) return;
+      var A = []; for(var s = e.previousElementSibling; s && A.length < 6; s = s.previousElementSibling) if(s.id) A.push(s.id);
+      var idx = 0; for(var s2 = e.previousElementSibling; s2; s2 = s2.previousElementSibling) idx++;
+      L.push({ el: e, par: pathOf(v, e.parentElement === v ? v : e.parentElement), top: e.parentElement === v, A: A, idx: idx }); });
+    return L; }
+  /* HTML the redraw itself wrote: a box whose id is in it belongs to the redraw (it may leave it out on purpose), so it is not put back */
+  var WR = [];
+  (function(){ var P = Element.prototype; ['innerHTML', 'outerHTML'].forEach(function(k){ var d = Object.getOwnPropertyDescriptor(P, k); if(!d || !d.set) return;
+      Object.defineProperty(P, k, { configurable: true, enumerable: d.enumerable, get: d.get, set: function(x){ if(IN && WR.length < 400) WR.push(String(x)); return d.set.call(this, x); } }); });
+    var ia = P.insertAdjacentHTML; P.insertAdjacentHTML = function(w, x){ if(IN && WR.length < 400) WR.push(String(x)); return ia.call(this, w, x); }; })();
+  var madeByRedraw = function(id){ var a = 'id="' + id + '"', b = "id='" + id + "'", c = 'id=' + id + ' '; for(var i = 0; i < WR.length; i++){ var w = WR[i]; if(w.indexOf(a) >= 0 || w.indexOf(b) >= 0 || w.indexOf(c) >= 0) return true; } return false; };
+  function putBack(v, L){ L.forEach(function(o){ var e = o.el; if(e.isConnected) return; var nw = document.getElementById(e.id);
+      if(!nw && madeByRedraw(e.id)) return;
+      if(nw){ if(v.contains(nw) && nw.tagName === e.tagName && !nw.textContent.trim()) nw.replaceWith(e); return; }
+      var par = o.top ? v : walk(v, o.par); if(!par) return;
+      for(var i = 0; i < o.A.length; i++){ var a = document.getElementById(o.A[i]); if(a && a.parentElement === par){ a.after(e); return; } }
+      var at = par.children[o.idx]; if(at) par.insertBefore(e, at); else par.appendChild(e); }); }
   function draw(name, f, self, args){ var v = document.getElementById(MAP[name]), st = ST[name];
     if(!v || !v.firstChild){ st.at = Date.now(); STAT.drawn++; var r0 = f.apply(self, args); st.open = 1; return r0; }
     st.open = Date.now() - (st.shownAt || 0) > 3000;   /* the screen is being opened (not a redraw of the screen you are looking at) */
     var y = window.scrollY, before = sig(v), old = [].slice.call(v.childNodes), r;
-    var kept = [].slice.call(v.children).filter(function(e){ return e.id; });
+    var kept = keepList(v); WR = [];
     IN++; try{ r = f.apply(self, args); } finally { IN--; }
     st.at = Date.now();
-    /* boxes on screen that this redraw did not make (other parts of the app add them) stay in their place, so nothing pops out and back */
-    QUIET++; try{ kept.forEach(function(e, i){ if(e.isConnected) return; var nw = document.getElementById(e.id);
-      /* the redraw left an empty place for this box (its own code fills it a moment later): the filled box stays until that code updates it */
-      if(nw){ if(v.contains(nw) && nw.tagName === e.tagName && !nw.textContent.trim() && e.textContent.trim()) nw.replaceWith(e); return; }
-      var a = null;
-      for(var j = i - 1; j >= 0 && !a; j--){ var q = document.getElementById(kept[j].id); if(q && q.parentElement === v) a = q; }
-      if(a) a.after(e); else v.prepend(e); }); }catch(e){} QUIET--;
+    QUIET++; try{ putBack(v, kept); }catch(e){} QUIET--; WR = [];
     try{ if(sig(v) === before){ v.replaceChildren.apply(v, old); STAT.same++; } else STAT.drawn++; }catch(e){ STAT.drawn++; }
     if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
     if(shown(v)) st.shownAt = Date.now();
