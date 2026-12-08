@@ -1,4 +1,4 @@
-// 27 Oct · 1356 · renewal month guard (shared by coe-student and coe-partner; keep both copies identical).
+// 27 Oct · 1356 · renewal month guard (3467: not for a first purchase) (shared by coe-student and coe-partner; keep both copies identical).
 // A package's carry-over is what was left ON the renewal day, so its renewal month may only count lessons taught on/after
 // the renewal date. A current package that started after the 1st is "being checked" (核对中) when its renewal month counts a
 // different number than the units taught from the renewal date (DAILY tabs), unless a kept sheet fix (fin_adj) already
@@ -15,7 +15,7 @@ const num = (x: unknown) => { const s = String(x ?? "").replace(/[^0-9.\-]/g, ""
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 async function build(db: any) {
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-  const P = await pages((a, b) => db.from("coe_packages").select("id,code,name,teacher,buy,enrolled,active,shared,fin_adj").is("removed_at", null).order("id").range(a, b));
+  const P = await pages((a, b) => db.from("coe_packages").select("id,code,name,teacher,buy,enrolled,active,shared,fin_adj,carry").is("removed_at", null).order("id").range(a, b));
   const own = P.filter((p) => p.enrolled != null && p.active && p.buy && +p.buy.slice(8, 10) > 1 && p.buy <= today);
   const mem = new Map<string, any[]>();
   const pk = (c: any) => String(c.shared || "").trim() || c.code;
@@ -42,6 +42,11 @@ async function build(db: any) {
   const out = new Map<string, any>();
   own.forEach((o) => { const mo = o.buy.slice(0, 7), m1 = mo + "-01"; let c = 0, pre = 0, post = 0, bd = 0, fa = 0; const codes = new Set<string>([o.code]);
     const paid = PAID.has(String(o.code).toUpperCase() + "|" + String(o.buy).slice(0, 10));
+    // 3467 (8 Dec, Yaoze/Cindy): a first purchase has no old package, so a regular class taken before paying can only count on
+    // this one · the guard is about a renewal's carry-over, so it applies only when lessons were carried over or counted before
+    const mem0 = mem.get(o.id) || [];
+    const first = mem0.every((r) => !(Number(r.carry) > 0)) && !mem0.some((r) => { for (const [k, v] of mon) { if (k.startsWith(r.id + "|") && k.slice(-10) < m1 && v > 0) return true; } return false; });
+    if (first) return;
     (mem.get(o.id) || []).forEach((r) => { codes.add(r.code); fa += Number(r.fin_adj) || 0; const t = String(r.teacher || "").trim().toLowerCase(), k = String(r.code).toUpperCase() + "|" + t;
       const U = ((mo >= CAL ? cal : units).get(k) || []).filter(([d]) => d.slice(0, 7) === mo && d <= today);   // 1540: planned (future) DAILY days are not taught yet
       if (!U.length && mo < CAL) return;   // 1546: no DAILY record for this teacher row that month: nothing to compare with
