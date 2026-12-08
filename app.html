@@ -7684,7 +7684,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2936;
+const COE_V = 2937;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8469,7 +8469,11 @@ add a backlog / handover note. Management sees the status on each message; the P
 let SHT = null;
 try{ const _tos = timeOutSheet; timeOutSheet = function(){ const r = _tos.apply(this, arguments);
 if(D && D.mgr){ SHT = { items: null, pick: {}, note: {} }; const go = $('toGo'); if(go) go.insertAdjacentHTML('beforebegin', '<div id="shBox" style="margin-top:14px"><div class="sk"></div></div>');
-api('mgmtShiftTasks', TOKEN).then(L => { SHT.items = L || []; shPaint(); }).catch(() => { SHT.items = []; shPaint(); }); }
+(async () => {   /* 3450: tasks sent to me in Messages, from the database's live messages (the old Google copy stopped on 23 Oct) */
+  try{ const m = await api('mgmtMsgs', TOKEN), me = String((D.me && D.me.name) || '').trim().toLowerCase(), since = new Date(Date.now() - 7 * 864e5 + 8 * 36e5).toISOString().slice(0, 10);
+    const L = ((m && m.threads) || []).map(t => t.root || {}).filter(r => me && String(r.to || '').trim().toLowerCase() === me && String(r.from || '').trim().toLowerCase() !== me && String(r.at || '').slice(0, 10) >= since && !/done/i.test(String(r.react || '')))
+      .map(r => ({ at: r.at, id: r.id, from: r.from, text: r.text, react: r.react || '' }));
+    SHT.items = L; }catch(e){ SHT.items = []; } shPaint(); })(); }
 return r; }; }catch(e){}
 function shPaint(){ const b = $('shBox'); if(!b || !SHT) return; const L = SHT.items || [];
 const opt = (id, k, l) => `<button type="button" class="${SHT.pick[id] === k ? 'on' : ''}" onclick="shPick('${esc(id)}','${k}')">${l}</button>`;
