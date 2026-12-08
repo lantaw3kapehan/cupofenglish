@@ -58,9 +58,10 @@
   var memKey = function(id){ return 'coe.box3455.' + id; };
   function boxes(v){ var out = []; v.querySelectorAll('[id]').forEach(function(e){ if(!BOXID.test(e.id) || e.hasAttribute('data-c3455')) return;
       var p = e.parentElement; if(!p || (p !== v && !p.id)) return; for(var q = p; q && q !== v; q = q.parentElement){ if(q.id && BOXID.test(q.id) && q !== p) return; }
-      if(e.getBoundingClientRect().height < 8) return; var pr = e.previousElementSibling, nx = e.nextElementSibling;
-      while(pr && !pr.id) pr = pr.previousElementSibling; while(nx && !nx.id) nx = nx.nextElementSibling;
-      out.push({ id: e.id, p: p === v ? '' : p.id, a: pr ? pr.id : '', b: nx ? nx.id : '', h: e.outerHTML.length < 60000 ? e.outerHTML : '' }); });
+      if(e.getBoundingClientRect().height < 8) return; var A = [], B = [], q;
+      for(q = e.previousElementSibling; q && A.length < 8; q = q.previousElementSibling) if(q.id) A.push(q.id);
+      for(q = e.nextElementSibling; q && B.length < 8; q = q.nextElementSibling) if(q.id) B.push(q.id);
+      out.push({ id: e.id, p: p === v ? '' : p.id, a: A, b: B, h: e.outerHTML.length < 60000 ? e.outerHTML : '' }); });
     return out; }
   function remember(vid){ var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
     (MEM[vid] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; })) L.push(x); });
@@ -68,9 +69,10 @@
   function fill(vid){ var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[vid];
     if(!L){ try{ L = MEM[vid] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[vid] = []; } }
     L.forEach(function(x){ if(document.getElementById(x.id)) return; var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
-      var a = x.a && document.getElementById(x.a), b = x.b && document.getElementById(x.b), T = document.createElement('template'); T.innerHTML = x.h;
+      var near = function(L){ L = Array.isArray(L) ? L : (L ? [L] : []); for(var i = 0; i < L.length; i++){ var n = document.getElementById(L[i]); if(n && n.parentElement === par) return n; } return null; };
+      var a = near(x.a), b = near(x.b), T = document.createElement('template'); T.innerHTML = x.h;
       var el = T.content.firstElementChild; if(!el) return; el.setAttribute('data-c3455', '1'); el.inert = true;
-      if(a && a.parentElement === par) a.after(el); else if(b && b.parentElement === par) b.before(el); else if(!x.a) par.prepend(el); else if(!x.b) par.append(el); else return;
+      if(a) a.after(el); else if(b) b.before(el); else if(!x.a || !x.a.length) par.prepend(el); else if(!x.b || !x.b.length) par.append(el); else return;
       HOLD.push({ el: el, id: x.id, at: Date.now() }); }); }
   new MutationObserver(function(recs){ if(!HOLD.length) return; var now = Date.now();
     HOLD = HOLD.filter(function(o){ if(!o.el.isConnected) return false;
