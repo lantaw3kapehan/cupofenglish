@@ -116,7 +116,10 @@
     const M = await wpLoad(), own = q.split(/\s+/).length <= 2 ? wpUrl(M, q) : '';
     if(PC[k] && !/[一-鿿]/.test(q)){ find.q = q; return grid(q, own, PC[k]); }
     if(own) grid(q, own, []); else { const res = C.querySelector('.res'); if(res) res.innerHTML = '<div class="mute">Finding pictures…</div>'; }
-    const r = await post({ fn: 'pics', q }, 8000); if(find.my !== my) return;
+    let q2 = q, zh = '';
+    if(/[一-鿿]/.test(q)){ zh = q; try{ const t = q.replace(/[^一-鿿]/g, ''), L0 = window.coeTr && coeTr.zh ? await coeTr.zh(t) : null; if(L0 && L0.length) q2 = String(L0[0]).toLowerCase(); }catch(e){} if(find.my !== my) return; }   /* 3474b: our own dictionary first (instant) */
+    const r = await post({ fn: 'pics', q: q2 }, 8000); if(find.my !== my) return;
+    if(zh && q2 !== q && r) r.en = r.en || q2;
     const L = r && r.ok && Array.isArray(r.hits) ? r.hits : [], en = r && r.en ? String(r.en) : '';
     if(en){ const own2 = en.split(/\s+/).length <= 2 ? wpUrl(M, en) : ''; PC[k] = L; find.q = q; return grid(en, own2, L, q); }   /* 3474b: 中文 → the English word, shown and searched */
     if(r && r.error === 'nokey'){ find.q = q; grid(q, own, []); const res = C && C.querySelector('.res'); if(res && !own) res.innerHTML = '<div class="mute">Photo search is being connected · only our own pictures for now.</div>'; return; }

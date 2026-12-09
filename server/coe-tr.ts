@@ -41,6 +41,12 @@ async function help3473(fn: string, b: any, s: any, text: string) {
         const x = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=zh-CN&tl=en&q=" + encodeURIComponent(raw), { signal: ac.signal, headers: { "User-Agent": "Mozilla/5.0 (CupOfEnglish app)" } }).finally(() => clearTimeout(tid));
         const r0: any = await x.json().catch(() => null); en = (Array.isArray(r0) && Array.isArray(r0[0]) ? r0[0] : []).map((p: any) => (Array.isArray(p) ? String(p[0] || "") : "")).join("").trim().toLowerCase().replace(/[.!?]+$/, "");
       } catch (_e) { /* none */ }
+      if (!en) { const KEY2 = Deno.env.get("ANTHROPIC_API_KEY") || ""; if (KEY2) try {   // Google did not answer: a one-word English name from Claude
+        const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 6000);
+        const x = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal, headers: { "x-api-key": KEY2, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 20, system: "Give the common English name for the thing in the Chinese word, in 1-3 lower-case English words, nothing else.", messages: [{ role: "user", content: raw }] }) }).finally(() => clearTimeout(tid));
+        const j: any = await x.json().catch(() => null); en = String((j && j.content || []).map((c: any) => c.text || "").join("")).toLowerCase().replace(/[^a-z '\-]/g, "").trim().slice(0, 40);
+      } catch (_e) { /* none */ } }
       if (!en) return { ok: true, hits: [], en: "" };
       raw = en;
     }
