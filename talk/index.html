@@ -428,6 +428,10 @@ function picture(t, lv, who){
     else if(t.phonics){ head('Sound of the day', '今日发音', MUTE); rr(P, y, room, 96, 24, '#FDEDE6'); g.font = '700 40px ' + FI; if(draw){ g.fillStyle = '#9A4528'; g.fillText(t.phonics, P + 32, y + 62); } y += 96 + 34; }
     /* words */
     const PH = wordsOf(t, L).map(w => { const u = wImg(t, w), src = w.img ? w : [].concat(t.words_early || [], t.words || []).find(x => x && x.img === u) || {}; return Object.assign({}, w, { img: u, credit: w.credit || src.credit || '', _w: w }); }).filter(w => w.img && PIMG[w.img]);   /* photo credit comes with the photo */
+    /* 3483 (Misty 19:54 "only tea has the photo"): also the photo words of the other levels that the story or the questions name (lychee, ketchup) */
+    { const tx = (stOf(t, L) + ' ' + qs.join(' ') + ' ' + (th || '')).toLowerCase(), seen = new Set(PH.map(w => String(w.en).toLowerCase()));
+      [].concat(t.words_early || [], t.words || []).forEach(w => { const k = String((w && w.en) || '').trim().toLowerCase(); if(!k || !w.img || !PIMG[w.img] || seen.has(k)) return;
+        if(new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?\\b').test(tx)){ seen.add(k); PH.push(Object.assign({}, w, { _w: null })); } }); }
     if(PH.length){ head(L === 'early' ? 'Say it' : 'New words', '', MUTE);   /* 3482 (Misty 19:10 "don't remove the photos"): word photos on every level, not only Early Years */ const cw = (room - 24) / 2, ph = 250; PH.forEach((w, i) => { const cx = P + (i % 2) * (cw + 24), cy = y + Math.floor(i / 2) * (ph + 96);
         rr(cx, cy, cw, ph + 80, 22, '#fff', '#E3E1EA'); if(draw){ const im = PIMG[w.img], r0 = Math.max(cw / im.width, ph / im.height), sw = cw / r0, sh2 = ph / r0; g.save(); g.beginPath(); g.roundRect(cx, cy, cw, ph, [22, 22, 0, 0]); g.clip(); g.drawImage(im, (im.width - sw) / 2, (im.height - sh2) / 2, sw, sh2, cx, cy, cw, ph); g.restore();
           g.font = '400 40px ' + FT; g.fillStyle = INK; g.textAlign = 'center'; g.fillText(w.en, cx + cw / 2 - ((NZ ? '' : w.zh) ? 30 : 0), cy + ph + 54); if((NZ ? '' : w.zh)){ const ew = g.measureText(w.en).width; g.font = '400 20px ' + FI; g.fillStyle = ZH; g.textAlign = 'left'; g.fillText((NZ ? '' : w.zh), cx + cw / 2 - 30 + ew / 2 + 10, cy + ph + 52); } g.textAlign = 'left'; } });
@@ -458,11 +462,11 @@ function picture(t, lv, who){
   const m = document.createElement('canvas').getContext('2d'), H = Math.ceil(run(m, false));
   /* 3482 (Misty 9 Dec 19:08 "texts bigger to be seen on WeChat"): laid out 860 wide (was 1080), drawn at 1.4× · every word ~25% bigger on a phone */ const K = 1.4, c = document.createElement('canvas'); c.width = Math.round(W * K); c.height = Math.round(H * K); const g = c.getContext('2d'); g.scale(K, K); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   coeHdr.draw(g, W, { logo: LOGO, title: 'Talk of the Day / 今日话题', meta: coeNames2753(who).meta }); run(g, true); return c; }
-window.talkPreview = async (lv, who) => { if(!CUR) return null; const L1 = lv || CLV; await Promise.all(wordsOf(CUR, L1).map(w => wImg(CUR, w)).filter(Boolean).map(u => loadImg(u))); return picture(CUR, L1, who || '').toDataURL('image/png'); };
+window.talkPreview = async (lv, who) => { if(!CUR) return null; const L1 = lv || CLV; await Promise.all(wordsOf(CUR, L1).map(w => wImg(CUR, w)).concat([].concat(CUR.words_early || [], CUR.words || []).map(w => w && w.img)).filter(Boolean).map(u => loadImg(u))); return picture(CUR, L1, who || '').toDataURL('image/png'); };
 const PIMG = {};
 function loadImg(u){ return PIMG[u] ? Promise.resolve() : new Promise(z => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { PIMG[u] = im; z(); }; im.onerror = () => z(); im.src = u; }); }
 async function copyPic(t, lv, who){ try{ await document.fonts.ready; }catch(e){}
-  const Lr = (t.levels || []).includes(lv) ? lv : (t.levels || ['yle'])[0]; await Promise.all(wordsOf(t, Lr).map(w => wImg(t, w)).filter(Boolean).map(u => loadImg(u)));
+  const Lr = (t.levels || []).includes(lv) ? lv : (t.levels || ['yle'])[0]; await Promise.all(wordsOf(t, Lr).map(w => wImg(t, w)).concat([].concat(t.words_early || [], t.words || []).map(w => w && w.img)).filter(Boolean).map(u => loadImg(u)));
   const c = picture(t, lv, coeNames2753(who, false).stu), blobP = new Promise(z => c.toBlob(z, 'image/png'));
   try{ await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]); toast('Picture copied. Paste it in the WeChat group.'); }
   catch(e){ const bl = await blobP, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'talk-of-the-day.png'; a.click(); toast('Saved the picture as a file (copy was blocked).'); } }
