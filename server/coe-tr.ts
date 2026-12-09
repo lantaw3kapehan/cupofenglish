@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-tr v8 (18 Nov 2026 · 2391 Chinese only, no English lines from the translator) · was v1 (11 Nov 2026, 2082 · Misty: "CANCELLING A LESSON DOES NOT FEEL INSTANT" · "CAN YOU DO IT NOW INSTEAD?").
+// CupOfEnglish · coe-tr v11 (9 Dec 2026 · 3473 Say it simply, help log, left-the-class-screen) · was v8 (18 Nov 2026 · 2391 Chinese only, no English lines from the translator) · was v1 (11 Nov 2026, 2082 · Misty: "CANCELLING A LESSON DOES NOT FEEL INSTANT" · "CAN YOU DO IT NOW INSTEAD?").
 // The translate buttons (trEn: Chinese → English, trZh: English → Chinese) took 4–5 s through the Google Apps Script. This answers the
 // same question in well under a second with the same translation engine, called directly (no Apps Script, no sheets).
 // POST { token, fn: "trEn" | "trZh", text } → { ok: true, en } / { ok: true, zh }. Anyone signed in to the app; text up to 2000 characters.
@@ -9,6 +9,68 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const ORIGINS = ["https://app.cupofenglishatph.com"];
 const cors = (o: string) => ({ "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" });
 async function sha(t: string) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+// ── 3473 · Say it simply / Show a picture / left the class screen ───────────────────────────────────────────────
+// simplify { text, level } → { ok, say, then, words[], strategies[{k,title,line}] }  (the teacher's sentence is not stored)
+// help { kind, page } → logs a tap (kind: simplify | picture | video | strategy:<k> | translate:long)
+// away { secs, page, video } → logs time away from the class screen; in_class says whether she had a class running (±5 min)
+// helpList { days } → management only: per-teacher rows for Monitor
+const LEVELS: Record<string, string> = { ey: "Early Years (ages 2-6, pre-A1, very first words)", starters: "Cambridge YLE Starters (pre-A1)", movers: "Cambridge YLE Movers (A1)", flyers: "Cambridge YLE Flyers (A2)", teens: "Teens (B1)", adults: "Adults (B1-B2)" };
+const KINDS = ["board", "act", "model", "picture", "check", "example"];
+async function inClass(name: string) {
+  const lc = String(name || "").trim().toLowerCase(), now = Date.now();
+  const { data } = await db.from("classes").select("id,starts_at,ends_at,code").contains("teachers", JSON.stringify([lc])).eq("cancelled", false)
+    .lte("starts_at", new Date(now + 5 * 6e4).toISOString()).gte("ends_at", new Date(now - 5 * 6e4).toISOString()).limit(1);
+  return (data || [])[0] || null;
+}
+async function help3473(fn: string, b: any, s: any, text: string) {
+  const who = String(s.name || "").trim();
+  if (fn === "helpList") {
+    if (s.mode !== "mgmt") return { ok: false, error: "AUTH" };
+    const days = Math.max(1, Math.min(31, Number(b.days) || 7));
+    const { data, error } = await db.from("coe_class_help").select("at,teacher,kind,page,secs,in_class,class_code").gte("at", new Date(Date.now() - days * 864e5).toISOString()).order("at", { ascending: false }).limit(2000);
+    if (error) return { ok: false, error: "db" };
+    return { ok: true, rows: data || [] };
+  }
+  const page = String(b.page || "").slice(0, 40);
+  if (fn === "help") {
+    const kind = String(b.kind || "").slice(0, 40);
+    if (!/^(simplify|picture|video|translate:long|strategy:(board|act|model|picture|check|example))$/.test(kind)) return { ok: false, error: "kind" };
+    const c = await inClass(who);
+    await db.from("coe_class_help").insert({ teacher: who, kind, page, in_class: !!c, class_code: c ? c.code : null });
+    return { ok: true };
+  }
+  if (fn === "away") {
+    const secs = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.secs) || 0)));
+    if (secs < 10) return { ok: true, counted: false };
+    const c = await inClass(who), kind = b.video ? "away:video" : "away";
+    if (c) await db.from("coe_class_help").insert({ teacher: who, kind, page, secs, in_class: true, class_code: c.code });
+    return { ok: true, counted: !!c && !b.video, inClass: !!c };
+  }
+  // simplify
+  if (!text || text.length > 600) return { ok: false, error: "text" };
+  const lv = LEVELS[String(b.level || "")] || LEVELS.movers;
+  const KEY = Deno.env.get("ANTHROPIC_API_KEY") || ""; if (!KEY) return { ok: false, error: "no answer" };
+  try {
+    const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 12000);
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal,
+      headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: Deno.env.get("COE_TR_MODEL") || "claude-haiku-5-5", max_tokens: 700,
+        system: "You coach an online ESL teacher during a live one-to-one class with a Chinese child or teen. The teacher typed what she wants to say. Help her say it so the student understands IN ENGLISH, without translating into Chinese. " +
+          "Student level: " + lv + ". Reply with JSON only, no other text: {\"say\": a short sentence she can say instead (max 10 words, only words a student at this level knows, same meaning, a question stays a question), " +
+          "\"then\": an optional short follow-up sentence or empty string, \"words\": the 1 to 3 key English words the student most needs (single concrete words, base form, lower case), " +
+          "\"strategies\": exactly 2 teaching strategies that fit THIS sentence, each {\"k\": one of board|act|model|picture|check|example, \"title\": 2-5 words, \"line\": one short concrete instruction or the exact words to say, max 12 words}}. " +
+          "board = draw or write it on the whiteboard; act = mime or gesture; model = say an example answer about herself first; picture = show a photo of a key word; check = a yes/no or either/or question to check understanding; example = give a simple example. Never output Chinese.",
+        messages: [{ role: "user", content: "<said>\n" + text + "\n</said>" }] }) }).finally(() => clearTimeout(tid));
+    const j = await r.json(); const t = String((j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text || "").join(""));
+    const m = t.match(/\{[\s\S]*\}/); if (!r.ok || !m) return { ok: false, error: "no answer" };
+    const o = JSON.parse(m[0]); const clean = (x: any, n: number) => String(x || "").replace(/[\u3400-\u9fff]/g, "").trim().slice(0, n);
+    const words = (Array.isArray(o.words) ? o.words : []).map((w: any) => clean(w, 24).toLowerCase()).filter((w: string) => /^[a-z][a-z' -]*$/.test(w)).slice(0, 3);
+    const strategies = (Array.isArray(o.strategies) ? o.strategies : []).filter((x: any) => x && KINDS.includes(String(x.k))).slice(0, 2).map((x: any) => ({ k: String(x.k), title: clean(x.title, 40), line: clean(x.line, 120) }));
+    const c = await inClass(who);
+    await db.from("coe_class_help").insert({ teacher: who, kind: "simplify", page, in_class: !!c, class_code: c ? c.code : null });
+    return { ok: true, say: clean(o.say, 120), then: clean(o.then, 120), words, strategies };
+  } catch (_e) { return { ok: false, error: "no answer" }; }
+}
 Deno.serve(async (req: Request) => {
   const h = cors(req.headers.get("origin") || "");
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
@@ -16,10 +78,12 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return out({ ok: false, error: "POST only" }, 405);
   let b: any; try { b = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "bad request" }, 400); }
   const fn = String(b.fn || ""), text = String(b.text || "").trim(), token = String(b.token || "");
-  if (!/^tr(En|Zh|ZhParent)$/.test(fn) || !text || text.length > 2000) return out({ ok: false, error: "not allowed" }, 400);
+  const HELP = /^(simplify|help|away|helpList)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
+  if (!HELP && (!/^tr(En|Zh|ZhParent)$/.test(fn) || !text || text.length > 2000)) return out({ ok: false, error: "not allowed" }, 400);
   if (token.length < 16) return out({ ok: false, error: "AUTH" }, 401);
-  const { data: s } = await db.from("app_sessions").select("name,exp").eq("token_hash", await sha(token)).maybeSingle();
+  const { data: s } = await db.from("app_sessions").select("name,exp,mode").eq("token_hash", await sha(token)).maybeSingle();
   if (!s || new Date(s.exp).getTime() < Date.now()) return out({ ok: false, error: "AUTH" }, 401);
+  if (HELP) return out(await help3473(fn, b, s, text), 200);
   // 2328 (Misty 17 Nov: "keep the Chinese, just ensure it is accurate and native"): homework and notes for Chinese parents are translated
   // by Claude with an education-centre brief (natural Simplified Chinese a native teacher would write); Google is the fallback.
   // 18 Nov (Misty: "keep their student's name as exactly it is"): names given by the caller are kept letter for letter (Lucy stays Lucy, never 露西)
