@@ -551,7 +551,9 @@ async function fbStatusLive(db: any, name: string) {
   const home = await teacherHomeLive(db, { name }, null); if (!home) return null;
   const ix: Record<string, number> = {}; (F.ix || []).forEach((c: string) => ix[c] = 1);
   const done = (F.done || {})[lc] || {}, fix = (F.fix || {})[lc] || {}, owed: Record<string, number> = {}; ((F.owed || {})[lc] || []).forEach((c: string) => owed[c] = 1);
-  const list = (home.data.students || []).filter((s: any) => done[s.code] || (!s.fbBy && owed[s.code]))
+  // 3478: a student whose feedback another teacher already wrote this month is not owed again (same rule as the pay check)
+  const anyDone: Record<string, 1> = {}; Object.keys(F.done || {}).forEach((t) => { if (t !== lc) Object.keys(F.done[t] || {}).forEach((c) => { anyDone[c] = 1; }); });
+  const list = (home.data.students || []).filter((s: any) => done[s.code] || (!s.fbBy && owed[s.code] && !anyDone[s.code]))
     .map((s: any) => ({ code: s.code, name: s.name, form: !!ix[s.code], done: done[s.code] || null, fix: fix[s.code] || null, early: false }));
   const today = manila().slice(0, 10);
   return { data: { month: mo.key, label: mo.label, due: mo.due, dueLabel: mo.dueLabel, opens: mo.opens, opensLabel: mo.opensLabel, open: !mo.opens || today >= mo.opens,
