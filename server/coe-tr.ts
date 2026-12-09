@@ -61,7 +61,8 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     if (BAD.test(" " + q + " ")) return { ok: true, hits: [], en, blocked: true };
     const KEY = Deno.env.get("PIXABAY_KEY") || "";
     if (!KEY) {
-      const ck = "ov2:" + q;   // 3474f: Flickr and Wikimedia left out (adults' uploads); older cache not used const { data: c2 } = await db.from("coe_pic_cache").select("hits,at").eq("q", ck).maybeSingle();
+      // 3474f: Flickr and Wikimedia left out (adults' uploads); the older cache is not used
+      const ck = "ov2:" + q; const { data: c2 } = await db.from("coe_pic_cache").select("hits,at").eq("q", ck).maybeSingle();
       if (c2 && Date.now() - new Date(c2.at).getTime() < 7 * 864e5) return { ok: true, hits: c2.hits, cached: true, en };
       try {
         const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 7000);
