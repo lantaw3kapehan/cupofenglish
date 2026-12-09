@@ -32,7 +32,8 @@
   let AT = 0; const WIN = 15000;
   let HOLD = 0;   /* the letterhead keeps its Chinese (Misty 19:10: "Talk of the Day / 今日话题" tells parents what the picture is) */
   const on = cv => !HOLD && Date.now() - AT < WIN && !!cv && !cv.isConnected;
-  const en = t => { const s = String(t); if(!ZH.test(s)) return s;
+  const en = t => { let s = String(t); if(!ZH.test(s)) return s;
+    s = s.replace(/\s*[·•]\s*(?:[A-Za-z’']+\s*)?[\u3400-\u9fff][^.,;:!?·•/]*?(?=\s*(?:[.,;:!?·•/]|$))/g, '');   /* a " · " part that is Chinese (with a name in front: "· Cuppy 分级绘本阅读") goes whole */
     return s.replace(/\s*\/\s*[^/:]*[㐀-鿿][^/:]*(?=:|$)/g, '').replace(ZHG, '').replace(/\(\s*\)|（\s*）/g, '').replace(/\s*[/·]\s*(?=$|:)/g, '').replace(/ {2,}/g, ' ').replace(/^\s+|\s+$/g, ''); };
   document.addEventListener('click', ev => { try{ const b = ev.target && ev.target.closest && ev.target.closest('button, a, [role=button]'); if(!b) return;
     const w = ((b.textContent || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')).trim();
@@ -46,5 +47,25 @@
     C.lines = function(g, text, maxW, font, opt){ if(g && on(g.canvas) && ZH.test(String(text == null ? '' : text))){ const t = String(text).split('\n').map(en).filter(x => x.trim()).join('\n'); if(!t.trim()) return []; return L.call(this, g, t, maxW, font, opt); } return L.apply(this, arguments); };
     C.__en3482 = 1; return true; };
   if(!hook()){ document.addEventListener('DOMContentLoaded', hook); setTimeout(hook, 0); setTimeout(hook, 1500); }
-  window.CoeEnPic = { on, en, now: () => { AT = Date.now(); } };
+  /* 3484 (Misty 20:08, the Reading Course copy had gaps, stray "Pip" and "The story ·"): a picture made from the screen (coeSnap) first takes the Chinese
+     out of the page itself for that moment, so the page closes up and nothing is left half: a line that is mostly Chinese is hidden whole,
+     a mixed line keeps its English, and a " · " left in front of a removed Chinese part goes too. Put back straight after (the same moment, never painted). */
+  const armed = () => !HOLD && Date.now() - AT < WIN;
+  const cjkN = t => (String(t).match(/[\u3400-\u9fff]/g) || []).length, latN = t => (String(t).match(/[A-Za-z]/g) || []).length;
+  function dom(parts){ if(!armed()) return () => {}; const undo = [];
+    const hide = e => { if(e.__en3484) return; const st = e.getAttribute('style'); undo.push(() => { if(st == null) e.removeAttribute('style'); else e.setAttribute('style', st); e.__en3484 = 0; }); e.__en3484 = 1; e.style.setProperty('display', 'none', 'important'); };
+    const enKeep = v => { const a = /^\s*/.exec(v)[0], b = /\s*$/.exec(v)[0], m = en(v); return m ? a + m + (/[.,;:!?]$/.test(m) ? b : b) : (a || b ? ' ' : ''); };
+    const setT = (n, v) => { const o = n.nodeValue; if(o === v) return; undo.push(() => { n.nodeValue = o; }); n.nodeValue = v; };
+    try{ (parts || []).forEach(root => { if(!root) return;
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = []; let n; while((n = tw.nextNode())) if(ZH.test(n.nodeValue)) L.push(n);
+      L.forEach(t => { const p = t.parentElement; if(!p || p === root) { setT(t, enKeep(t.nodeValue)); return; }
+        const all = p.textContent || '', media = p.querySelector('img,canvas,svg,video,input,textarea');
+        if(!media && cjkN(all) >= latN(all)) hide(p); else setT(t, enKeep(t.nodeValue)); });
+      /* a separator left in front of (or after) something now gone: "The story · " · " · ." */
+      const tw2 = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while((n = tw2.nextNode())){ const v = n.nodeValue; if(!/[·•]/.test(v)) continue;
+        const nx = n.nextSibling, gone = !nx || (nx.nodeType === 1 && nx.__en3484) || (nx.nodeType === 3 && !nx.nodeValue.trim());
+        let w = v; if(gone) w = w.replace(/\s*[·•]\s*$/, ' '); w = w.replace(/\s*[·•]\s*(?=[.,;:!?]|$)/g, '').replace(/\s*[·•]\s*[·•]\s*/g, ' · '); if(w !== v) setT(n, w); } });
+    }catch(e){}
+    return () => { for(let i = undo.length - 1; i >= 0; i--) try{ undo[i](); }catch(e){} (parts || []).forEach(r => { try{ r && r.querySelectorAll('[style=""]').forEach(e => e.removeAttribute('style')); }catch(e){} }); }; }
+  window.CoeEnPic = { on, en, dom, armed, now: () => { AT = Date.now(); } };
 })();

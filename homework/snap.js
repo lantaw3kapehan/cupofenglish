@@ -8,7 +8,9 @@ const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can
   let G3347 = null; const OL3347 = n => { try{ const h = n.closest && n.closest('.scn.ct .si, .scn.ct .sp:not(.nol)'); if(!h || !G3347) return ''; const f = getComputedStyle(h).filter; if(!f || f === 'none') return ''; const k = G3347.getTransform().a || 1; return f.replace(/(-?[\d.]+)px/g, (m, v) => (v * k).toFixed(2) + 'px'); }catch(e){ return ''; } };
   if(window.coeSnap) return;
   const tr = s => !s || s === 'transparent' || /rgba\(.*,\s*0\)$/.test(s);
-  function shot(parts, ink, opt){ opt = opt || {}; parts = parts.filter(Boolean);
+  /* 3484: a picture to share is English only · the page's Chinese is taken out for the moment of the picture (ui/copypic.js CoeEnPic.dom) */
+  function shot(parts, ink, opt){ const back = window.CoeEnPic && CoeEnPic.dom ? CoeEnPic.dom((parts || []).filter(Boolean)) : null; try{ return shot0(parts, ink, opt); } finally { if(back) back(); } }
+  function shot0(parts, ink, opt){ opt = opt || {}; parts = parts.filter(Boolean);
     const box = parts.map(n => n.getBoundingClientRect()), L = Math.min(...box.map(r => r.left)), Rr = Math.max(...box.map(r => r.right)), GAP = opt.gap == null ? 18 : opt.gap;
     const pad = opt.pad == null ? 28 : opt.pad, z = 2, tot = box.reduce((a, r) => a + r.height, 0) + GAP * (box.length - 1), cv = document.createElement('canvas');
     cv.width = Math.round((Rr - L + 2 * pad) * z); cv.height = Math.round((tot + 2 * pad) * z);
