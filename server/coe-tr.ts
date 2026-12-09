@@ -34,19 +34,29 @@ async function help3473(fn: string, b: any, s: any, text: string) {
   // 3474 (Misty 9 Dec 11:31–11:33): pictures like Google Images, fast, and safe for young learners · Pixabay with SafeSearch, photos only,
   // kept 20 h in coe_pic_cache (Pixabay's picture links last 24 h) so a word searched before comes back at once
   if (fn === "pics") {
-    const q = String(b.q || "").toLowerCase().replace(/[^a-z0-9 '\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
-    if (q.length < 2) return { ok: true, hits: [] };
+    // 3474b (Misty 11:34): a Chinese word from the student is turned into English first, then searched in English (more accurate), and the English is shown
+    let raw = String(b.q || "").trim().slice(0, 60), en = "";
+    if (/[\u3400-\u9fff]/.test(raw)) {
+      try { const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 4000);
+        const x = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=zh-CN&tl=en&q=" + encodeURIComponent(raw), { signal: ac.signal, headers: { "User-Agent": "Mozilla/5.0 (CupOfEnglish app)" } }).finally(() => clearTimeout(tid));
+        const r0: any = await x.json().catch(() => null); en = (Array.isArray(r0) && Array.isArray(r0[0]) ? r0[0] : []).map((p: any) => (Array.isArray(p) ? String(p[0] || "") : "")).join("").trim().toLowerCase().replace(/[.!?]+$/, "");
+      } catch (_e) { /* none */ }
+      if (!en) return { ok: true, hits: [], en: "" };
+      raw = en;
+    }
+    const q = raw.toLowerCase().replace(/[^a-z0-9 '\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (q.length < 2) return { ok: true, hits: [], en };
     const { data: c } = await db.from("coe_pic_cache").select("hits,at").eq("q", q).maybeSingle();
-    if (c && Date.now() - new Date(c.at).getTime() < 20 * 3600e3) return { ok: true, hits: c.hits, cached: true };
-    const KEY = Deno.env.get("PIXABAY_KEY") || ""; if (!KEY) return { ok: false, error: "nokey", hits: [] };
+    if (c && Date.now() - new Date(c.at).getTime() < 20 * 3600e3) return { ok: true, hits: c.hits, cached: true, en };
+    const KEY = Deno.env.get("PIXABAY_KEY") || ""; if (!KEY) return { ok: false, error: "nokey", hits: [], en };
     try {
       const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 6000);
       const r = await fetch("https://pixabay.com/api/?key=" + encodeURIComponent(KEY) + "&q=" + encodeURIComponent(q) + "&image_type=photo&safesearch=true&per_page=12&lang=en", { signal: ac.signal }).finally(() => clearTimeout(tid));
       const j: any = await r.json().catch(() => null); if (!r.ok || !j) return { ok: false, error: "no answer", hits: [] };
       const hits = (j.hits || []).slice(0, 12).map((h: any) => ({ t: h.webformatURL || h.previewURL, u: h.largeImageURL || h.webformatURL, by: String(h.user || "").slice(0, 40) })).filter((h: any) => h.t);
       await db.from("coe_pic_cache").upsert({ q, hits, at: new Date().toISOString() });
-      return { ok: true, hits };
-    } catch (_e) { return { ok: false, error: "no answer", hits: [] }; }
+      return { ok: true, hits, en };
+    } catch (_e) { return { ok: false, error: "no answer", hits: [], en }; }
   }
   const page = String(b.page || "").slice(0, 40);
   if (fn === "help") {
