@@ -36,7 +36,10 @@ Deno.serve(async (req: Request) => {
       const rf = Array.isArray(R.rf) ? R.rf : []; if (rf.length !== 1) return out({ ok: false, fallback: true, why: "report row " + rf.length });
       // a Sent / Returned save newer than the row (the row learns "Sent" from Google's list copy): Google has the newer state
       const x0 = rf[0], seen = Math.max(Date.parse(x0.synced_at_doc || "") || 0, Date.parse(x0.db_at || "") || 0);
-      if ((Array.isArray(R.w) ? R.w : []).some((w: any) => Number(w.id) !== Number(x0.wid || 0) && Date.parse(w.at) > seen - 120e3)) return out({ ok: false, fallback: true, why: "newer save" });
+      // 3475 (Celine 8 Dec 20:44: Eric, Jasper, Weiwei would not open): after Return → resubmit the row's wid is the resubmission and its db_at is the
+      // Return itself, so the Return save looked "newer" (the old 2-minute margin was for Google's copy, and Google is off for management).
+      // Only a save that came after the row's last database update counts as newer.
+      if ((Array.isArray(R.w) ? R.w : []).some((w: any) => Number(w.id) !== Number(x0.wid || 0) && Date.parse(w.at) > seen + 2e3)) return out({ ok: false, fallback: true, why: "newer save" });
       const report = rfOut(x0), T = m[2].trim().toUpperCase(), mo = m[3];
       const L = (Array.isArray(R.fb) ? R.fb : []).filter((e: any) => e && String(e.month) === mo && String(e.teacher || "").trim().toUpperCase() === T);
       if (L.length !== 1) return out({ ok: false, fallback: true, why: "feedback " + L.length });
