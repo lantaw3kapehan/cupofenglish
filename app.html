@@ -2013,7 +2013,9 @@ function idbDo(mode, fn){ return idb().then(db => new Promise((res, rej) => { co
 const BIG_READY = (async () => {
 try{ const old = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(BIGK.test(k)) old.push([k, localStorage.getItem(k)]); }
 if(old.length && await idbDo('readwrite', s => old.forEach(([k, v]) => s.put(v, k)))) old.forEach(([k]) => localStorage.removeItem(k)); }catch(e){}   
-await idbDo('readonly', s => { const c = s.openCursor(); c.onsuccess = () => { const x = c.result; if(x){ MEM[x.key] = x.value; x.continue(); } }; });
+/* 3476 (opening 2–5 s: the saved data was read one item at a time, 0.5–3.3 s on Kat's laptop): read it in one go; a value written since start stays */
+await idbDo('readonly', s => { if(s.getAll && s.getAllKeys){ const K = s.getAllKeys(), V = s.getAll(); V.onsuccess = () => { const k = K.result || [], v = V.result || []; for(let i = 0; i < k.length; i++) if(!(k[i] in MEM)) MEM[k[i]] = v[i]; }; return; }
+  const c = s.openCursor(); c.onsuccess = () => { const x = c.result; if(x){ if(!(x.key in MEM)) MEM[x.key] = x.value; x.continue(); } }; });
 try{ storeTidy(); }catch(e){ console.warn('tidy', e); }
 })();
 let TOKEN = store('get', KEY_T), D = null, VIEW = 'today', STU_FILTER = 'all', PROOF = null;
@@ -7691,7 +7693,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2951;
+const COE_V = 2952;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8510,7 +8512,9 @@ return '<div class="small mute" style="margin-top:14px">Task status' + (cur ? ' 
 async function taskSet(id, st){ const R = $('mgR'), note = st === 'done' ? '' : ((R && R.value) || '').trim();
 try{ const x = await api('mgmtTaskStatus', TOKEN, id, st, note); if(!x.ok) throw x; toast('✓ ' + x.note + (note ? ' · note sent' : '')); closeSheet(); await loadMsgs(true); }catch(e){ toast((e && (e.msg || e.message)) || 'Not saved. Try again.'); } }
 try{ BIG_READY.then(() => { window.__t3471 = Object.assign(window.__t3471 || {}, { big: performance.now() }); }); }catch(e){}   /* 3471 */
-Promise.race([BIG_READY, new Promise(r => setTimeout(r, 1500))]).then(() => { try{ const c = TOKEN && document.readyState === 'loading' && store('get', KEY_D); if(c && window.__curtain1320) window.__curtain1320();   /* 1840: management too */ }catch(e){} boot(); });
+/* 3476: start with the saved screen after at most 0.6 s; if the saved student data comes later, draw once more under the loading card */
+try{ let late = 0; setTimeout(() => { late = 1; }, 600); BIG_READY.then(() => { if(late && TOKEN && D && document.documentElement.classList.contains('cur1320')) try{ render(); }catch(e){} }); }catch(e){}
+Promise.race([BIG_READY, new Promise(r => setTimeout(r, 600))]).then(() => { try{ const c = TOKEN && document.readyState === 'loading' && store('get', KEY_D); if(c && window.__curtain1320) window.__curtain1320();   /* 1840: management too */ }catch(e){} boot(); });
 </script>
 
 <script>
