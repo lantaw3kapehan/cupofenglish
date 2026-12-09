@@ -138,7 +138,7 @@
   /* 3341: Look up (meaning, similar words, opposites, Oxford) sits next to every Translate button and on the double-click chip */
   (function(){ if(window.coeLook) return; try{ const sc = document.createElement('script'); sc.src = new URL('look.js?v=3341e', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
   /* 3473: Say it simply + Picture sit next to every Translate button; the left-the-class-screen check runs on every class tool */
-  (function(){ if(window.coeSimple) return; try{ const sc = document.createElement('script'); sc.src = new URL('../ui/simple.js?v=3474c', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
+  (function(){ if(window.coeSimple) return; try{ const sc = document.createElement('script'); sc.src = new URL('../ui/simple.js?v=3474d', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
   const lookBtn = (b, cls) => { let n = 0; const go = () => { if(!b.parentNode || !window.coeLook){ if(++n < 60) setTimeout(go, 250); return; } if(b.nextElementSibling && b.nextElementSibling.hasAttribute('data-clk')) return;
       const L = coeLook.button(cls); if(b.style.marginRight){ L.style.marginRight = b.style.marginRight; } b.after(L); simpleBtn(L, cls); }; setTimeout(go, 0); };
   const simpleBtn = (after, cls) => { let n = 0; const go = () => { if(!after.parentNode || !window.coeSimple){ if(++n < 60) setTimeout(go, 250); return; } if(after.parentNode.querySelector('[data-csm]')) return;

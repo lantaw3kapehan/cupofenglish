@@ -108,8 +108,8 @@
   const PC = {};   /* this page's answers, so a word typed again shows at once */
   function grid(q, own, L, zh){ const res = C && C.querySelector('.res'); if(!res) return;
     if(!own && !L.length){ res.innerHTML = '<div class="mute">No pictures for “' + esc(q) + '”. Try one simple word (dog, rain, noodles).</div>'; return; }
-    res.innerHTML = (zh ? '<div style="font-size:15px;margin-bottom:6px"><b>' + esc(zh) + '</b> → <b style="color:#0E6F68">' + esc(q) + '</b></div>' : '') + '<div class="gr">' + (own ? '<button type="button" class="own" data-i="-1"><img alt="" src="' + esc(own) + '"></button>' : '') + L.map((x, i) => '<button type="button" data-i="' + i + '"><img alt="" src="' + esc(x.t) + '"></button>').join('') + '</div><div class="mute">Tap a picture to show it big' + (L.length ? ' · photos: Pixabay, SafeSearch on' : '') + '</div>';
-    res.querySelectorAll('.gr button').forEach(b => b.onclick = () => { const i = +b.dataset.i; log('picture'); if(i < 0) return big(own, q); const x = L[i]; big(x.u || x.t, q, x.by ? 'Pixabay · ' + x.by : 'Pixabay'); }); }
+    res.innerHTML = (zh ? '<div style="font-size:15px;margin-bottom:6px"><b>' + esc(zh) + '</b> → <b style="color:#0E6F68">' + esc(q) + '</b></div>' : '') + '<div class="gr">' + (own ? '<button type="button" class="own" data-i="-1"><img alt="" src="' + esc(own) + '"></button>' : '') + L.map((x, i) => '<button type="button" data-i="' + i + '"><img alt="" src="' + esc(x.t) + '"></button>').join('') + '</div><div class="mute">Tap a picture to show it big' + (L.length ? ' · photos filtered for young learners' : '') + '</div>';
+    res.querySelectorAll('.gr button').forEach(b => b.onclick = () => { const i = +b.dataset.i; log('picture'); if(i < 0) return big(own, q); const x = L[i]; big(x.u || x.t, q, x.by ? 'Photo by ' + x.by : ''); }); }
   async function findOwn(q){ const M = await wpLoad(), own = q.split(/\s+/).length <= 2 ? wpUrl(M, q) : ''; const res = C && C.querySelector('.res'); if(!res || find.q === q) return;
     if(own) grid(q, own, PC[q.toLowerCase()] || []); else if(!PC[q.toLowerCase()]) res.innerHTML = '<div class="mute">Finding pictures…</div>'; }
   async function find(q){ q = String(q || '').trim(); if(!q || !C) return; const k = q.toLowerCase(); const my = {}; find.my = my; find.q = '';
@@ -122,6 +122,7 @@
     if(zh && q2 !== q && r) r.en = r.en || q2;
     const L = r && r.ok && Array.isArray(r.hits) ? r.hits : [], en = r && r.en ? String(r.en) : '';
     if(en){ const own2 = en.split(/\s+/).length <= 2 ? wpUrl(M, en) : ''; PC[k] = L; find.q = q; return grid(en, own2, L, q); }   /* 3474b: 中文 → the English word, shown and searched */
+    if(r && r.blocked){ find.q = q; const res = C && C.querySelector('.res'); if(res) res.innerHTML = '<div class="mute">This word is not suitable for class pictures.</div>'; return; }
     if(r && r.error === 'nokey'){ find.q = q; grid(q, own, []); const res = C && C.querySelector('.res'); if(res && !own) res.innerHTML = '<div class="mute">Photo search is being connected · only our own pictures for now.</div>'; return; }
     PC[k] = L; find.q = q; grid(q, own, L); }
 
