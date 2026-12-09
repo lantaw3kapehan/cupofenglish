@@ -5,7 +5,7 @@
    coeSimple.picture(word)  → the picture search with that word
    No full Chinese in class: Say it simply rewrites in easy English for the student's level and suggests a teaching strategy;
    key words are shown as pictures. Pictures: our own word pictures first (ui/wordpic.json, same set as Story Time),
-   then openly licensed photos (Openverse, mature results off). Leaving the class tab (another tab, or the browser minimised)
+   then safe photos (Pixabay with SafeSearch, through our server: coe-tr 'pics'; 3474 Openverse removed, not safe enough for young learners). Leaving the class tab (another tab, or the browser minimised)
    for 10 s or more during a class is logged for management; clicking into the meeting app is not counted (the tab stays visible).
    Video (YouTube) time away is logged as video, not flagged. */
 (function(){
@@ -98,20 +98,26 @@
 
   /* ---------- Show a picture ---------- */
   async function picture(word){ const bd = openCard('Show a picture', 'pic');
-    bd.innerHTML = '<form class="pf" autocomplete="off"><input type="text" placeholder="A word, e.g. panda, dumplings, rainbow" aria-label="Picture to find" spellcheck="false" value="' + esc(word || '') + '"></form>'
+    bd.innerHTML = '<form class="pf" autocomplete="off"><input type="text" placeholder="Type a word, e.g. panda, dumplings, rainbow" aria-label="Picture to find" spellcheck="false" value="' + esc(word || '') + '"></form>'
       + '<div class="res"></div><div class="vd"><span class="mute">Need a video instead?</span><button type="button" class="yt">Open YouTube</button></div>';
-    const inp = bd.querySelector('input'); bd.querySelector('form').onsubmit = e => { e.preventDefault(); find(inp.value); };
+    const inp = bd.querySelector('input'); let tq = 0;
+    bd.querySelector('form').onsubmit = e => { e.preventDefault(); clearTimeout(tq); find(inp.value); };
+    inp.addEventListener('input', () => { clearTimeout(tq); const v = inp.value.trim(); if(v.length < 2) return; findOwn(v); tq = setTimeout(() => find(v), 300); });   /* 3474: pictures come as she types */
     bd.querySelector('.yt').onclick = () => video(inp.value);
     if(word) find(word); else setTimeout(() => inp.focus(), 30); }
-  async function find(q){ q = String(q || '').trim(); const res = C && C.querySelector('.res'); if(!res || !q) return; const my = {}; find.my = my;
-    res.innerHTML = '<div class="mute">Finding pictures…</div>';
+  const PC = {};   /* this page's answers, so a word typed again shows at once */
+  function grid(q, own, L){ const res = C && C.querySelector('.res'); if(!res) return;
+    if(!own && !L.length){ res.innerHTML = '<div class="mute">No pictures for “' + esc(q) + '”. Try one simple word (dog, rain, noodles).</div>'; return; }
+    res.innerHTML = '<div class="gr">' + (own ? '<button type="button" class="own" data-i="-1"><img alt="" src="' + esc(own) + '"></button>' : '') + L.map((x, i) => '<button type="button" data-i="' + i + '"><img alt="" src="' + esc(x.t) + '"></button>').join('') + '</div><div class="mute">Tap a picture to show it big' + (L.length ? ' · photos: Pixabay, SafeSearch on' : '') + '</div>';
+    res.querySelectorAll('.gr button').forEach(b => b.onclick = () => { const i = +b.dataset.i; log('picture'); if(i < 0) return big(own, q); const x = L[i]; big(x.u || x.t, q, x.by ? 'Pixabay · ' + x.by : 'Pixabay'); }); }
+  async function findOwn(q){ const M = await wpLoad(), own = q.split(/\s+/).length <= 2 ? wpUrl(M, q) : ''; const res = C && C.querySelector('.res'); if(!res || find.q === q) return;
+    if(own) grid(q, own, PC[q.toLowerCase()] || []); else if(!PC[q.toLowerCase()]) res.innerHTML = '<div class="mute">Finding pictures…</div>'; }
+  async function find(q){ q = String(q || '').trim(); if(!q || !C) return; const k = q.toLowerCase(); const my = {}; find.my = my; find.q = '';
     const M = await wpLoad(), own = q.split(/\s+/).length <= 2 ? wpUrl(M, q) : '';
-    let L = []; try{ const r = await fetch('https://api.openverse.org/v1/images/?q=' + encodeURIComponent(q) + '&page_size=11&mature=false&license_type=all').then(x => x.json()); L = (r && r.results || []).filter(x => x.thumbnail || x.url).slice(0, own ? 8 : 9); }catch(e){}
-    if(find.my !== my) return;
-    if(!own && !L.length){ res.innerHTML = '<div class="mute">No pictures found. Try one simple word (dog, rain, noodles).</div>'; return; }
-    res.innerHTML = '<div class="gr">' + (own ? '<button type="button" class="own" data-i="-1"><img alt="" src="' + esc(own) + '"></button>' : '') + L.map((x, i) => '<button type="button" data-i="' + i + '"><img alt="" loading="lazy" src="' + esc(x.thumbnail || x.url) + '"></button>').join('') + '</div><div class="mute">Tap a picture to show it big. Photos: Openverse (openly licensed).</div>';
-    res.querySelectorAll('.gr button').forEach(b => b.onclick = () => { const i = +b.dataset.i; log('picture');
-      if(i < 0) return big(own, q); const x = L[i]; big(x.url || x.thumbnail, q, [x.title, x.creator ? 'by ' + x.creator : '', x.license ? 'CC ' + String(x.license).toUpperCase() : ''].filter(Boolean).join(' · ')); }); }
+    if(PC[k]){ find.q = q; return grid(q, own, PC[k]); }
+    if(own) grid(q, own, []); else { const res = C.querySelector('.res'); if(res) res.innerHTML = '<div class="mute">Finding pictures…</div>'; }
+    const r = await post({ fn: 'pics', q }, 8000); if(find.my !== my) return;
+    const L = r && r.ok && Array.isArray(r.hits) ? r.hits : []; PC[k] = L; find.q = q; grid(q, own, L); }
 
   /* ---------- Video: time away is not flagged ---------- */
   let VID = 0;
@@ -136,5 +142,20 @@
     return [
     mk(cls, 'Say it simply', 'Say it in easy English for the student, with a teaching strategy (no full Chinese in class)', () => { if(C && C.classList.contains('on') && MODE === 'say') return close(); open(''); }),
     mk(cls, 'Picture', 'Find a picture and show it big, without leaving the class screen', () => { if(C && C.classList.contains('on') && MODE === 'pic') return close(); picture(''); }) ]; }
+  /* 3474 (Misty 9 Dec 11:28 "this feels crowded … perhaps just use icons?"): on a class bar (.coebar) the four language helpers
+     (Translate, Look up, Say it simply, Picture) are one compact row of icon buttons; the name shows on hover and is read out by screen readers.
+     Board, Games, Quiz keep their words. Headers outside the class bar keep their labels. */
+  const IC = { tr: '<path d="M4 5h9M8 3v2M6 5c0 4 3 7 6 8M11 5c-1 4-4 7-7 8M13 21l4-9 4 9M14.5 18h5"/>', lk: '<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',
+    say: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', pic: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>' };
+  const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>';
+  const st2 = document.createElement('style'); st2.textContent = '.coebar > button.csm-ic{min-width:44px;padding-left:0!important;padding-right:0!important;justify-content:center;gap:0}.coebar > button.csm-ic > .t{display:none!important}.coebar > button.csm-ic > svg{margin:0!important}.coebar > button.csm-ic + button.csm-ic{margin-left:-2px}';
+  (document.head || document.documentElement).appendChild(st2);
+  function iconize(){ document.querySelectorAll('.coebar > button[data-ctr], .coebar > button[data-clk], .coebar > button[data-csm]').forEach(b => {
+      const k = b.dataset.ctr ? 'tr' : b.dataset.clk !== undefined && !b.dataset.csm ? 'lk' : b.dataset.csm === 'Picture' ? 'pic' : 'say';
+      const name = k === 'tr' ? 'Translate · a word or short phrase' : k === 'lk' ? 'Look up' : k === 'pic' ? 'Picture' : 'Say it simply';
+      if(b.classList.contains('csm-ic') && b.querySelector('svg')) return;
+      b.classList.add('csm-ic'); b.innerHTML = svg(k) + '<span class="t">' + (k === 'tr' ? 'Translate' : name) + '</span>'; b.title = name; b.setAttribute('aria-label', name); }); }
+  let iq = 0; const later = () => { if(iq) return; iq = requestAnimationFrame(() => { iq = 0; try{ iconize(); }catch(e){} }); };
+  try{ new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true }); }catch(e){} later();
   window.coeSimple = { buttons, open, picture, close, big };
 })();

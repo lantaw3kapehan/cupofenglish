@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-tr v11 (9 Dec 2026 · 3473 Say it simply, help log, left-the-class-screen) · was v8 (18 Nov 2026 · 2391 Chinese only, no English lines from the translator) · was v1 (11 Nov 2026, 2082 · Misty: "CANCELLING A LESSON DOES NOT FEEL INSTANT" · "CAN YOU DO IT NOW INSTEAD?").
+// CupOfEnglish · coe-tr v12 (9 Dec 2026 · 3474 pics: Pixabay SafeSearch) · v11 (3473 Say it simply, help log, left-the-class-screen) · was v8 (18 Nov 2026 · 2391 Chinese only, no English lines from the translator) · was v1 (11 Nov 2026, 2082 · Misty: "CANCELLING A LESSON DOES NOT FEEL INSTANT" · "CAN YOU DO IT NOW INSTEAD?").
 // The translate buttons (trEn: Chinese → English, trZh: English → Chinese) took 4–5 s through the Google Apps Script. This answers the
 // same question in well under a second with the same translation engine, called directly (no Apps Script, no sheets).
 // POST { token, fn: "trEn" | "trZh", text } → { ok: true, en } / { ok: true, zh }. Anyone signed in to the app; text up to 2000 characters.
@@ -30,6 +30,23 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     const { data, error } = await db.from("coe_class_help").select("at,teacher,kind,page,secs,in_class,class_code").gte("at", new Date(Date.now() - days * 864e5).toISOString()).order("at", { ascending: false }).limit(2000);
     if (error) return { ok: false, error: "db" };
     return { ok: true, rows: data || [] };
+  }
+  // 3474 (Misty 9 Dec 11:31–11:33): pictures like Google Images, fast, and safe for young learners · Pixabay with SafeSearch, photos only,
+  // kept 20 h in coe_pic_cache (Pixabay's picture links last 24 h) so a word searched before comes back at once
+  if (fn === "pics") {
+    const q = String(b.q || "").toLowerCase().replace(/[^a-z0-9 '\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (q.length < 2) return { ok: true, hits: [] };
+    const { data: c } = await db.from("coe_pic_cache").select("hits,at").eq("q", q).maybeSingle();
+    if (c && Date.now() - new Date(c.at).getTime() < 20 * 3600e3) return { ok: true, hits: c.hits, cached: true };
+    const KEY = Deno.env.get("PIXABAY_KEY") || ""; if (!KEY) return { ok: false, error: "nokey", hits: [] };
+    try {
+      const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 6000);
+      const r = await fetch("https://pixabay.com/api/?key=" + encodeURIComponent(KEY) + "&q=" + encodeURIComponent(q) + "&image_type=photo&safesearch=true&per_page=12&lang=en", { signal: ac.signal }).finally(() => clearTimeout(tid));
+      const j: any = await r.json().catch(() => null); if (!r.ok || !j) return { ok: false, error: "no answer", hits: [] };
+      const hits = (j.hits || []).slice(0, 12).map((h: any) => ({ t: h.webformatURL || h.previewURL, u: h.largeImageURL || h.webformatURL, by: String(h.user || "").slice(0, 40) })).filter((h: any) => h.t);
+      await db.from("coe_pic_cache").upsert({ q, hits, at: new Date().toISOString() });
+      return { ok: true, hits };
+    } catch (_e) { return { ok: false, error: "no answer", hits: [] }; }
   }
   const page = String(b.page || "").slice(0, 40);
   if (fn === "help") {
@@ -78,7 +95,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return out({ ok: false, error: "POST only" }, 405);
   let b: any; try { b = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "bad request" }, 400); }
   const fn = String(b.fn || ""), text = String(b.text || "").trim(), token = String(b.token || "");
-  const HELP = /^(simplify|help|away|helpList)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
+  const HELP = /^(simplify|help|away|helpList|pics)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
   if (!HELP && (!/^tr(En|Zh|ZhParent)$/.test(fn) || !text || text.length > 2000)) return out({ ok: false, error: "not allowed" }, 400);
   if (token.length < 16) return out({ ok: false, error: "AUTH" }, 401);
   const { data: s } = await db.from("app_sessions").select("name,exp,mode").eq("token_hash", await sha(token)).maybeSingle();
