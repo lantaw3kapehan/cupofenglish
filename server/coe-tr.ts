@@ -15,7 +15,7 @@ async function sha(t: string) { const b = await crypto.subtle.digest("SHA-256", 
 // away { secs, page, video } → logs time away from the class screen; in_class says whether she had a class running (±5 min)
 // helpList { days } → management only: per-teacher rows for Monitor
 // 3474d · words a class picture must never be about (search refused; a photo whose title or tags have one is left out)
-const BAD = /[^a-z](sex\w*|sexy|nud\w*|naked|nsfw|porn\w*|erotic\w*|lingerie|bikini|underwear|bra|topless|kiss\w*|boobs?|breasts?|butt|hot girls?|playboy|fetish\w*|bdsm|strip\w*|horror|creepy|scary|zombie\w*|gore|gothic|goth|blood\w*|bloody|dead|death|corpse|skull\w*|skeleton\w*|demon\w*|devil\w*|satan\w*|occult|witch\w*|vampire\w*|ghost\w*|haunted|monster\w*|evil|killer|kill\w*|murder\w*|gun\w*|rifle\w*|pistol\w*|weapon\w*|knife|knives|sword\w*|bomb\w*|war|military|soldier\w*|army|violence|violent|fight\w*|wound\w*|injur\w*|accident\w*|drug\w*|cocaine|marijuana|weed|cannabis|smok\w*|cigar\w*|tobacco|vape\w*|beer\w*|wine\w*|vodka|whisk(e)?y|alcohol\w*|drunk|casino|gambl\w*|tattoo\w*|halloween|cosplay|protest\w*|riot\w*|nazi\w*|hate|swastika)[^a-z]/;
+const BAD = /[^a-z](sex\w*|sexy|nud\w*|naked|nsfw|porn\w*|erotic\w*|lingerie|bikini|underwear|bra|topless|kiss\w*|boobs?|breasts?|butt|hot girls?|playboy|fetish\w*|bdsm|strip\w*|horror|creepy|scary|zombie\w*|gore|gothic|goth|blood\w*|bloody|dead|death|corpse|skull\w*|skeleton\w*|demon\w*|devil\w*|satan\w*|occult|witch\w*|vampire\w*|ghost\w*|haunted|monster\w*|evil|killer|kill\w*|murder\w*|gun\w*|rifle\w*|pistol\w*|weapon\w*|knife|knives|sword\w*|bomb\w*|war|military|soldier\w*|army|violence|violent|fight\w*|wound\w*|injur\w*|accident\w*|drug\w*|cocaine|marijuana|weed|cannabis|smok\w*|cigar\w*|tobacco|vape\w*|beer\w*|wine\w*|vodka|whisk(e)?y|alcohol\w*|drunk|casino|gambl\w*|tattoo\w*|halloween|cosplay|protest\w*|riot\w*|nazi\w*|hate|swastika|whore\w*|kinder\w*|exposed|exposure|crossdress\w*|tranny|sissy|wet|cursed|midjourney|glamour|lust\w*|seduc\w*|massage)[^a-z]/;
 const LEVELS: Record<string, string> = { ey: "Early Years (ages 2-6, pre-A1, very first words)", starters: "Cambridge YLE Starters (pre-A1)", movers: "Cambridge YLE Movers (A1)", flyers: "Cambridge YLE Flyers (A2)", teens: "Teens (B1)", adults: "Adults (B1-B2)" };
 const KINDS = ["board", "act", "model", "picture", "check", "example"];
 async function inClass(name: string) {
@@ -61,11 +61,11 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     if (BAD.test(" " + q + " ")) return { ok: true, hits: [], en, blocked: true };
     const KEY = Deno.env.get("PIXABAY_KEY") || "";
     if (!KEY) {
-      const ck = "ov:" + q; const { data: c2 } = await db.from("coe_pic_cache").select("hits,at").eq("q", ck).maybeSingle();
+      const ck = "ov2:" + q;   // 3474f: Flickr and Wikimedia left out (adults' uploads); older cache not used const { data: c2 } = await db.from("coe_pic_cache").select("hits,at").eq("q", ck).maybeSingle();
       if (c2 && Date.now() - new Date(c2.at).getTime() < 7 * 864e5) return { ok: true, hits: c2.hits, cached: true, en };
       try {
         const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 7000);
-        const r = await fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=20&mature=false&category=photograph", { signal: ac.signal, headers: { "User-Agent": "CupOfEnglish class app (operations@cupofenglishatph.com)" } }).finally(() => clearTimeout(tid));
+        const r = await fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=20&mature=false&category=photograph&excluded_source=flickr,wikimedia", { signal: ac.signal, headers: { "User-Agent": "CupOfEnglish class app (operations@cupofenglishatph.com)" } }).finally(() => clearTimeout(tid));
         const j: any = await r.json().catch(() => null); if (!r.ok || !j) return { ok: false, error: "no answer", hits: [], en };
         const hits = (j.results || []).filter((x: any) => !x.mature && (x.thumbnail || x.url) && !BAD.test(" " + [x.title, (x.tags || []).map((t: any) => t && t.name).join(" ")].join(" ").toLowerCase() + " "))
           .slice(0, 12).map((x: any) => ({ t: x.thumbnail || x.url, u: x.url || x.thumbnail, by: String(x.creator || "").slice(0, 40) }));
