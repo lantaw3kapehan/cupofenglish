@@ -7693,7 +7693,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2952;
+const COE_V = 2953;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -39904,8 +39904,12 @@ window.pr2059 = function(){ try{ const P = (typeof D !== 'undefined' && D && !D.
       return { ok: false, msg: 'Could not open the feedback form. Check your internet and try again.' }; }
     if(fn === 'tFbPlus'){ const r = await post(F + 'coe-fbp', { token: tok, code: String(a[1] || '').trim().toUpperCase() }, 10000).catch(() => null);
       if(r && r.ok) return r; fail('The feedback helper is not available right now.'); }
-    if(fn === 'tFbStatus'){ let d = null; try{ d = await sbDoc(sbKey(fn, a)); }catch(e){}
-      if(d && d.data && d.data.month) return d.data;
+    if(fn === 'tFbStatus'){ let d = null;
+      /* 3477 (Misty 9 Dec 16:42: Kat could not write November's feedback; her list still said October): the saved list was never rebuilt for the new month
+         and a save kept making it look new. Work the list out live first; the saved list only if it is for the current month. */
+      try{ const x = typeof window.fresh2660 === 'function' ? await window.fresh2660(fn, a) : undefined; if(x && x.month && Array.isArray(x.students)) return x; }catch(e){}
+      try{ d = await sbDoc(sbKey(fn, a)); }catch(e){}
+      if(d && d.data && d.data.month && !(d.data.due && D && D.today && d.data.due < D.today && new Date(d.data.due + 'T12:00:00') < new Date(D.today + 'T12:00:00') - 20 * 864e5)) return d.data;
       try{ const c = JSON.parse(store('get', 'coe.fb') || 'null'); if(c && c.month) return c; }catch(e){}
       fail('The feedback list could not be loaded. Check your internet.'); }
     if(fn === 'mgmtReports' || fn === 'mgmtReportsWait'){
