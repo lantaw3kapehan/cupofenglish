@@ -7691,7 +7691,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2957;
+const COE_V = 2958;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -24251,12 +24251,20 @@ go();
   function paint(){ const v = $('v-mtoday'); if(!v || typeof VIEW === 'undefined' || VIEW !== 'mtoday') return;
     try{ if(window.LV78 && !LV78.LM) LV78.loadLM(); else if(window.LV78 && !window.__lm3115b){ window.__lm3115b = 1; LV78.loadLM(); } if(!window.__lm3115){ window.__lm3115 = 1; window.addEventListener('lm3115', () => { try{ paint(); }catch(e){} }); } }catch(e){}
     try{ if((typeof DB === 'undefined' || !DB || !DB.rows) && !window.__db3111){ window.__db3111 = 1; api('mgmtDatabase', TOKEN).then(r => { if(r && r.rows){ DB = r; paint(); } }).catch(() => {}).then(() => { setTimeout(() => { window.__db3111 = 0; }, 60e3); }); } }catch(e){}   /* 3111: the Milestone Certificate needs the student's learning periods */
-    const L = build(), old = $('td-celebrate');
-    if(!L){ if(!old) load(); return; } ITEMS = L;
+    let L = build(), old = $('td-celebrate');
+    if(!L){ if(!old) load(); return; }
+    /* 3485 (Misty 9 Dec 20:25: "this sometimes shows, then suddenly gone"): a list worked out while the students or the DATABASE copy were only
+       part-loaded (a refresh in between) made the card vanish. A shorter list only counts when those lists are as full as last time;
+       otherwise the last full list stays (minus what was just marked). To do redrawing itself puts the card back too. */
+    try{ const ns = (students() || []).length, nd = ((dbx() || {}).rows || []).length, G = window.__cel3485;
+      if(G && (ns < G.ns * 0.9 || nd < G.nd * 0.9)){ const done = {}; ((CEL && CEL.marks) || []).forEach(m => done[m.k] = 1); const keep = G.L.filter(x => !done[x.k]); if(keep.length > L.length) L = keep; }
+      else window.__cel3485 = { ns, nd, L }; }catch(e){}
+    ITEMS = L;
     if(!L.length){ if(old) old.remove(); return; }
     const nb = L.filter(x => x.kind === 'bday').length, nk = L.length - nb;
     const html = `<section class="sec" id="td-celebrate"><h2>Celebrate <span class="c">${nb ? nb + ' birthday' + (nb === 1 ? '' : 's') : ''}${nb && nk ? ' · ' : ''}${nk ? nk + ' achievement' + (nk === 1 ? '' : 's') + ' (level up, new book, lessons or time with us)' : ''} · make the picture, send it in the class WeChat group, tap Mark as sent</span></h2>${L.map(rowHtml).join('')}</section>`;
-    if(old) old.outerHTML = html; else v.insertAdjacentHTML('beforeend', html); }
+    if(old) old.outerHTML = html; else v.insertAdjacentHTML('beforeend', html);
+    if(!v.__mo3485){ v.__mo3485 = 1; try{ let q = 0; new MutationObserver(() => { if(q || !ITEMS.length || $('td-celebrate') || VIEW !== 'mtoday') return; q = 1; requestAnimationFrame(() => { q = 0; try{ if(!$('td-celebrate')) paint(); }catch(e){} }); }).observe(v, { childList: true }); }catch(e){} } }
 
   /* the message (English and Chinese together, as the class reminders) */
   function msg(x){ const en = x.en.split(/\s+/)[0] || x.en, cn = x.cn || en;
