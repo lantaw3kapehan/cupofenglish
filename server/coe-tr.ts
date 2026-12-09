@@ -65,7 +65,7 @@ async function help3473(fn: string, b: any, s: any, text: string) {
       if (c2 && Date.now() - new Date(c2.at).getTime() < 7 * 864e5) return { ok: true, hits: c2.hits, cached: true, en };
       try {
         const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 7000);
-        const r = await fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=30&mature=false&category=photograph", { signal: ac.signal, headers: { "User-Agent": "CupOfEnglish class app (operations@cupofenglishatph.com)" } }).finally(() => clearTimeout(tid));
+        const r = await fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=20&mature=false&category=photograph", { signal: ac.signal, headers: { "User-Agent": "CupOfEnglish class app (operations@cupofenglishatph.com)" } }).finally(() => clearTimeout(tid));
         const j: any = await r.json().catch(() => null); if (!r.ok || !j) return { ok: false, error: "no answer", hits: [], en };
         const hits = (j.results || []).filter((x: any) => !x.mature && (x.thumbnail || x.url) && !BAD.test(" " + [x.title, (x.tags || []).map((t: any) => t && t.name).join(" ")].join(" ").toLowerCase() + " "))
           .slice(0, 12).map((x: any) => ({ t: x.thumbnail || x.url, u: x.url || x.thumbnail, by: String(x.creator || "").slice(0, 40) }));
