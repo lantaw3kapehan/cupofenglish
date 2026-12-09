@@ -68,7 +68,7 @@
   let C = null, CUR = null, CHIP = null, BIG = null;
   function build(){ if(C) return C; C = document.createElement('div'); C.className = 'ctr'; C.setAttribute('role', 'dialog'); C.setAttribute('aria-label', 'Translate');
     C.innerHTML = '<div class="hd"><b>Translate</b><i>翻译</i><button class="x" type="button" aria-label="Close">×</button></div>'
-      + '<form autocomplete="off"><input type="text" placeholder="A word or 中文" spellcheck="false" aria-label="Word to translate"><button type="submit">Go</button></form><div class="bd"></div><div class="td"></div>';
+      + '<form autocomplete="off"><input type="text" placeholder="A word or a short phrase" spellcheck="false" aria-label="Word to translate"><button type="submit">Go</button></form><div class="bd"></div><div class="td"></div>';
     document.body.appendChild(C);
     C.querySelector('.x').onclick = close;
     C.querySelector('form').onsubmit = e => { e.preventDefault(); show(C.querySelector('input').value); };
@@ -98,6 +98,11 @@
     if(/[一-鿿]/.test(text)){ const t = text.replace(/[^一-鿿]/g, ''), L = await zhFind(t), p = await py(t); if(show.my !== my) return;
       CUR = null; bd.innerHTML = '<div class="w"><b>' + esc(t) + '</b></div>' + (p ? '<div class="ph">' + esc(p) + '</div>' : '')
         + (L && L.length ? '<div class="mute" style="margin-bottom:4px">In English · tap one for its meaning</div>' + L.map(w => '<div class="row" data-a="w" data-w="' + esc(w) + '"><b>' + esc(w) + '</b></div>').join('') : '<div class="mute">Not in our dictionary yet. Try a shorter word.</div>');
+      return; }
+    /* 3473 (Misty 9 Dec): Translate is for a word or a short phrase (up to 4 words) · a sentence goes to Say it simply, no full Chinese in class */
+    if(text.split(/\s+/).length > 4){ CUR = null; bd.innerHTML = '<div class="mute" style="margin-bottom:8px">Too long to translate · Translate is for a word or a short phrase (up to 4 words).</div><div class="ac"><button type="button" data-a="simple">Say it simply instead</button></div>';
+      const sb = bd.querySelector('[data-a="simple"]'); if(sb) sb.onclick = e => { e.stopPropagation(); close(); try{ window.coeSimple && coeSimple.open(text); }catch(err){} };
+      try{ fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-tr', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ fn: 'help', kind: 'translate:long', token: localStorage.getItem('coe.token') || '', page: 'translate' }) }).catch(() => {}); }catch(err){}
       return; }
     const r = await find(text); if(show.my !== my) return;
     if(!r && /\s/.test(text)){ const ws = text.split(/\s+/).map(w => w.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '')).filter(Boolean).slice(0, 14), R = [];
@@ -132,8 +137,12 @@
     clearTimeout(chip.t); chip.t = setTimeout(hideChip, busy ? 20000 : 8000); }
   /* 3341: Look up (meaning, similar words, opposites, Oxford) sits next to every Translate button and on the double-click chip */
   (function(){ if(window.coeLook) return; try{ const sc = document.createElement('script'); sc.src = new URL('look.js?v=3341e', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
+  /* 3473: Say it simply + Picture sit next to every Translate button; the left-the-class-screen check runs on every class tool */
+  (function(){ if(window.coeSimple) return; try{ const sc = document.createElement('script'); sc.src = new URL('../ui/simple.js?v=3473', ME).href; (document.head || document.documentElement).appendChild(sc); }catch(e){} })();
   const lookBtn = (b, cls) => { let n = 0; const go = () => { if(!b.parentNode || !window.coeLook){ if(++n < 60) setTimeout(go, 250); return; } if(b.nextElementSibling && b.nextElementSibling.hasAttribute('data-clk')) return;
-      const L = coeLook.button(cls); if(b.style.marginRight){ L.style.marginRight = b.style.marginRight; } b.after(L); }; setTimeout(go, 0); };
+      const L = coeLook.button(cls); if(b.style.marginRight){ L.style.marginRight = b.style.marginRight; } b.after(L); simpleBtn(L, cls); }; setTimeout(go, 0); };
+  const simpleBtn = (after, cls) => { let n = 0; const go = () => { if(!after.parentNode || !window.coeSimple){ if(++n < 60) setTimeout(go, 250); return; } if(after.parentNode.querySelector('[data-csm]')) return;
+      const B = coeSimple.buttons(cls); B.forEach(x => { if(after.style.marginRight) x.style.marginRight = after.style.marginRight; }); after.after(...B); }; setTimeout(go, 0); };
   const BTN = [];
   function button(cls){ const b = document.createElement('button'); b.type = 'button'; if(cls) b.className = cls; b.dataset.ctr = '1'; b.title = 'Translate a word (English ↔ 中文) without leaving the screen'; b.textContent = 'Translate';
     b.addEventListener('click', e => { e.preventDefault(); toggle(); }); BTN.push(b); lookBtn(b, cls); return b; }

@@ -7691,7 +7691,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2950;
+const COE_V = 2951;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -53149,6 +53149,41 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
       if(typeof D === 'undefined' || !D) return;
       if(D.mgr){ if(window.payDbReload1743) payDbReload1743(); setTimeout(again, 1500); }
       else if(typeof VIEW !== 'undefined' && VIEW === 'pay' && typeof loadPayCheck === 'function'){ Promise.resolve(loadPayCheck()).then(() => { try{ if(VIEW === 'pay') renderPay(); }catch(e){} }).catch(() => {}); } }catch(e){} });
+})();
+</script>
+<script>
+/* 3473 (Misty 9 Dec 10:36–10:39): Monitor › "In class · last 7 days": time away from the class screen during a class (another tab or the
+   browser minimised, 10 s or more; YouTube time shown apart, not flagged), and how often each teacher used Say it simply, pictures and strategies.
+   Data: coe-tr helpList (management only), table coe_class_help. The teacher's own sentences are never stored. */
+(function(){
+  if(window.__3473) return; window.__3473 = 1;
+  const U = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-tr';
+  let H = '', at = 0, busy = false;
+  const mm = s => { s = Math.round(+s || 0); return s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.round((s % 3600) / 60) + ' min' : s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s'; };
+  const when = t => { try{ return new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Manila', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }catch(e){ return String(t).slice(0, 16); } };
+  const SN = { board: 'Board', act: 'Act it out', model: 'Model', picture: 'Picture', check: 'Check', example: 'Example' };
+  function build(R){ const T = {};
+    R.forEach(r => { const k = String(r.teacher || '').trim(); if(!k) return; const t = T[k] = T[k] || { n: k, away: [], vid: 0, vs: 0, simp: 0, pic: 0, longT: 0, st: {} };
+      if(r.kind === 'away' && r.in_class) t.away.push(r); else if(r.kind === 'away:video'){ t.vid++; t.vs += +r.secs || 0; }
+      else if(r.kind === 'simplify') t.simp++; else if(r.kind === 'picture') t.pic++; else if(r.kind === 'translate:long') t.longT++;
+      else if(/^strategy:/.test(r.kind)){ const x = r.kind.slice(9); t.st[x] = (t.st[x] || 0) + 1; } });
+    const L = Object.values(T).sort((a, b) => b.away.reduce((s, x) => s + (+x.secs || 0), 0) - a.away.reduce((s, x) => s + (+x.secs || 0), 0) || a.n.localeCompare(b.n));
+    const cell = 'padding:8px 10px;border-top:1px solid #EEEBF4;text-align:left;vertical-align:top;font-size:14px';
+    return '<h2 style="margin:28px 0 4px">In class · last 7 days</h2><div class="mute small" style="margin-bottom:8px">Left the class screen = another tab or the browser minimised for 10 s or more during her class (clicking into the meeting app is not counted; YouTube time is shown apart). Say it simply, pictures and strategies keep teachers on screen.</div>'
+      + (L.length ? '<div style="overflow-x:auto;background:#fff;border:1px solid #E7E5EE;border-radius:14px"><table style="border-collapse:collapse;width:100%;min-width:720px"><thead><tr>'
+        + ['Teacher', 'Left the class screen', 'YouTube', 'Say it simply', 'Pictures', 'Strategies used', 'Long text in Translate'].map(h => '<th style="' + cell + ';border-top:0;font-size:12px;color:#5E5A76;font-weight:700">' + h + '</th>').join('') + '</tr></thead><tbody>'
+        + L.map(t => { const as = t.away.reduce((s, x) => s + (+x.secs || 0), 0), st = Object.keys(t.st).map(k => (SN[k] || k) + ' ' + t.st[k]).join(' · ');
+          return '<tr><td style="' + cell + ';font-weight:600">' + esc(t.n) + '</td><td style="' + cell + '">' + (t.away.length ? '<details><summary style="cursor:pointer;color:#9A4330;font-weight:600">' + t.away.length + ' time' + (t.away.length > 1 ? 's' : '') + ' · ' + mm(as) + '</summary><div style="margin-top:6px;font-size:13px;line-height:1.6">'
+              + t.away.slice(0, 30).map(x => esc(when(x.at)) + ' · ' + esc(x.class_code || '') + ' · ' + mm(x.secs)).join('<br>') + '</div></details>' : '<span class="mute">—</span>') + '</td>'
+            + '<td style="' + cell + '">' + (t.vid ? t.vid + ' · ' + mm(t.vs) : '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.simp || '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.pic || '<span class="mute">—</span>') + '</td>'
+            + '<td style="' + cell + '">' + (st ? esc(st) : '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.longT || '<span class="mute">—</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+      : '<div class="mute">Nothing yet this week.</div>'); }
+  function put(){ const v = document.getElementById('v-monitor'); if(!v || !H) return; let c = document.getElementById('ch3473'); if(!c){ c = document.createElement('section'); c.id = 'ch3473'; v.appendChild(c); } if(c.innerHTML !== H) c.innerHTML = H; }
+  function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || typeof D === 'undefined' || !D || !D.mgr) return; if(H && Date.now() - at < 120000) return put(); busy = true;
+    fetch(U, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ fn: 'helpList', token: TOKEN, days: 7 }) }).then(r => r.json())
+      .then(r => { if(r && r.ok){ at = Date.now(); H = build(r.rows || []); put(); } }).catch(() => {}).finally(() => { busy = false; }); }
+  let mo = null; function watch(){ const v = document.getElementById('v-monitor'); if(!v || mo) return; try{ mo = new MutationObserver(() => { if(H && !document.getElementById('ch3473')) put(); }); mo.observe(v, { childList: true }); }catch(e){} }
+  setInterval(() => { try{ if(typeof VIEW !== 'undefined' && VIEW === 'monitor' && !document.hidden){ watch(); load(); } }catch(e){} }, 3000);
 })();
 </script>
 </body>
