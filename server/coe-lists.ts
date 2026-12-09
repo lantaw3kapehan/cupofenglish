@@ -533,8 +533,11 @@ function fbDoneMap(B: any, RF: any[], key: string) {
   return done;
 }
 async function fbPending(B: any, RF: any[], name: string, key: string, D?: any) {
-  const lc = name.toLowerCase(), done = (D || fbDoneMap(B, RF, key))[lc] || {}, out: any[] = [];
-  for (const s of teacherStudents(B, lc)) if (!s.fbBy && !done[s.code] && await fbOwed(s.code, lc, key, B.TM)) out.push({ code: s.code, name: s.name });
+  const DM = D || fbDoneMap(B, RF, key), lc = name.toLowerCase(), done = DM[lc] || {}, out: any[] = [];
+  // 3478 (Misty 9 Dec 17:13: Julia's pay said "Feedback · 1" for Lucy, whose feedback Mayi already wrote and sent): one feedback per student a month,
+  // whoever wrote it · same rule as the database's coe_ready_fb_db ("anydone")
+  const any: Record<string, 1> = {}; Object.keys(DM).forEach((t) => Object.keys(DM[t] || {}).forEach((c) => { any[String(c).toUpperCase()] = 1; }));
+  for (const s of teacherStudents(B, lc)) if (!s.fbBy && !done[s.code] && !any[String(s.code).toUpperCase()] && await fbOwed(s.code, lc, key, B.TM)) out.push({ code: s.code, name: s.name });
   return out;
 }
 const teachersOf = (U: any[]) => U.filter((u) => /teacher/i.test(u.role));
