@@ -275,7 +275,7 @@ html.mg .dash .wh > b{font-size:17px;color:#1E1B3A}
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 <script src="../ui/errs.js?v=3409"></script>
-<script src="../ui/copypic.js?v=3413"></script>
+<script src="../ui/copypic.js?v=3482"></script>
 <script src="../ui/keys.js?v=3413" defer></script>
 <script src="../ui/pictext.js?v=3413"></script>
 <script src="../homework/hdr.js?v=3413"></script>
@@ -367,6 +367,8 @@ const yleOf = (t, k) => k === 'yle' && t && t.story_lv && t.story_lv.yle && t.st
 const stOf = (t, k) => { const y = yleOf(t, k); return y ? y.en : t.story; };
 const szOf = (t, k) => { const y = yleOf(t, k); return y ? (y.zh || '') : t.story_zh; };
 const wordsOf = (t, k) => (k === 'early' && (t.words_early || []).length) ? t.words_early : (yleOf(t, k) && (yleOf(t, k).words || []).length) ? yleOf(t, k).words : (t.words || []);
+/* 3482: a word's photo from any level's list (a YLE word that is also an Early Years word gets its photo) */
+const wImg = (t, w) => { if(w && w.img) return w.img; const k = String((w && w.en) || '').trim().toLowerCase(); if(!k) return ''; const all = [].concat(t.words_early || [], t.words || [], ((t.story_lv && t.story_lv.yle && t.story_lv.yle.words) || [])); const h = all.find(x => x && x.img && String(x.en || '').trim().toLowerCase() === k); return h ? h.img : ''; };
 const lvChips = (L, t) => (L || []).map(k => '<span class="lb l-' + k + '">' + LV[k] + (t && ceOf(t, k) ? ' · ' + esc(ceOf(t, k)) : '') + '</span>').join('');
 const stChip = s => '<span class="lb s-' + esc(s) + '">' + esc(ST[s] || s) + '</span>';
 /* 2461 (Misty 18:22 "label if the topic is CULTURE, EDUCATION, TECH … or mixed"): the main topic and any others it touches */
@@ -406,7 +408,7 @@ const LC = { early: ['#FDEDE6', '#9A4528'], yle: ['#E4F4F1', '#1E6F5C'], teens: 
 function picture(t, lv, who){
   /* 3481 (Misty 9 Dec 19:05): the picture for parents is English only · Chinese stays on the class screen, to help during class */
   const NZ = true;
-  const W = 1080, P = coeHdr.pad(W), room = W - 2 * P, FT = '"COE Card Fredoka", Fredoka, "Noto Sans SC", sans-serif', FI = '"COE Card Inter", Inter, "Noto Sans SC", "PingFang SC", sans-serif';
+  const W = 860, P = coeHdr.pad(W), room = W - 2 * P, FT = '"COE Card Fredoka", Fredoka, "Noto Sans SC", sans-serif', FI = '"COE Card Inter", Inter, "Noto Sans SC", "PingFang SC", sans-serif';
   const L = (t.levels || []).includes(lv) ? lv : (t.levels || ['yle'])[0], qs = (t.q && t.q[L]) || [], th = t.think && t.think[L], ce = ceOf(t, L);
   const INK = '#2B2253', ZH = '#8A869C', MUTE = '#6B6880';
   const run = (g, draw) => { let y = coeHdr.height(W, false) + 30;
@@ -425,13 +427,14 @@ function picture(t, lv, who){
     if(L !== 'early'){ rr(P, y, room, sh, 24, '#F5F9F9'); const y0 = y; y += pad - 6; lines(stOf(t, L), '400 #px ' + FI, 31, INK, 1.5, P + pad, iw); if(false && szOf(t, L)){ y += 14; lines(szOf(t, L), '400 #px ' + FI, 20, ZH, 1.6, P + pad, iw); } y = y0 + sh + 34; }
     else if(t.phonics){ head('Sound of the day', '今日发音', MUTE); rr(P, y, room, 96, 24, '#FDEDE6'); g.font = '700 40px ' + FI; if(draw){ g.fillStyle = '#9A4528'; g.fillText(t.phonics, P + 32, y + 62); } y += 96 + 34; }
     /* words */
-    const PH = wordsOf(t, L).filter(w => w.img && PIMG[w.img]);
-    if(L === 'early' && PH.length){ head('Say it', '跟我说', MUTE); const cw = (room - 24) / 2, ph = 250; PH.forEach((w, i) => { const cx = P + (i % 2) * (cw + 24), cy = y + Math.floor(i / 2) * (ph + 96);
+    const PH = wordsOf(t, L).map(w => { const u = wImg(t, w), src = w.img ? w : [].concat(t.words_early || [], t.words || []).find(x => x && x.img === u) || {}; return Object.assign({}, w, { img: u, credit: w.credit || src.credit || '', _w: w }); }).filter(w => w.img && PIMG[w.img]);   /* photo credit comes with the photo */
+    if(PH.length){ head(L === 'early' ? 'Say it' : 'New words', '', MUTE);   /* 3482 (Misty 19:10 "don't remove the photos"): word photos on every level, not only Early Years */ const cw = (room - 24) / 2, ph = 250; PH.forEach((w, i) => { const cx = P + (i % 2) * (cw + 24), cy = y + Math.floor(i / 2) * (ph + 96);
         rr(cx, cy, cw, ph + 80, 22, '#fff', '#E3E1EA'); if(draw){ const im = PIMG[w.img], r0 = Math.max(cw / im.width, ph / im.height), sw = cw / r0, sh2 = ph / r0; g.save(); g.beginPath(); g.roundRect(cx, cy, cw, ph, [22, 22, 0, 0]); g.clip(); g.drawImage(im, (im.width - sw) / 2, (im.height - sh2) / 2, sw, sh2, cx, cy, cw, ph); g.restore();
           g.font = '400 40px ' + FT; g.fillStyle = INK; g.textAlign = 'center'; g.fillText(w.en, cx + cw / 2 - ((NZ ? '' : w.zh) ? 30 : 0), cy + ph + 54); if((NZ ? '' : w.zh)){ const ew = g.measureText(w.en).width; g.font = '400 20px ' + FI; g.fillStyle = ZH; g.textAlign = 'left'; g.fillText((NZ ? '' : w.zh), cx + cw / 2 - 30 + ew / 2 + 10, cy + ph + 52); } g.textAlign = 'left'; } });
       y += Math.ceil(PH.length / 2) * (ph + 96) + 20; }
-    else if(wordsOf(t, L).length){ head(L === 'early' ? 'Say it' : 'New words', L === 'early' ? '跟我说' : '新单词', MUTE); let wx = P, wy = y;
-      wordsOf(t, L).forEach(w => { g.font = '600 26px ' + FI; const a = g.measureText(w.en).width; g.font = '400 20px ' + FI; const b = (NZ ? '' : w.zh) ? g.measureText((NZ ? '' : w.zh)).width + 12 : 0, cw = a + b + 40;
+    const RW = wordsOf(t, L).filter(w => !PH.some(x => x._w === w));   /* words without a photo stay as word chips */
+    if(RW.length){ if(!PH.length) head(L === 'early' ? 'Say it' : 'New words', '', MUTE); let wx = P, wy = y;
+      RW.forEach(w => { g.font = '600 26px ' + FI; const a = g.measureText(w.en).width; g.font = '400 20px ' + FI; const b = (NZ ? '' : w.zh) ? g.measureText((NZ ? '' : w.zh)).width + 12 : 0, cw = a + b + 40;
         if(wx + cw > P + room){ wx = P; wy += 66; } rr(wx, wy, cw, 54, 27, '#fff', '#E3E1EA');
         if(draw){ g.font = '600 26px ' + FI; g.fillStyle = INK; g.fillText(w.en, wx + 20, wy + 36); if((NZ ? '' : w.zh)){ g.font = '400 20px ' + FI; g.fillStyle = ZH; g.fillText((NZ ? '' : w.zh), wx + 20 + a + 12, wy + 35); } } wx += cw + 12; });
       y = wy + 54 + 36; }
@@ -450,16 +453,16 @@ function picture(t, lv, who){
     const outs = []; (t.sources || []).forEach(s => { const o = String(s.outlet || '').split(' · ')[0].trim(); if(o && !outs.includes(o)) outs.push(o); });
     if(draw){ g.fillStyle = '#ECEAF2'; g.fillRect(P, y, room, 2); } y += 12;
     if(outs.length) lines('Sources:  ' + outs.join('  ·  '), '400 #px ' + FI, 18, MUTE, 1.5, P, room);
-    if(PH.length){ const cr = [...new Set(PH.map(w => (w.credit || '').replace(/^Photo:\s*/, '')).filter(Boolean))]; if(cr.length) lines('Photos: ' + cr.join('  ·  '), '400 #px ' + FI, 12, '#C2BFCD', 1.5, P, room); }
+    if(PH.length){ const cr = [...new Set(PH.map(w => (w.credit || '').replace(/^Photo:\s*/, '')).filter(Boolean))]; if(cr.length) lines('Photos: ' + cr.join('  ·  '), '400 #px ' + FI, 14, '#9C99AC', 1.5, P, room); }
     return y + 40; };
   const m = document.createElement('canvas').getContext('2d'), H = Math.ceil(run(m, false));
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-  coeHdr.draw(g, W, { logo: LOGO, title: 'Talk of the Day', meta: coeNames2753(who).meta }); run(g, true); return c; }
-window.talkPreview = async (lv, who) => { if(!CUR) return null; const L1 = lv || CLV; await Promise.all(wordsOf(CUR, L1).filter(w => w.img).map(w => loadImg(w.img))); return picture(CUR, L1, who || '').toDataURL('image/png'); };
+  /* 3482 (Misty 9 Dec 19:08 "texts bigger to be seen on WeChat"): laid out 860 wide (was 1080), drawn at 1.4× · every word ~25% bigger on a phone */ const K = 1.4, c = document.createElement('canvas'); c.width = Math.round(W * K); c.height = Math.round(H * K); const g = c.getContext('2d'); g.scale(K, K); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  coeHdr.draw(g, W, { logo: LOGO, title: 'Talk of the Day / 今日话题', meta: coeNames2753(who).meta }); run(g, true); return c; }
+window.talkPreview = async (lv, who) => { if(!CUR) return null; const L1 = lv || CLV; await Promise.all(wordsOf(CUR, L1).map(w => wImg(CUR, w)).filter(Boolean).map(u => loadImg(u))); return picture(CUR, L1, who || '').toDataURL('image/png'); };
 const PIMG = {};
 function loadImg(u){ return PIMG[u] ? Promise.resolve() : new Promise(z => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { PIMG[u] = im; z(); }; im.onerror = () => z(); im.src = u; }); }
 async function copyPic(t, lv, who){ try{ await document.fonts.ready; }catch(e){}
-  const Lr = (t.levels || []).includes(lv) ? lv : (t.levels || ['yle'])[0]; await Promise.all(wordsOf(t, Lr).filter(w => w.img).map(w => loadImg(w.img)));
+  const Lr = (t.levels || []).includes(lv) ? lv : (t.levels || ['yle'])[0]; await Promise.all(wordsOf(t, Lr).map(w => wImg(t, w)).filter(Boolean).map(u => loadImg(u)));
   const c = picture(t, lv, coeNames2753(who, false).stu), blobP = new Promise(z => c.toBlob(z, 'image/png'));
   try{ await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]); toast('Picture copied. Paste it in the WeChat group.'); }
   catch(e){ const bl = await blobP, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'talk-of-the-day.png'; a.click(); toast('Saved the picture as a file (copy was blocked).'); } }
@@ -491,7 +494,7 @@ function askStu(o){ const box = document.createElement('div'); box.className = '
     try{ sessionStorage.setItem('coe.kit.stu', JSON.stringify({ code: s0.value, name: op.text.split(' · ')[0], at: Date.now() })); }catch(e){} done(); saveSpeak(o); const k = document.getElementById('kStu'); if(k) k.value = s0.value; }; }
 /* 2491 · Copy picture for Free talk and IELTS Speaking (same letterhead as Talk of the Day), to paste in the students' WeChat groups */
 function kitPicture(sp, who){
-  const W = 1080, P = coeHdr.pad(W), room = W - 2 * P, FT = '"COE Card Fredoka", Fredoka, "Noto Sans SC", sans-serif', FI = '"COE Card Inter", Inter, "Noto Sans SC", "PingFang SC", sans-serif', INK = '#2B2253', ZH = '#8A869C', MUTE = '#6B6880';
+  const W = 860, P = coeHdr.pad(W), room = W - 2 * P, FT = '"COE Card Fredoka", Fredoka, "Noto Sans SC", sans-serif', FI = '"COE Card Inter", Inter, "Noto Sans SC", "PingFang SC", sans-serif', INK = '#2B2253', ZH = '#8A869C', MUTE = '#6B6880';
   const run = (g, draw) => { let y = coeHdr.height(W, false) + 30;
     const rr = (x, yy, w, h, r, fill, stroke) => { if(!draw) return; g.beginPath(); g.roundRect(x, yy, w, h, r); if(fill){ g.fillStyle = fill; g.fill(); } if(stroke){ g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } };
     const lines = (txt, font, size, color, lh, x, w) => { g.font = font.replace('#', size); const ls = wrap(g, txt, w); ls.forEach(l => { y += size * lh; if(draw){ g.fillStyle = color; g.fillText(l, x, y - size * (lh - 1) / 2 - size * 0.12); } }); return ls.length; };
@@ -512,7 +515,7 @@ function kitPicture(sp, who){
     if(sp.foot){ if(draw){ g.fillStyle = '#ECEAF2'; g.fillRect(P, y, room, 2); } y += 12; lines(sp.foot, '400 #px ' + FI, 18, MUTE, 1.5, P, room); }
     return y + 40; };
   const m = document.createElement('canvas').getContext('2d'), H = Math.ceil(run(m, false));
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  /* 3482 (Misty 9 Dec 19:08 "texts bigger to be seen on WeChat"): laid out 860 wide (was 1080), drawn at 1.4× · every word ~25% bigger on a phone */ const K = 1.4, c = document.createElement('canvas'); c.width = Math.round(W * K); c.height = Math.round(H * K); const g = c.getContext('2d'); g.scale(K, K); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   coeHdr.draw(g, W, { logo: LOGO, title: sp.head, meta: coeNames2753(who).meta }); run(g, true); return c; }
 function freeSpec(t){ return { head: 'Free Talk / 自由会话', title: t.title, zh: t.zh, chips: [[ST[t.strand] || t.strand, PC[t.strand] || PC.daily]],   /* 2745: no level chip for parents */
   sections: [{ kind: 'q', en: 'Warm-up', zh: '热身', items: t.warm }, { kind: 'q', en: "Let's talk", zh: '一起聊聊', items: t.q }, { kind: 'chips', en: 'Useful phrases', zh: '常用表达', items: t.phrases },

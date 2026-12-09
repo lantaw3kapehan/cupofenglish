@@ -18,3 +18,33 @@
   function say(r, where){ return r === 'copied' ? 'Picture copied · paste it in ' + (where || 'WeChat') : r === 'saved' ? 'Copy is blocked here, so the picture was saved as a file (Downloads)' : 'Could not copy the picture. Please try again.'; }
   window.CoeCopy = { pic, say };
 })();
+
+/* 3482 (Misty 9 Dec 19:08: "only when opening full screen in class the student sees Chinese · when teachers copy and share, it is removed"):
+   ONE rule for every picture made to share (Copy picture, Copy screen, certificates, games, quiz, homework, books, stories, Talk of the Day).
+   For a few seconds after a Copy / Share tap, text drawn on a picture being made off screen loses its Chinese:
+     "Talk of the Day / 今日话题" → "Talk of the Day" · "茶" → nothing · a Chinese line in the picture text engine (CoePic.lines) takes no room.
+   The class screen itself (anything on screen) keeps its Chinese. Only on the teaching pages (talk, stories, reader, homework, games): the main app and the partner portal keep their Chinese. */
+(function(){
+  if(window.CoeEnPic) return;
+  /* teaching pages only: the main app's pictures for parents (reports with the reviewed Chinese, cancellation proofs, pay slips) and the partner portal keep their Chinese */
+  if(!/\/(talk|stories|reader|homework|games)\//.test(location.pathname)) { window.CoeEnPic = { on: () => false, en: t => t, now(){} }; return; }
+  const ZH = /[　-〿㐀-鿿豈-﫿＀-￯]/, ZHG = /[　-〿㐀-鿿豈-﫿＀-￯]+/g;
+  let AT = 0; const WIN = 15000;
+  let HOLD = 0;   /* the letterhead keeps its Chinese (Misty 19:10: "Talk of the Day / 今日话题" tells parents what the picture is) */
+  const on = cv => !HOLD && Date.now() - AT < WIN && !!cv && !cv.isConnected;
+  const en = t => { const s = String(t); if(!ZH.test(s)) return s;
+    return s.replace(/\s*\/\s*[^/:]*[㐀-鿿][^/:]*(?=:|$)/g, '').replace(ZHG, '').replace(/\(\s*\)|（\s*）/g, '').replace(/\s*[/·]\s*(?=$|:)/g, '').replace(/ {2,}/g, ' ').replace(/^\s+|\s+$/g, ''); };
+  document.addEventListener('click', ev => { try{ const b = ev.target && ev.target.closest && ev.target.closest('button, a, [role=button]'); if(!b) return;
+    const w = ((b.textContent || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')).trim();
+    if(/\b(copy|share|save picture|download)\b|复制|分享/i.test(w)) AT = Date.now(); }catch(e){} }, true);
+  const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+  if(P && !P.__en3482){ P.__en3482 = 1;
+    ['fillText', 'strokeText'].forEach(k => { const f = P[k]; P[k] = function(t){ if(on(this.canvas) && ZH.test(String(t))){ const a = [].slice.call(arguments); a[0] = en(t); if(!a[0]) return; return f.apply(this, a); } return f.apply(this, arguments); }; });
+    const mt = P.measureText; P.measureText = function(t){ return on(this.canvas) && ZH.test(String(t)) ? mt.call(this, en(t)) : mt.apply(this, arguments); }; }
+  const hdr = () => { const H = window.coeHdr; if(!H || H.__en3482) return; ['draw', 'drawStd'].forEach(k => { const f = H[k]; if(typeof f !== 'function') return; H[k] = function(){ HOLD++; try{ return f.apply(this, arguments); } finally { HOLD--; } }; }); H.__en3482 = 1; };
+  const hook = () => { try{ hdr(); }catch(e){} const C = window.CoePic; if(!C || C.__en3482) return !!C; const L = C.lines;
+    C.lines = function(g, text, maxW, font, opt){ if(g && on(g.canvas) && ZH.test(String(text == null ? '' : text))){ const t = String(text).split('\n').map(en).filter(x => x.trim()).join('\n'); if(!t.trim()) return []; return L.call(this, g, t, maxW, font, opt); } return L.apply(this, arguments); };
+    C.__en3482 = 1; return true; };
+  if(!hook()){ document.addEventListener('DOMContentLoaded', hook); setTimeout(hook, 0); setTimeout(hook, 1500); }
+  window.CoeEnPic = { on, en, now: () => { AT = Date.now(); } };
+})();
