@@ -58,7 +58,7 @@
     const setT = (n, v) => { const o = n.nodeValue; if(o === v) return; undo.push(() => { n.nodeValue = o; }); n.nodeValue = v; };
     try{ (parts || []).forEach(root => { if(!root) return;
       const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = []; let n; while((n = tw.nextNode())) if(ZH.test(n.nodeValue)) L.push(n);
-      L.forEach(t => { const p = t.parentElement; if(!p || p === root) { setT(t, enKeep(t.nodeValue)); return; }
+      L.forEach(t => { const p = t.parentElement; if(p && p.closest('[data-zh-keep]')) return;   /* 3498: a Chinese seal keeps its Chinese, like the letterhead */ if(!p || p === root) { setT(t, enKeep(t.nodeValue)); return; }
         const all = p.textContent || '', media = p.querySelector('img,canvas,svg,video,input,textarea');
         if(!media && cjkN(all) >= latN(all)) hide(p); else setT(t, enKeep(t.nodeValue)); });
       /* a separator left in front of (or after) something now gone: "The story · " · " · ." */

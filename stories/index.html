@@ -216,7 +216,7 @@ body.nl .pill small{display:block;font-weight:500;font-size:11.5px;opacity:.8}
 </section>
 
 <script src="../ui/errs.js?v=3409"></script>
-<script src="../ui/copypic.js?v=3484"></script>
+<script src="../ui/copypic.js?v=3498"></script>
 <script src="../ui/keys.js?v=3413" defer></script>
 <script src="../ui/coebar.js?v=3354"></script>
 <script src="../homework/hdr.js?v=3413"></script>
@@ -341,11 +341,11 @@ $('fs').onclick = () => { if(document.fullscreenElement) document.exitFullscreen
 const TB = { cn: 'tCn', wd: 'tWd', own: 'tOw', rc: 'tRc' }; Object.keys(TB).forEach(k => $(TB[k]).onclick = () => { tab = k; grp = 'All'; lvl = 'All'; Object.values(TB).forEach(id => $(id).classList.toggle('on', id === TB[k])); lib(); });
 $('stu').oninput = hsub;
 function ink(){ try{ if(window.CoeInk) CoeInk.page($('stage').firstElementChild, 'story:' + S.id + ':' + pi); }catch(e){} }
-const seal = (z, big) => '<span class="' + (big ? 'bigseal' : 'seal') + '" style="' + (z.length === 4 ? '' : 'grid-template-columns:1fr 1fr 1fr;font-size:' + (big ? 30 : 16) + 'px') + '">' + z.split('').map(x => '<span>' + x + '</span>').join('') + '</span>';
+const seal = (z, big) => '<span data-zh-keep class="' + (big ? 'bigseal' : 'seal') + '" style="' + (z.length === 4 ? '' : 'grid-template-columns:1fr 1fr 1fr;font-size:' + (big ? 30 : 16) + 'px') + '">' + z.split('').map(x => '<span>' + x + '</span>').join('') + '</span>';
 const scn = (i) => (window.COE_SCENES && COE_SCENES[S.id] && COE_SCENES[S.id][i]) ? COE_SCENE.html(COE_SCENES[S.id][i]) : '';
 const credit = p => p ? 'Photo: ' + esc(p.place) + ' · ' + esc(p.by) + ' · <a href="' + p.page + '" target="_blank" rel="noopener">Wikimedia Commons</a> · ' + esc(p.lic) : '';
-function lessonBox(){ return '<div class="box lesson" style="display:flex;gap:20px;align-items:center">' + (S.cn ? seal(S.z, 1) : '') + '<div><h2>The lesson · 道理</h2><div class="big">' + esc(S.lesson[0]) + '</div><div class="zh">' + esc(S.lesson[1]) + '</div>' +
-  '<p class="src"><b>Where it comes from:</b> ' + esc(S.src) + '. ' + esc(S.note) + '</p>' + (S.pages.some(p => p.real) ? '<p class="src"><b>Real photos:</b> ' + S.pages.filter(p => p.real).map(p => esc(p.real.cap) + ' (' + esc(p.real.by) + ')').join('; ') + '.</p>' : '') + '</div></div>'; }
+function lessonBox(en){ return '<div class="box lesson" style="display:flex;gap:20px;align-items:center">' + (S.cn ? seal(S.z, 1) : '') + '<div><h2>The lesson · 道理</h2><div class="big">' + esc(S.lesson[0]) + '</div><div class="zh">' + esc(S.lesson[1]) + '</div>' +
+  (en && /[㐀-鿿]/.test(S.src + S.note) ? '' : '<p class="src"><b>Where it comes from:</b> ' + esc(S.src) + '. ' + esc(S.note) + '</p>')   /* 3498: the parents' picture (English only) leaves out a source line with Chinese in it, rather than showing it with holes */ + (S.pages.some(p => p.real) ? '<p class="src"><b>Real photos:</b> ' + S.pages.filter(p => p.real).map(p => esc(p.real.cap) + ' (' + esc(p.real.by) + ')').join('; ') + '.</p>' : '') + '</div></div>'; }
 /* 3412 (Misty 12:40): tap-to-answer quick check on the end page. Right answer: green tick, a happy sound and Cuppy cheers; wrong: a gentle shake and "Try again". The options are mixed so the answer is not always first. */
 /* 3418: the photo card goes to the top corner (right or left) where it covers the least: bubbles count most, then pictures */
 function realSide(rp){ try{ const score = () => { const a = rp.getBoundingClientRect(); let s = 0; document.querySelectorAll('#stage .scn .sayb, #stage .scn .sw>.si').forEach(e => { const b = e.getBoundingClientRect(), ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if(ox > 0 && oy > 0) s += ox * oy * (e.classList.contains('sayb') ? 5 : 1); }); return s; };
@@ -406,11 +406,16 @@ function copyMenu(){ let m = document.querySelector('.cpm'); if(m){ m.remove(); 
   const run = async (pic, name, what) => { const btn = $('cp'); await coeSnap.copy(pic, btn, name); const t = btn.textContent; say2(/Copied/.test(t) ? what + ' copied ✓ · paste in WeChat' : /Saved/.test(t) ? what + ' saved as a picture file (Downloads)' : 'Could not copy. Please try again.'); };
   $('cp1').onclick = () => { m.remove(); const pg = $('stage').firstElementChild, ic = pg.querySelector('canvas.ink-c'); run((async () => { try{ await coeSnap.prep([pg]); }catch(x){} return fin(await head(coeSnap.shot([pg], ic, { pad: 24, bg: '#F5F6F8' }))); })(), 'story-page', pi >= S.pages.length ? 'The last page' : 'Page ' + (pi + 1)); };
   $('cp2').onclick = () => { m.remove(); const t = document.createElement('div'); t.className = 'pp'; t.style.cssText = 'position:absolute;left:0;top:' + (document.documentElement.scrollHeight + 200) + 'px';
-    const st = S.pages.map((p, i) => '<li><b>' + (i + 1) + '</b><div><div class="pe">' + esc(plain(p.en)) + '</div><div class="pc">' + esc(p.zh) + '</div></div></li>').join('');
+    /* 3498 (Misty 10:34): the story words marked in yellow in the story and the paragraph, as in Talk of the Day (dry up → dried up, pull → pulled) */
+    const wre = w => String(w).trim().split(/\s+/).map(x => { x = x.toLowerCase().replace(/[^a-z']/g, ''); if(!x) return '';
+      return /[^aeiou]y$/.test(x) ? x.slice(0, -1) + '(?:y|ies|ied|ying)' : /e$/.test(x) ? x + '(?:s|d)?|' + x.slice(0, -1) + 'ing' : x + '(?:s|es|ed|d|ing|' + x.slice(-1) + 'ed|' + x.slice(-1) + 'ing)?'; }).filter(Boolean).map(x => '(?:' + x + ')').join('\\s+');
+    const WR = S.words.map(w => wre(w[0])).filter(Boolean).sort((a, b) => b.length - a.length), HR = WR.length ? new RegExp('\\b(' + WR.join('|') + ')\\b', 'gi') : null;
+    const hl = h => HR ? h.replace(/(^|>)([^<]+)/g, (m, a, t) => a + t.replace(HR, '<mark style="background:#FFE58F;color:inherit;border-radius:4px;padding:0 2px">$1</mark>')) : h;
+    const st = S.pages.map((p, i) => '<li><b>' + (i + 1) + '</b><div><div class="pe">' + hl(esc(plain(p.en))) + '</div><div class="pc">' + esc(p.zh) + '</div></div></li>').join('');
     const n = S.pages.length, pk = [...new Set([0, Math.floor((n - 1) / 2) + 1, n - 1])].filter(i => i < n);
-    t.innerHTML = '<div class="top"><div class="tsc">' + pk.map(i => '<div class="tf"><b>' + (i + 1) + '</b>' + scn(i) + '</div>').join('') + '</div><div class="box"><h2>The story · 故事</h2><ol class="pst">' + st + '</ol><div class="pall"><h3>Read it all together · 连起来读</h3><p class="pae">' + S.pages.map(p => esc(plain(p.en))).join(' ') + '</p><p class="pac">' + S.pages.map(p => esc(p.zh)).join('') + '</p></div></div></div>' +
+    t.innerHTML = '<div class="top"><div class="tsc">' + pk.map(i => '<div class="tf"><b>' + (i + 1) + '</b>' + scn(i) + '</div>').join('') + '</div><div class="box"><h2>The story · 故事</h2><ol class="pst">' + st + '</ol><div class="pall"><h3>Read it all together · 连起来读</h3><p class="pae">' + hl(S.pages.map(p => esc(plain(p.en))).join(' ')) + '</p><p class="pac">' + S.pages.map(p => esc(p.zh)).join('') + '</p></div></div></div>' +
       '<div class="box" style="margin-bottom:18px"><h2>Story words · 故事词汇</h2><div class="wds">' + S.words.map(w => '<span>' + esc(w[0]) + '<small>' + esc(w[1]) + '</small></span>').join('') + '</div></div>' +
-      '<div class="end" style="padding:0">' + lessonBox() + qsBox() + '</div>' + (S.safety ? '<p class="note" style="color:#9B2C1F;margin:14px 4px 0"><b>Safety · 安全:</b> ' + esc(S.safety) + '</p>' : '') +
+      '<div class="end" style="padding:0">' + lessonBox(1) + qsBox() + '</div>' + (S.safety ? '<p class="note" style="color:#9B2C1F;margin:14px 4px 0"><b>Safety · 安全:</b> ' + esc(S.safety) + '</p>' : '') +
       '<p class="cr" style="margin:12px 4px 0">Pictures: CupOfEnglish, drawn with Twemoji (CC BY 4.0)</p>';
     document.body.appendChild(t); run((async () => { try{ await coeSnap.prep([t]); await Promise.all([...t.querySelectorAll('img')].map(i => i.decode().catch(() => 0))); }catch(x){} const cv = coeSnap.shot([t], null, { pad: 24, bg: '#fff' }); t.remove(); return fin(await head(cv)); })(), 'story-parents', 'Story picture'); }; }
 $('nx').onclick = () => { pi++; draw(); }; $('cp').onclick = copyMenu; $('bk').onclick = () => { if(pi > 0){ pi--; draw(); } };
