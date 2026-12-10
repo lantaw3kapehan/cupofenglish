@@ -394,11 +394,12 @@
   window.COE_SCENE = { html, teenFig, comic, wordPic, one };
   /* 3516 (Misty 11:51, "Thank you for telling me the truth" cut at the picture's edge): a speech bubble always stays inside its picture ·
      a long one wraps onto two lines (at most 86% of the picture wide) and is moved in from the edge. Runs whenever a picture appears or resizes. */
-  const fitOne = scn => { const R = scn.getBoundingClientRect(); if(!R.width) return; const pad = R.width * 0.02;
+  const fitOne = scn => { const W = scn.clientWidth, H = scn.clientHeight; if(!W) return; const pad = W * 0.02;   /* layout sizes, not screen sizes: the bubble's pop-in animation scales it */
     scn.querySelectorAll('.sw.a-say').forEach(sw => { const b = sw.querySelector('.sayb'); if(!b) return; sw.style.translate = ''; b.style.whiteSpace = ''; b.style.maxWidth = '';
-      let r = b.getBoundingClientRect(); if(r.width > R.width * 0.86){ b.style.whiteSpace = 'normal'; b.style.maxWidth = (R.width * 0.86) + 'px'; r = b.getBoundingClientRect(); }
-      let dx = 0; if(r.right > R.right - pad) dx = (R.right - pad) - r.right; if(r.left + dx < R.left + pad) dx = (R.left + pad) - r.left;
-      let dy = 0; if(r.top < R.top + pad) dy = (R.top + pad) - r.top;
+      if(b.offsetWidth > W * 0.86){ b.style.whiteSpace = 'normal'; b.style.maxWidth = (W * 0.86) + 'px'; }
+      const L = sw.offsetLeft + b.offsetLeft, R = L + b.offsetWidth, T = sw.offsetTop + b.offsetTop;
+      let dx = 0; if(R > W - pad) dx = (W - pad) - R; if(L + dx < pad) dx = pad - L;
+      let dy = 0; if(T < pad) dy = pad - T;
       if(dx || dy) sw.style.translate = dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px'; }); };
   let fq = 0; const fitAll = () => { if(fq) return; fq = requestAnimationFrame(() => { fq = 0; document.querySelectorAll('.scn').forEach(s => { try{ fitOne(s); }catch(e){} }); }); };
   window.COE_SCENE.fit = fitAll;
