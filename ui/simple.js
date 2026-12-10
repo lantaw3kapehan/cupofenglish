@@ -182,7 +182,7 @@
 .cso.amber{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E}.cso svg{width:18px;height:18px;flex:none}
 .cso-st{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E;padding:0 4px 0 12px}.cso-st .n{cursor:pointer;min-width:34px}.cso-st button{border:0;background:#FFE8A3;color:#7A4E0E;border-radius:999px;height:28px;padding:0 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-st button:hover{background:#FFDD7A}
 .coebar.tight .cso .w{display:none}.cso-pk{background:#FFF1C9;border-color:#E0A100;color:#7A4E0E;cursor:pointer;font-weight:700;animation:csoPulse 1.6s ease-in-out 3}@keyframes csoPulse{50%{box-shadow:0 0 0 6px rgba(224,161,0,.25)}}
-.cso-note{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;background:#FFF7E8;border:1px solid #F2D49B;border-radius:16px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.10);font:14px Inter,system-ui,sans-serif;color:#7A4E0E;max-width:min(620px,94vw)}
+.cso-note{position:fixed;right:18px;top:84px;max-width:min(520px,calc(100vw - 36px));z-index:2147483000;display:flex;align-items:center;gap:14px;background:#FFF7E8;border:1px solid #F2D49B;border-radius:16px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.10);font:14px Inter,system-ui,sans-serif;color:#7A4E0E;max-width:min(620px,94vw)}
 .cso-note b{font-size:15px}.cso-note button{border:0;border-radius:10px;height:36px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-note .go{background:#0E7C7B;color:#fff}.cso-note .no{background:transparent;color:#8A6A2E}
 .cso-wu{position:fixed;inset:0;z-index:2147483001;background:rgba(43,34,83,.28);display:flex;align-items:flex-start;justify-content:center;padding-top:9vh}
 .cso-wu .bx{width:min(640px,94vw);background:#fff;border-radius:20px;box-shadow:0 20px 50px rgba(43,34,83,.25);padding:20px 24px;font:14px Inter,system-ui,sans-serif;color:#2B2253}
@@ -227,13 +227,13 @@
     place(n); n.querySelector('.go').onclick = () => { n.remove(); wrapUp(); }; n.querySelector('.no').onclick = () => n.remove(); setTimeout(() => { try{ n.remove(); }catch(e){} }, 60000); }
   function paintStars(){ if(!young()){ if(STAR) STAR.remove(); STAR = null; return; }
     if(!STAR){ STAR = document.createElement('span'); STAR.className = 'cso cso-st'; STAR.setAttribute('data-nocopy', ''); STAR.setAttribute('data-layout-ok', 'stars chip');
-      STAR.innerHTML = '<span class="n" title="Stars today · tap to take one back" role="button" tabindex="0"></span><button type="button" title="Give a star (S)">+ Star</button>';
+      STAR.innerHTML = '<span class="n" title="Stars today · tap to take one back" role="button" tabindex="0"></span><button type="button" title="Give a star (R)">+ Star</button>';
       STAR.querySelector('button').onclick = e => { e.preventDefault(); give(STAR.querySelector('button')); };
       const back = () => { if(sGet() > 0){ sSet(sGet() - 1); paintStars(); } }; STAR.querySelector('.n').onclick = back; STAR.querySelector('.n').onkeydown = e => { if(e.key === 'Enter') back(); }; }
     mount(STAR); STAR.querySelector('.n').textContent = '★ ' + sGet(); }
   function give(from){ sSet(sGet() + 1); paintStars(); log('star'); setTimeout(() => { try{ pickChip(); }catch(e){} }, 1500);
     try{ const r = (from || STAR).getBoundingClientRect(), p = document.createElement('div'); p.className = 'cso-pop'; p.setAttribute('data-nocopy', ''); p.textContent = '★ Great!'; p.style.left = (r.left + r.width / 2 - 40) + 'px'; p.style.top = (r.top - 34) + 'px'; place(p); setTimeout(() => p.remove(), 1200); }catch(e){} }
-  document.addEventListener('keydown', e => { if(!(e.key === 's' || e.key === 'S') || e.metaKey || e.ctrlKey || e.altKey || !STAR) return; const t = e.target; if(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return; e.preventDefault(); give(); });
+  document.addEventListener('keydown', e => { if(!(e.key === 'r' || e.key === 'R') || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !STAR) return; const t = e.target; if(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return; e.preventDefault(); give(); });
   /* Wrap up: gathers what teachers already do after class · each button uses the page's own Copy, the app's Give homework and Today's lesson note */
   function parentsPic(){ if(PAGE === 'story'){ const cp = document.getElementById('cp'); if(cp){ cp.click(); setTimeout(() => { const b = document.getElementById('cp2'); if(b) b.click(); }, 250); return true; } }
     const id = PAGE === 'talk' ? 'bCopyP' : PAGE === 'books' ? 'pcopy' : ''; const b = id && document.getElementById(id); if(b){ b.click(); return true; } return false; }
@@ -256,7 +256,7 @@
   /* 3524 (Misty 13:10, A + B) · 3525: one sticker book with the homework book's levels; each level brings a Cuppy sticker. One drawing for every parents' picture:
      the stars and "N more stars for a new Cuppy sticker", or, on the day a sticker is unlocked, the new sticker. */
   const STK = [['Pilot','2708'],['Chef','1f373'],['Astronaut','1f680'],['Artist','1f3a8'],['Footballer','26bd'],['Singer','1f3a4'],['Scientist','1f52c'],['Reader','1f4da'],['Explorer','1f9ed'],['Gardener','1f33b'],['Detective','1f50d'],['Builder','1f528'],['Doctor','1fa7a'],['Firefighter','1f692'],['Swimmer','1f3ca'],['Violinist','1f3bb'],['Baker','1f9c1'],['Traveller','1f9f3'],['Photographer','1f4f7'],['Champion','1f3c5']];
-  const PICS = {}; const pic = code => PICS[code] || (PICS[code] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = /\//.test(code) ? code : new URL('../games/pics/' + code + '.svg', ME).href; }));
+  const PICS = {}; const pic = code => PICS[code] || (PICS[code] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); setTimeout(() => { if(!i.complete){ delete PICS[code]; ok(null); } }, 2500); i.src = /\//.test(code) ? code : new URL('../games/pics/' + code + '.svg', ME).href; }));
   /* 3528 (Misty 13:47): our own Cuppy stickers, not phone emojis: Cuppy acts out the word (games/cuppy/w) or the praise (games/cuppy/p) */
   const SLUG = w => String(w).toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
   const CW = w => new URL('../games/cuppy/w/' + SLUG(w) + '.svg?v=3528', ME).href, CPR = w => new URL('../games/cuppy/p/' + SLUG(w) + '.svg?v=3528', ME).href, CB = w => new URL('../games/cuppy/b/' + SLUG(w) + '.svg?v=3528', ME).href;
