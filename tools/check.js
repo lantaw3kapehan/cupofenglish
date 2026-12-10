@@ -19,6 +19,9 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
   });
 }).then((loop) => {
   if (loop) { console.error('Loop check failed · a screen keeps rearranging itself · see above'); process.exit(1); }
+  return require('./test-today-still.js')(file);   // 3538: an open class row on Today never empties or folds by itself
+}).then((still) => {
+  if (still) { console.error('Today-still check failed · an open class row emptied or folded by itself · see above'); process.exit(1); }
   const v = (s.match(/const COE_V = (\d+);/) || [])[1];
   if (!v) { console.error('COE_V not found'); process.exit(1); }
   fs.writeFileSync('version.txt', v + '\n');
