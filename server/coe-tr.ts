@@ -118,7 +118,9 @@ async function help3473(fn: string, b: any, s: any, text: string) {
   }
   if (fn === "away") {
     const secs = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.secs) || 0)));
-    if (secs < 10) return { ok: true, counted: false };
+    // 3513: time on other app pages (Talk of the Day, Games, the app) is logged as away:app, never flagged; only time outside the app counts
+    const app = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.app) || 0)));
+    if (secs < 10) { if (app >= 10) { const c0 = await inClass(who); if (c0) await db.from("coe_class_help").insert({ teacher: who, kind: "away:app", page, secs: app, in_class: true, class_code: c0.code }); } return { ok: true, counted: false }; }
     const c = await inClass(who), kind = b.video ? "away:video" : "away";
     if (c) await db.from("coe_class_help").insert({ teacher: who, kind, page, secs, in_class: true, class_code: c.code });
     return { ok: true, counted: !!c && !b.video, inClass: !!c };

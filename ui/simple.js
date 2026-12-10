@@ -135,15 +135,21 @@
   function video(q){ VID = Date.now(); log('video'); try{ window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q || ''), '_blank', 'noopener'); }catch(e){} }
 
   /* ---------- left the class screen ---------- */
+  /* 3513 (Misty 11:33: "if this is also in the app, it should be OK"): every app page that is on screen adds its time to one shared counter
+     (coe.vt). Time the teacher spent on another app page (Talk of the Day, Games, Books, the app) is not "left the class screen";
+     only the time outside the app (another tab or window) is flagged. */
+  const VT = 'coe.vt', vtGet = () => { try{ return +localStorage.getItem(VT) || 0; }catch(e){ return 0; } };
+  setInterval(() => { if(document.hidden) return; try{ localStorage.setItem(VT, String(vtGet() + 2000)); }catch(e){} }, 2000);
+  let vt0 = 0;
   let away0 = 0, vid0 = false;
   function toast(t){ const el = document.createElement('div'); el.className = 'csm-toast'; el.setAttribute('role', 'status'); el.textContent = t; place(el); setTimeout(() => { try{ el.remove(); }catch(e){} }, 9000); }
   const mmss = s => s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s';
   if(PAGE !== 'homework') document.addEventListener('visibilitychange', () => {
-    if(document.hidden){ away0 = Date.now(); vid0 = !!VID && Date.now() - VID < 15000; return; }
-    if(!away0) return; const secs = Math.round((Date.now() - away0) / 1000), video = vid0; away0 = 0; vid0 = false; VID = 0;
-    if(secs < 10 || !tok()) return;
-    post({ fn: 'away', secs, video }, 10000).then(r => { if(r && r.ok && r.counted) toast('You left the class screen for ' + mmss(secs) + ' during class. Use Say it simply or Picture instead · they keep you on screen.'); }); });
-  window.addEventListener('pagehide', () => { if(document.hidden && away0 && tok()){ const secs = Math.round((Date.now() - away0) / 1000); if(secs >= 10) post({ fn: 'away', secs, video: vid0, keep: 1 }, 3000); } });
+    if(document.hidden){ away0 = Date.now(); vt0 = vtGet(); vid0 = !!VID && Date.now() - VID < 15000; return; }
+    if(!away0) return; const all = Math.round((Date.now() - away0) / 1000), inApp = Math.min(all, Math.round((vtGet() - vt0) / 1000)), secs = Math.max(0, all - inApp), video = vid0; away0 = 0; vid0 = false; VID = 0;
+    if(all < 10 || !tok()) return;
+    post({ fn: 'away', secs, app: inApp, video }, 10000).then(r => { if(r && r.ok && r.counted) toast('You left the class screen for ' + mmss(secs) + ' during class. Use Say it simply or Picture instead · they keep you on screen.'); }); });
+  window.addEventListener('pagehide', () => { if(document.hidden && away0 && tok()){ const secs = Math.round((Date.now() - away0) / 1000); const inApp = Math.min(secs, Math.round((vtGet() - vt0) / 1000)); if(secs - inApp >= 10) post({ fn: 'away', secs: secs - inApp, app: inApp, video: vid0, keep: 1 }, 3000); } });
 
   /* ---------- bar buttons ---------- */
   const BTN = [];
