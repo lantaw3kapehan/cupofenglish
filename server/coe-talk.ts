@@ -82,8 +82,10 @@ async function pixa(q: string, big = false): Promise<{ img: string; credit: stri
   const k = Deno.env.get("PIXABAY_KEY"), qq = String(q || "").trim().toLowerCase().replace(/[^a-z0-9 '-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 90); if (!k || !qq) return null;
   if (qq in PXC) return PXC[qq];
   try {
-    const r = await fetch("https://pixabay.com/api/?key=" + k + "&q=" + encodeURIComponent(qq) + "&image_type=photo&safesearch=true&per_page=5&lang=en");
-    const j = r.ok ? await r.json() : {}; const h = (j.hits || [])[0];
+    const r = await fetch("https://pixabay.com/api/?key=" + k + "&q=" + encodeURIComponent(qq) + "&image_type=photo&safesearch=true&per_page=40&lang=en");
+    const j = r.ok ? await r.json() : {}, NO = /[^a-z](figur\w*|toys?|lego|playmobil|miniature\w*|doll\w*|clown\w*|joker|mask\w*|riot\w*|swat|handcuff\w*|arrest\w*|crime\w*|prison\w*|protest\w*|crash\w*|accident\w*|halloween|horror|scary|skull\w*|blood\w*|gun\w*|weapon\w*|war|soldier\w*|military|army|sexy|bikini|lingerie|nud\w*|smok\w*|beer|wine|alcohol|cartoon\w*|illustration\w*|3d|render\w*)(?=[^a-z])/;
+    const ok = (j.hits || []).filter((x: any) => !NO.test(" " + String(x.tags || "").toLowerCase().replace(/,/g, " ") + " ")), w1 = qq.split(" ").filter((w) => w.length >= 3);
+    const h = ok.find((x: any) => w1.every((w) => String(x.tags || "").toLowerCase().includes(w.replace(/(es|s)$/, "")))) || ok[0];   // 3495: the photo whose tags name the words, no toy figures or unsuitable scenes
     PXC[qq] = h ? { img: await mirrorUrl(big ? (h.largeImageURL || h.webformatURL) : h.webformatURL), credit: "Photo: " + cl(h.user, 60) + " · Pixabay", page: cl(h.pageURL, 300) } : null;
   } catch { PXC[qq] = null; }
   return PXC[qq];

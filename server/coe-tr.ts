@@ -54,7 +54,7 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     }
     const q = raw.toLowerCase().replace(/[^a-z0-9 '\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
     if (q.length < 2) return { ok: true, hits: [], en };
-    const { data: c } = await db.from("coe_pic_cache").select("hits,at").eq("q", q).maybeSingle();
+    const { data: c } = await db.from("coe_pic_cache").select("hits,at").eq("q", "px2:" + q).maybeSingle();   // 3495: new key, older lists not used
     if (c && Date.now() - new Date(c.at).getTime() < 20 * 3600e3) return { ok: true, hits: c.hits, cached: true, en };
     // 3474d (Misty 11:55 "old one but I hope it's safe search"): no Pixabay key yet → Openverse, with our own safety layer for young learners:
     // unsafe searches refused, mature off, and any photo whose title or tags name something unsuitable is left out
@@ -89,10 +89,19 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     }
     try {
       const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 6000);
-      const r = await fetch("https://pixabay.com/api/?key=" + encodeURIComponent(KEY) + "&q=" + encodeURIComponent(q) + "&image_type=photo&safesearch=true&per_page=12&lang=en", { signal: ac.signal }).finally(() => clearTimeout(tid));
+      const r = await fetch("https://pixabay.com/api/?key=" + encodeURIComponent(KEY) + "&q=" + encodeURIComponent(q) + "&image_type=photo&safesearch=true&per_page=80&lang=en", { signal: ac.signal }).finally(() => clearTimeout(tid));
       const j: any = await r.json().catch(() => null); if (!r.ok || !j) return { ok: false, error: "no answer", hits: [] };
-      const hits = (j.hits || []).slice(0, 12).map((h: any) => ({ t: h.webformatURL || h.previewURL, u: h.largeImageURL || h.webformatURL, by: String(h.user || "").slice(0, 40) })).filter((h: any) => h.t);
-      await db.from("coe_pic_cache").upsert({ q, hits, at: new Date().toISOString() });
+      // 3495 (Misty 10:23 "police officer": toy figures, a clown, riot police): photos for a class of children — our safety list on Pixabay's
+      // tags too, toy figures, Lego, clowns, riot and arrest scenes left out unless the search asks for them, and photos whose tags name the
+      // searched words first (all words, then most), Pixabay's own order after that
+      const KIDS = /[^a-z](figur\w*|toys?|lego|playmobil|miniature\w*|doll\w*|clown\w*|joker|mask\w*|riot\w*|swat|special forces|handcuff\w*|arrest\w*|crime\w*|criminal\w*|prison\w*|jail\w*|protest\w*|demonstration\w*|police violence|crash\w*|halloween|caricature\w*|cartoon\w*|illustration\w*|3d|render\w*)(?=[^a-z])/;
+      const qw = q.split(" ").filter((w) => w.length >= 3 && !/^(the|and|for|with|its|his|her|our|your|some|very)$/.test(w)), stem = (w: string) => w.replace(/(es|s)$/, "");
+      const askK = KIDS.test(" " + q + " ");
+      const sc = (h: any) => { const tg = " " + String(h.tags || "").toLowerCase().replace(/[^a-z ]/g, " ") + " "; return qw.filter((w) => tg.includes(" " + stem(w))).length; };
+      const L0 = (j.hits || []).filter((h: any) => { const tg = " " + String(h.tags || "").toLowerCase().replace(/,/g, " ") + " "; return !BAD.test(tg) && (askK || !KIDS.test(tg)); })
+        .map((h: any, i: number) => ({ h, i, s: sc(h) })).sort((a: any, b2: any) => (b2.s - a.s) || (a.i - b2.i));
+      const hits = L0.slice(0, 12).map(({ h }: any) => ({ t: h.webformatURL || h.previewURL, u: h.largeImageURL || h.webformatURL, by: String(h.user || "").slice(0, 40) })).filter((h: any) => h.t);
+      await db.from("coe_pic_cache").upsert({ q: "px2:" + q, hits, at: new Date().toISOString() });
       return { ok: true, hits, en };
     } catch (_e) { return { ok: false, error: "no answer", hits: [], en }; }
   }
