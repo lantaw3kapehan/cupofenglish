@@ -136,9 +136,11 @@ async function help3473(fn: string, b: any, s: any, text: string) {
       const { error } = await db.from("coe_class_stars").upsert({ class_key: key, code: c.code, student: String(c.student || "").slice(0, 60), teacher: who, starts_at: c.starts_at, n, updated_at: new Date().toISOString() });
       if (error) return { ok: false, error: "db" };
     }
-    // 3524: the student's stars from every class so far (the album: a new Cuppy sticker every 10 stars)
-    const { data: all } = await db.from("coe_class_stars").select("class_key,n").eq("code", c.code).limit(5000);
-    const here = (all || []).find((x: any) => x.class_key === key), total = (all || []).reduce((a: number, x: any) => a + (+x.n || 0), 0);
+    // 3525: the one sticker book (coe-hw "stickers": homework stickers + class stars) gives the total; this class's stars from coe_class_stars
+    const { data: here } = await db.from("coe_class_stars").select("n").eq("class_key", key).maybeSingle();
+    let total: number | null = null;
+    try { const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/coe-hw", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ op: "stickers", token: String(b.token || ""), code: c.code }) });
+      const j: any = await r.json().catch(() => null); if (j && j.ok && typeof j.n === "number") total = j.n; } catch (_e) { /* no total: the picture shows the stars only */ }
     return { ok: true, n: here ? here.n : 0, key, total, student: String(c.student || "").slice(0, 60) };
   }
   if (fn === "away") {

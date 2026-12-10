@@ -251,30 +251,35 @@
     const b1 = w.querySelector('.sp[data-s="1"] button'); if(b1) b1.onclick = () => { w.remove(); if(parentsPic()) log('wrap:pic'); };
     w.querySelector('.sp[data-s="2"] button').onclick = () => { done(2); log('wrap:hw'); try{ window.open(new URL('../homework/', location.href).href, 'coehw'); }catch(e){} };
     w.querySelector('.sp[data-s="3"] button').onclick = () => { done(3); log('wrap:note'); try{ window.open(new URL('../app.html', location.href).href, 'coeapp'); }catch(e){} }; }
-  /* 3524 (Misty 13:10, A + B): the album · a new Cuppy sticker every 10 stars (all of the student's classes). One drawing for every parents' picture:
+  /* 3524 (Misty 13:10, A + B) · 3525: one sticker book with the homework book's levels; each level brings a Cuppy sticker. One drawing for every parents' picture:
      the stars and "N more stars for a new Cuppy sticker", or, on the day a sticker is unlocked, the new sticker. */
   const STK = [['Pilot','2708'],['Chef','1f373'],['Astronaut','1f680'],['Artist','1f3a8'],['Footballer','26bd'],['Singer','1f3a4'],['Scientist','1f52c'],['Reader','1f4da'],['Explorer','1f9ed'],['Gardener','1f33b'],['Detective','1f50d'],['Builder','1f528'],['Doctor','1fa7a'],['Firefighter','1f692'],['Swimmer','1f3ca'],['Violinist','1f3bb'],['Baker','1f9c1'],['Traveller','1f9f3'],['Photographer','1f4f7'],['Champion','1f3c5']];
   const PICS = {}; const pic = code => PICS[code] || (PICS[code] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL('../games/pics/' + code + '.svg', ME).href; }));
   const sTotal = () => { const n = sGet(); return TOT == null ? null : Math.max(TOT, n); };
+  /* 3525 (Misty 13:17 "merge them"): ONE sticker book · homework stickers + class stars, the homework book's levels:
+     Bronze Star 10, Silver Star 25, Gold Star 50, Super Star 100, then Star Level 2 at 150, 3 at 200 … · each level also brings a Cuppy sticker (Pilot, Chef …) */
+  const LVL = n => { const L = [[10, 'Bronze Star', '#B87333'], [25, 'Silver Star', '#9AA3AE'], [50, 'Gold Star', '#E0A100'], [100, 'Super Star', '#5B4FC4']]; for(let i = 0; i < 400; i++) L.push([150 + 50 * i, 'Star Level ' + (i + 2), '#00707A']);
+    let k = -1; L.forEach((x, i) => { if(n >= x[0]) k = i; }); return { k, cur: L[k] || null, next: L[k + 1], prevAt: k >= 0 ? L[k][0] : 0 }; };
   function spec(nm){ const n = young() ? sGet() : 0; if(!n) return null; nm = String(nm || (CN && CN.student) || '').trim(); const tot = sTotal();
     const base = { n, nm, text: 'Great job' + (nm ? ', ' + nm : '') + '! ' + n + ' star' + (n > 1 ? 's' : '') + ' today' };
     if(tot == null) return base;
-    const have = Math.floor(tot / 10), before = Math.floor((tot - n) / 10);
-    if(have > before && have > 0){ const k = STK[(have - 1) % STK.length]; return Object.assign(base, { fresh: k, text: 'New sticker for ' + (nm || 'you') + '! Cuppy the ' + (have > STK.length ? 'Gold ' : '') + k[0], sub: have + ' in the album' }); }
-    const left = 10 - tot % 10; return Object.assign(base, { sub: left + ' more star' + (left > 1 ? 's' : '') + ' for a new Cuppy sticker', frac: (tot % 10) / 10 }); }
+    const now = LVL(tot), before = LVL(tot - n);
+    if(now.k > before.k && now.cur){ const cup = STK[now.k % STK.length]; return Object.assign(base, { fresh: cup, badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '!', sub: 'New sticker: Cuppy the ' + cup[0] + ' · ' + tot + ' in the sticker book' }); }
+    const left = now.next[0] - tot, span = now.next[0] - now.prevAt;
+    return Object.assign(base, { sub: tot + ' in the sticker book · ' + left + ' more to ' + now.next[1], frac: (tot - now.prevAt) / span }); }
   const SP = new Path2D('M50 6l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z');
   async function prep(nm){ const sp = spec(nm); if(sp && sp.fresh) sp.img = await pic(sp.fresh[1]); return sp; }
   /* draws the gold sticker (and the progress bar) with its left edge at x and its middle at ym; u = picture width / 1240 */
   function draw(g, sp, x, ym, maxW, u){ if(!sp) return 0; g.save(); const ph = Math.round(58 * u), ss = Math.round(30 * u), F = '"COE Card Fredoka","Fredoka One","Fredoka",system-ui,sans-serif';
     g.font = '600 ' + Math.round(26 * u) + 'px ' + F; const k = sp.fresh ? 0 : (sp.n <= 3 ? sp.n : 1), times = !sp.fresh && sp.n > 3 ? '× ' + sp.n + ' ' : '', iw = sp.fresh ? Math.round(44 * u) : 0;
     const lead = (k ? k * ss + (k - 1) * Math.round(6 * u) + Math.round(12 * u) : 0) + (times ? g.measureText(times).width : 0) + (iw ? iw + Math.round(10 * u) : 0);
-    const barW = sp.sub && !sp.fresh ? Math.round(230 * u) : 0, tw = g.measureText(sp.text).width, pw = Math.min(Math.round(44 * u) + lead + tw, maxW - (barW ? barW + Math.round(22 * u) : 0)), py = ym - ph / 2;
+    const barW = sp.sub && !sp.fresh ? Math.round(300 * u) : 0, tw = g.measureText(sp.text).width, pw = Math.min(Math.round(44 * u) + lead + tw, maxW - (barW ? barW + Math.round(22 * u) : 0)), py = ym - ph / 2;
     g.fillStyle = '#FFF7E0'; g.beginPath(); g.roundRect ? g.roundRect(x, py, pw, ph, ph / 2) : g.rect(x, py, pw, ph); g.fill();
     g.setLineDash([Math.round(9 * u), Math.round(6 * u)]); g.strokeStyle = '#E0A800'; g.lineWidth = Math.max(2, Math.round(3 * u)); g.stroke(); g.setLineDash([]);
     let cx = x + Math.round(22 * u); g.textBaseline = 'middle'; g.fillStyle = '#7A4E0E';
     for(let i = 0; i < k; i++){ g.save(); g.translate(cx, ym - ss / 2); g.scale(ss / 100, ss / 100); g.fillStyle = '#FACC15'; g.strokeStyle = '#D99A00'; g.lineWidth = 7; g.lineJoin = 'round'; g.fill(SP); g.stroke(SP); g.restore(); cx += ss + Math.round(6 * u); }
     if(k) cx += Math.round(6 * u); if(times){ g.fillStyle = '#7A4E0E'; g.fillText(times, cx, ym); cx += g.measureText(times).width; }
-    if(iw){ if(sp.img) g.drawImage(sp.img, cx, ym - iw / 2, iw, iw); cx += iw + Math.round(10 * u); }
+    if(iw){ if(sp.badge){ g.fillStyle = sp.badge; g.beginPath(); g.arc(cx + iw / 2, ym, iw / 2 + Math.round(3 * u), 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + iw / 2, ym, iw / 2 - Math.round(2 * u), 0, Math.PI * 2); g.fill(); } if(sp.img) g.drawImage(sp.img, cx + iw * 0.15, ym - iw * 0.35, iw * 0.7, iw * 0.7); cx += iw + Math.round(10 * u); }
     g.fillStyle = '#7A4E0E'; g.fillText(sp.text, cx, ym, x + pw - Math.round(22 * u) - cx);
     let right = x + pw;
     if(sp.sub){ const bx = x + pw + Math.round(22 * u); g.font = '600 ' + Math.round(17 * u) + 'px Inter,system-ui,sans-serif'; g.fillStyle = '#7A4E0E';
