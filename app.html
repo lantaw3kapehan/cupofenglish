@@ -7691,7 +7691,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2964;
+const COE_V = 2965;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -43581,7 +43581,7 @@ window.pos2836.other = function(t, code){ var A = /^\s*(ODF|OD|REF|RE|PATHWAYS|P
 /* 2308 · Check homework: opens homework/ for this class (same sign-in, new tab, one tab reused) */
 (function(){
   window.hwBtn2308 = function(c){ try{ if(!c || c.cancelled || !c.code || c.type === 'Trial') return '';
-    return '<button class="btn ghost sm" style="margin:8px 0 0 6px" title="Paste the homework from WeChat, correct it and share it" onclick="hwOpen2308(\'' + esc(c.id) + '\')">Check homework</button>'; }catch(e){ return ''; } };
+    return '<button class="btn ghost sm" style="margin:8px 0 0 6px" title="Paste the homework from WeChat, correct it and share it" data-d="' + esc(c.day || '') + '" onclick="hwOpen2308(\'' + esc(c.id) + '\')">Check homework</button>'; }catch(e){ return ''; } };
   window.hwOpen2308 = function(id){ try{ const c = (D && (D.schedule || []).find(x => x.id === id)) || null; if(!c) return toast('Class not found · refresh and try again');
     const nm = String(c.student || '').replace(/\s+X$/i, '') || c.code;
     const u = 'homework/?code=' + encodeURIComponent(c.code) + '&n=' + encodeURIComponent(nm) + '&cls=' + encodeURIComponent(c.id) + '&day=' + encodeURIComponent(c.day || '') + '&t=' + encodeURIComponent(c.start || '') + '&e=' + encodeURIComponent(c.end || '');
@@ -43691,10 +43691,14 @@ window.hwOpenCE2309 = function(){ try{ const e = typeof CE !== 'undefined' && CE
   const errN = c => ['grammar', 'spelling', 'words', 'punct'].reduce((s, k) => s + (+((c || {})[k]) || 0), 0) + (+((c || {}).fix) || 0);
   const dt = s => { const d = new Date(s); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   /* 1 · class cards */
-  let IDS = new Set(), idAt = 0;
+  let IDS = new Set(), DAYS = new Map(), idAt = 0;
   function mark(){ document.querySelectorAll('button[onclick^="hwOpen2308("], a[onclick*="hwOpenEv2310("]').forEach(b => { const m = (b.getAttribute('onclick') || '').match(/hwOpen(?:2308|Ev2310)\('([^']+)'\)/); if(!m) return; const id = m[1].replace(/&#39;/g, "'");
-      if(IDS.has(id) && !b.classList.contains('hw2319ok')){ b.classList.add('hw2319ok'); b.textContent = 'Homework checked'; b.title = 'A check is saved for this class · open it again'; } }); }
-  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ idAt = 0; }); async function ids(){ if(typeof TOKEN === 'undefined' || !TOKEN || Date.now() - idAt < 60000) return mark(); idAt = Date.now(); const r = await call('ids'); if(r && r.ok){ IDS = new Set(r.ids || []); } mark(); }
+      /* 3517 (Misty 11:53, Candy's class not yet held showed "Homework ✓"): a weekly class shares one id, so last week's check marked this week's class.
+         A check counts only for the class it was made for: saved on the class's day or the day after (the day comes with the button). */
+      const day = b.getAttribute('data-d') || '', DS = DAYS.get(id); let ok = IDS.has(id);
+      if(ok && DS){ if(day){ const nx = new Date(day + 'T12:00:00Z'); nx.setUTCDate(nx.getUTCDate() + 1); ok = DS.has(day) || DS.has(nx.toISOString().slice(0, 10)); } else if(/_R\d{8}T/.test(id)) ok = false; }
+      if(ok && !b.classList.contains('hw2319ok')){ b.classList.add('hw2319ok'); b.textContent = 'Homework checked'; b.title = 'A check is saved for this class · open it again'; } }); }
+  (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ idAt = 0; }); async function ids(){ if(typeof TOKEN === 'undefined' || !TOKEN || Date.now() - idAt < 60000) return mark(); idAt = Date.now(); const r = await call('ids'); if(r && r.ok){ IDS = new Set(r.ids || []); DAYS = new Map(); (r.checks || []).forEach(x => { if(!DAYS.has(x.id)) DAYS.set(x.id, new Set()); DAYS.get(x.id).add(x.d); }); } mark(); }
   setTimeout(ids, 4000); setInterval(ids, 120000); window.addEventListener('focus', () => { idAt = 0; ids(); });
   /* 2 · student page */
   const HC2795 = {}, RC2795 = {};

@@ -122,7 +122,9 @@ Deno.serve(async (req: Request) => {
       let q = db.from("coe_hw_checks").select("class_id,code,created_at").gte("created_at", since).is("removed_at", null).not("class_id", "is", null).limit(2000);
       if (!mgmt) q = q.ilike("teacher", name);
       const { data, error } = await q; if (error) throw new Error(error.message);
-      return out({ ok: true, ids: [...new Set((data || []).map((r: any) => r.class_id))] });
+      // 3517: with the Manila day of each check, so a weekly class (one id for every week) is marked only for the week it was checked
+      const mday = (t: string) => new Date(new Date(t).getTime() + 8 * 36e5).toISOString().slice(0, 10);
+      return out({ ok: true, ids: [...new Set((data || []).map((r: any) => r.class_id))], checks: (data || []).map((r: any) => ({ id: r.class_id, d: mday(r.created_at) })) });
     }
     if (op === "list") {
       const code = String(b.code || "").toUpperCase(); if (!(await owns(code))) return out({ ok: false, error: "Not your student" }, 403);
