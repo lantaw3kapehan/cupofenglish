@@ -7691,7 +7691,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2973;
+const COE_V = 2974;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -47353,7 +47353,7 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
   const p2 = n => (n < 10 ? '0' : '') + n, hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
   const span = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
   const idOf = card => { const b = card.querySelector('[onclick^="classBrief("]'); return b && (b.getAttribute('onclick').match(/classBrief\('([^']+)'/) || [])[1]; };
-  const HOME = new Map(), OPEN = new Set(); let SIG = '', FOCUS_OPEN = false;
+  const HOME = new Map(), OPEN = new Set(), HX3538 = {}; let SIG = '', FOCUS_OPEN = false;
   function home(card){ if(!HOME.has(card)) HOME.set(card, { p: card.parentNode, n: card.nextSibling }); }
   function sendHome(){ HOME.forEach((h, card) => { try{ if(h.p && h.p.isConnected && card.parentNode !== h.p){ if(h.n && h.n.parentNode === h.p) h.p.insertBefore(card, h.n); else h.p.appendChild(card); } }catch(e){} }); HOME.clear(); }
   function cards(v){ const m = new Map(), rank = c => (c.closest('#tv2') ? 3 : 0) + (c.closest('.tcol-main') ? 2 : 0) + (c.closest('.nn1104') ? -1 : 0) + (c.querySelector('.cact') ? 1 : 0);   /* 2776: when a class has two cards (an old pinned copy), the live one in the list is used, so an opened row is never empty */
@@ -47399,11 +47399,11 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
         + (FOCUS_OPEN && card ? '<div class="fx" data-fx="1"></div>' : '') + '</div>'; }
     const row = c => { const card = C.get(c.id), I = info(c, card), st = new Date(c.start), len = Math.round((new Date(c.end) - st) / 6e4);
       if(c.cancelled) return '<tr class="x"><td class="t"><span class="tp">' + hm(st) + '<small>cancelled</small></span></td><td class="n"><span class="np">' + E(c.student || '') + '</span></td><td colspan="3" class="r" title="' + E(why2807(c.why)) + '">Cancelled' + (c.why ? ' · ' + E(why2807(c.why)) : '') + '</td></tr>';
-      const op = OPEN.has(c.id) && card;
+      const op = OPEN.has(c.id) && (card || HX3538[c.id]);   /* 3538 (Misty 18:22 "that's why I say it's moving"): an opened class stays open while the app redraws its card (it closed and opened again) */
       const first = c === rest.find(x => !x.cancelled), ins = Math.round((+st - now) / 6e4), sub = first && ins > 0 ? 'in ' + (ins < 60 ? ins + ' min' : Math.floor(ins / 60) + 'h' + (ins % 60 ? ' ' + (ins % 60) + 'm' : '')) : len + ' min';   /* 2788: 'in 5h 15m' fits inside the tile ('in 5 h 15 min' touched its edges) */   /* 2777 (Misty 13:17: C for the time, A for the student) */
       return '<tr data-id="' + E(c.id) + '"' + (op ? ' class="op"' : '') + '><td class="t"><span class="tp' + (first && ins > 0 ? ' nx' : '') + '">' + hm(st) + '<small>' + E(sub) + '</small></span></td><td class="n"><span class="np" data-s="' + E(c.code) + '" style="--bc:' + I.col + '">' + E(c.student || '') + '</span>' + (window.sb2856 ? ' ' + sb2856(c, new Date(c.end)) : '') + '</td>'
         + '<td class="bk"><span class="chip"><i style="background:' + I.col + '"></i>' + E(I.book) + (I.unitShort ? ' · ' + I.unitShort : '') + '</span></td><td>' + stepsHtml(I.st, I.trial) + '</td>'
-        + '<td class="a">' + (card ? '<button type="button" class="b2 s" data-a="open">' + (op ? 'Close' : 'Open') + '</button>' : '') + '</td></tr>' + (op ? '<tr class="ex" data-ex="' + E(c.id) + '"><td colspan="5"></td></tr>' : ''); };
+        + '<td class="a">' + (card || op ? '<button type="button" class="b2 s" data-a="open">' + (op ? 'Close' : 'Open') + '</button>' : '') + '</td></tr>' + (op ? '<tr class="ex" data-ex="' + E(c.id) + '"><td colspan="5">' + (card ? '' : '<div class="hx3538" style="height:' + HX3538[c.id] + 'px"></div>') + '</td></tr>' : ''); };
     const table = L => '<div class="tw"><table><tr><th>Time</th><th>Student</th><th>Book</th><th title="Time-in · Homework · Class note · Video">Steps</th><th></th></tr>' + L.map(row).join('') + '</table></div>';
     /* 2797: a class that has ended with its note or video still to do stays in sight under the next class, not folded away */
     const left2797 = c => { if(c.cancelled) return false; const s = steps(C.get(c.id)); return !!(s && (s.includes('n') || s.includes('v'))); }, toFin = done.filter(left2797), allDone = done.filter(c => !left2797(c));
@@ -47417,7 +47417,7 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
     if(box.__h3388 && box.firstChild) morph3388(box, h); else box.innerHTML = h; box.__h3388 = 1;
     /* the real class cards go where they are opened */
     if(focus && FOCUS_OPEN){ const card = C.get(focus.id), fx = box.querySelector('[data-fx]'); if(card && fx){ home(card); fx.appendChild(card); } }
-    box.querySelectorAll('tr.ex').forEach(tr => { const card = C.get(tr.dataset.ex); if(card){ home(card); tr.firstElementChild.appendChild(card); } });
+    box.querySelectorAll('tr.ex').forEach(tr => { const card = C.get(tr.dataset.ex); if(card){ home(card); const ph = tr.firstElementChild.querySelector('.hx3538'); if(ph) ph.remove(); if(card.parentNode !== tr.firstElementChild) tr.firstElementChild.appendChild(card); const hh = card.offsetHeight; if(hh) HX3538[tr.dataset.ex] = hh; } });
   }catch(e){ console.warn('2773', e); } }
   function morph3388(el, html){ const t = document.createElement('div'); t.innerHTML = html; sync(el, t);
     function same(a, b){ if(a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false; if(a.nodeType !== 1) return true; return a.getAttribute('data-id') === b.getAttribute('data-id') && a.getAttribute('data-ex') === b.getAttribute('data-ex'); }
