@@ -85,7 +85,10 @@ async function pixa(q: string, big = false): Promise<{ img: string; credit: stri
     const r = await fetch("https://pixabay.com/api/?key=" + k + "&q=" + encodeURIComponent(qq) + "&image_type=photo&safesearch=true&per_page=40&lang=en");
     const j = r.ok ? await r.json() : {}, NO = /[^a-z](figur\w*|toys?|lego|playmobil|miniature\w*|doll\w*|clown\w*|joker|mask\w*|riot\w*|swat|handcuff\w*|arrest\w*|crime\w*|prison\w*|protest\w*|crash\w*|accident\w*|halloween|horror|scary|skull\w*|blood\w*|gun\w*|weapon\w*|war|soldier\w*|military|army|sexy|bikini|lingerie|nud\w*|smok\w*|beer|wine|alcohol|cartoon\w*|illustration\w*|3d|render\w*)(?=[^a-z])/;
     const ok = (j.hits || []).filter((x: any) => !NO.test(" " + String(x.tags || "").toLowerCase().replace(/,/g, " ") + " ")), w1 = qq.split(" ").filter((w) => w.length >= 3);
-    const h = ok.find((x: any) => w1.every((w) => String(x.tags || "").toLowerCase().includes(w.replace(/(es|s)$/, "")))) || ok[0];   // 3495: the photo whose tags name the words, no toy figures or unsuitable scenes
+    const tags = (x: any) => String(x.tags || "").toLowerCase().split(/\s*,\s*/), st = (w: string) => w.replace(/(es|s)$/, "");
+    // a word gets a photo only when a photo is tagged with that very word (concrete words: earthworm, balcony); words like "guess",
+    // "average", "intangible" keep their drawn picture or word chip rather than a photo that does not show them
+    const h = ok.find((x: any) => tags(x).some((t: string) => t === qq || st(t) === st(qq))) || (big ? ok.find((x: any) => w1.every((w) => String(x.tags || "").toLowerCase().includes(st(w)))) : null);   // 3495: the photo whose tags name the words, no toy figures or unsuitable scenes
     PXC[qq] = h ? { img: await mirrorUrl(big ? (h.largeImageURL || h.webformatURL) : h.webformatURL), credit: "Photo: " + cl(h.user, 60) + " · Pixabay", page: cl(h.pageURL, 300) } : null;
   } catch { PXC[qq] = null; }
   return PXC[qq];
