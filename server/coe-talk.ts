@@ -75,6 +75,31 @@ async function mirrorUrl(u: string): Promise<string> {
   const { error } = await db.storage.from("talk").upload(path, buf, { contentType: type, upsert: false }); if (error) throw new Error(error.message);
   return Deno.env.get("SUPABASE_URL") + "/storage/v1/object/public/talk/" + path;
 }
+/* 3494 (Misty 10 Dec 10:22): Pixabay fills the photos a topic is missing (SafeSearch on). The photo is copied into our storage,
+   as Pixabay asks (no linking to their files) and so it loads in China; the credit names the photographer and Pixabay. */
+const PXC: Record<string, any> = {};
+async function pixa(q: string, big = false): Promise<{ img: string; credit: string; page: string } | null> {
+  const k = Deno.env.get("PIXABAY_KEY"), qq = String(q || "").trim().toLowerCase().replace(/[^a-z0-9 '-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 90); if (!k || !qq) return null;
+  if (qq in PXC) return PXC[qq];
+  try {
+    const r = await fetch("https://pixabay.com/api/?key=" + k + "&q=" + encodeURIComponent(qq) + "&image_type=photo&safesearch=true&per_page=5&lang=en");
+    const j = r.ok ? await r.json() : {}; const h = (j.hits || [])[0];
+    PXC[qq] = h ? { img: await mirrorUrl(big ? (h.largeImageURL || h.webformatURL) : h.webformatURL), credit: "Photo: " + cl(h.user, 60) + " · Pixabay", page: cl(h.pageURL, 300) } : null;
+  } catch { PXC[qq] = null; }
+  return PXC[qq];
+}
+async function fillPix(id: string): Promise<number> {
+  const { data: t } = await db.from("coe_talk").select("title,photo,words,words_early,story_lv").eq("id", id).maybeSingle(); if (!t) return 0;
+  let n = 0; const up: any = {};
+  const fill = async (A: any[]) => { let ch = false; const B = []; for (const w of (Array.isArray(A) ? A : [])) { const o = { ...w }; if (o && o.en && !o.img && !o.src) { const p = await pixa(o.en); if (p) { o.img = p.img; o.credit = p.credit; n++; ch = true; } } B.push(o); } return ch ? B : null; };
+  for (const k of ["words_early", "words"]) { const B = await fill((t as any)[k]); if (B) up[k] = B; }
+  const sl: any = (t as any).story_lv; if (sl && sl.yle && Array.isArray(sl.yle.words)) { const B = await fill(sl.yle.words); if (B) up.story_lv = { ...sl, yle: { ...sl.yle, words: B } }; }
+  if (!(t as any).photo) { const first = [].concat((t as any).words_early || [], (t as any).words || []).map((w: any) => w && w.en).filter(Boolean)[0];
+    const p = (await pixa((t as any).title, true)) || (first ? await pixa(first, true) : null);
+    if (p) { up.photo = { img: p.img, credit: p.credit, alt: cl((t as any).title, 160), page: p.page }; n++; } }
+  if (Object.keys(up).length) { up.updated_at = new Date().toISOString(); const { error } = await db.from("coe_talk").update(up).eq("id", id); if (error) throw new Error(error.message); }
+  return n;
+}
 function sourced(t: any) {   // every fact points to a source with a real link
   const S = Array.isArray(t.sources) ? t.sources : [], F = Array.isArray(t.facts) ? t.facts : [];
   if (!S.length || !F.length) return "Add the facts and the sources they come from.";
@@ -218,6 +243,11 @@ Deno.serve(async (req: Request) => {
       const { error } = await db.from("coe_talk").update({ status: "approved", approved_by: name, approved_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id).eq("status", "retired");
       if (error) throw new Error(error.message); return out({ ok: true });
     }
+    if (op === "pix") {   // 3494 · management: fill a topic's missing photos from Pixabay now
+      if (!mgmt) return out({ ok: false, error: "Only management can do this." }, 403);
+      const id = cl(b.id, 40); if (!UUID.test(id)) return out({ ok: false, error: "bad request" }, 400);
+      return out({ ok: true, filled: await fillPix(id) });
+    }
     if (op === "ipa") {   // management: fill Oxford IPA for one topic's words and phrases now
       if (!mgmt) return out({ ok: false, error: "Only management can do this." }, 403);
       const id = cl(b.id, 40); if (!UUID.test(id)) return out({ ok: false, error: "bad request" }, 400);
@@ -231,6 +261,7 @@ Deno.serve(async (req: Request) => {
         await db.from("coe_talk").update({ words_early: WE }).eq("id", id);
       }
       try { await fillIpa(id); } catch { /* the cards still show meanings without IPA */ }
+      try { await fillPix(id); } catch { /* the topic keeps its words without photos */ }
       const why = sourced(t); if (why) return why;
       const { error } = await db.from("coe_talk").update({ status: "approved", approved_by: name, approved_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id);
       return error ? error.message : "";
