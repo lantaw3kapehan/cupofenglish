@@ -82,6 +82,9 @@ async function help3473(fn: string, b: any, s: any, text: string) {
       if (first === null && !each.some((x) => x && x.length)) return { ok: false, error: "no answer", hits: [], en };
       let hits: any[] = (first || []).slice(); const seen = new Set(hits.map((h: any) => h.t));
       if (hits.length < 8) each.forEach((L) => (L || []).forEach((h: any) => { if (hits.length < 12 && !seen.has(h.t)) { seen.add(h.t); hits.push(h); } }));
+      // 3492: Openverse's own thumbnails are made on request (slow, 1–3 s each); photos already sized by a fast photo site are shown directly
+      const FAST = /^https:\/\/(cdn\.stocksnap\.io|images\.rawpixel\.com|images\.pexels\.com|images\.unsplash\.com|cdn\.pixabay\.com|pixabay\.com)\//;
+      hits = hits.map((h: any) => (h.u && FAST.test(h.u) ? { ...h, t: h.u } : h));
       return { ok: true, hits, en, src: "openverse" };
     }
     try {
