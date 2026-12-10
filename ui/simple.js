@@ -174,5 +174,81 @@
       b.classList.add('csm-ic'); b.innerHTML = svg(k) + '<span class="t">' + (k === 'tr' ? 'Translate' : name) + '</span>'; b.title = name; b.setAttribute('aria-label', name); }); }
   let iq = 0; const later = () => { if(iq) return; iq = requestAnimationFrame(() => { iq = 0; try{ iconize(); }catch(e){} }); };
   try{ new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true }); }catch(e){} later();
+
+  /* ---------- 3514 (Misty 10 Dec 11:40, mock approved): class clock · wrap-up note (3 min for 25-min classes, 5 for longer) · Wrap up · Stars ----------
+     All four sit on the class bar or float over the screen with data-nocopy, so "Copy this screen" and the parents' picture never show them.
+     The only thing that reaches the parents' picture is one line, "Lucy earned 8 stars today!", when stars were given (Story Time). */
+  const css3 = `.cso{display:inline-flex;align-items:center;gap:6px;height:36px;border-radius:999px;padding:0 12px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;flex:none;border:1px solid #CFE7EA;background:#F3FAFA;color:#0E6F68}
+.cso.amber{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E}.cso svg{width:18px;height:18px;flex:none}
+.cso-st{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E;padding:0 4px 0 12px}.cso-st .n{cursor:pointer;min-width:34px}.cso-st button{border:0;background:#FFE8A3;color:#7A4E0E;border-radius:999px;height:28px;padding:0 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-st button:hover{background:#FFDD7A}
+.coebar.tight .cso .w{display:none}
+.cso-note{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;background:#FFF7E8;border:1px solid #F2D49B;border-radius:16px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.10);font:14px Inter,system-ui,sans-serif;color:#7A4E0E;max-width:min(620px,94vw)}
+.cso-note b{font-size:15px}.cso-note button{border:0;border-radius:10px;height:36px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-note .go{background:#0E7C7B;color:#fff}.cso-note .no{background:transparent;color:#8A6A2E}
+.cso-wu{position:fixed;inset:0;z-index:2147483001;background:rgba(43,34,83,.28);display:flex;align-items:flex-start;justify-content:center;padding-top:9vh}
+.cso-wu .bx{width:min(640px,94vw);background:#fff;border-radius:20px;box-shadow:0 20px 50px rgba(43,34,83,.25);padding:20px 24px;font:14px Inter,system-ui,sans-serif;color:#2B2253}
+.cso-wu .hd{display:flex;align-items:baseline;gap:10px}.cso-wu .hd b{font:600 24px 'COE Card Fredoka','Fredoka One',Inter,sans-serif}.cso-wu .hd span{color:#5E5A76}.cso-wu .x{margin-left:auto;border:0;background:none;font-size:22px;color:#8A93A0;cursor:pointer}
+.cso-wu .sp{display:flex;gap:14px;align-items:center;border:1px solid #E4E1EE;border-radius:14px;padding:13px 16px;margin-top:10px}.cso-wu .sp.done{background:#F3FAFA;border-color:#CFE7EA}
+.cso-wu .k{width:30px;height:30px;border-radius:50%;background:#E6F6F7;color:#0E6F68;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.cso-wu .sp.done .k{background:#0E7C7B;color:#fff}
+.cso-wu .sp div{flex:1}.cso-wu .sp b{font-size:16px}.cso-wu .sp small{display:block;color:#5E5A76;font-size:13.5px;margin-top:2px}
+.cso-wu .sp button{border:1px solid #9FE1CB;background:#E4F6F6;color:#0E6F68;border-radius:10px;height:36px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-wu .ft{font-size:13px;color:#5E5A76;margin-top:12px}
+.cso-pop{position:fixed;z-index:2147483002;pointer-events:none;font:700 22px 'COE Card Fredoka','Fredoka One',Inter,sans-serif;color:#C98A12;animation:csoPop 1.1s ease-out forwards}
+@keyframes csoPop{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-36px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.cso-pop{animation:none;opacity:0}}`;
+  { const s3 = document.createElement('style'); s3.textContent = css3; (document.head || document.documentElement).appendChild(s3); }
+  const CLASSPG = PAGE !== 'homework' && PAGE !== 'writing' && PAGE !== 'class';
+  let CN = null, cnAt = 0;
+  const cnLoad = () => { if(!tok() || Date.now() - cnAt < 55000) return Promise.resolve(CN); cnAt = Date.now(); return post({ fn: 'classNow' }, 8000).then(r => { CN = r && r.ok && !r.none ? r : null; return CN; }).catch(() => CN); };
+  const today = () => { const d = new Date(Date.now() + 8 * 36e5); return d.toISOString().slice(0, 10); };
+  const SKEY = () => 'coe.stars.' + (CN && CN.code ? CN.code + '.' + String(CN.start || '').slice(0, 16) : today());
+  const sGet = () => { try{ return +localStorage.getItem(SKEY()) || 0; }catch(e){ return 0; } };
+  const sSet = n => { try{ localStorage.setItem(SKEY(), String(Math.max(0, n))); }catch(e){} };
+  /* Stars: Early Years and YLE only. A page can say who is in class with window.coeYoung() (Story Time: not a Teens story · Talk of the Day: Early Years or YLE). */
+  const young = () => { if(!CLASSPG || /teen/i.test(location.pathname)) return false; try{ return typeof window.coeYoung === 'function' ? !!window.coeYoung() : true; }catch(e){ return true; } };
+  const fmtT = iso => { try{ return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Manila' }); }catch(e){ return ''; } };
+  const ring = f => '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="56.5" stroke-dashoffset="' + (56.5 * (1 - f)).toFixed(1) + '" transform="rotate(-90 11 11)" stroke-linecap="round"/></svg>';
+  let CLK = null, STAR = null, noted = '';
+  function bar(){ return document.querySelector('.coebar'); }
+  function mount(el){ const b = bar(); if(!b || !el) return; if(el.parentNode === b) return; const lv = b.querySelector(':scope > .lv'); if(lv && lv.nextSibling) b.insertBefore(el, lv.nextSibling); else b.appendChild(el); }
+  function paintClock(){ if(!CLASSPG) return; if(!CN || !CN.end){ if(CLK) CLK.remove(); CLK = null; return; }
+    const end = new Date(CN.end).getTime(), start = new Date(CN.start).getTime(), now = Date.now(), left = Math.ceil((end - now) / 6e4), f = Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start)));
+    if(left < -2){ if(CLK) CLK.remove(); CLK = null; return; }
+    if(!CLK){ CLK = document.createElement('span'); CLK.className = 'cso cso-clk'; CLK.setAttribute('data-nocopy', ''); CLK.setAttribute('data-layout-ok', 'class clock chip'); CLK.title = 'Class time from the schedule'; }
+    const WARN = end - start <= 35 * 6e4 ? 3 : 5;   /* Misty 11:41: a 25-minute class wraps up in the last 3 minutes; 50-minute classes keep 5 */
+    mount(CLK); CLK.classList.toggle('amber', left <= WARN);
+    CLK.innerHTML = ring(f) + '<span>' + (left > 0 ? left + ' min left' : 'Time is up') + '</span><span class="w" style="font-weight:500;opacity:.8">· ends ' + fmtT(CN.end) + '</span>';
+    const key = CN.code + '|' + CN.end; if(left <= WARN && left > 0 && noted !== key){ try{ if(sessionStorage.getItem('coe.wu5.' + key)) { noted = key; return; } sessionStorage.setItem('coe.wu5.' + key, '1'); }catch(e){} noted = key; note5(left); } }
+  function note5(left){ const n = document.createElement('div'); n.className = 'cso-note'; n.setAttribute('role', 'status'); n.setAttribute('data-nocopy', '');
+    n.innerHTML = '<div style="flex:1"><b>' + left + ' minutes left · time to wrap up</b><div style="margin-top:2px;color:#8A6A2E">Picture for parents, homework and today\'s note, in one place.</div></div><button type="button" class="go">Wrap up</button><button type="button" class="no">Later</button>';
+    place(n); n.querySelector('.go').onclick = () => { n.remove(); wrapUp(); }; n.querySelector('.no').onclick = () => n.remove(); setTimeout(() => { try{ n.remove(); }catch(e){} }, 60000); }
+  function paintStars(){ if(!young()){ if(STAR) STAR.remove(); STAR = null; return; }
+    if(!STAR){ STAR = document.createElement('span'); STAR.className = 'cso cso-st'; STAR.setAttribute('data-nocopy', ''); STAR.setAttribute('data-layout-ok', 'stars chip');
+      STAR.innerHTML = '<span class="n" title="Stars today · tap to take one back" role="button" tabindex="0"></span><button type="button" title="Give a star (S)">+ Star</button>';
+      STAR.querySelector('button').onclick = e => { e.preventDefault(); give(STAR.querySelector('button')); };
+      const back = () => { if(sGet() > 0){ sSet(sGet() - 1); paintStars(); } }; STAR.querySelector('.n').onclick = back; STAR.querySelector('.n').onkeydown = e => { if(e.key === 'Enter') back(); }; }
+    mount(STAR); STAR.querySelector('.n').textContent = '★ ' + sGet(); }
+  function give(from){ sSet(sGet() + 1); paintStars(); log('star');
+    try{ const r = (from || STAR).getBoundingClientRect(), p = document.createElement('div'); p.className = 'cso-pop'; p.setAttribute('data-nocopy', ''); p.textContent = '★ Great!'; p.style.left = (r.left + r.width / 2 - 40) + 'px'; p.style.top = (r.top - 34) + 'px'; place(p); setTimeout(() => p.remove(), 1200); }catch(e){} }
+  document.addEventListener('keydown', e => { if(!(e.key === 's' || e.key === 'S') || e.metaKey || e.ctrlKey || e.altKey || !STAR) return; const t = e.target; if(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return; e.preventDefault(); give(); });
+  /* Wrap up: gathers what teachers already do after class · each button uses the page's own Copy, the app's Give homework and Today's lesson note */
+  function parentsPic(){ if(PAGE === 'story'){ const cp = document.getElementById('cp'); if(cp){ cp.click(); setTimeout(() => { const b = document.getElementById('cp2'); if(b) b.click(); }, 250); return true; } }
+    const id = PAGE === 'talk' ? 'bCopyP' : PAGE === 'books' ? 'pcopy' : ''; const b = id && document.getElementById(id); if(b){ b.click(); return true; } return false; }
+  function wrapUp(){ const old = document.querySelector('.cso-wu'); if(old) old.remove();
+    const w = document.createElement('div'); w.className = 'cso-wu'; w.setAttribute('data-nocopy', ''); const n = sGet(), stu = CN && CN.student ? CN.student : '';
+    const left = CN && CN.end ? Math.ceil((new Date(CN.end).getTime() - Date.now()) / 6e4) : null;
+    const canPic = PAGE === 'story' || PAGE === 'talk' || PAGE === 'books';
+    w.innerHTML = '<div class="bx" role="dialog" aria-label="Wrap up"><div class="hd"><b>Wrap up</b><span>' + esc(stu) + (left != null && left > 0 ? ' · ' + left + ' min left' : '') + (young() && n ? ' · ★ ' + n + ' stars' : '') + '</span><button type="button" class="x" aria-label="Close">×</button></div>'
+      + (canPic ? '<div class="sp" data-s="1"><span class="k">1</span><div><b>Picture for parents</b><small>' + (PAGE === 'books' ? 'Copies this page as a picture.' : 'The same English-only picture as the Copy button.') + (young() && n && PAGE === 'story' ? ' With "' + esc(stu || 'Your child') + ' earned ' + n + ' star' + (n > 1 ? 's' : '') + ' today!"' : '') + '</small></div><button type="button">Copy</button></div>' : '')
+      + '<div class="sp" data-s="2"><span class="k">' + (canPic ? 2 : 1) + '</span><div><b>Homework</b><small>Opens Give homework in the app.</small></div><button type="button">Give</button></div>'
+      + '<div class="sp" data-s="3"><span class="k">' + (canPic ? 3 : 2) + '</span><div><b>Today\'s note</b><small>Opens Today in the app, where the lesson note is.</small></div><button type="button">Write</button></div>'
+      + '<div class="ft">Each step ticks when done. Closing this is fine: homework and the note stay on Today as always.</div></div>';
+    place(w); const done = s => { const el = w.querySelector('.sp[data-s="' + s + '"]'); if(el) el.classList.add('done'); };
+    w.querySelector('.x').onclick = () => w.remove(); w.addEventListener('click', e => { if(e.target === w) w.remove(); });
+    const b1 = w.querySelector('.sp[data-s="1"] button'); if(b1) b1.onclick = () => { w.remove(); if(parentsPic()) log('wrap:pic'); };
+    w.querySelector('.sp[data-s="2"] button').onclick = () => { done(2); log('wrap:hw'); try{ window.open(new URL('../homework/', location.href).href, 'coehw'); }catch(e){} };
+    w.querySelector('.sp[data-s="3"] button').onclick = () => { done(3); log('wrap:note'); try{ window.open(new URL('../app.html', location.href).href, 'coeapp'); }catch(e){} }; }
+  window.CoeStars = { n: () => young() ? sGet() : 0, who: () => (CN && CN.student) || '' };
+  window.coeWrapUp = wrapUp;
+  if(CLASSPG){ const tick = () => { cnLoad().then(() => { try{ paintClock(); paintStars(); }catch(e){} }); };
+    tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){} }
   window.coeSimple = { buttons, open, picture, close, big };
 })();

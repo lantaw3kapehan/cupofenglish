@@ -111,10 +111,18 @@ async function help3473(fn: string, b: any, s: any, text: string) {
   const page = String(b.page || "").slice(0, 40);
   if (fn === "help") {
     const kind = String(b.kind || "").slice(0, 40);
-    if (!/^(simplify|picture|video|translate:long|strategy:(board|act|model|picture|check|example))$/.test(kind)) return { ok: false, error: "kind" };
+    if (!/^(simplify|picture|video|translate:long|strategy:(board|act|model|picture|check|example)|star|wrap:(pic|hw|note))$/.test(kind)) return { ok: false, error: "kind" };
     const c = await inClass(who);
     await db.from("coe_class_help").insert({ teacher: who, kind, page, in_class: !!c, class_code: c ? c.code : null });
     return { ok: true };
+  }
+  // 3514 (Misty 10 Dec 11:40): the class clock on the class bar · this teacher's class now (start, end, student), nothing else
+  if (fn === "classNow") {
+    const lc = who.toLowerCase(), now = Date.now();
+    const { data } = await db.from("classes").select("starts_at,ends_at,code,student").contains("teachers", JSON.stringify([lc])).eq("cancelled", false)
+      .lte("starts_at", new Date(now + 10 * 6e4).toISOString()).gte("ends_at", new Date(now).toISOString()).order("starts_at").limit(1);
+    const c = (data || [])[0];
+    return c ? { ok: true, start: c.starts_at, end: c.ends_at, code: c.code, student: String(c.student || "").slice(0, 60) } : { ok: true, none: true };
   }
   if (fn === "away") {
     const secs = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.secs) || 0)));
@@ -157,7 +165,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return out({ ok: false, error: "POST only" }, 405);
   let b: any; try { b = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "bad request" }, 400); }
   const fn = String(b.fn || ""), text = String(b.text || "").trim(), token = String(b.token || "");
-  const HELP = /^(simplify|help|away|helpList|pics)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
+  const HELP = /^(simplify|help|away|helpList|pics|classNow)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
   if (!HELP && (!/^tr(En|Zh|ZhParent)$/.test(fn) || !text || text.length > 2000)) return out({ ok: false, error: "not allowed" }, 400);
   if (token.length < 16) return out({ ok: false, error: "AUTH" }, 401);
   const { data: s } = await db.from("app_sessions").select("name,exp,mode").eq("token_hash", await sha(token)).maybeSingle();

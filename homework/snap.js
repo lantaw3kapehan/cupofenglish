@@ -18,7 +18,7 @@ const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can
     const rr = (x, y, w, h, r) => { g.beginPath(); if(g.roundRect && r) g.roundRect(x, y, w, h, Math.min(r, h / 2, w / 2)); else g.rect(x, y, w, h); };
     const deco = (n, root) => { const o = []; for(let e = n; e && e !== root.parentNode; e = e.parentNode){ if(e.nodeType !== 1) continue; const cs = getComputedStyle(e), l = cs.textDecorationLine || '';
         if(/line-through/.test(l)) o.push(['s', cs.textDecorationColor || cs.color]); if(/underline/.test(l)) o.push(['u', cs.textDecorationColor || cs.color]); } return o; };
-    const skip = opt.skip || (() => false), bare = opt.bare || [];   /* bare: boxes drawn without their own background and border (the writing box) */
+    const skip0 = opt.skip || (() => false), skip = n => (n.hasAttribute && n.hasAttribute('data-nocopy')) || skip0(n), bare = opt.bare || [];   /* bare: boxes drawn without their own background and border (the writing box) */
     /* 3024: parts of a screen can be enlarged with CSS zoom (Speaking class view) - sizes from getComputedStyle are unzoomed, positions are zoomed */
     const ZM = new WeakMap(), zOf = el => { if(!el || el.nodeType !== 1) return 1; if(ZM.has(el)) return ZM.get(el); const z = (parseFloat(getComputedStyle(el).zoom) || 1) * (el.parentElement ? zOf(el.parentElement) : 1); ZM.set(el, z); return z; };
     const fz = (cs, el) => { const z = zOf(el); return cs.fontStyle + ' ' + cs.fontWeight + ' ' + (parseFloat(cs.fontSize) * z) + 'px ' + cs.fontFamily; };
@@ -41,6 +41,7 @@ const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can
           if(n.tagName === 'CANVAS' && !n.classList.contains('ink-c')){ try{ g.drawImage(n, r.left, r.top, r.width, r.height); }catch(e){} return; }
           if(n.tagName === 'SVG' || n.tagName === 'svg'){ const im = SVG2743.get(n); if(im) try{ const ol = OL3347(n); if(ol){ g.save(); g.filter = ol; } g.drawImage(im, r.left, r.top, r.width, r.height); if(ol) g.restore(); }catch(e){ try{ g.restore(); }catch(x){} } return; }   /* 2743: icons are copied too */
           if((n.tagName === 'INPUT' || n.tagName === 'TEXTAREA') && n.value){ g.font = fz(cs, n); g.fillStyle = cs.color; g.textBaseline = 'top'; g.fillText(n.value, r.left + (parseFloat(cs.paddingLeft) || 0) * zz, r.top + (parseFloat(cs.paddingTop) || 0) * zz); return; }
+          /* 3514: anything marked data-nocopy (class clock, stars, wrap-up note) is never in a copied picture */
           /* 3511 (Misty 11:19, The Boy Who Cried Wolf: the green hill spilled out of its picture): a box that hides what overflows it (overflow hidden) clips its drawing in the copy too */
           if(/hidden|clip/.test(cs.overflowX + ' ' + cs.overflowY)){ g.save(); rr(r.left, r.top, r.width, r.height, rad); g.clip(); try{ n.childNodes.forEach(walk); } finally { g.restore(); } return; }
           n.childNodes.forEach(walk); return; }
