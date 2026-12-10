@@ -16,7 +16,7 @@
   const boxed = cs => parseFloat(cs.borderLeftWidth) > 0 || parseFloat(cs.borderTopWidth) > 0 || (cs.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor));
   function where(el){ const P = []; for(let e = el, i = 0; e && e.nodeType === 1 && i < 3; e = e.parentElement, i++){ let s = e.tagName.toLowerCase(); if(e.id){ s += '#' + e.id; P.unshift(s); break; }
       const c = String(e.className && e.className.baseVal != null ? e.className.baseVal : e.className || '').trim().split(/\s+/).filter(x => x && !/^(on|hid|open|active)$/.test(x)).slice(0, 2); if(c.length) s += '.' + c.join('.'); else { const f = (String(e.getAttribute('onclick') || '').replace(/event\.\w+\(\);?\s*/g, '').match(/[A-Za-z_$][\w$.]*/) || [])[0], d = [...e.attributes].map(a => a.name).find(n => n.startsWith('data-')); if(f) s += '[' + f.slice(0, 30) + ']'; else if(d) s += '[' + d.slice(0, 30) + ']'; } P.unshift(s); }   /* 3488: a box with no class names says which action or data mark it has (never its words) */ return P.join(' > ').slice(0, 120); }
-  function scan(opt){ opt = opt || {}; const root = opt.root || document.body, out = [], W = innerWidth, seen = new Set();
+  function scan(opt){ opt = opt || {}; const root = opt.root || document.body, out = [], W = Math.max(document.documentElement.clientWidth || 0, innerWidth), seen = new Set();   /* 3540: on a phone zoomed in with two fingers, innerWidth is only the zoomed part (Ara 366 of 390 px) → every screen looked 24 px too wide */
     const add = (kind, el, px) => { const w = where(el), k = kind + '|' + w; if(seen.has(k)) return; seen.add(k); out.push({ kind, where: w, px: Math.round(px) }); };
     const all = root.querySelectorAll('*:not(script):not(style):not(link):not(meta):not(br)');
     for(const el of all){ if(el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue; if(ok(el)) continue; const cs = getComputedStyle(el); if(!vis(el, cs)) continue; const r = el.getBoundingClientRect();
@@ -51,7 +51,7 @@
   /* the live watch: a few seconds after a screen settles (idle time, page in front), at most once per screen every 10 minutes; only new problems are sent */
   function watch(){ if(watch.on) return; watch.on = 1; let T = 0, last = {};
     const key = () => location.pathname + '|' + (location.hash || '').split('?')[0].slice(0, 40);
-    const run = () => { try{ if(document.hidden) return; const k = key(); if(last[k] && Date.now() - last[k] < 600e3) return; last[k] = Date.now();
+    const run = () => { try{ if(document.hidden) return; if(window.visualViewport && visualViewport.scale > 1.02) return; const k = key(); if(last[k] && Date.now() - last[k] < 600e3) return; last[k] = Date.now();
         const tok = localStorage.getItem('coe.token') || ''; if(tok.length < 16) return;
         const items = scan(), day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); let sent = {}; try{ sent = JSON.parse(localStorage.getItem('coe.layout3408') || '{}'); }catch(e){} if(sent.d !== day) sent = { d: day, k: {} };
         const fresh = items.filter(it => !sent.k[k + '|' + it.kind + '|' + it.where]).slice(0, 20); if(!fresh.length) return;
