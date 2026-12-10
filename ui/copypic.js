@@ -60,7 +60,7 @@
       const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = []; let n; while((n = tw.nextNode())) if(ZH.test(n.nodeValue)) L.push(n);
       L.forEach(t => { const p = t.parentElement; if(p && p.closest('[data-zh-keep]')) return;   /* 3498: a Chinese seal keeps its Chinese, like the letterhead */ if(!p || p === root) { setT(t, enKeep(t.nodeValue)); return; }
         const all = p.textContent || '', media = p.querySelector('img,canvas,svg,video,input,textarea');
-        if(!media && (cjkN(all) >= latN(all) || /^\s*([A-Z][\w'’-]*[\s,.!?·]*){1,3}$/.test(en(all)))) hide(p); else setT(t, enKeep(t.nodeValue)); });   /* 3510: a Chinese line whose only English is a name (泰迪洗澡了 with Teddy kept in English) goes whole, not as a stray "Teddy" */
+        if(!media && (cjkN(all) >= latN(all) || /^\s*[A-Z][\w'’-]*[\s,.!?·]*$/.test(en(all)))) hide(p); else setT(t, enKeep(t.nodeValue)); });   /* 3510: a Chinese line whose only English is a name (泰迪洗澡了 with Teddy kept in English) goes whole, not as a stray "Teddy" */
       /* a separator left in front of (or after) something now gone: "The story · " · " · ." */
       const tw2 = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while((n = tw2.nextNode())){ const v = n.nodeValue; if(!/[·•]/.test(v)) continue;
         const nx = n.nextSibling, gone = !nx || (nx.nodeType === 1 && nx.__en3484) || (nx.nodeType === 3 && !nx.nodeValue.trim());
