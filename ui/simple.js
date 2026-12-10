@@ -102,7 +102,7 @@
       + '<div class="res"></div><div class="vd"><span class="mute">Need a video instead?</span><button type="button" class="yt">Open YouTube</button></div>';
     const inp = bd.querySelector('input'); let tq = 0;
     bd.querySelector('form').onsubmit = e => { e.preventDefault(); clearTimeout(tq); find(inp.value); };
-    inp.addEventListener('input', () => { clearTimeout(tq); const v = inp.value.trim(); const cj = /[一-鿿]/.test(v); if(v.length < (cj ? 1 : 2)) return; if(!cj) findOwn(v); tq = setTimeout(() => find(v), cj ? 450 : 300); });   /* 3474: pictures come as she types */
+    inp.addEventListener('input', () => { clearTimeout(tq); const v = inp.value.trim(); const cj = /[一-鿿]/.test(v); if(v.length < (cj ? 1 : 2)) return; if(!cj) findOwn(v); if(!cj && v.length < 3) return; tq = setTimeout(() => find(v), cj ? 450 : 650); });   /* 3492: photos search when she pauses (0.65 s), not on every half-typed word ("talki", "lyc" used up the photo service's quota and slowed it); Enter searches at once; our own pictures still show as she types */   /* 3474: pictures come as she types */
     bd.querySelector('.yt').onclick = () => video(inp.value);
     if(word) find(word); else setTimeout(() => inp.focus(), 30); }
   const PC = {};   /* this page's answers, so a word typed again shows at once */

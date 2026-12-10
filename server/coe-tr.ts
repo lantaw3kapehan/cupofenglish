@@ -62,17 +62,27 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     const KEY = Deno.env.get("PIXABAY_KEY") || "";
     if (!KEY) {
       // 3474f: Flickr and Wikimedia left out (adults' uploads); the older cache is not used
-      const ck = "ov2:" + q; const { data: c2 } = await db.from("coe_pic_cache").select("hits,at").eq("q", ck).maybeSingle();
-      if (c2 && Date.now() - new Date(c2.at).getTime() < 7 * 864e5) return { ok: true, hits: c2.hits, cached: true, en };
-      try {
-        const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 7000);
-        const r = await fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=20&mature=false&category=photograph&excluded_source=flickr,wikimedia", { signal: ac.signal, headers: { "User-Agent": "CupOfEnglish class app (operations@cupofenglishatph.com)" } }).finally(() => clearTimeout(tid));
-        const j: any = await r.json().catch(() => null); if (!r.ok || !j) return { ok: false, error: "no answer", hits: [], en };
-        const hits = (j.results || []).filter((x: any) => !x.mature && (x.thumbnail || x.url) && !BAD.test(" " + [x.title, (x.tags || []).map((t: any) => t && t.name).join(" ")].join(" ").toLowerCase() + " "))
-          .slice(0, 12).map((x: any) => ({ t: x.thumbnail || x.url, u: x.url || x.thumbnail, by: String(x.creator || "").slice(0, 40) }));
-        await db.from("coe_pic_cache").upsert({ q: ck, hits, at: new Date().toISOString() });
-        return { ok: true, hits, en, src: "openverse" };
-      } catch (_e) { return { ok: false, error: "no answer", hits: [], en }; }
+      // 3492 (Misty 10 Dec 10:04: "squash sport" gave 2 photos): Openverse matches every word, so two words find few. When a search finds
+      // fewer than 8, the photos for each word are added after the phrase's own (phrase first, then the first word …), 12 at most, all together.
+      const ov = async (qq: string): Promise<any[] | null> => {
+        const ck = "ov2:" + qq; const { data: c2 } = await db.from("coe_pic_cache").select("hits,at").eq("q", ck).maybeSingle();
+        if (c2 && Date.now() - new Date(c2.at).getTime() < 7 * 864e5) return c2.hits || [];
+        try {
+          const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 6000);
+          const r = await fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(qq) + "&page_size=20&mature=false&category=photograph&excluded_source=flickr,wikimedia", { signal: ac.signal, headers: { "User-Agent": "CupOfEnglish class app (operations@cupofenglishatph.com)" } }).finally(() => clearTimeout(tid));
+          const j: any = await r.json().catch(() => null); if (!r.ok || !j) return null;
+          const hits = (j.results || []).filter((x: any) => !x.mature && (x.thumbnail || x.url) && !BAD.test(" " + [x.title, (x.tags || []).map((t: any) => t && t.name).join(" ")].join(" ").toLowerCase() + " "))
+            .slice(0, 12).map((x: any) => ({ t: x.thumbnail || x.url, u: x.url || x.thumbnail, by: String(x.creator || "").slice(0, 40) }));
+          await db.from("coe_pic_cache").upsert({ q: ck, hits, at: new Date().toISOString() });
+          return hits;
+        } catch (_e) { return null; }
+      };
+      const words = q.split(" ").filter((w) => w.length >= 3 && !/^(the|and|for|with|its|his|her|our|your|some|very)$/.test(w));
+      const [first, ...each] = await Promise.all([ov(q)].concat(words.length > 1 ? words.slice(0, 3).map((w) => ov(w)) : []));
+      if (first === null && !each.some((x) => x && x.length)) return { ok: false, error: "no answer", hits: [], en };
+      let hits: any[] = (first || []).slice(); const seen = new Set(hits.map((h: any) => h.t));
+      if (hits.length < 8) each.forEach((L) => (L || []).forEach((h: any) => { if (hits.length < 12 && !seen.has(h.t)) { seen.add(h.t); hits.push(h); } }));
+      return { ok: true, hits, en, src: "openverse" };
     }
     try {
       const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 6000);
