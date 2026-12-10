@@ -392,4 +392,16 @@
   const one = sc => { if(sc && sc.panels){ const p = sc.panels.find(x => x.sc); if(!p) return ''; const k = .72, i = (p.sc.i || []).map(t => t && t[0] && t[0].o ? [t[0], +(t[1] + t[3] * (1 - k) / 2).toFixed(1), t[2], +(t[3] * k).toFixed(1)].concat(t.slice(4)) : t);   /* comic figures are drawn large; a card shows them smaller so heads are not cut */
       return html(Object.assign({ teen: 1 }, p.sc, { i })); } return html(sc); };
   window.COE_SCENE = { html, teenFig, comic, wordPic, one };
+  /* 3516 (Misty 11:51, "Thank you for telling me the truth" cut at the picture's edge): a speech bubble always stays inside its picture ·
+     a long one wraps onto two lines (at most 86% of the picture wide) and is moved in from the edge. Runs whenever a picture appears or resizes. */
+  const fitOne = scn => { const R = scn.getBoundingClientRect(); if(!R.width) return; const pad = R.width * 0.02;
+    scn.querySelectorAll('.sw.a-say').forEach(sw => { const b = sw.querySelector('.sayb'); if(!b) return; sw.style.translate = ''; b.style.whiteSpace = ''; b.style.maxWidth = '';
+      let r = b.getBoundingClientRect(); if(r.width > R.width * 0.86){ b.style.whiteSpace = 'normal'; b.style.maxWidth = (R.width * 0.86) + 'px'; r = b.getBoundingClientRect(); }
+      let dx = 0; if(r.right > R.right - pad) dx = (R.right - pad) - r.right; if(r.left + dx < R.left + pad) dx = (R.left + pad) - r.left;
+      let dy = 0; if(r.top < R.top + pad) dy = (R.top + pad) - r.top;
+      if(dx || dy) sw.style.translate = dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px'; }); };
+  let fq = 0; const fitAll = () => { if(fq) return; fq = requestAnimationFrame(() => { fq = 0; document.querySelectorAll('.scn').forEach(s => { try{ fitOne(s); }catch(e){} }); }); };
+  window.COE_SCENE.fit = fitAll;
+  try{ new MutationObserver(m => { if(m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.classList.contains('scn') || n.querySelector && n.querySelector('.scn'))))) { fitAll(); setTimeout(fitAll, 400); setTimeout(fitAll, 1200); } }).observe(document.documentElement, { childList: true, subtree: true }); }catch(e){}
+  addEventListener('resize', fitAll); try{ document.fonts && document.fonts.ready.then(fitAll); }catch(e){}
 })();
