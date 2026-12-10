@@ -427,7 +427,7 @@ body.isfs #cFs{display:none}
 <div id="bd"></div>
 <div class="credit">Pictures: Twemoji by Twitter, Inc. and contributors, CC BY 4.0.</div>
 <script src="../ui/coebar.js?v=3354"></script>
-<script src="../ui/simple.js?v=3529"></script><!-- 3473: left-the-class-screen check (no extra bar buttons in games) -->
+<script>window.coeOwnStars = true;</script><script src="../ui/simple.js?v=3530"></script><!-- 3473: left-the-class-screen check (no extra bar buttons in games) -->
 <script src="../ui/ink.js?v=3404"></script>
 <script src="pri.js?v=1"></script>
 <script>
@@ -712,17 +712,18 @@ function segs(w, p){ w = w.replace(/\s+/g, ''); var out = [], i = 0;
 function head(){
   $('who').title = 'Tap to type the student’s name'; $('who').style.cursor = 'pointer'; $('who').onclick = pickStudent; $('who').title = 'Tap to choose the student';
   $('who').innerHTML = (who() ? 'Playing with <b style="font-weight:600">' + who() + '</b>' : '<b style="font-weight:600;color:#00707A">+ Student name</b>') + '<span style="color:#5B6170">· ' + (S.kit ? 'Trial Class · ' : '') + (S.age === 'early' ? 'Early Years' : 'YLE') + '</span>';
-  $('stars').innerHTML = pic('star', 20) + ' ' + S.stars + (S.stars === 1 ? ' Star' : ' Stars');
+  var SN = S.stars; try{ if(window.CoeStars && CoeStars.n() > SN) SN = CoeStars.n(); }catch(e){}   /* 3530: one star total for the class (Books, Story Time and games together) */
+  $('stars').innerHTML = pic('star', 20) + ' ' + SN + (SN === 1 ? ' Star' : ' Stars');
   if($('cStars')) $('cStars').innerHTML = $('stars').innerHTML;
 }
-function star(n){ S.stars += (n || 1); (S.rw = S.rw || []).push('star'); head(); confetti(); }
+function star(n){ S.stars += (n || 1); try{ window.CoeStars && CoeStars.add(n || 1); }catch(e){} (S.rw = S.rw || []).push('star'); head(); confetti(); }
 /* Rewards (Misty 14:12: more than a star, creative and fun). Every reward also counts as a star. */
 var RW = { star:['2b50','Great job!','Star'], sticker:[['1f984','1f43c','1f981','1f42c','1f996','1f98a','1f427'],'A sticker for you!','Sticker'], trophy:['1f3c6','Champion!','Trophy'], rocket:['1f680','Blast off!','Rocket'], hi5:['1f64c','High five!','High Five'], crown:['1f451','Super star!','Crown'], medal:['1f3c5','Gold medal!','Medal'], gift:['1f381','Surprise!','Surprise'] };
 function rwPic(k){ var x = RW[k] || RW.star; return Array.isArray(x[0]) ? pick(x[0]) : x[0]; }
 /* 3319 (Misty 4 Dec 11:38): Surprise opens the gift to its own surprise (not another reward from the menu) and says what it is */
 var GIFT = [['1f9f8','a teddy bear'],['1f388','a balloon'],['1f36d','a lollipop'],['1f308','a rainbow'],['1f366','an ice cream'],['1f389','a party popper'],['1f36a','a cookie'],['1f9c1','a cupcake']], GIFTNOW = null;
 function gWrap(kind, size){ if(kind !== 'gift') return null; var g = GIFTNOW = pick(GIFT); return { html: '<span class="rwi gft">' + img('1f381', size, '') + '<span class="gin">' + img(g[0], size, g[1]) + '</span></span>', cheer: 'Surprise! ' + g[1].charAt(0).toUpperCase() + g[1].slice(1) + '!' }; }
-function give(k){ S.stars++; (S.rw = S.rw || []).push(k); head(); confetti(k); }
+function give(k){ S.stars++; try{ window.CoeStars && CoeStars.add(1); }catch(e){} (S.rw = S.rw || []).push(k); head(); confetti(k); }
 function rewardMenu(btn){ var m = $('rwm'); if(m){ m.remove(); return; } fx('click'); m = document.createElement('div'); m.id = 'rwm'; m.className = 'rwm';
   m.innerHTML = '<b>Give a reward</b><div>' + Object.keys(RW).map(function(k){ var x = RW[k]; return '<button data-k="' + k + '" title="' + x[2] + '">' + img(Array.isArray(x[0]) ? x[0][0] : x[0], 46, x[2]) + '<span>' + x[2] + '</span></button>'; }).join('') + '</div><small>Every reward counts as a star.</small>';
   document.body.appendChild(m); var r = btn.getBoundingClientRect(), up = r.top > window.innerHeight / 2;
@@ -1645,7 +1646,7 @@ function cardWhat(){ try{ if(isRaz()){ var d = rz(); return 'Raz-Kids · ' + d.t
 function copyReward(btn){
   /* 3521 (Misty 12:57): the stars the teacher gave with + Star in this class (any class screen) are added to the game stars, and the class's student names the picture when none is typed */
   var TS = 0; try{ TS = window.CoeStars ? CoeStars.n() : 0; }catch(e){}
-  var nm = WHO || (window.CoeStars ? CoeStars.who() : '') || who(), n = S.stars + TS, W = 750, FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  var nm = WHO || (window.CoeStars ? CoeStars.who() : '') || who(), n = Math.max(S.stars, TS), W = 750, FR = '"COE Card Fredoka","Fredoka One",sans-serif', FI = '"COE Card Inter",Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
   var m = document.createElement('canvas').getContext('2d');
   var wrap = function(t, font, maxW){ return CoePic.lines(m, t, maxW, font, { flat: true, blank: false }); };   /* 3406: the one picture text engine */
   var what = cardWhat(), games = PLAYED.slice(-6), words = cardWords(), tch = TCH || (window.coeHdr && coeHdr.me ? coeHdr.me() : '');

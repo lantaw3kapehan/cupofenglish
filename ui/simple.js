@@ -225,7 +225,7 @@
   function note5(left){ const n = document.createElement('div'); n.className = 'cso-note'; n.setAttribute('role', 'status'); n.setAttribute('data-nocopy', '');
     n.innerHTML = '<div style="flex:1"><b>' + left + ' minutes left · time to wrap up</b><div style="margin-top:2px;color:#8A6A2E">Picture for parents, homework and today\'s note, in one place.</div></div><button type="button" class="go">Wrap up</button><button type="button" class="no">Later</button>';
     place(n); n.querySelector('.go').onclick = () => { n.remove(); wrapUp(); }; n.querySelector('.no').onclick = () => n.remove(); setTimeout(() => { try{ n.remove(); }catch(e){} }, 60000); }
-  function paintStars(){ if(!young()){ if(STAR) STAR.remove(); STAR = null; return; }
+  function paintStars(){ if(!young() || window.coeOwnStars){ if(STAR) STAR.remove(); STAR = null; return; }   /* 3530: Class Games has its own + Reward and star count, which feed this one total (no second star button) */
     if(!STAR){ STAR = document.createElement('span'); STAR.className = 'cso cso-st'; STAR.setAttribute('data-nocopy', ''); STAR.setAttribute('data-layout-ok', 'stars chip');
       STAR.innerHTML = '<span class="n" title="Stars today · tap to take one back" role="button" tabindex="0"></span><button type="button" title="Give a star (R)">+ Star</button>';
       STAR.querySelector('button').onclick = e => { e.preventDefault(); give(STAR.querySelector('button')); };
@@ -370,9 +370,9 @@
     paint(); place(w); }
   function speak(t){ try{ const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
   const codeOf = item => { for(const g of WG) for(const x of g[1]) if(x[0] === item) return x[1]; const b = SB2.find(x => x[0] === item); return b ? b[1] : ''; };
-  window.CoeStars = { n: () => young() ? sGet() : 0, who: () => (CN && CN.student) || '', spec, prep, draw, total: sTotal, choose: () => choose() };
+  window.CoeStars = { n: () => young() ? sGet() : 0, add: k => { sSet(sGet() + (k || 1)); log('star'); setTimeout(() => { try{ pickChip(); }catch(e){} }, 1500); }, who: () => (CN && CN.student) || '', spec, prep, draw, total: sTotal, choose: () => choose() };
   window.coeWrapUp = wrapUp;
   if(CLASSPG){ const tick = () => { cnLoad().then(() => { try{ sSync(); paintClock(); paintStars(); }catch(e){} }); };
-    tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){} }
+    tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && !window.coeOwnStars && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){} }
   window.coeSimple = { buttons, open, picture, close, big };
 })();
