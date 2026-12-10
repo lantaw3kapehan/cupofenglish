@@ -54,7 +54,7 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     }
     const q = raw.toLowerCase().replace(/[^a-z0-9 '\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
     if (q.length < 2) return { ok: true, hits: [], en };
-    const { data: c } = await db.from("coe_pic_cache").select("hits,at").eq("q", "px2:" + q).maybeSingle();   // 3495: new key, older lists not used
+    const { data: c } = await db.from("coe_pic_cache").select("hits,at").eq("q", "px3:" + q).maybeSingle();   // 3495: new key, older lists not used
     if (c && Date.now() - new Date(c.at).getTime() < 20 * 3600e3) return { ok: true, hits: c.hits, cached: true, en };
     // 3474d (Misty 11:55 "old one but I hope it's safe search"): no Pixabay key yet → Openverse, with our own safety layer for young learners:
     // unsafe searches refused, mature off, and any photo whose title or tags name something unsuitable is left out
@@ -100,8 +100,11 @@ async function help3473(fn: string, b: any, s: any, text: string) {
       const sc = (h: any) => { const tg = " " + String(h.tags || "").toLowerCase().replace(/[^a-z ]/g, " ") + " "; return qw.filter((w) => tg.includes(" " + stem(w))).length; };
       const L0 = (j.hits || []).filter((h: any) => { const tg = " " + String(h.tags || "").toLowerCase().replace(/,/g, " ") + " "; return !BAD.test(tg) && (askK || !KIDS.test(tg)); })
         .map((h: any, i: number) => ({ h, i, s: sc(h) })).sort((a: any, b2: any) => (b2.s - a.s) || (a.i - b2.i));
-      const hits = L0.slice(0, 12).map(({ h }: any) => ({ t: h.webformatURL || h.previewURL, u: h.largeImageURL || h.webformatURL, by: String(h.user || "").slice(0, 40) })).filter((h: any) => h.t);
-      await db.from("coe_pic_cache").upsert({ q: "px2:" + q, hits, at: new Date().toISOString() });
+      // 3497 (Misty 10:26: "police station" all broken): Pixabay's pixabay.com/get/… links stop working soon after; their cdn.pixabay.com
+      // photo addresses stay. The 640 px size is the preview address with _640 (the 150 px preview is kept as the fallback).
+      const cdn = (h: any, sz: string) => /^https:\/\/cdn\.pixabay\.com\/.+_150\.(jpe?g|png)$/.test(String(h.previewURL || "")) ? String(h.previewURL).replace(/_150\.(jpe?g|png)$/, "_" + sz + ".$1") : "";
+      const hits = L0.slice(0, 12).map(({ h }: any) => ({ t: cdn(h, "640") || h.webformatURL || h.previewURL, u: cdn(h, "1280") || cdn(h, "640") || h.largeImageURL, p: h.previewURL || "", by: String(h.user || "").slice(0, 40) })).filter((h: any) => h.t);
+      await db.from("coe_pic_cache").upsert({ q: "px3:" + q, hits, at: new Date().toISOString() });
       return { ok: true, hits, en };
     } catch (_e) { return { ok: false, error: "no answer", hits: [], en }; }
   }
