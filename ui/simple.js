@@ -201,7 +201,12 @@
   const today = () => { const d = new Date(Date.now() + 8 * 36e5); return d.toISOString().slice(0, 10); };
   const SKEY = () => 'coe.stars.' + (CN && CN.code ? CN.code + '.' + String(CN.start || '').slice(0, 16) : today());
   const sGet = () => { try{ return +localStorage.getItem(SKEY()) || 0; }catch(e){ return 0; } };
-  const sSet = n => { try{ localStorage.setItem(SKEY(), String(Math.max(0, n))); }catch(e){} };
+  /* 3522: during a class on the schedule the count is also kept in the database (coe_class_stars), so it follows the teacher to another device */
+  let sQ = 0; const sSave = n => { if(!CN || !tok()) return; clearTimeout(sQ); sQ = setTimeout(() => { post({ fn: 'stars', set: n }, 8000); }, 600); };
+  const sSet = n => { n = Math.max(0, n); try{ localStorage.setItem(SKEY(), String(n)); }catch(e){} sSave(n); };
+  let sSynced = '';
+  const sSync = () => { if(!CN || !tok() || sSynced === SKEY()) return; const k = SKEY(); sSynced = k; post({ fn: 'stars' }, 8000).then(r => { if(!r || !r.ok || r.none) return; const here = sGet();
+      if(r.n > here){ try{ localStorage.setItem(k, String(r.n)); }catch(e){} try{ paintStars(); }catch(e){} } else if(here > r.n) sSave(here); }); };
   /* Stars: Early Years and YLE only. A page can say who is in class with window.coeYoung() (Story Time: not a Teens story · Talk of the Day: Early Years or YLE). */
   const young = () => { if(!CLASSPG || /teen/i.test(location.pathname)) return false; try{ return typeof window.coeYoung === 'function' ? !!window.coeYoung() : true; }catch(e){ return true; } };
   const fmtT = iso => { try{ return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Manila' }); }catch(e){ return ''; } };
@@ -248,7 +253,7 @@
     w.querySelector('.sp[data-s="3"] button').onclick = () => { done(3); log('wrap:note'); try{ window.open(new URL('../app.html', location.href).href, 'coeapp'); }catch(e){} }; }
   window.CoeStars = { n: () => young() ? sGet() : 0, who: () => (CN && CN.student) || '' };
   window.coeWrapUp = wrapUp;
-  if(CLASSPG){ const tick = () => { cnLoad().then(() => { try{ paintClock(); paintStars(); }catch(e){} }); };
+  if(CLASSPG){ const tick = () => { cnLoad().then(() => { try{ sSync(); paintClock(); paintStars(); }catch(e){} }); };
     tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){} }
   window.coeSimple = { buttons, open, picture, close, big };
 })();

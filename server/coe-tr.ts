@@ -124,6 +124,22 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     const c = (data || [])[0];
     return c ? { ok: true, start: c.starts_at, end: c.ends_at, code: c.code, student: String(c.student || "").slice(0, 60) } : { ok: true, none: true };
   }
+  // 3522 (Misty 10 Dec 13:03): the class's stars kept in the database, so the count follows the teacher on any device · get, or set the total
+  if (fn === "stars") {
+    const lc = who.toLowerCase(), now = Date.now();
+    const { data } = await db.from("classes").select("starts_at,ends_at,code,student").contains("teachers", JSON.stringify([lc])).eq("cancelled", false)
+      .lte("starts_at", new Date(now + 10 * 6e4).toISOString()).gte("ends_at", new Date(now - 30 * 6e4).toISOString()).order("starts_at").limit(1);
+    const c = (data || [])[0]; if (!c || !c.code) return { ok: true, none: true };
+    const key = c.code + "|" + c.starts_at;
+    if (b.set != null) {
+      const n = Math.max(0, Math.min(999, Math.round(Number(b.set) || 0)));
+      const { error } = await db.from("coe_class_stars").upsert({ class_key: key, code: c.code, student: String(c.student || "").slice(0, 60), teacher: who, starts_at: c.starts_at, n, updated_at: new Date().toISOString() });
+      if (error) return { ok: false, error: "db" };
+      return { ok: true, n, key };
+    }
+    const { data: r } = await db.from("coe_class_stars").select("n").eq("class_key", key).maybeSingle();
+    return { ok: true, n: r ? r.n : 0, key };
+  }
   if (fn === "away") {
     const secs = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.secs) || 0)));
     // 3513: time on other app pages (Talk of the Day, Games, the app) is logged as away:app, never flagged; only time outside the app counts
@@ -165,7 +181,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return out({ ok: false, error: "POST only" }, 405);
   let b: any; try { b = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "bad request" }, 400); }
   const fn = String(b.fn || ""), text = String(b.text || "").trim(), token = String(b.token || "");
-  const HELP = /^(simplify|help|away|helpList|pics|classNow)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
+  const HELP = /^(simplify|help|away|helpList|pics|classNow|stars)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
   if (!HELP && (!/^tr(En|Zh|ZhParent)$/.test(fn) || !text || text.length > 2000)) return out({ ok: false, error: "not allowed" }, 400);
   if (token.length < 16) return out({ ok: false, error: "AUTH" }, 401);
   const { data: s } = await db.from("app_sessions").select("name,exp,mode").eq("token_hash", await sha(token)).maybeSingle();
