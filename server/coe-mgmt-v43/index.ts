@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
       const all = data || []; if (!allow) return out({ ok: true, list: all });
       const mine = all.filter((x: any) => allow![x.label]).map((x: any) => ({ ...x, who: allow![x.label] }));
       return out({ ok: true, list: mine, mine: true, others: all.length - mine.length }); }   // the Books library
-    const code = String(b.code || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
+    const code = String(b.code || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^dk(english)?(level)?([0-4])$/, "dkenglishlevel$3").slice(0, 60);   // 3536: "DK English 2" is the library's DK English for Everyone · Level 2 (same as coe_book_norm)
     if (allow && !allow[(b as any)._lab[code] || "\u0000"]) return out({ ok: true, book: null, locked: true });
     const { data, error } = await db.rpc("coe_books_for", { p_code: code });
     return error ? out({ ok: false, error: "db" }, 500) : out({ ok: true, book: data || null });
