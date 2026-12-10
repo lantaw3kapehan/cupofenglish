@@ -7691,7 +7691,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2972;
+const COE_V = 2973;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52517,8 +52517,10 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
   document.head.appendChild(css);
 
   let ST = null, AT = 0, LOADING = null;
+  /* 3537 (Misty 17:57: Today kept moving): today's tip is kept on the device, so the card is there from the first paint instead of arriving 2–3 s later and pushing Time-in down */
+  try{ const k0 = JSON.parse(localStorage.getItem('coe.cup3537') || 'null'); if(k0 && k0.st && k0.d === new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10)){ ST = k0.st; ST.__me = k0.me; } }catch(e){}
   async function load(force){ if(!LIVE() || !isT()) return null; if(!force && ST && ST.day === D.today && Date.now() - AT < 15 * 6e4) return ST;
-    if(LOADING) return LOADING; LOADING = call('get').then(r => { if(r && r.ok){ ST = r; ST.day = D.today; AT = Date.now(); } return ST; }).catch(() => ST).finally(() => { LOADING = null; paint(); }); return LOADING; }
+    if(LOADING) return LOADING; LOADING = call('get').then(r => { if(r && r.ok){ ST = r; ST.day = D.today; AT = Date.now(); try{ localStorage.setItem('coe.cup3537', JSON.stringify({ d: D.today, me: String((D.me && D.me.name) || ''), st: ST })); }catch(e){} } return ST; }).catch(() => ST).finally(() => { LOADING = null; paint(); }); return LOADING; }
   const first = () => { const n = String((D && D.me && D.me.name) || '').trim(); return n ? 'Teacher ' + n.split(/\s+/)[0] : 'Teacher'; };
   const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const word = n => n <= 10 ? NUM[n] : String(n), Word = n => { const w = word(n); return w.charAt(0).toUpperCase() + w.slice(1); };
@@ -52538,6 +52540,7 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
       + '<div class="t">' + E(t.title) + '<span class="ch">' + E(t.areaName) + '</span></div><div class="p">' + E(t.body) + '</div>' + (t.why ? '<div class="why">' + E(t.why) + '</div>' : '')
       + '<div class="ac"><button type="button" data-c="another">Pour another</button><button type="button" data-c="save" class="' + (saved ? 'on' : '') + '">' + (saved ? 'Saved ✓' : 'Save') + '</button><button type="button" data-c="mine">My tips · ' + (ST.saved || []).length + '</button></div>']; }
   function paint(){ try{ const v = document.getElementById('v-today'), side = v && v.querySelector('.tcols > .tcol-side, .n2792 > .tcol-side'); let c = document.getElementById('cup3359');
+      if(ST && ST.__me !== undefined && typeof D !== 'undefined' && D && D.me && ST.__me !== String(D.me.name || '')) ST = null;   /* 3537: a copy kept for another teacher on this device is not shown */
       if(!LIVE() || !isT() || !side || !ST){ if(c) c.remove(); return; }
       const x = cardHtml(); if(!x){ if(c) c.remove(); return; }
       if(!c){ c = document.createElement('div'); c.id = 'cup3359'; c.addEventListener('click', onCard); }
