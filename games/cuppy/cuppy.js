@@ -33,9 +33,9 @@
   function el(face, size){ style(); const i = document.createElement('img'); i.className = 'cupS'; i.alt = ''; i.src = src(face); if(size){ i.style.width = i.style.height = size + 'px'; } return i; }
   /* parent pictures: Cuppy's sign-off band at the bottom, right-aligned */
   function sign(cv, line, sticker){ try{ if(!on() || !cv || !cv.width) return cv; const im = (IM.bye && IM.bye.complete && IM.bye.naturalWidth) ? IM.bye : IM.cheer; if(!im.complete || !im.naturalWidth) return cv;   /* 3377: the See you! face for "See you next class!" */
-      const W = cv.width, u = W / 1240, H = Math.round(120 * u), out = document.createElement('canvas'); out.width = W; out.height = cv.height + H; const g = out.getContext('2d');
+      const W = cv.width, u = W / 1240, H = Math.round(120 * u), RH = typeof sticker === 'function' ? Math.round(128 * u) : 0, out = document.createElement('canvas'); out.width = W; out.height = cv.height + RH + H; const g = out.getContext('2d');   /* 3539: the star sticker gets its own row above the sign-off (it was squeezed beside it) */
       g.fillStyle = '#fff'; g.fillRect(0, 0, W, out.height); g.drawImage(cv, 0, 0);
-      const M = Math.round(Math.max(50, W * 0.04)), s = Math.round(92 * u), y0 = cv.height + Math.round(8 * u);
+      const M = Math.round(Math.max(50, W * 0.04)), s = Math.round(92 * u), y0 = cv.height + RH + Math.round(8 * u);
       g.strokeStyle = '#ECEAF2'; g.lineWidth = Math.max(1, Math.round(2 * u)); g.beginPath(); g.moveTo(M, cv.height + 1); g.lineTo(W - M, cv.height + 1); g.stroke();
       const t1 = line || 'See you next class! · 下节课见！', t2 = 'Cuppy · 杯杯';
       g.font = '700 ' + Math.round(26 * u) + 'px "Fredoka", "Nunito", system-ui, sans-serif'; const w1 = g.measureText(t1).width;
@@ -44,7 +44,7 @@
       g.textAlign = 'right'; g.fillStyle = '#00707A'; g.fillText(t1, xT, y0 + Math.round(H / 2) - Math.round(4 * u));
       g.font = '500 ' + Math.round(17 * u) + 'px system-ui, sans-serif'; g.fillStyle = '#8A879C'; g.fillText(t2, xT, y0 + Math.round(H / 2) + Math.round(22 * u)); g.textAlign = 'left';
       /* 3520 (Misty 12:53, option B): the stars given in class as Cuppy's gold sticker on the left of the sign-off, apart from the story */
-      if(typeof sticker === 'function'){ try{ sticker(g, M, y0 + Math.round(H / 2) - Math.round(4 * u), xT - w1 - M - Math.round(30 * u), u); }catch(e){} }   /* 3524: the page draws it (CoeStars.draw: stars, progress or a new sticker) */
+      if(typeof sticker === 'function'){ try{ sticker(g, M, cv.height + Math.round(RH / 2) + Math.round(6 * u), W - 2 * M, u); }catch(e){} }   /* 3524: the page draws it (CoeStars.draw: stars, progress or a new sticker) */
       else if(sticker){ /* 3523: the stars are drawn as solid gold stars (the emoji came out pale on some computers) */
         let txt = String(sticker), k = 0, times = ''; const m = txt.match(/^((?:⭐)+)\s*/u), m2 = txt.match(/^⭐\s*×\s*(\d+)\s*/u);
         if(m2){ k = 1; times = '× ' + m2[1]; txt = txt.slice(m2[0].length); } else if(m){ k = [...m[1]].length; txt = txt.slice(m[0].length); }
