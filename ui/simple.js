@@ -256,34 +256,40 @@
   /* 3524 (Misty 13:10, A + B) · 3525: one sticker book with the homework book's levels; each level brings a Cuppy sticker. One drawing for every parents' picture:
      the stars and "N more stars for a new Cuppy sticker", or, on the day a sticker is unlocked, the new sticker. */
   const STK = [['Pilot','2708'],['Chef','1f373'],['Astronaut','1f680'],['Artist','1f3a8'],['Footballer','26bd'],['Singer','1f3a4'],['Scientist','1f52c'],['Reader','1f4da'],['Explorer','1f9ed'],['Gardener','1f33b'],['Detective','1f50d'],['Builder','1f528'],['Doctor','1fa7a'],['Firefighter','1f692'],['Swimmer','1f3ca'],['Violinist','1f3bb'],['Baker','1f9c1'],['Traveller','1f9f3'],['Photographer','1f4f7'],['Champion','1f3c5']];
-  const PICS = {}; const pic = code => PICS[code] || (PICS[code] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL('../games/pics/' + code + '.svg', ME).href; }));
+  const PICS = {}; const pic = code => PICS[code] || (PICS[code] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = /\//.test(code) ? code : new URL('../games/pics/' + code + '.svg', ME).href; }));
+  /* 3528 (Misty 13:47): our own Cuppy stickers, not phone emojis: Cuppy acts out the word (games/cuppy/w) or the praise (games/cuppy/p) */
+  const SLUG = w => String(w).toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+  const CW = w => new URL('../games/cuppy/w/' + SLUG(w) + '.svg?v=3528', ME).href, CPR = w => new URL('../games/cuppy/p/' + SLUG(w) + '.svg?v=3528', ME).href, CB = w => new URL('../games/cuppy/b/' + SLUG(w) + '.svg?v=3528', ME).href;
+  const PRAISE = () => { if(PAGE === 'books' || PAGE === 'story') return 'Super Reader'; if(PAGE === 'talk') return 'Brave Speaker'; if(PAGE === 'writing') return 'Star Writer'; if(PAGE === 'homework') return 'Homework Hero';
+    const L = ['Great Job!', 'Good Listener', 'Never Give Up', 'Kind Friend']; return L[Math.floor((Date.now() + 8 * 36e5) / 864e5) % L.length]; };
   const sTotal = () => { const n = sGet(); return TOT == null ? null : Math.max(TOT, n); };
   /* 3525 (Misty 13:17 "merge them"): ONE sticker book · homework stickers + class stars, the homework book's levels:
      Bronze Star 10, Silver Star 25, Gold Star 50, Super Star 100, then Star Level 2 at 150, 3 at 200 … · each level also brings a Cuppy sticker (Pilot, Chef …) */
   const LVL = n => { const L = [[10, 'Bronze Star', '#B87333'], [25, 'Silver Star', '#9AA3AE'], [50, 'Gold Star', '#E0A100'], [100, 'Super Star', '#5B4FC4']]; for(let i = 0; i < 400; i++) L.push([150 + 50 * i, 'Star Level ' + (i + 2), '#00707A']);
     let k = -1; L.forEach((x, i) => { if(n >= x[0]) k = i; }); return { k, cur: L[k] || null, next: L[k + 1], prevAt: k >= 0 ? L[k][0] : 0 }; };
   function spec(nm){ const n = young() ? sGet() : 0; if(!n) return null; nm = String(nm || (CN && CN.student) || '').trim(); const tot = sTotal();
-    const base = { n, nm, text: 'Great job' + (nm ? ', ' + nm : '') + '! ' + n + ' star' + (n > 1 ? 's' : '') + ' today' };
+    const pr = PRAISE(), base = { n, nm, praise: CPR(pr), text: pr.replace(/!$/, '') + (nm ? ', ' + nm : '') + '! ' + n + ' star' + (n > 1 ? 's' : '') + ' today' };
     if(tot == null) return base;
     const now = LVL(tot), before = LVL(tot - n);
     if(now.k > before.k && now.cur){ const pk = (typeof PICKS !== 'undefined' ? PICKS : []).find(p => +p.level === now.k);   /* 3526: the sticker the child chose, and what they said */
-      if(pk){ const c = pk.code1 || codeOf(pk.item); return Object.assign(base, { fresh: ['', c], badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '! Chose: ' + pk.item, sub: pk.said ? 'Said: “' + pk.said + '”' : tot + ' in the sticker book' }); }
-      return Object.assign(base, { fresh: ['', '1f381'], badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '!', sub: 'A new sticker to choose · ' + tot + ' in the sticker book' }); }
+      if(pk){ const c = pk.kind === 'badge' ? CB(pk.item) : CW(pk.item); return Object.assign(base, { fresh: ['', c], badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '! Chose: ' + pk.item, sub: pk.said ? 'Said: “' + pk.said + '”' : tot + ' in the sticker book' }); }
+      return Object.assign(base, { fresh: ['', CPR('Great Job!')], badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '!', sub: 'A new sticker to choose · ' + tot + ' in the sticker book' }); }
     const left = now.next[0] - tot, span = now.next[0] - now.prevAt;
     return Object.assign(base, { sub: tot + ' in the sticker book · ' + left + ' more to ' + now.next[1], frac: (tot - now.prevAt) / span }); }
   const SP = new Path2D('M50 6l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z');
-  async function prep(nm){ const sp = spec(nm); if(sp && sp.fresh && sp.fresh[1]) sp.img = await pic(sp.fresh[1]); return sp; }
+  async function prep(nm){ const sp = spec(nm); if(sp && sp.fresh && sp.fresh[1]) sp.img = await pic(sp.fresh[1]); else if(sp && sp.praise) sp.pim = await pic(sp.praise); return sp; }
   /* draws the gold sticker (and the progress bar) with its left edge at x and its middle at ym; u = picture width / 1240 */
   function draw(g, sp, x, ym, maxW, u){ if(!sp) return 0; g.save(); const ph = Math.round(58 * u), ss = Math.round(30 * u), F = '"COE Card Fredoka","Fredoka One","Fredoka",system-ui,sans-serif';
-    g.font = '600 ' + Math.round(26 * u) + 'px ' + F; const k = sp.fresh ? 0 : (sp.n <= 3 ? sp.n : 1), times = !sp.fresh && sp.n > 3 ? '× ' + sp.n + ' ' : '', iw = sp.fresh ? Math.round(44 * u) : 0;
+    g.font = '600 ' + Math.round(26 * u) + 'px ' + F; const k = sp.fresh ? 0 : (sp.n <= 3 ? sp.n : 1), times = !sp.fresh && sp.n > 3 ? '× ' + sp.n + ' ' : '', iw = sp.fresh || sp.pim ? Math.round(62 * u) : 0;
     const lead = (k ? k * ss + (k - 1) * Math.round(6 * u) + Math.round(12 * u) : 0) + (times ? g.measureText(times).width : 0) + (iw ? iw + Math.round(10 * u) : 0);
     const barW = sp.sub && !sp.fresh ? Math.round(300 * u) : 0, tw = g.measureText(sp.text).width, pw = Math.min(Math.round(44 * u) + lead + tw, maxW - (barW ? barW + Math.round(22 * u) : 0)), py = ym - ph / 2;
     g.fillStyle = '#FFF7E0'; g.beginPath(); g.roundRect ? g.roundRect(x, py, pw, ph, ph / 2) : g.rect(x, py, pw, ph); g.fill();
     g.setLineDash([Math.round(9 * u), Math.round(6 * u)]); g.strokeStyle = '#E0A800'; g.lineWidth = Math.max(2, Math.round(3 * u)); g.stroke(); g.setLineDash([]);
     let cx = x + Math.round(22 * u); g.textBaseline = 'middle'; g.fillStyle = '#7A4E0E';
+    if(sp.pim && !sp.fresh){ g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + iw / 2, ym, iw / 2, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#E0A800'; g.lineWidth = Math.max(2, Math.round(3 * u)); g.stroke(); g.drawImage(sp.pim, cx + iw * 0.06, ym - iw * 0.44, iw * 0.88, iw * 0.88); cx += iw + Math.round(10 * u); g.fillStyle = '#7A4E0E'; }
     for(let i = 0; i < k; i++){ g.save(); g.translate(cx, ym - ss / 2); g.scale(ss / 100, ss / 100); g.fillStyle = '#FACC15'; g.strokeStyle = '#D99A00'; g.lineWidth = 7; g.lineJoin = 'round'; g.fill(SP); g.stroke(SP); g.restore(); cx += ss + Math.round(6 * u); }
     if(k) cx += Math.round(6 * u); if(times){ g.fillStyle = '#7A4E0E'; g.fillText(times, cx, ym); cx += g.measureText(times).width; }
-    if(iw){ if(sp.badge){ g.fillStyle = sp.badge; g.beginPath(); g.arc(cx + iw / 2, ym, iw / 2 + Math.round(3 * u), 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + iw / 2, ym, iw / 2 - Math.round(2 * u), 0, Math.PI * 2); g.fill(); } if(sp.img) g.drawImage(sp.img, cx + iw * 0.15, ym - iw * 0.35, iw * 0.7, iw * 0.7); cx += iw + Math.round(10 * u); }
+    if(iw && sp.fresh){ if(sp.badge){ g.fillStyle = sp.badge; g.beginPath(); g.arc(cx + iw / 2, ym, iw / 2 + Math.round(3 * u), 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + iw / 2, ym, iw / 2 - Math.round(2 * u), 0, Math.PI * 2); g.fill(); } if(sp.img) g.drawImage(sp.img, cx + iw * 0.08, ym - iw * 0.42, iw * 0.84, iw * 0.84); cx += iw + Math.round(10 * u); }
     g.fillStyle = '#7A4E0E'; g.fillText(sp.text, cx, ym, x + pw - Math.round(22 * u) - cx);
     let right = x + pw;
     if(sp.sub){ const bx = x + pw + Math.round(22 * u); g.font = '600 ' + Math.round(17 * u) + 'px Inter,system-ui,sans-serif'; g.fillStyle = '#7A4E0E';
@@ -343,7 +349,7 @@
       w.innerHTML = '<div class="bx" role="dialog" aria-label="Choose" style="width:min(820px,96vw)"><div class="hd"><b>🎉 ' + esc(nm || (kid ? 'You' : 'You')) + ' reached ' + LVN(lv) + '!</b><button type="button" class="x" aria-label="Close">×</button></div>'
         + '<div style="font:600 18px Inter,system-ui,sans-serif;color:#0E6F68;margin-top:4px">' + (kid ? 'Which sticker do you like? ' + esc(ASKY(lv)) : 'Choose your next badge. ' + esc(ASKT(lv))) + '</div>'
         + '<div class="chs" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px">' + L.map((x, i) => '<button type="button" data-i="' + i + '" style="border:2px solid #E4E1EE;background:#fff;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit">'
-          + '<span style="width:84px;height:84px;border-radius:' + (kid ? '50%' : '18px') + ';background:' + (kid ? '#E4F6F6' : '#F3FAFA') + ';border:2px solid ' + LVC(lv) + ';display:flex;align-items:center;justify-content:center"><img alt="" src="' + img(x[1]) + '" style="width:56px;height:56px"></span>'
+          + '<span style="width:' + (kid ? 118 : 84) + 'px;height:' + (kid ? 118 : 84) + 'px;border-radius:' + (kid ? '50%' : '18px') + ';background:' + (kid ? '#fff' : '#F3FAFA') + ';border:3px solid ' + LVC(lv) + ';display:flex;align-items:center;justify-content:center"><img alt="" src="' + (kid ? CW(x[0]) : CB(x[0])) + '" style="width:' + (kid ? 104 : 64) + 'px;height:' + (kid ? 104 : 70) + 'px"></span>'
           + '<b style="font:600 ' + (kid ? 22 : 16) + 'px \'COE Card Fredoka\',\'Fredoka One\',sans-serif;color:#2B2253">' + esc(x[0]) + '</b><small style="font-size:11.5px;color:#8A93A0">' + esc(kid ? x[2] : x[2]) + '</small></button>').join('') + '</div>'
         + (lv >= 2 || !kid ? '<input class="sd" placeholder="What did ' + (kid ? 'the child' : 'the learner') + ' say? (optional)" style="margin-top:14px;width:100%;box-sizing:border-box;border:1px solid #D7DDE3;border-radius:10px;padding:9px 11px;font:15px Inter,system-ui,sans-serif">' : '')
         + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">'
