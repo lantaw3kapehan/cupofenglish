@@ -88,7 +88,7 @@ async function pixa(q: string, big = false): Promise<{ img: string; credit: stri
     const tags = (x: any) => String(x.tags || "").toLowerCase().split(/\s*,\s*/), st = (w: string) => w.replace(/(es|s)$/, "");
     // a word gets a photo only when a photo is tagged with that very word (concrete words: earthworm, balcony); words like "guess",
     // "average", "intangible" keep their drawn picture or word chip rather than a photo that does not show them
-    const h = ok.find((x: any) => tags(x).some((t: string) => t === qq || st(t) === st(qq))) || (big ? ok.find((x: any) => w1.every((w) => String(x.tags || "").toLowerCase().includes(st(w)))) : null);   // 3495: the photo whose tags name the words, no toy figures or unsuitable scenes
+    const h = ok.find((x: any) => { const t = tags(x)[0] || ''; return t === qq || st(t) === st(qq); })   // 3497b: the word is the photo's first tag (its main subject) || (big ? ok.find((x: any) => w1.every((w) => String(x.tags || "").toLowerCase().includes(st(w)))) : null);   // 3495: the photo whose tags name the words, no toy figures or unsuitable scenes
     PXC[qq] = h ? { img: await mirrorUrl(big ? (h.largeImageURL || h.webformatURL) : h.webformatURL), credit: "Photo: " + cl(h.user, 60) + " · Pixabay", page: cl(h.pageURL, 300) } : null;
   } catch { PXC[qq] = null; }
   return PXC[qq];
@@ -186,9 +186,9 @@ Deno.serve(async (req: Request) => {
       const t = shape(b.topic || {}); if (!t.title) return out({ ok: false, error: "The topic needs a title." }, 400);
       const id = cl(b.topic && b.topic.id, 40), row: any = { ...t, status: "draft", approved_by: null, approved_at: null, updated_at: new Date().toISOString() };
       if (!row.day) delete row.day;
-      if (UUID.test(id)) { const { error } = await db.from("coe_talk").update(row).eq("id", id); if (error) throw new Error(error.message); await mirrorPhoto(id, row.photo); return out({ ok: true, id }); }
+      if (UUID.test(id)) { const { error } = await db.from("coe_talk").update(row).eq("id", id); if (error) throw new Error(error.message); await mirrorPhoto(id, row.photo); try { await fillPix(id); } catch { /* */ } return out({ ok: true, id }); }
       row.drafted_by = name; const { data, error } = await db.from("coe_talk").insert(row).select("id").single(); if (error) throw new Error(error.message);
-      await mirrorPhoto(data.id, row.photo); return out({ ok: true, id: data.id });
+      await mirrorPhoto(data.id, row.photo); try { await fillPix(data.id); } catch { /* */ } return out({ ok: true, id: data.id });
     }
     /* 3426 (Misty 7 Dec 19:43) · Cuppy's Reading Course: ticks per student (staff who teach the student; management sees all) */
     if (op === "rcGet") {
