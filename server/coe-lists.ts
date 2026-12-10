@@ -515,8 +515,23 @@ async function taughtMap(ym: string) {
   TAUGHT[ym] = { t: Date.now(), v: out }; return out;
 }
 const prevYm = (k: string) => new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 2, 15)).toISOString().slice(0, 7);
+// 3531 (Misty 10 Dec 14:31: Ara's pay asked for Ian's November feedback, but all his November classes were cancelled; the 0.5 on 21 and 28 Nov
+// in the daily sheet is the late-cancellation charge, not a lesson): feedback is owed only for a student who had at least one class that went ahead
+// with this teacher that month, the same as the Students screen (sys:fbs owed)
+const HELD: Record<string, { t: number; v: Record<string, Record<string, number>> }> = {};
+async function heldMap(ym: string) {
+  if (HELD[ym] && Date.now() - HELD[ym].t < 60e3) return HELD[ym].v;
+  const d0 = ym + "-01", d1 = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 1)).toISOString().slice(0, 10), out: Record<string, Record<string, number>> = {};
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data, error } = await db.from("classes").select("code,teachers").gte("day", d0).lt("day", d1).eq("cancelled", false).range(from, from + 999);
+    if (error) return (HELD[ym] = { t: Date.now(), v: null as any }).v;   // unreadable: do not hide anything
+    (data || []).forEach((r: any) => { const c = String(r.code || "").toUpperCase(); (Array.isArray(r.teachers) ? r.teachers : []).forEach((t: any) => { t = String(t || "").trim().toLowerCase(); if (c && t) (out[c] = out[c] || {})[t] = 1; }); });
+    if (!data || data.length < 1000) break; }
+  HELD[ym] = { t: Date.now(), v: out }; return out;
+}
 async function fbOwed(code: string, lc: string, key: string, TM: any) {
   const T = await taughtMap(prevYm(key)); if (!(T[code] && T[code][lc])) return false;
+  const H = await heldMap(prevYm(key)); if (H && Object.keys(H).length > 20 && !(H[String(code).toUpperCase()] && H[String(code).toUpperCase()][lc])) return false;
   const N = await taughtMap(key); if (N[code] && N[code][lc]) return true;
   if (!TM || Object.keys(TM).length < 20) return true; const x = (TM[code] || {})[lc]; return !!(x && x.next);
 }
