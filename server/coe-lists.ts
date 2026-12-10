@@ -613,7 +613,10 @@ async function payReady() {
       out[lc] = { ops: true, rep, trl, trlIds, set: pr.length ? [] : ["No peer-review class set for " + MONL[+pk.slice(5, 7) - 1]],
         fol: go ? go.fol : [], ren: go ? go.ren : [], late: go ? go.late : [], info: { auto, fix: go && go.info ? go.info.fix : 0 }, fb: [], peer: [], vid: [] }; });
   }
-  return { data: { month: label, fbMonth: label, at: n.slice(11, 16), t: out }, src: { fb: "ACTIVE + sys:tmap + DAILY copies + " + B.fbSrc + " + sys:fbs (app)", peer: "coe_peer", vid: vidSrc, ops: "reports/trials/peer/T-TIMEIN from the database; fol, ren, late, fix from Google's last list" } };
+  // 3489 (Misty 10 Dec 09:31: reminded from Overview, To do still showed them as not reminded): who was already reminded for this month, from sys:pnudge
+  const NZ = await doc("sys:pnudge"), nudged: Record<string, any> = {};
+  Object.keys((NZ && NZ.data) || {}).forEach((k) => { const v = NZ.data[k]; if (v && v.month === label) nudged[k] = { at: v.at, by: v.by, left: v.left }; });
+  return { data: { month: label, fbMonth: label, at: n.slice(11, 16), t: out, nudged }, src: { fb: "ACTIVE + sys:tmap + DAILY copies + " + B.fbSrc + " + sys:fbs (app)", peer: "coe_peer", vid: vidSrc, ops: "reports/trials/peer/T-TIMEIN from the database; fol, ren, late, fix from Google's last list" } };
 }
 async function tPayReady(name: string) {
   const r = (await payReady()).data, lc = name.toLowerCase(), last = await doc(lc + ":tPayReady|[]"), nz = last && last.data && last.data.nudge;

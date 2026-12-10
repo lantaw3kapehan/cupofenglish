@@ -7691,7 +7691,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2961;
+const COE_V = 2962;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -41590,16 +41590,21 @@ window.tg2168 = function(b){ try{
     const L = Object.keys(RDY.t).map(k => ({ k, r: RDY.t[k] })).filter(x => x.r && !x.r.ops && ((x.r.fb || []).length + (x.r.peer || []).length + (x.r.vid || []).length))
       .map(x => ({ n: x.k.charAt(0).toUpperCase() + x.k.slice(1), fb: x.r.fb || [], peer: x.r.peer || [], vid: x.r.vid || [] }))
       .sort((a, b) => (b.fb.length + b.peer.length + b.vid.length) - (a.fb.length + a.peer.length + a.vid.length) || a.n.localeCompare(b.n));
+    /* 3489 (Misty 10 Dec 09:31): a teacher already reminded for this month (from Overview, Payroll or here · sys:pnudge, shared with Celine) shows "Reminded 09:29" and goes to the end */
+    const NZ = RDY.nudged || {}; let OV = {}; try{ const o = JSON.parse(localStorage.getItem('coe.nudge2501') || '{}'); OV = (o && o.t) || {}; }catch(e){}
+    const remAt = n => { const z = NZ[n.toLowerCase()]; if(z && z.at) return String(z.at).slice(5).replace(/^(\d\d)-(\d\d) /, (m, mo, d) => (+d) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mo - 1] + ' ') + (z.by ? ' · ' + z.by : ''); return OV[n] ? 'today ' + OV[n] : ''; };
+    L.forEach(x => { x.rem = remAt(x.n); }); L.sort((a, b) => (!!a.rem) - (!!b.rem));
+    const todo = L.filter(x => !x.rem);
     const old = document.getElementById('td3487');
     if(!L.length){ if(old) old.remove(); return; }
     const mo = E(RDY.month || ''), tot = L.reduce((a, x) => a + x.fb.length + x.peer.length + x.vid.length, 0);
     const part = (n, w) => n ? n + ' ' + w + (n === 1 ? '' : 's') : '';
-    const html = '<section class="sec" id="td3487"><h2>Before ' + mo + ' pay <span class="c">' + L.length + ' teacher' + (L.length === 1 ? '' : 's') + ' · ' + tot + ' to finish before their pay can be released · Remind shows it on their Today</span></h2>'
+    const html = '<section class="sec" id="td3487"><h2>Before ' + mo + ' pay <span class="c">' + L.length + ' teacher' + (L.length === 1 ? '' : 's') + ' · ' + tot + ' to finish before their pay can be released · ' + (todo.length ? todo.length + ' not reminded yet' : 'all reminded · waiting for them') + ' · Remind shows it on their Today</span></h2>'
       + L.map(x => { const bits = [part(x.fb.length, 'feedback'), part(x.peer.length, 'peer review'), part(x.vid.length, 'class video')].filter(Boolean).join(' · ');
           const who = x.fb.concat(x.peer, x.vid).slice(0, 8).join(' · ') + (x.fb.length + x.peer.length + x.vid.length > 8 ? ' · +' + (x.fb.length + x.peer.length + x.vid.length - 8) + ' more' : '');
-          return '<div class="tdr now"><div class="tdn"><b class="num">' + (x.fb.length + x.peer.length + x.vid.length) + '</b><span>left</span></div><div class="grow" style="min-width:0"><div><b>Teacher ' + E(x.n) + '</b> <span class="mute small">' + E(bits) + '</span></div><div class="small mute" style="margin-top:2px">' + E(who) + '</div></div>'
-            + '<div class="tdb"><button class="btn teal sm" onclick="payNudge([\'' + E(x.n) + '\'])">Remind</button><button class="btn ghost sm" onclick="payNudgeCopy(\'' + E(x.n) + '\')">Copy message</button></div></div>'; }).join('')
-      + (L.length > 1 ? '<div class="row" style="margin-top:10px"><button class="btn ghost sm" onclick="payNudge(' + E(JSON.stringify(L.map(x => x.n))).replace(/&quot;/g, '&#39;').replace(/&#39;/g, "'") + ')">Remind all ' + L.length + '</button></div>' : '') + '</section>';
+          return '<div class="tdr ' + (x.rem ? 'later' : 'now') + '"' + (x.rem ? ' style="opacity:.8"' : '') + '><div class="tdn"><b class="num">' + (x.fb.length + x.peer.length + x.vid.length) + '</b><span>left</span></div><div class="grow" style="min-width:0"><div><b>Teacher ' + E(x.n) + '</b> <span class="mute small">' + E(bits) + '</span>' + (x.rem ? ' <span class="chip green">✓ Reminded ' + E(x.rem) + '</span>' : '') + '</div><div class="small mute" style="margin-top:2px">' + E(who) + '</div></div>'
+            + '<div class="tdb"><button class="btn ' + (x.rem ? 'ghost' : 'teal') + ' sm" onclick="rm3487([\'' + E(x.n) + '\'])">' + (x.rem ? 'Remind again' : 'Remind') + '</button><button class="btn ghost sm" onclick="payNudgeCopy(\'' + E(x.n) + '\')">Copy message</button></div></div>'; }).join('')
+      + (todo.length > 1 ? '<div class="row" style="margin-top:10px"><button class="btn ghost sm" onclick="rm3487(' + E(JSON.stringify(todo.map(x => x.n))).replace(/&quot;/g, '&#39;').replace(/&#39;/g, "'") + ')">Remind the ' + todo.length + ' not reminded</button></div>' : '') + '</section>';
     if(old){ if(old.__h !== html){ old.outerHTML = html; const n = document.getElementById('td3487'); if(n) n.__h = html; } }
     else { const f = v.querySelector(':scope > #tdFocus'); if(f) f.insertAdjacentHTML('afterend', html); else v.insertAdjacentHTML('beforeend', html); const n = document.getElementById('td3487'); if(n) n.__h = html; }
   }catch(e){ console.warn('3487', e); } }
@@ -41607,6 +41612,10 @@ window.tg2168 = function(b){ try{
   const r0 = window.renderMToday; if(typeof r0 === 'function') window.renderMToday = function(){ const r = r0.apply(this, arguments); try{ paint(); }catch(e){} return r; };
   setInterval(() => { if(typeof VIEW !== 'undefined' && VIEW === 'mtoday' && !document.hidden && !document.getElementById('td3487')) paint(); }, 4000);
   window.td3487 = paint;
+  window.rm3487 = async function(names){ try{ if(names.length > 1 && !confirm('Send a reminder to ' + names.length + ' teachers? They see what is left on their Today screen.')) return;
+      toast('Sending reminder…'); const r = await api('mgmtPayNudge', TOKEN, names); if(!r || !r.ok){ toast((r && (r.msg || r.message)) || 'Not sent. Try again.'); return; } toast('✓ ' + (r.note || 'Reminder sent') + ' · they see it on Today');
+      const t = new Date(Date.now() + 8 * 3600e3).toISOString().replace('T', ' ').slice(0, 16), me = (D && D.me && D.me.name) || '';
+      RDY.nudged = RDY.nudged || {}; names.forEach(n => { RDY.nudged[String(n).toLowerCase()] = { at: t, by: me }; }); paint(); }catch(e){} };
 })();
 </script>
 <script id="x2178">
