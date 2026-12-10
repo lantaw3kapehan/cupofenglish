@@ -135,10 +135,11 @@ async function help3473(fn: string, b: any, s: any, text: string) {
       const n = Math.max(0, Math.min(999, Math.round(Number(b.set) || 0)));
       const { error } = await db.from("coe_class_stars").upsert({ class_key: key, code: c.code, student: String(c.student || "").slice(0, 60), teacher: who, starts_at: c.starts_at, n, updated_at: new Date().toISOString() });
       if (error) return { ok: false, error: "db" };
-      return { ok: true, n, key };
     }
-    const { data: r } = await db.from("coe_class_stars").select("n").eq("class_key", key).maybeSingle();
-    return { ok: true, n: r ? r.n : 0, key };
+    // 3524: the student's stars from every class so far (the album: a new Cuppy sticker every 10 stars)
+    const { data: all } = await db.from("coe_class_stars").select("class_key,n").eq("code", c.code).limit(5000);
+    const here = (all || []).find((x: any) => x.class_key === key), total = (all || []).reduce((a: number, x: any) => a + (+x.n || 0), 0);
+    return { ok: true, n: here ? here.n : 0, key, total, student: String(c.student || "").slice(0, 60) };
   }
   if (fn === "away") {
     const secs = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.secs) || 0)));
