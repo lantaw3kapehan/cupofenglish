@@ -46,10 +46,10 @@ Deno.serve(async (req: Request) => {
   rows.sort((p, q) => q.d.localeCompare(p.d));
   // 25 Oct v2 · sales too (COE DATABASE › SALES: DATE · INVOICE AND STUDENT · LESSON PACKAGE · FREE LESSON · PARTNERSHIP · PAYMENT METHOD · RMB · PHP)
   const sales: any[] = [];
-  S.forEach((x: any) => { const d = s(x.day).slice(0, 10), php = Number(x.php); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !php) return;
+  S.forEach((x: any) => { const d = s(x.day).slice(0, 10), php = Number(x.php) || 0; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;   // 3535 (Misty 15:32, Sheren): a sale is always listed, even before its price is known (np: 1)
     const inv = s(x.invoice).trim(), m = inv.replace(/\.pdf$/i, "").match(/^(?:PaymentConfirmation|Invoice)?\s*#?(\d+)?[_\s-]*(.*)$/i);
-    sales.push({ d, t: (m && m[2] ? m[2] : inv).replace(/_/g, " ").trim(), inv: m && m[1] ? m[1] : "", pkg: x.pkg == null ? "" : s(x.pkg), free: x.free == null ? "" : s(x.free), src: s(x.partner).trim(), pay: s(x.method).trim(), rmb: Number(x.rmb) || 0, a: Math.round(php * 100) / 100, key: d + "|" + inv, n: ent(x.created_at) }); });
+    sales.push({ d, t: (m && m[2] ? m[2] : inv).replace(/_/g, " ").trim(), inv: m && m[1] ? m[1] : "", pkg: x.pkg == null ? "" : s(x.pkg), free: x.free == null ? "" : s(x.free), src: s(x.partner).trim(), pay: s(x.method).trim(), rmb: Number(x.rmb) || 0, a: Math.round(php * 100) / 100, ...(php ? {} : { np: 1 }), key: d + "|" + inv, n: ent(x.created_at) }); });
   sales.sort((p, q) => q.d.localeCompare(p.d));
-  const { data: st } = await db.from("sheet_tabs").select("synced_at").eq("tab", "EXPENSES").maybeSingle();
-  return out({ ok: true, at: st ? st.synced_at : null, rows, sales });
+  // 3535: the database is the original since 8 Nov (1931), so the list is live: "at" is now, not the old sheet copy time
+  return out({ ok: true, at: new Date().toISOString(), rows, sales });
 });
