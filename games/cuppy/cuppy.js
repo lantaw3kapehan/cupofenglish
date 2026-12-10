@@ -32,7 +32,7 @@
   /* a small Cuppy picture element for pages (img.cupS) */
   function el(face, size){ style(); const i = document.createElement('img'); i.className = 'cupS'; i.alt = ''; i.src = src(face); if(size){ i.style.width = i.style.height = size + 'px'; } return i; }
   /* parent pictures: Cuppy's sign-off band at the bottom, right-aligned */
-  function sign(cv, line){ try{ if(!on() || !cv || !cv.width) return cv; const im = (IM.bye && IM.bye.complete && IM.bye.naturalWidth) ? IM.bye : IM.cheer; if(!im.complete || !im.naturalWidth) return cv;   /* 3377: the See you! face for "See you next class!" */
+  function sign(cv, line, sticker){ try{ if(!on() || !cv || !cv.width) return cv; const im = (IM.bye && IM.bye.complete && IM.bye.naturalWidth) ? IM.bye : IM.cheer; if(!im.complete || !im.naturalWidth) return cv;   /* 3377: the See you! face for "See you next class!" */
       const W = cv.width, u = W / 1240, H = Math.round(120 * u), out = document.createElement('canvas'); out.width = W; out.height = cv.height + H; const g = out.getContext('2d');
       g.fillStyle = '#fff'; g.fillRect(0, 0, W, out.height); g.drawImage(cv, 0, 0);
       const M = Math.round(Math.max(50, W * 0.04)), s = Math.round(92 * u), y0 = cv.height + Math.round(8 * u);
@@ -43,6 +43,11 @@
       g.drawImage(im, xImg, y0 + Math.round((H - s) / 2) - Math.round(6 * u), s, s);
       g.textAlign = 'right'; g.fillStyle = '#00707A'; g.fillText(t1, xT, y0 + Math.round(H / 2) - Math.round(4 * u));
       g.font = '500 ' + Math.round(17 * u) + 'px system-ui, sans-serif'; g.fillStyle = '#8A879C'; g.fillText(t2, xT, y0 + Math.round(H / 2) + Math.round(22 * u)); g.textAlign = 'left';
+      /* 3520 (Misty 12:53, option B): the stars given in class as Cuppy's gold sticker on the left of the sign-off, apart from the story */
+      if(sticker){ g.font = '600 ' + Math.round(26 * u) + 'px "COE Card Fredoka", "Fredoka One", "Fredoka", system-ui, sans-serif'; const tw = g.measureText(sticker).width, ph = Math.round(58 * u), pw = Math.min(tw + Math.round(44 * u), xT - w1 - M - Math.round(30 * u)), py = y0 + Math.round((H - ph) / 2) - Math.round(4 * u);
+        g.fillStyle = '#FFF7E0'; g.beginPath(); g.roundRect ? g.roundRect(M, py, pw, ph, ph / 2) : g.rect(M, py, pw, ph); g.fill();
+        g.setLineDash([Math.round(9 * u), Math.round(6 * u)]); g.strokeStyle = '#E0A800'; g.lineWidth = Math.max(2, Math.round(3 * u)); g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#7A4E0E'; g.textBaseline = 'middle'; g.fillText(sticker, M + Math.round(22 * u), py + ph / 2, pw - Math.round(44 * u)); g.textBaseline = 'alphabetic'; }
       return out; }catch(e){ return cv; } }
   window.CoeCuppy = { src, on, toast, el, sign, season, face };
 })();
