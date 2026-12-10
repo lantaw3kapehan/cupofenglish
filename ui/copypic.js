@@ -38,9 +38,11 @@
   document.addEventListener('click', ev => { try{ const b = ev.target && ev.target.closest && ev.target.closest('button, a, [role=button]'); if(!b) return;
     const w = ((b.textContent || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')).trim();
     if(/\b(copy|share|save picture|download)\b|复制|分享/i.test(w)) AT = Date.now(); }catch(e){} }, true);
+  /* 3527 (Misty 13:38): a Chinese line that leaves only a number or a name (“今天课堂上获得 3 颗星” → “3”, “太棒了，Yoyo！” → “Yoyo”) is not drawn at all */
+  const LEFT = r => /^[\d\s.,!?·:;%+\-–()]*$/.test(r) || /^[A-Z][\w'’-]*[\s,.!?]*$/.test(r);
   const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
   if(P && !P.__en3482){ P.__en3482 = 1;
-    ['fillText', 'strokeText'].forEach(k => { const f = P[k]; P[k] = function(t){ if(on(this.canvas) && ZH.test(String(t))){ const a = [].slice.call(arguments); a[0] = en(t); if(!a[0]) return; return f.apply(this, a); } return f.apply(this, arguments); }; });
+    ['fillText', 'strokeText'].forEach(k => { const f = P[k]; P[k] = function(t){ if(on(this.canvas) && ZH.test(String(t))){ const a = [].slice.call(arguments); a[0] = en(t); if(!a[0] || LEFT(a[0])) return; return f.apply(this, a); } return f.apply(this, arguments); }; });
     const mt = P.measureText; P.measureText = function(t){ return on(this.canvas) && ZH.test(String(t)) ? mt.call(this, en(t)) : mt.apply(this, arguments); }; }
   const hdr = () => { const H = window.coeHdr; if(!H || H.__en3482) return; ['draw', 'drawStd'].forEach(k => { const f = H[k]; if(typeof f !== 'function') return; H[k] = function(){ HOLD++; try{ return f.apply(this, arguments); } finally { HOLD--; } }; }); H.__en3482 = 1; };
   const hook = () => { try{ hdr(); }catch(e){} const C = window.CoePic; if(!C || C.__en3482) return !!C; const L = C.lines;
