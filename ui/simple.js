@@ -22,7 +22,7 @@
   const LV = [['ey', 'Early Years'], ['starters', 'Starters'], ['movers', 'Movers'], ['flyers', 'Flyers'], ['teens', 'Teens'], ['adults', 'Adults']];
   const lvGet = () => { try{ return localStorage.getItem('coe.simple.lv') || 'movers'; }catch(e){ return 'movers'; } };
   const lvSet = v => { try{ localStorage.setItem('coe.simple.lv', v); }catch(e){} };
-  let WP = null; const wpLoad = () => WP || (WP = fetch(new URL('wordpic.json', ME).href).then(r => r.json()).catch(() => ({})));
+  let WP = null; const wpLoad = () => WP || (WP = fetch(new URL('wordpic.json?v=3512', ME).href).then(r => r.json()).catch(() => ({})));
   const wpKey = (M, w) => { w = String(w).toLowerCase().replace(/[’']/g, '').trim(); if(M[w]) return M[w];
     for(const x of [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, ''), w.replace(/ed$/, ''), w.replace(/d$/, ''), w.replace(/ing$/, ''), w.replace(/ing$/, 'e')]) if(M[x]) return M[x]; return ''; };
   const wpUrl = (M, w) => { const k = wpKey(M, w); return k ? new URL('../games/pics/' + k + '.svg', ME).href : ''; };
