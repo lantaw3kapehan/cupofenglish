@@ -41,6 +41,8 @@ const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can
           if(n.tagName === 'CANVAS' && !n.classList.contains('ink-c')){ try{ g.drawImage(n, r.left, r.top, r.width, r.height); }catch(e){} return; }
           if(n.tagName === 'SVG' || n.tagName === 'svg'){ const im = SVG2743.get(n); if(im) try{ const ol = OL3347(n); if(ol){ g.save(); g.filter = ol; } g.drawImage(im, r.left, r.top, r.width, r.height); if(ol) g.restore(); }catch(e){ try{ g.restore(); }catch(x){} } return; }   /* 2743: icons are copied too */
           if((n.tagName === 'INPUT' || n.tagName === 'TEXTAREA') && n.value){ g.font = fz(cs, n); g.fillStyle = cs.color; g.textBaseline = 'top'; g.fillText(n.value, r.left + (parseFloat(cs.paddingLeft) || 0) * zz, r.top + (parseFloat(cs.paddingTop) || 0) * zz); return; }
+          /* 3511 (Misty 11:19, The Boy Who Cried Wolf: the green hill spilled out of its picture): a box that hides what overflows it (overflow hidden) clips its drawing in the copy too */
+          if(/hidden|clip/.test(cs.overflowX + ' ' + cs.overflowY)){ g.save(); rr(r.left, r.top, r.width, r.height, rad); g.clip(); try{ n.childNodes.forEach(walk); } finally { g.restore(); } return; }
           n.childNodes.forEach(walk); return; }
         if(n.nodeType !== 3 || !n.nodeValue.replace(/[\s​]/g, '')){ if(n.nodeType === 3 && JT.length && /\s/.test(n.nodeValue)){ JT[JT.length - 1].gap = true; if(/\n/.test(n.nodeValue)) JT[JT.length - 1].br = true; } return; }
         const el = n.parentNode, cs = getComputedStyle(el), zt = zOf(el), fs = parseFloat(cs.fontSize) * zt;
