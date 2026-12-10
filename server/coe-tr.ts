@@ -111,7 +111,7 @@ async function help3473(fn: string, b: any, s: any, text: string) {
   const page = String(b.page || "").slice(0, 40);
   if (fn === "help") {
     const kind = String(b.kind || "").slice(0, 40);
-    if (!/^(simplify|picture|video|translate:long|strategy:(board|act|model|picture|check|example)|star|wrap:(pic|hw|note))$/.test(kind)) return { ok: false, error: "kind" };
+    if (!/^(simplify|picture|video|translate:long|strategy:(board|act|model|picture|check|example)|star|pick|wrap:(pic|hw|note))$/.test(kind)) return { ok: false, error: "kind" };
     const c = await inClass(who);
     await db.from("coe_class_help").insert({ teacher: who, kind, page, in_class: !!c, class_code: c ? c.code : null });
     return { ok: true };
@@ -138,10 +138,10 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     }
     // 3525: the one sticker book (coe-hw "stickers": homework stickers + class stars) gives the total; this class's stars from coe_class_stars
     const { data: here } = await db.from("coe_class_stars").select("n").eq("class_key", key).maybeSingle();
-    let total: number | null = null;
+    let total: number | null = null, band = "", picks: any[] = [];
     try { const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/coe-hw", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ op: "stickers", token: String(b.token || ""), code: c.code }) });
-      const j: any = await r.json().catch(() => null); if (j && j.ok && typeof j.n === "number") total = j.n; } catch (_e) { /* no total: the picture shows the stars only */ }
-    return { ok: true, n: here ? here.n : 0, key, total, student: String(c.student || "").slice(0, 60) };
+      const j: any = await r.json().catch(() => null); if (j && j.ok && typeof j.n === "number") { total = j.n; band = String(j.band || ""); picks = Array.isArray(j.picks) ? j.picks : []; } } catch (_e) { /* no total: the picture shows the stars only */ }
+    return { ok: true, n: here ? here.n : 0, key, total, band, picks, code: c.code, student: String(c.student || "").slice(0, 60) };
   }
   if (fn === "away") {
     const secs = Math.max(0, Math.min(6 * 3600, Math.round(Number(b.secs) || 0)));

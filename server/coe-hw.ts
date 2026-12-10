@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-hw v18 (10 Dec · 3525 class stars in the sticker book) · v17 (29 Nov · 3197 class stamps: stamps / stampsGet) · v16 (28 Nov · 3156 tenure returns lesson months) · v15 (28 Nov · 3154 tenure returns recorded pauses) · v14 (26 Nov · 3078y tenure op) · v13 (26 Nov · 3078 stickers by one fixed rule from 26 Nov 21:00) · v12 (25 Nov · 2873 stickers op returns the learner band) · v10 (24 Nov · 2864 voice notes on a check, stickers: a student's sticker collection) · v9 (22 Nov · 2729 where / whereGet: where the class ended and the homework page, per student) · v8 (21 Nov · 2556 trialMark k books) · v7 (19 Nov · 2401 trialSteps, trialMark) · v6 (18 Nov · 2378 bonuses: My bonuses for teachers) · v5 (18 Nov · 2373: kinds writing (Writing correction) and given (Give homework); list { kind? }) · v4 (17 Nov 2026, 2308 · Misty: a screen in class where teachers paste the homework the student sent on WeChat,
+// CupOfEnglish · coe-hw v19 (10 Dec · 3526 sticker picks) · v18 (10 Dec · 3525 class stars in the sticker book) · v17 (29 Nov · 3197 class stamps: stamps / stampsGet) · v16 (28 Nov · 3156 tenure returns lesson months) · v15 (28 Nov · 3154 tenure returns recorded pauses) · v14 (26 Nov · 3078y tenure op) · v13 (26 Nov · 3078 stickers by one fixed rule from 26 Nov 21:00) · v12 (25 Nov · 2873 stickers op returns the learner band) · v10 (24 Nov · 2864 voice notes on a check, stickers: a student's sticker collection) · v9 (22 Nov · 2729 where / whereGet: where the class ended and the homework page, per student) · v8 (21 Nov · 2556 trialMark k books) · v7 (19 Nov · 2401 trialSteps, trialMark) · v6 (18 Nov · 2378 bonuses: My bonuses for teachers) · v5 (18 Nov · 2373: kinds writing (Writing correction) and given (Give homework); list { kind? }) · v4 (17 Nov 2026, 2308 · Misty: a screen in class where teachers paste the homework the student sent on WeChat,
 // correct it and share it). Used by the Homework check page (homework/index.html).
 // POST { token, op, ... }:
 //   me                       → { name, role, mgmt }
@@ -204,9 +204,17 @@ Deno.serve(async (req: Request) => {
       // v18 (3525, Misty 10 Dec 13:17 "merge them"): one sticker book · the stars given in class with + Star (coe_class_stars, any class screen)
       // count in the same book as the homework stickers, with the same levels (Bronze 10, Silver 25, Gold 50, Super Star 100, then a Star Level every 50)
       let cls = 0; try { const { data: cs } = await db.from("coe_class_stars").select("n").eq("code", code).limit(5000); cls = (cs || []).reduce((a: number, x: any) => a + (+x.n || 0), 0); } catch (_e) { /* homework only */ }
-      return out({ ok: true, n: n + cls, hw: n, cls, checks, by, band, pts, last, rule: 3078 });
+      // v19 (3526): the sticker or skill badge chosen at each level reached
+      let picks: any[] = []; try { const { data: pk } = await db.from("coe_sticker_picks").select("level,kind,item,said,at").eq("code", code).order("level"); picks = pk || []; } catch (_e) { /* none yet */ }
+      return out({ ok: true, n: n + cls, hw: n, cls, checks, by, band, pts, last, picks, rule: 3078 });
     }
 
+    if (op === "pick") {   // v19 (3526, Misty 10 Dec 13:29): the learner chose a sticker (children) or a skill badge (teens, adults) for a level they reached, and said it in English
+      const code = clean(b.code, 20).toUpperCase(); if (!(await owns(code))) return out({ ok: false, error: "Not your student" }, 403);
+      const level = Math.max(0, Math.min(500, Math.round(Number(b.level) || 0))), kind = b.kind === "badge" ? "badge" : "sticker", item = clean(b.item, 40); if (!item) return out({ ok: false, error: "item" }, 400);
+      const { error } = await db.from("coe_sticker_picks").upsert({ code, level, kind, item, said: clean(b.said, 200) || null, teacher: name, at: new Date().toISOString() }); if (error) throw new Error(error.message);
+      return out({ ok: true });
+    }
     if (op === "remove") {
       const { data: old } = await db.from("coe_hw_checks").select("id,code,by_name").eq("id", +b.id).maybeSingle();
       if (!old || !(await owns(old.code))) return out({ ok: false, error: "Not found" }, 404);

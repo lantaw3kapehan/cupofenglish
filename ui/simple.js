@@ -181,7 +181,7 @@
   const css3 = `.cso{display:inline-flex;align-items:center;gap:6px;height:36px;border-radius:999px;padding:0 12px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;flex:none;border:1px solid #CFE7EA;background:#F3FAFA;color:#0E6F68}
 .cso.amber{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E}.cso svg{width:18px;height:18px;flex:none}
 .cso-st{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E;padding:0 4px 0 12px}.cso-st .n{cursor:pointer;min-width:34px}.cso-st button{border:0;background:#FFE8A3;color:#7A4E0E;border-radius:999px;height:28px;padding:0 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-st button:hover{background:#FFDD7A}
-.coebar.tight .cso .w{display:none}
+.coebar.tight .cso .w{display:none}.cso-pk{background:#FFF1C9;border-color:#E0A100;color:#7A4E0E;cursor:pointer;font-weight:700;animation:csoPulse 1.6s ease-in-out 3}@keyframes csoPulse{50%{box-shadow:0 0 0 6px rgba(224,161,0,.25)}}
 .cso-note{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:14px;background:#FFF7E8;border:1px solid #F2D49B;border-radius:16px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.10);font:14px Inter,system-ui,sans-serif;color:#7A4E0E;max-width:min(620px,94vw)}
 .cso-note b{font-size:15px}.cso-note button{border:0;border-radius:10px;height:36px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-note .go{background:#0E7C7B;color:#fff}.cso-note .no{background:transparent;color:#8A6A2E}
 .cso-wu{position:fixed;inset:0;z-index:2147483001;background:rgba(43,34,83,.28);display:flex;align-items:flex-start;justify-content:center;padding-top:9vh}
@@ -202,10 +202,10 @@
   const SKEY = () => 'coe.stars.' + (CN && CN.code ? CN.code + '.' + String(CN.start || '').slice(0, 16) : today());
   const sGet = () => { try{ return +localStorage.getItem(SKEY()) || 0; }catch(e){ return 0; } };
   /* 3522: during a class on the schedule the count is also kept in the database (coe_class_stars), so it follows the teacher to another device */
-  let sQ = 0, TOT = null; const sSave = n => { if(!CN || !tok()) return; clearTimeout(sQ); sQ = setTimeout(() => { post({ fn: 'stars', set: n }, 8000).then(r => { if(r && r.ok && r.total != null) TOT = r.total; }); }, 600); };
+  let sQ = 0, TOT = null; const sSave = n => { if(!CN || !tok()) return; clearTimeout(sQ); sQ = setTimeout(() => { post({ fn: 'stars', set: n }, 8000).then(r => { if(r && r.ok && r.total != null) TOT = r.total; takeBook(r); }); }, 600); };
   const sSet = n => { n = Math.max(0, n); try{ localStorage.setItem(SKEY(), String(n)); }catch(e){} sSave(n); };
   let sSynced = '';
-  const sSync = () => { if(!CN || !tok() || sSynced === SKEY()) return; const k = SKEY(); sSynced = k; post({ fn: 'stars' }, 8000).then(r => { if(!r || !r.ok || r.none) return; const here = sGet(); if(r.total != null) TOT = r.total - (r.n || 0) + Math.max(here, r.n || 0);
+  const sSync = () => { if(!CN || !tok() || sSynced === SKEY()) return; const k = SKEY(); sSynced = k; post({ fn: 'stars' }, 8000).then(r => { if(!r || !r.ok || r.none) return; takeBook(r); const here = sGet(); if(r.total != null) TOT = r.total - (r.n || 0) + Math.max(here, r.n || 0);
       if(r.n > here){ try{ localStorage.setItem(k, String(r.n)); }catch(e){} try{ paintStars(); }catch(e){} } else if(here > r.n) sSave(here); }); };
   /* Stars: Early Years and YLE only. A page can say who is in class with window.coeYoung() (Story Time: not a Teens story · Talk of the Day: Early Years or YLE). */
   const young = () => { if(!CLASSPG || /teen/i.test(location.pathname)) return false; try{ return typeof window.coeYoung === 'function' ? !!window.coeYoung() : true; }catch(e){ return true; } };
@@ -231,7 +231,7 @@
       STAR.querySelector('button').onclick = e => { e.preventDefault(); give(STAR.querySelector('button')); };
       const back = () => { if(sGet() > 0){ sSet(sGet() - 1); paintStars(); } }; STAR.querySelector('.n').onclick = back; STAR.querySelector('.n').onkeydown = e => { if(e.key === 'Enter') back(); }; }
     mount(STAR); STAR.querySelector('.n').textContent = '★ ' + sGet(); }
-  function give(from){ sSet(sGet() + 1); paintStars(); log('star');
+  function give(from){ sSet(sGet() + 1); paintStars(); log('star'); setTimeout(() => { try{ pickChip(); }catch(e){} }, 1500);
     try{ const r = (from || STAR).getBoundingClientRect(), p = document.createElement('div'); p.className = 'cso-pop'; p.setAttribute('data-nocopy', ''); p.textContent = '★ Great!'; p.style.left = (r.left + r.width / 2 - 40) + 'px'; p.style.top = (r.top - 34) + 'px'; place(p); setTimeout(() => p.remove(), 1200); }catch(e){} }
   document.addEventListener('keydown', e => { if(!(e.key === 's' || e.key === 'S') || e.metaKey || e.ctrlKey || e.altKey || !STAR) return; const t = e.target; if(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return; e.preventDefault(); give(); });
   /* Wrap up: gathers what teachers already do after class · each button uses the page's own Copy, the app's Give homework and Today's lesson note */
@@ -242,12 +242,14 @@
     const left = CN && CN.end ? Math.ceil((new Date(CN.end).getTime() - Date.now()) / 6e4) : null;
     const canPic = PAGE === 'story' || PAGE === 'talk' || PAGE === 'books';
     w.innerHTML = '<div class="bx" role="dialog" aria-label="Wrap up"><div class="hd"><b>Wrap up</b><span>' + esc(stu) + (left != null && left > 0 ? ' · ' + left + ' min left' : '') + (young() && n ? ' · ★ ' + n + ' stars' : '') + '</span><button type="button" class="x" aria-label="Close">×</button></div>'
+      + (pending() >= 0 ? '<div class="sp" data-s="0" style="border-color:#F2D49B;background:#FFF7E0"><span class="k">🎁</span><div><b>' + LVN(pending()) + '! Choose a ' + (isKid() ? 'sticker' : 'badge') + '</b><small>The ' + (isKid() ? 'child says it in English' : 'learner says why') + ' · then it goes in the sticker book.</small></div><button type="button">Choose</button></div>' : '')
       + (canPic ? '<div class="sp" data-s="1"><span class="k">1</span><div><b>Picture for parents</b><small>' + (PAGE === 'books' ? 'Copies this page as a picture.' : 'The same English-only picture as the Copy button.') + (young() && n && PAGE === 'story' ? ' With Cuppy\'s star sticker: ' + n + ' star' + (n > 1 ? 's' : '') + '.' : '') + '</small></div><button type="button">Copy</button></div>' : '')
       + '<div class="sp" data-s="2"><span class="k">' + (canPic ? 2 : 1) + '</span><div><b>Homework</b><small>Opens Give homework in the app.</small></div><button type="button">Give</button></div>'
       + '<div class="sp" data-s="3"><span class="k">' + (canPic ? 3 : 2) + '</span><div><b>Today\'s note</b><small>Opens Today in the app, where the lesson note is.</small></div><button type="button">Write</button></div>'
       + '<div class="ft">Each step ticks when done. Closing this is fine: homework and the note stay on Today as always.</div></div>';
     place(w); const done = s => { const el = w.querySelector('.sp[data-s="' + s + '"]'); if(el) el.classList.add('done'); };
     w.querySelector('.x').onclick = () => w.remove(); w.addEventListener('click', e => { if(e.target === w) w.remove(); });
+    const b0 = w.querySelector('.sp[data-s="0"] button'); if(b0) b0.onclick = () => { w.remove(); choose(); };
     const b1 = w.querySelector('.sp[data-s="1"] button'); if(b1) b1.onclick = () => { w.remove(); if(parentsPic()) log('wrap:pic'); };
     w.querySelector('.sp[data-s="2"] button').onclick = () => { done(2); log('wrap:hw'); try{ window.open(new URL('../homework/', location.href).href, 'coehw'); }catch(e){} };
     w.querySelector('.sp[data-s="3"] button').onclick = () => { done(3); log('wrap:note'); try{ window.open(new URL('../app.html', location.href).href, 'coeapp'); }catch(e){} }; }
@@ -264,11 +266,13 @@
     const base = { n, nm, text: 'Great job' + (nm ? ', ' + nm : '') + '! ' + n + ' star' + (n > 1 ? 's' : '') + ' today' };
     if(tot == null) return base;
     const now = LVL(tot), before = LVL(tot - n);
-    if(now.k > before.k && now.cur){ const cup = STK[now.k % STK.length]; return Object.assign(base, { fresh: cup, badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '!', sub: 'New sticker: Cuppy the ' + cup[0] + ' · ' + tot + ' in the sticker book' }); }
+    if(now.k > before.k && now.cur){ const pk = (typeof PICKS !== 'undefined' ? PICKS : []).find(p => +p.level === now.k);   /* 3526: the sticker the child chose, and what they said */
+      if(pk){ const c = pk.code1 || codeOf(pk.item); return Object.assign(base, { fresh: ['', c], badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '! Chose: ' + pk.item, sub: pk.said ? 'Said: “' + pk.said + '”' : tot + ' in the sticker book' }); }
+      return Object.assign(base, { fresh: ['', '1f381'], badge: now.cur[2], text: (nm || 'You') + ' reached ' + now.cur[1] + '!', sub: 'A new sticker to choose · ' + tot + ' in the sticker book' }); }
     const left = now.next[0] - tot, span = now.next[0] - now.prevAt;
     return Object.assign(base, { sub: tot + ' in the sticker book · ' + left + ' more to ' + now.next[1], frac: (tot - now.prevAt) / span }); }
   const SP = new Path2D('M50 6l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z');
-  async function prep(nm){ const sp = spec(nm); if(sp && sp.fresh) sp.img = await pic(sp.fresh[1]); return sp; }
+  async function prep(nm){ const sp = spec(nm); if(sp && sp.fresh && sp.fresh[1]) sp.img = await pic(sp.fresh[1]); return sp; }
   /* draws the gold sticker (and the progress bar) with its left edge at x and its middle at ym; u = picture width / 1240 */
   function draw(g, sp, x, ym, maxW, u){ if(!sp) return 0; g.save(); const ph = Math.round(58 * u), ss = Math.round(30 * u), F = '"COE Card Fredoka","Fredoka One","Fredoka",system-ui,sans-serif';
     g.font = '600 ' + Math.round(26 * u) + 'px ' + F; const k = sp.fresh ? 0 : (sp.n <= 3 ? sp.n : 1), times = !sp.fresh && sp.n > 3 ? '× ' + sp.n + ' ' : '', iw = sp.fresh ? Math.round(44 * u) : 0;
@@ -287,7 +291,80 @@
         if(sp.frac > 0){ g.fillStyle = '#FACC15'; g.beginPath(); g.roundRect ? g.roundRect(bx, by, Math.max(bh, barW * sp.frac), bh, bh / 2) : g.rect(bx, by, barW * sp.frac, bh); g.fill(); } right = bx + barW; }
       else { g.fillText(sp.sub, bx, ym, Math.max(60 * u, maxW - pw - Math.round(22 * u))); right = bx + g.measureText(sp.sub).width; } }
     g.restore(); return right - x; }
-  window.CoeStars = { n: () => young() ? sGet() : 0, who: () => (CN && CN.student) || '', spec, prep, draw, total: sTotal };
+
+  /* ---------- 3526 (Misty 13:29, mocks approved): choose your sticker / skill badge on a level day ----------
+     Children: 4 word stickers (Cambridge Young Learners words, Twemoji pictures), each from a different group; the child chooses by SAYING it in English,
+     saying more at each level. Teens and adults: 4 skill badges; they say why, set a goal, give evidence … Saved in the one sticker book (coe-hw "pick"). */
+  const HW = API.replace(/coe-tr$/, 'coe-hw');
+  const hwPost = b => fetch(HW, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: tok() }, b)) }).then(r => r.json()).catch(() => null);
+  const WG = [['Animals', [['panda','1f43c'],['tiger','1f42f'],['rabbit','1f430'],['monkey','1f412'],['elephant','1f418'],['giraffe','1f992'],['horse','1f434'],['duck','1f986']]],
+    ['Sea', [['dolphin','1f42c'],['fish','1f41f'],['turtle','1f422'],['crab','1f980'],['octopus','1f419'],['shell','1f41a'],['penguin','1f427'],['ship','1f6a2']]],
+    ['Food', [['dumplings','1f95f'],['noodles','1f35c'],['rice','1f35a'],['egg','1f95a'],['pizza','1f355'],['burger','1f354'],['bread','1f35e'],['soup','1f372']]],
+    ['Fruit and sweets', [['watermelon','1f349'],['apple','1f34e'],['banana','1f34c'],['grapes','1f347'],['ice cream','1f366'],['cake','1f382'],['candy','1f36c'],['lemon','1f34b']]],
+    ['Festivals', [['lantern','1f3ee'],['dragon','1f409'],['dragon boat','1f6a3'],['kite','1fa81'],['fireworks','1f386'],['red envelope','1f9e7'],['snowman','26c4'],['present','1f381']]],
+    ['Sport and play', [['ball','26bd'],['bike','1f6b2'],['skateboard','1f6f9'],['swimming','1f3ca'],['basketball','1f3c0'],['tennis','1f3be'],['yo-yo','1fa80'],['mountain','26f0']]],
+    ['Make and music', [['paint','1f3a8'],['crayon','1f58d'],['guitar','1f3b8'],['drum','1f941'],['piano','1f3b9'],['camera','1f4f7'],['robot','1f916'],['blocks','1f9f1']]],
+    ['School', [['book','1f4d6'],['pencil','270f'],['bag','1f392'],['ruler','1f4cf'],['computer','1f4bb'],['scissors','2702'],['notebook','1f4d3'],['globe','1f30f']]],
+    ['Transport', [['bus','1f68c'],['train','1f686'],['plane','2708'],['boat','26f5'],['car','1f697'],['rocket','1f680'],['ship','1f6a2'],['bike','1f6b2']]],
+    ['Weather and nature', [['sun','2600'],['rainbow','1f308'],['flower','1f33b'],['tree','1f333'],['moon','1f319'],['star','2b50'],['cloud','2601'],['leaf','1f343']]],
+    ['Clothes', [['hat','1f452'],['T-shirt','1f455'],['shoes','1f45f'],['scarf','1f9e3'],['glasses','1f453'],['jacket','1f9e5'],['dress','1f457'],['socks','1f9e6']]],
+    ['Places', [['park','1f3de'],['beach','1f3d6'],['farm','1f69c'],['museum','1f3db'],['space','1fa90'],['castle','1f3f0'],['tent','26fa'],['mountain','26f0']]]];
+  /* festival stickers come first in season (Manila date) */
+  const SEASON = () => { const m = new Date(Date.now() + 8 * 36e5).getUTCMonth() + 1; return m === 12 ? ['snowman','present'] : m <= 2 ? ['lantern','red envelope','dumplings','fireworks'] : m === 6 ? ['dragon boat'] : m === 9 || m === 10 ? ['lantern'] : []; };
+  const SB2 = [['Confident Speaker','1f5e3','speaks up and keeps talking'],['Word Builder','1f4da','uses new words every class'],['Clear Writer','270d','writes clear, correct sentences'],['Sharp Listener','1f442','understands fast speech'],
+    ['Grammar Pro','1f9e0','fewer mistakes each week'],['Idea Maker','1f4a1','gives reasons and examples'],['Culture Explorer','1f30f','talks about China and the world'],['Film and Music English','1f3ac','learns from songs and films'],
+    ['Travel English','2708','ready for trips abroad'],['Work English','1f4bb','meetings, email, interviews'],['Exam Ready','1f4dd','KET · PET · IELTS skills'],['Streak Keeper','1f525','never misses homework']];
+  const LVN = k => k < 0 ? '' : ['Bronze Star', 'Silver Star', 'Gold Star', 'Super Star'][k] || ('Star Level ' + (k - 2));
+  const LVC = k => ['#B87333', '#9AA3AE', '#E0A100', '#5B4FC4'][k] || '#00707A';
+  const SAYY = (k, w) => [w + '!', 'I like the ' + w + '.', 'I like the ' + w + ' because …', 'Which one do you like?', 'A mini story about the ' + w + '.'][Math.min(k, 4)];
+  const ASKY = k => ['Say the word!', 'Say: “I like the ___.”', 'Give a reason: “I like the ___ because …”', 'Ask your teacher: “Which one do you like?”', 'Tell a mini story about it (2–3 sentences).'][Math.min(k, 4)];
+  const ASKT = k => ['Say why you chose it.', 'Set a goal for this month.', 'Give evidence: what you can do now that you could not before.', 'Teach your teacher one thing (1 minute).', 'Give a 1–2 minute talk about it.'][Math.min(k, 4)];
+  let BAND = '', PICKS = [], SCODE = '';
+  const takeBook = r => { if(!r || !r.ok) return; if(r.band != null) BAND = r.band; if(Array.isArray(r.picks)) PICKS = r.picks; if(r.code) SCODE = r.code; try{ pickChip(); }catch(e){} };
+  const isKid = () => BAND ? BAND === 'young' : young();
+  const pending = () => { const tot = sTotal(); if(tot == null || !SCODE) return -1; const k = LVL(tot).k; for(let i = 0; i <= k; i++) if(!PICKS.some(p => +p.level === i)) return i; return -1; };
+  let PCHIP = null;
+  function pickChip(){ const lv = pending(); if(lv < 0){ if(PCHIP) PCHIP.remove(); PCHIP = null; return; }
+    if(!PCHIP){ PCHIP = document.createElement('button'); PCHIP.type = 'button'; PCHIP.className = 'cso cso-pk'; PCHIP.setAttribute('data-nocopy', ''); PCHIP.onclick = () => choose(); }
+    PCHIP.textContent = '🎁 ' + LVN(lv) + ' · choose a ' + (isKid() ? 'sticker' : 'badge'); mount(PCHIP); }
+  function choose(){ const lv = pending(); if(lv < 0) return; const kid = isKid(), nm = (CN && CN.student) || '';
+    const old = document.querySelector('.cso-ch'); if(old) old.remove();
+    const w = document.createElement('div'); w.className = 'cso-wu cso-ch'; w.setAttribute('data-nocopy', '');
+    let grp = '', off = 0, sel = null;
+    const used = new Set(PICKS.map(p => String(p.item)));
+    const four = () => { if(!kid) { const L = SB2.filter(b => !used.has(b[0])); const pref = BAND === 'adult' ? ['Work English','Exam Ready','Travel English'] : ['Exam Ready','Film and Music English','Culture Explorer'];
+        L.sort((a, b) => (pref.indexOf(b[0]) > -1) - (pref.indexOf(a[0]) > -1)); const r = L.slice(off, off + 4); return r.length ? r : L.slice(0, 4); }
+      if(grp){ const G = WG.find(g => g[0] === grp); const L = G[1].filter(x => !used.has(x[0])); return L.slice(off % Math.max(1, L.length)).concat(L).slice(0, 4).map(x => x.concat([grp])); }
+      const seas = SEASON(), out = []; WG.forEach(g => g[1].forEach(x => { if(seas.includes(x[0]) && !used.has(x[0]) && out.length < 1) out.push(x.concat([g[0]])); }));
+      const gs = WG.map((g, i) => WG[(i + off * 4 + lv * 5) % WG.length]).filter(g => !out.some(o => o[2] === g[0]));
+      for(const g of gs){ if(out.length >= 4) break; const L = g[1].filter(x => !used.has(x[0]) && !out.some(o => o[0] === x[0])); if(L.length) out.push(L[(off + lv) % L.length].concat([g[0]])); } return out; };
+    const img = c => new URL('../games/pics/' + c + '.svg', ME).href;
+    const paint = () => { const L = four(); sel = null;
+      w.innerHTML = '<div class="bx" role="dialog" aria-label="Choose" style="width:min(820px,96vw)"><div class="hd"><b>🎉 ' + esc(nm || (kid ? 'You' : 'You')) + ' reached ' + LVN(lv) + '!</b><button type="button" class="x" aria-label="Close">×</button></div>'
+        + '<div style="font:600 18px Inter,system-ui,sans-serif;color:#0E6F68;margin-top:4px">' + (kid ? 'Which sticker do you like? ' + esc(ASKY(lv)) : 'Choose your next badge. ' + esc(ASKT(lv))) + '</div>'
+        + '<div class="chs" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px">' + L.map((x, i) => '<button type="button" data-i="' + i + '" style="border:2px solid #E4E1EE;background:#fff;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit">'
+          + '<span style="width:84px;height:84px;border-radius:' + (kid ? '50%' : '18px') + ';background:' + (kid ? '#E4F6F6' : '#F3FAFA') + ';border:2px solid ' + LVC(lv) + ';display:flex;align-items:center;justify-content:center"><img alt="" src="' + img(x[1]) + '" style="width:56px;height:56px"></span>'
+          + '<b style="font:600 ' + (kid ? 22 : 16) + 'px \'COE Card Fredoka\',\'Fredoka One\',sans-serif;color:#2B2253">' + esc(x[0]) + '</b><small style="font-size:11.5px;color:#8A93A0">' + esc(kid ? x[2] : x[2]) + '</small></button>').join('') + '</div>'
+        + (lv >= 2 || !kid ? '<input class="sd" placeholder="What did ' + (kid ? 'the child' : 'the learner') + ' say? (optional)" style="margin-top:14px;width:100%;box-sizing:border-box;border:1px solid #D7DDE3;border-radius:10px;padding:9px 11px;font:15px Inter,system-ui,sans-serif">' : '')
+        + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">'
+        + (kid ? '<button type="button" class="hr" style="border:1px solid #9FE1CB;background:#E4F6F6;color:#0E6F68;border-radius:10px;height:38px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer">🔊 Hear the words</button>' : '')
+        + '<button type="button" class="ot" style="border:1px solid #9FE1CB;background:#fff;color:#0E6F68;border-radius:10px;height:38px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer">Show 4 others</button>'
+        + (kid ? '<select class="gp" style="border:1px solid #9FE1CB;border-radius:10px;height:38px;padding:0 10px;font:600 14px Inter,system-ui,sans-serif;color:#0E6F68"><option value="">Pick a group</option>' + WG.map(g => '<option' + (g[0] === grp ? ' selected' : '') + '>' + esc(g[0]) + '</option>').join('') + '</select>' : '')
+        + '<button type="button" class="ok" disabled style="border:0;background:#0E7C7B;color:#fff;border-radius:10px;height:38px;padding:0 16px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;opacity:.5">' + (kid ? 'Said it ✓ · Add to the sticker book' : 'Said it ✓ · Add the badge') + '</button></div></div>';
+      w.querySelector('.x').onclick = () => w.remove();
+      w.querySelectorAll('.chs button').forEach(b => b.onclick = () => { sel = L[+b.dataset.i]; w.querySelectorAll('.chs button').forEach(y => { y.style.borderColor = y === b ? '#E0A100' : '#E4E1EE'; y.style.background = y === b ? '#FFF7E0' : '#fff'; }); const ok = w.querySelector('.ok'); ok.disabled = false; ok.style.opacity = 1; if(kid) speak(sel[0]); });
+      const hr = w.querySelector('.hr'); if(hr) hr.onclick = () => L.forEach((x, i) => setTimeout(() => speak(x[0]), i * 1200));
+      w.querySelector('.ot').onclick = () => { off++; paint(); };
+      const gp = w.querySelector('.gp'); if(gp) gp.onchange = () => { grp = gp.value; off = 0; paint(); };
+      w.querySelector('.ok').onclick = async () => { if(!sel) return; const sd = (w.querySelector('.sd') || {}).value || ''; const said = String(sd).trim() || (kid ? SAYY(lv, sel[0]) : '');
+        const b = w.querySelector('.ok'); b.disabled = true; b.textContent = 'Saving…';
+        const r = await hwPost({ op: 'pick', code: SCODE, level: lv, kind: kid ? 'sticker' : 'badge', item: sel[0], said });
+        if(r && r.ok){ PICKS = PICKS.filter(p => +p.level !== lv).concat([{ level: lv, kind: kid ? 'sticker' : 'badge', item: sel[0], said, code1: sel[1] }]); log('pick'); w.remove(); toast((kid ? 'Sticker' : 'Badge') + ' added: ' + sel[0] + ' ✓'); pickChip(); }
+        else { b.disabled = false; b.textContent = 'Could not save · try again'; } }; };
+    paint(); place(w); }
+  function speak(t){ try{ const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+  const codeOf = item => { for(const g of WG) for(const x of g[1]) if(x[0] === item) return x[1]; const b = SB2.find(x => x[0] === item); return b ? b[1] : ''; };
+  window.CoeStars = { n: () => young() ? sGet() : 0, who: () => (CN && CN.student) || '', spec, prep, draw, total: sTotal, choose: () => choose() };
   window.coeWrapUp = wrapUp;
   if(CLASSPG){ const tick = () => { cnLoad().then(() => { try{ sSync(); paintClock(); paintStars(); }catch(e){} }); };
     tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){} }
