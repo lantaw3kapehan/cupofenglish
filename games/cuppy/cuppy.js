@@ -44,10 +44,18 @@
       g.textAlign = 'right'; g.fillStyle = '#00707A'; g.fillText(t1, xT, y0 + Math.round(H / 2) - Math.round(4 * u));
       g.font = '500 ' + Math.round(17 * u) + 'px system-ui, sans-serif'; g.fillStyle = '#8A879C'; g.fillText(t2, xT, y0 + Math.round(H / 2) + Math.round(22 * u)); g.textAlign = 'left';
       /* 3520 (Misty 12:53, option B): the stars given in class as Cuppy's gold sticker on the left of the sign-off, apart from the story */
-      if(sticker){ g.font = '600 ' + Math.round(26 * u) + 'px "COE Card Fredoka", "Fredoka One", "Fredoka", system-ui, sans-serif'; const tw = g.measureText(sticker).width, ph = Math.round(58 * u), pw = Math.min(tw + Math.round(44 * u), xT - w1 - M - Math.round(30 * u)), py = y0 + Math.round((H - ph) / 2) - Math.round(4 * u);
+      if(sticker){ /* 3523: the stars are drawn as solid gold stars (the emoji came out pale on some computers) */
+        let txt = String(sticker), k = 0, times = ''; const m = txt.match(/^((?:⭐)+)\s*/u), m2 = txt.match(/^⭐\s*×\s*(\d+)\s*/u);
+        if(m2){ k = 1; times = '× ' + m2[1]; txt = txt.slice(m2[0].length); } else if(m){ k = [...m[1]].length; txt = txt.slice(m[0].length); }
+        g.font = '600 ' + Math.round(26 * u) + 'px "COE Card Fredoka", "Fredoka One", "Fredoka", system-ui, sans-serif';
+        const ph = Math.round(58 * u), ss = Math.round(30 * u), gap = Math.round(6 * u), tw0 = times ? g.measureText(times + ' ').width : 0, sw = k * ss + (k - 1) * gap + tw0 + (k ? Math.round(12 * u) : 0), tw = g.measureText(txt).width;
+        const pw = Math.min(Math.round(22 * u) * 2 + sw + tw, xT - w1 - M - Math.round(30 * u)), py = y0 + Math.round((H - ph) / 2) - Math.round(4 * u);
         g.fillStyle = '#FFF7E0'; g.beginPath(); g.roundRect ? g.roundRect(M, py, pw, ph, ph / 2) : g.rect(M, py, pw, ph); g.fill();
         g.setLineDash([Math.round(9 * u), Math.round(6 * u)]); g.strokeStyle = '#E0A800'; g.lineWidth = Math.max(2, Math.round(3 * u)); g.stroke(); g.setLineDash([]);
-        g.fillStyle = '#7A4E0E'; g.textBaseline = 'middle'; g.fillText(sticker, M + Math.round(22 * u), py + ph / 2, pw - Math.round(44 * u)); g.textBaseline = 'alphabetic'; }
+        const P = new Path2D('M50 6l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z'); let x = M + Math.round(22 * u);
+        for(let i = 0; i < k; i++){ g.save(); g.translate(x, py + (ph - ss) / 2); g.scale(ss / 100, ss / 100); g.fillStyle = '#FACC15'; g.strokeStyle = '#D99A00'; g.lineWidth = 7; g.lineJoin = 'round'; g.fill(P); g.stroke(P); g.restore(); x += ss + gap; }
+        g.fillStyle = '#7A4E0E'; g.textBaseline = 'middle'; if(times){ g.fillText(times, x, py + ph / 2); x += tw0; } if(k) x += Math.round(12 * u) - gap;
+        g.fillText(txt, x, py + ph / 2, M + pw - Math.round(22 * u) - x); g.textBaseline = 'alphabetic'; }
       return out; }catch(e){ return cv; } }
   window.CoeCuppy = { src, on, toast, el, sign, season, face };
 })();
