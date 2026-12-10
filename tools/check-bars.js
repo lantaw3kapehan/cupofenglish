@@ -81,5 +81,11 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   ['bFs', 'ed', 'count', 'tcCard'].forEach(id => need(f, '#' + id + ' exists', s.includes('id="' + id + '"')));
   need(f, '#bSnap (Copy picture) is created', s.includes("sb.id = 'bSnap'")); need(f, 'Translate button added to the top row', s.includes('coeTr.button(b.className)')); }
 
+/* 3513 (Misty 11:33 "one check of every class screen"): every class screen gets Say it simply, Picture and the left-the-screen count (ui/simple.js, loaded by homework/tr.js or directly) */
+{ const tr = read('homework/tr.js'); need('homework/tr.js', 'loads ui/simple.js', /simple\.js\?v=/.test(tr));
+  ['reader/index.html', 'talk/index.html', 'stories/index.html', 'homework/writing.html'].forEach(f => need(f, 'loads tr.js (Say it simply · Picture)', /tr\.js\?v=/.test(read(f))));
+  ['games/index.html', 'games/quiz.html', 'games/teen.html'].forEach(f => need(f, 'loads ui/simple.js (Say it simply · Picture)', /simple\.js\?v=/.test(read(f))));
+  const sm = read('ui/simple.js'); need('ui/simple.js', 'in-app time is not counted as away (3513)', sm.includes("'coe.vt'")); need('app.html', 'adds to the on-screen counter (3513)', read('app.html').includes('id="x3513"')); }
+
 if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('Class bars check OK · Books, Speaking, Story Time, Class Games, Quiz, Writing · drawing tools the same everywhere');
