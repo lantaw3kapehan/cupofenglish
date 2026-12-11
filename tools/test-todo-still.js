@@ -16,6 +16,7 @@ module.exports = async function(file){
       const r = await page.evaluate(async () => {
         try{ localStorage.removeItem('coe.dk3544'); localStorage.removeItem('coe.dk3544h'); }catch(e){}
         try{ D = Object.assign(D || {}, { mgr: true, me: { name: 'Test' } }); }catch(e){ return { skip: 'D not reachable' }; }
+        try{ VIEW = 'mtoday'; }catch(e){}
         const v = document.getElementById('v-mtoday'); if(!v) return { err: 'no v-mtoday' };
         document.querySelectorAll('[id^="v-"]').forEach(x => x.classList.add('hide')); v.classList.remove('hide');
         for(let e = v.parentElement; e && e !== document.body; e = e.parentElement){ e.classList.remove('hide'); if(getComputedStyle(e).display === 'none') e.style.display = 'block'; }   /* the app's frame is hidden before sign-in */
@@ -32,19 +33,30 @@ module.exports = async function(file){
         const watch = () => new Promise(res => { const f = () => { const s = sig(); if(s !== base){ moves++; worst = Math.round(performance.now() - t0) + ' ms'; } if(stop) return res(); requestAnimationFrame(f); }; f(); });
         const w = watch();
         // 1 · the open card (For your decision) empties for a moment while it reloads, then comes back
-        const fy = document.getElementById('fy2630'), keep = fy.innerHTML; fy.innerHTML = ''; await new Promise(r => setTimeout(r, 300)); fy.innerHTML = keep;
+        const fy = v.querySelector('#fy2630'), keep = fy.innerHTML; fy.innerHTML = ''; await new Promise(r => setTimeout(r, 300)); fy.innerHTML = keep;
         // 2 · a card is redrawn loose at the top of the screen (as the old To do drawing does)
         await new Promise(r => setTimeout(r, 300)); const td = document.getElementById('td3487'); const copy = td.cloneNode(true); td.remove(); v.insertBefore(copy, v.firstChild);
         // 3 · the saved copy of the screen comes back (same HTML, no live state)
         await new Promise(r => setTimeout(r, 600)); v.innerHTML = v.innerHTML;
         // 4 · the 3-second refresh
         await new Promise(r => setTimeout(r, 3500)); stop = true; await w;
-        return { moves, worst, rows: v.querySelectorAll('.dk-row').length };
+        // 5 · reading stays still: scrolled down, a card ABOVE what she reads grows and shrinks; the row she reads must not move on the screen
+        ['tdFocus', 'td3487'].forEach(k => { const it = document.getElementById('dki-' + k); if(it && !it.classList.contains('open')) it.querySelector('.dk-row').click(); });   /* opened the way she opens them: a tap on the row */
+        for(let e = v; e; e = e.parentElement) e.style.overflowAnchor = 'none'; v.querySelectorAll('*').forEach(e => { e.style.overflowAnchor = 'none'; });   /* the browser's own scroll anchoring off: this checks the app's own guard (the app moves cards, which breaks the browser's) */
+        document.body.style.minHeight = '4000px'; await new Promise(r => setTimeout(r, 300));
+        const rows = [...v.querySelectorAll('.dk-row')], tgt = rows[rows.length - 1]; const y0 = tgt.getBoundingClientRect().top + scrollY - 200; window.scrollTo(0, y0); window.dispatchEvent(new Event('scroll'));
+        await new Promise(r => setTimeout(r, 3500)); window.scrollTo(0, tgt.getBoundingClientRect().top + scrollY - 300); window.dispatchEvent(new Event('scroll')); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const before = Math.round(tgt.getBoundingClientRect().top);   /* she has stopped and is reading */
+        const fy2 = v.querySelector('#tdFocus'); fy2.insertAdjacentHTML('beforeend', '<div style="height:240px">grown</div>'); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const afterGrow = Math.round(tgt.getBoundingClientRect().top);  fy2.lastElementChild.remove(); await new Promise(r => setTimeout(r, 6500)); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const afterShrink = Math.round(tgt.getBoundingClientRect().top);
+        const drift = Math.max(Math.abs(afterGrow - before), Math.abs(afterShrink - before));
+        return { moves, worst, rows: v.querySelectorAll('.dk-row').length, drift, dbg: [before, afterGrow, afterShrink].join('/') };
       });
       if(r.skip){ console.log('skip ' + w + ' px · To do stays still · ' + r.skip); continue; }
       if(r.err || r.fail){ console.error('FAIL ' + w + ' px · To do stays still · ' + (r.err || r.fail)); failed = true; continue; }
       if(r.moves){ console.error('FAIL ' + w + ' px · To do stays still · rows moved ' + r.moves + ' times (last at ' + r.worst + ')'); failed = true; }
-      else console.log('ok   ' + w + ' px · To do stays still · ' + r.rows + ' rows · 0 moves through a reload, a loose redraw, the saved copy and the refresh');
+      else if(r.drift > 2){ console.error('FAIL ' + w + ' px · To do stays still · the row being read moved ' + r.drift + ' px when a card above it changed (' + r.dbg + ')'); failed = true; }
+      else console.log('ok   ' + w + ' px · To do stays still · ' + r.rows + ' rows · 0 moves through a reload, a loose redraw, the saved copy and the refresh · reading position held (' + r.drift + ' px)');
       await page.close();
     }
   }finally{ await browser.close(); }
