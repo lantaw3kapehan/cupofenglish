@@ -7696,7 +7696,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2978;
+const COE_V = 2979;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -46716,9 +46716,17 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
     var grp = function(k, t, sub, L){ return L.length ? '<details class="pf40g"' + (OPEN[k] ? ' open' : '') + ' ontoggle="pf2640t(\'' + k + '\',this.open)"><summary><b>' + t + ' · ' + L.length + '</b> <span class="small mute">' + sub + '</span></summary>' + L.map(row).join('') + '</details>' : ''; };
     return '<div class="card" id="pf2640" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Package start dates to check · ' + R.length + '</h3><span class="small mute">' + done + ' checked · from the President · open a group, check the first class, then Review validity</span></div>'
       + grp('big', 'Check the real first class first', 'over 30 days between buying and the first class found · records may be missing', big)
-      + grp('sm', 'Likely right', 'first class found within 30 days of buying', sm)
+      + grp('sm', 'Likely right', 'first class found within 30 days of buying', sm).replace('</summary>', (typeof isPres === 'function' && isPres() && sm.length ? ' <button class="btn sm teal" style="margin-left:8px" onclick="event.preventDefault();event.stopPropagation();pf3543keep(this)">Keep all ' + sm.length + ' as they are</button>' : '') + '</summary>')
       + (function(){ R = R0; return dec.length ? '<details class="pf40g"' + (OPEN.dec ? ' open' : '') + ' ontoggle="pf2640t(\'dec\',this.open)"><summary class="small mute">Decided · ' + dec.length + ' · off the list</summary>' + dec.map(row).join('') + '</details>' : ''; })() + '</div>'; }
   window.pf2640t = function(k, o){ OPEN[k] = o ? 1 : 0; };
+  /* 3543 (Misty 11 Dec "it's repetitive"): the President keeps every "Likely right" package as it is in one tap (tap twice to be sure).
+     Each one gets its own decision record (coe_validity_review, kind other), the same record Review validity writes, so it leaves
+     this list, the validity chips and For your decision together. */
+  window.pf3543keep = function(b){ if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Tap again to keep them'; setTimeout(function(){ if(b.isConnected && b.dataset.sure){ delete b.dataset.sure; b.textContent = 'Keep all as they are'; } }, 6000); return; }
+    var L = (R || []).filter(function(x){ return +x.gap <= 30 && !st(x); }), ok = 0, i = 0; b.disabled = true;
+    (function next(){ if(i >= L.length){ toast('Kept ' + ok + ' of ' + L.length + ' as they are'); try{ window.vr2588Reload(); }catch(e){} AT = 0; setTimeout(function(){ load(); paint(); }, 1500); return; } var x = L[i++]; b.textContent = 'Saving ' + i + ' of ' + L.length + '…';
+      fetch(FAST_URL + '-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'valset', code: x.code, dl: String(x.now).slice(0, 10), kind: 'other', note: 'Likely right: first class ' + d(x.first) + ' is within 30 days of buying · kept as it is' }) })
+        .then(function(r){ return r.json(); }).then(function(r){ if(r && r.ok) ok++; }).catch(function(){}).then(next); })(); };
   function paint(){ if(!mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; var h = html(), o = document.getElementById('pf2640');
     if(!h){ if(o) o.remove(); return; } if(o && o.contains(document.activeElement)) return;
     if(!o){ v.insertAdjacentHTML('beforeend', h); document.getElementById('pf2640').__h = h; return; } if(o.__h !== h){ var t = document.createElement('div'); t.innerHTML = h; var n = t.firstChild; n.__h = h; o.replaceWith(n); } }

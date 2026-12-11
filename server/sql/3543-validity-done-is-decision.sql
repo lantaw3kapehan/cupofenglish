@@ -1,0 +1,5 @@
+-- 3543 (applied 11 Dec 2026 as migration validity_done_is_decision_3543).
+-- One decision record per package: coe_validity_review. "Done" on For your decision › Validity extensions (docs pres:decisions,
+-- marks.validity) now inserts a decision (kind other, "Done on For your decision (date) · as reviewed: …") for every code@dl in the
+-- item's sig whose latest record is still 'review'. Trigger coe_valdone_from_mark on docs. Backfilled the 6 Dec Done: Kimi ST-2023-025 @ 2026-07-22 and @ 2026-10-05.
+-- App 2979: To do › Package start dates › Likely right has "Keep all N as they are" (President, two taps) → valset kind other per package.
