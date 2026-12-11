@@ -1,0 +1,3 @@
+-- 3545 (applied 11 Dec 2026 as migration fbs_owed_turn_3545). The Students list's owed feedback (coe_fbs_owed → sys:fbs) follows the turn rule:
+-- a shared student is owed by ONE teacher: this month's writer if written · sys:fbturn · else the teacher who did not write the last one
+-- (most classes last month among the others) · no history → all, as before. The old list is coe_fbs_owed_all. 2026-12: 203 → 181 (each student once), Nini → Cy only.

@@ -111,7 +111,7 @@ async function help3473(fn: string, b: any, s: any, text: string) {
   const page = String(b.page || "").slice(0, 40);
   if (fn === "help") {
     const kind = String(b.kind || "").slice(0, 40);
-    if (!/^(simplify|picture|video|translate:long|strategy:(board|act|model|picture|check|example)|star|pick|wrap:(pic|hw|note))$/.test(kind)) return { ok: false, error: "kind" };
+    if (!/^(simplify|picture|video|translate:long|strategy:(board|act|model|picture|check|example)|star|pick|wrap:(pic|hw|note|shown|open|later))$/.test(kind)) return { ok: false, error: "kind" };
     const c = await inClass(who);
     await db.from("coe_class_help").insert({ teacher: who, kind, page, in_class: !!c, class_code: c ? c.code : null });
     return { ok: true };
