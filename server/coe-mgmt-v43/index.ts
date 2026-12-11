@@ -341,6 +341,22 @@ Deno.serve(async (req: Request) => {
     try { (globalThis as any).EdgeRuntime.waitUntil(google); } catch (_e) { await google; }
     return out({ ok: true, queued: w.id, note, title: d.title, fwd: (b as any)._fwd || null });
   }
+  if (b.op === "pkgPace") {   // 3561 (Misty 11 Dec): set how often a student has classes · 1 every week · 2 every 2 weeks · 3 every 3 weeks · 4 monthly → validity = months × pace (max 24)
+    const token = String(b.token || ""); if (token.length < 16) return out({ ok: false, error: "AUTH" }, 401);
+    const { data: s } = await db.from("app_sessions").select("name,mode,exp").eq("token_hash", await sha(token)).maybeSingle();
+    if (!s || new Date(s.exp).getTime() < Date.now() || s.mode !== "mgmt") return out({ ok: false, error: "AUTH" }, 401);
+    const code = String(b.code || "").trim().toUpperCase(), every = Math.round(Number(b.every));
+    if (!/^ST-\d{4}-\d{3}$/.test(code) || !(every >= 1 && every <= 4)) return out({ ok: true, data: { ok: false, msg: "Choose a student and how often." } });
+    const { data: pk } = await db.from("coe_packages").select("id,pace_weeks,deadline_set").is("removed_at", null).eq("code", code).not("enrolled", "is", null)
+      .order("active", { ascending: false, nullsFirst: false }).order("buy", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+    if (!pk) return out({ ok: true, data: { ok: false, msg: code + " has no package." } });
+    const was = (await db.from("coe_pkg_calc").select("deadline").eq("id", pk.id).maybeSingle()).data;
+    if (pk.pace_weeks !== every) { const { error: pe } = await db.from("coe_packages").update({ pace_weeks: every, updated_at: new Date().toISOString() }).eq("id", pk.id);
+      if (pe) return out({ ok: true, data: { ok: false, msg: "Not saved · try again" } });
+      try { await db.from("coe_pkg_log").insert({ code, what: "pace set", detail: { from: pk.pace_weeks, to: every, by: s.name, via: "student page" } }); } catch (_e) { } }
+    const now = (await db.from("coe_pkg_calc").select("deadline").eq("id", pk.id).maybeSingle()).data;
+    return out({ ok: true, data: { ok: true, every, was: was && was.deadline, deadline: now && now.deadline, fixed: !!pk.deadline_set } });
+  }
   if (b.op === "classAdd") {   // 20 Oct · AC20: Add class (one class or a weekly package, regular or trial) saved in the class table at once; Google Calendar
     // makes the events in the background (the same addClass, with its referral / source saving and invites). The rows here are marked `pend` (= the writes id)
     // until Google's own day copy brings the real events; then they are removed. Refused by Google → they are removed and the person is told.
@@ -357,8 +373,12 @@ Deno.serve(async (req: Request) => {
     if (!teacher) return out({ ok: true, data: { ok: false, msg: "Choose a teacher." } });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(f.date || "")) || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) return out({ ok: true, data: { ok: false, msg: "Date and 24h time, e.g. 19:30." } });
     const days = (Array.isArray(f.days) ? f.days : []).map(Number).filter((d: number) => d >= 0 && d <= 6), count = Math.max(1, Math.min(60, Number(f.count) || 1));
+    const every = Math.max(1, Math.min(4, Math.round(Number(f.every) || 1)));   // 3561 (Misty 11 Dec): repeats every 1 / 2 / 3 / 4 (monthly) weeks
     const dates: string[] = [];
-    if (days.length && count > 1) { const d0 = Date.parse(f.date + "T12:00:00Z"); for (let k = 0; dates.length < count && k < 400; k++) { const x = new Date(d0 + k * 864e5); if (days.indexOf(x.getUTCDay()) >= 0) dates.push(x.toISOString().slice(0, 10)); } }
+    if (days.length && count > 1) { const d0 = Date.parse(f.date + "T12:00:00Z"); let f0 = d0; for (let j = 0; j < 7 && days.indexOf(new Date(f0).getUTCDay()) < 0; j++) f0 += 864e5;
+      const w0 = f0;   // 7-day blocks counted from the first real class (a Sat + Sun pair stays together)
+      for (let k = 0; dates.length < count && k < 400 * every; k++) { const t = d0 + k * 864e5, x = new Date(t);
+        if (days.indexOf(x.getUTCDay()) >= 0 && Math.floor(Math.round((t - w0) / 864e5) / 7) % every === 0) dates.push(x.toISOString().slice(0, 10)); } }
     else dates.push(String(f.date));
     const hh = time.length === 4 ? "0" + time : time, lc = teacher.toLowerCase(), hm = (x: Date) => new Date(x.getTime() + 8 * 3600e3).toISOString().slice(11, 16);
     const slots = dates.map((day) => { const st = new Date(day + "T" + hh + ":00+08:00"); return { day, st, en: new Date(st.getTime() + mins * 6e4) }; });
@@ -386,6 +406,14 @@ Deno.serve(async (req: Request) => {
         data: { id: pid, pend: w.id, mv: null, why: "", book, code, meet: "", start: sI, end: eI, title, student, teachers: [lc], cancelled: false, type: kind === "TC" ? "Trial" : "" } }; });
     const { error: ie } = await db.from("classes").insert(rows);
     if (ie) console.warn("classAdd rows", ie.message);   // Google still makes the classes; its day copy brings them
+    let pace: number | null = null;   // 3561: a repeating package saves its pace on the student's package → validity = months × pace (coe_valid_months, cap 24)
+    if (!ie && days.length && count > 1 && !sc && kind !== "TC" && Number(f.every) >= 1) {
+      const { data: pk } = await db.from("coe_packages").select("id,pace_weeks").is("removed_at", null).eq("code", code).not("enrolled", "is", null)
+        .order("active", { ascending: false, nullsFirst: false }).order("buy", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+      if (pk && pk.id) { if (pk.pace_weeks !== every) { const { error: pe } = await db.from("coe_packages").update({ pace_weeks: every, updated_at: new Date().toISOString() }).eq("id", pk.id);
+          if (!pe) { pace = every; try { await db.from("coe_pkg_log").insert({ code, what: "pace set", detail: { from: pk.pace_weeks, to: every, by: s.name, write: w.id } }); } catch (_e) { } } }
+        else pace = every; }
+    }
     let off: any[] = [];
     if (sc) {   // the regular class at that time: cancelled here at once (Google: " X", RSVP No, "Cancelled: Sub · …", no make-up)
       const ab = (f.abs && typeof f.abs === "object") ? f.abs : {}, why = String(ab.why || "");
@@ -424,7 +452,7 @@ Deno.serve(async (req: Request) => {
     })();
     try { (globalThis as any).EdgeRuntime.waitUntil(google); } catch (_e) { await google; }
     const D = make.map((z) => z.day), single = D.length === 1;
-    return out({ ok: true, data: { ok: true, queued: w.id, title, dates: D, date: D[0], mins, kind, note: (single ? D[0] + " " + time : D.length + " classes from " + D[0] + " · " + time) + " · Teacher " + teacher + (skip.size ? " · " + skip.size + " already there" : "") + (sc ? (off.length ? " · the regular class is cancelled" : " · no regular class at that time") + " · the absence case follows from Google" : "") + " · Google Calendar follows" } });
+    return out({ ok: true, data: { ok: true, queued: w.id, title, dates: D, date: D[0], mins, kind, pace, note: (single ? D[0] + " " + time : D.length + " classes from " + D[0] + " · " + time) + " · Teacher " + teacher + (skip.size ? " · " + skip.size + " already there" : "") + (sc ? (off.length ? " · the regular class is cancelled" : " · no regular class at that time") + " · the absence case follows from Google" : "") + " · Google Calendar follows" } });
   }
   if (b.op === "trialData") {   // 20 Oct · TR20: everything to draw a trial report in the app at once — the teacher's answers (TR-DATA row, or her app submission
     // before Google copies it), the learner type pick, and the CEFR can-do and roadmap tables (TR-CEFR, TR-PATH). Management only.
