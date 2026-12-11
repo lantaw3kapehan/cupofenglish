@@ -1,0 +1,5 @@
+-- 3541 (applied 11 Dec 2026 as migration meet_follows_teacher_3541). A meeting ID belongs to the teacher who hosts it.
+-- When a class is given to another teacher (move, sub, hand-over, copy) it takes that teacher's own ID for the student
+-- (a shared parent room she already uses is kept), otherwise blank so the 14:00 reminder asks her for it.
+-- Tested 11 Dec: Julia→Kat takes Kat's 389 0024 1325 · Julia→Martin (no ID) blank · shared Julia/Mayi room kept · same teacher typing a new ID kept.
+-- See the live definition: select pg_get_functiondef('public.coe_meet_follows_teacher'::regproc);

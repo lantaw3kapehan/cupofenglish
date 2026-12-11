@@ -4306,7 +4306,7 @@ function stuNm3207(code, s, cls){ const C = String(code || '').trim().toUpperCas
 function wkPic(){
 if(!STU || !STU.cls) return; const K = wkSlots(STU.cls); if(!K.slots.length) return toast('No upcoming weekly classes on the calendar');
 const f = K.slots.map(x => x.first).sort((a, b) => a.start.localeCompare(b.start))[0], tt = [...new Set(K.slots.map(x => x.t))];
-CXP = { kind: 'class', week: { slots: K.slots, from: f.start, multi: tt.length > 1 }, e: { student: stuNm3207(STU.code, STU.s, STU.cls), code: STU.code, teacher: tt.join(', '), start: f.start, end: f.end, book: f.book || '', meet: (K.up.find(x => x.meet) || {}).meet || '', title: '' }, why: '', by: '', zh: '', cn: cxCnOf(STU.code), url: '' };
+CXP = { kind: 'class', week: { slots: K.slots, from: f.start, multi: tt.length > 1 }, e: { student: stuNm3207(STU.code, STU.s, STU.cls), code: STU.code, teacher: tt.join(', '), start: f.start, end: f.end, book: f.book || '', meet: (K.up.find(x => x.meet && meetT3541(x.teacher) === meetT3541(f.teacher)) || {}).meet || '', title: '' }, why: '', by: '', zh: '', cn: cxCnOf(STU.code), url: '' };
 cxSheet(); }
 async function pkgCheck(){
 $('sheet').classList.add('wide'); openSheet('<h1>Package check</h1><div class="sk"></div><div class="sk"></div><div class="sk" style="width:60%"></div>');
@@ -6184,9 +6184,14 @@ CXP = { kind: 'cancel', e, why: w.r, by: w.by, zh: '', cn: cxCnOf(e.code), url: 
 { const k = w.r.indexOf(' · EN: '); if(k > -1){ const o = w.r.slice(0, k).trim(), en = w.r.slice(k + 7).trim(); if(/[\u4e00-\u9fff]/.test(o)){ CXP.zh = o; CXP.zhEdit = 1; CXP.why = en; } else CXP.why = o; } }   /* 2154: the parent's message as it is + English */
 cxSheet();
 }
+/* 3541 (Misty 11 Dec, Sheren): a meeting ID belongs to the teacher who hosts it. The database also enforces this (trigger ab_coe_meet_follows_teacher). */
+const meetT3541 = t => String(t || '').split(',')[0].trim().toLowerCase();
+function meetOwn3541(code, teacher, notId){ const T = meetT3541(teacher), C = String(code || '').toUpperCase(); let L = []; ['', 'stu', 'sw', 'tw'].forEach(k => { try{ L = L.concat(evList(k) || []); }catch(e){} }); try{ L = L.concat((D && D.schedule) || []); }catch(e){}
+  const m = L.filter(x => x && x.id !== notId && String(x.code || '').toUpperCase() === C && meetT3541(x.teacher) === T && x.meet).sort((a, b) => Math.abs(new Date(a.start) - Date.now()) - Math.abs(new Date(b.start) - Date.now()))[0]; return m ? m.meet : ''; }
 function cxMoveProof(before, after, fwd){
 if(!before || !after) return;
 CXP = { kind: 'move', e: Object.assign({}, after), from: Object.assign({}, before), fwd: fwd && fwd.n ? fwd : null, why: '', by: '', zh: '', cn: cxCnOf(after.code || before.code), url: '' };
+if(meetT3541(after.teacher) !== meetT3541(before.teacher)) CXP.e.meet = meetOwn3541(after.code || before.code, after.teacher, after.id);   /* 3541: a class given to another teacher shows HER meeting ID (or none), never the previous teacher's */
 cxSheet();
 }
 function cxClassProof(i, src){
@@ -7691,7 +7696,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2977;
+const COE_V = 2978;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
