@@ -63,8 +63,12 @@
   function build(){ if(busy || !mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; busy = 1;
     try{
       v.classList.add('dk-on');
+      /* the app keeps a saved copy of this screen and shows it at once on opening: our rows in that copy are old, so they are
+         taken apart (each card goes back on the screen) and built again from the live cards */
+      var h0 = document.getElementById('dk3544h'); if(h0 && !h0.__dk){ [].slice.call(v.querySelectorAll('.dk-it')).forEach(function(it){ var b = it.querySelector('.dk-b'); if(b) [].slice.call(b.children).forEach(function(c){ v.appendChild(c); }); it.remove(); });
+        ['dk3544h', 'dk3544t', 'dk3544-decide', 'dk3544-now', 'dk3544-check', 'dk3544-routine', 'dk3544c'].forEach(function(id){ var e = document.getElementById(id); if(e) e.remove(); }); }
       var lead = v.querySelector(':scope > .lead'), h = document.getElementById('dk3544h');
-      if(!h){ h = document.createElement('div'); h.id = 'dk3544h'; v.insertBefore(h, v.firstChild);
+      if(!h){ h = document.createElement('div'); h.id = 'dk3544h'; h.__dk = 1; v.insertBefore(h, v.firstChild);
         var t = document.createElement('div'); t.className = 'dk-tabs'; t.id = 'dk3544t'; t.setAttribute('role', 'tablist'); h.insertAdjacentElement('afterend', t); }
       var tabs = document.getElementById('dk3544t');
       ['decide', 'now', 'check', 'routine'].forEach(function(k){ var id = 'dk3544-' + k, sec = document.getElementById(id);
