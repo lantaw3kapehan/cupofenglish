@@ -22,7 +22,9 @@ module.exports = async function(file){
         for(let e = v.parentElement; e && e !== document.body; e = e.parentElement){ e.classList.remove('hide'); if(getComputedStyle(e).display === 'none') e.style.display = 'block'; }   /* the app's frame is hidden before sign-in */
         if(!v.getBoundingClientRect().width) return { err: 'To do could not be shown' };
         const card = (id, h, rows) => '<section class="sec" id="' + id + '"><h2>' + h + ' <span class="c">sub line for ' + id + '</span></h2>' + Array.from({ length: rows }, (_, i) => '<div class="li">row ' + i + ' <button class="btn sm">Copy</button></div>').join('') + '</section>';
-        v.innerHTML = '<div class="lead">To do</div>' + card('fy2630', 'For your decision · 1', 1) + card('tdFocus', 'Do next', 4) + card('td3487', 'Before pay', 3) + card('vr2609', 'Validity to review · 2', 2) + card('td-celebrate', 'Celebrate', 2);
+        const focus = '<section class="sec" id="tdFocus"><h2>Do next <span class="c">in this order</span></h2>' + [0,1,2].map(i => '<div class="li" style="cursor:pointer" onclick="const e=document.getElementById(\'tdfx' + i + '\');e.scrollIntoView({behavior:\'smooth\',block:\'center\'})"><span class="grow ell">line ' + i + '</span><button class="btn sm">Copy</button><span class="mute">›</span></div>').join('') + '<div style="height:120px"></div></section>';
+        const renew = '<section class="sec" id="td-renew"><h2>Renewals due</h2>' + Array.from({ length: 14 }, (_, i) => '<div class="li" ' + (i >= 11 ? 'id="tdfx' + (i - 11) + '" data-focus="Renewal|x"' : '') + ' style="height:60px">renewal ' + i + '</div>').join('') + '</section>';
+        v.innerHTML = '<div class="lead">To do</div>' + card('fy2630', 'For your decision · 1', 1) + focus + card('td3487', 'Before pay', 3) + card('vr2609', 'Validity to review · 2', 2) + renew + card('td-celebrate', 'Celebrate', 2);
         if(typeof window.coeDesk !== 'function') return { skip: 'no desk engine (b3544) in this build' };
         await new Promise(r => setTimeout(r, 4000));
         if(!document.getElementById('dk3544-decide')) return { fail: 'the lanes were not built' };
@@ -50,13 +52,21 @@ module.exports = async function(file){
         const afterGrow = Math.round(tgt.getBoundingClientRect().top);  fy2.lastElementChild.remove(); await new Promise(r => setTimeout(r, 6500)); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         const afterShrink = Math.round(tgt.getBoundingClientRect().top);
         const drift = Math.max(Math.abs(afterGrow - before), Math.abs(afterShrink - before));
-        return { moves, worst, rows: v.querySelectorAll('.dk-row').length, drift, dbg: [before, afterGrow, afterShrink].join('/') };
+        // 6 · a Do next › line: tapped, it must bring its line (inside the closed Renewals row) onto the screen, even when a card resizes during the scroll
+        window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 300));
+        const dn = document.getElementById('dki-tdFocus'); if(dn && !dn.classList.contains('open')) dn.querySelector('.dk-row').click(); await new Promise(r => setTimeout(r, 400));
+        const line = v.querySelector('#tdFocus .li .mute'); line.click();
+        setTimeout(() => { const g = v.querySelector('#td3487'); if(g) g.insertAdjacentHTML('beforeend', '<div style="height:80px">late load</div>'); }, 250);
+        await new Promise(r => setTimeout(r, 1800)); const tr = document.getElementById('tdfx0').getBoundingClientRect();
+        const arrow = (tr.top >= 0 && tr.bottom <= window.innerHeight) ? 'on screen at ' + Math.round(tr.top) : 'NOT on screen (top ' + Math.round(tr.top) + ')';
+        return { moves, worst, rows: v.querySelectorAll('.dk-row').length, drift, dbg: [before, afterGrow, afterShrink].join('/'), arrow, arrowOk: tr.top >= 0 && tr.bottom <= window.innerHeight };
       });
       if(r.skip){ console.log('skip ' + w + ' px · To do stays still · ' + r.skip); continue; }
       if(r.err || r.fail){ console.error('FAIL ' + w + ' px · To do stays still · ' + (r.err || r.fail)); failed = true; continue; }
       if(r.moves){ console.error('FAIL ' + w + ' px · To do stays still · rows moved ' + r.moves + ' times (last at ' + r.worst + ')'); failed = true; }
+      else if(!r.arrowOk){ console.error('FAIL ' + w + ' px · To do · a Do next › line did not take her to its line · ' + r.arrow); failed = true; }
       else if(r.drift > 2){ console.error('FAIL ' + w + ' px · To do stays still · the row being read moved ' + r.drift + ' px when a card above it changed (' + r.dbg + ')'); failed = true; }
-      else console.log('ok   ' + w + ' px · To do stays still · ' + r.rows + ' rows · 0 moves through a reload, a loose redraw, the saved copy and the refresh · reading position held (' + r.drift + ' px)');
+      else console.log('ok   ' + w + ' px · To do stays still · ' + r.rows + ' rows · 0 moves through a reload, a loose redraw, the saved copy and the refresh · reading position held (' + r.drift + ' px) · Do next › line ' + r.arrow);
       await page.close();
     }
   }finally{ await browser.close(); }
