@@ -22,6 +22,9 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
   return require('./test-today-still.js')(file);   // 3538: an open class row on Today never empties or folds by itself
 }).then((still) => {
   if (still) { console.error('Today-still check failed · an open class row emptied or folded by itself · see above'); process.exit(1); }
+  return require('./test-todo-still.js')(file);   // 3544: To do rows and lanes never move by themselves
+}).then((still2) => {
+  if (still2) { console.error('To do-still check failed · rows moved by themselves · see above'); process.exit(1); }
   const v = (s.match(/const COE_V = (\d+);/) || [])[1];
   if (!v) { console.error('COE_V not found'); process.exit(1); }
   fs.writeFileSync('version.txt', v + '\n');
