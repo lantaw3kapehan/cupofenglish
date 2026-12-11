@@ -15119,7 +15119,15 @@ ${L.map(x => `<tr style="border-top:1px solid var(--line)"><td style="padding:6p
     return [now(), String(p.date || '').slice(0, 10) + 'T00:00:00', t ? '1899-12-30T' + t[1].padStart(2, '0') + ':' + t[2] + ':00' : '', p.code || '', p.student || '', p.teacher || '', p.eventId || '',
       [].concat(p.checks || []).join(' · '), p.note || '', by, '', '']; }
   const _api = api; api = function(fn, ...args){
-    if(fn === 'mgmtMonitor' && typeof D !== 'undefined' && D && D.mgr){ try{ const p = args[1] || {}; if(p.eventId && p.teacher && !p.ack) post('mgmtMonRow', [rowOf(p)]).catch(() => {}); }catch(e){} }
+    if(fn === 'mgmtMonitor' && typeof D !== 'undefined' && D && D.mgr){ try{ const p = args[1] || {};
+      /* 3557 (speed sweep 11 Dec): Google is switched off (3147), so the Google half of this save waited ~15 s, failed twice, showed a false
+         "Weak signal" and was re-sent every 5 min. The database row IS the save: finish when the database has it. */
+      if(p.eventId && p.teacher && !p.ack){ const by = (D.me && D.me.name) || '';
+        const dbSave = post('mgmtMonRow', [rowOf(p)]);
+        if(window.__goff3147) return dbSave.then(r => (r && r.ok === false) ? { ok: false, msg: 'This class visit could not be saved · check the class and try again' } : { ok: true, by: by, at: now(), db: true });
+        dbSave.catch(() => {}); }
+      else if(window.__goff3147) return Promise.resolve({ ok: false, msg: 'Nothing to save for this class visit' });
+    }catch(e){} }
     return _api(fn, ...args); };
 })();
 </script>
