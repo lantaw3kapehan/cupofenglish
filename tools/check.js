@@ -9,8 +9,10 @@ if (bad) process.exit(1);
 Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 1546: the suite also runs async portal-hold cases
   if (failed) { console.error('Renewal test suite failed · see above'); process.exit(1); }
   if (require('./test-profit-label.js')(file)) { console.error('Profit label checks failed · see above'); process.exit(1); }   // 1995
-  return Promise.resolve(require('./test-weekly-same-id.js')(file)).then((wk) => {   // 2052: an "I'm in" only on its own day (10 Nov, Jimmy)
+  return Promise.resolve(require('./test-weekly-same-id.js')(file)).then(async (wk) => {   // 2052: an "I'm in" only on its own day (10 Nov, Jimmy)
     if (wk) { console.error('Weekly class check failed · an "I\'m in" shows on another day · see above'); process.exit(1); }
+    if (await require('./test-proof-week.js')(file)) { console.error('Class picture week check failed · see above'); process.exit(1); }   // 3552
+    if (await require('./test-nav-mark.js')(file)) { console.error('Phone tab mark check failed · see above'); process.exit(1); }   // 3551
     if (require('./test-no-hover-move.js')(file)) { console.error('Hover check failed · see above'); process.exit(1); }   // 3387
     try { require('child_process').execFileSync('node', [require('path').join(__dirname, 'check-pictext.js')], { stdio: 'inherit' }); } catch (e) { process.exit(1); }   // 3406: one picture text engine
     try { require('child_process').execFileSync('python3', [require('path').join(__dirname, 'qa', 'run_layout.py')], { stdio: ['ignore', 'pipe', 'inherit'], timeout: 900000 }); console.log('Layout check OK · every class screen, 3 laptop sizes, top and end of page'); } catch (e) { console.error(String(e.stdout || '')); console.error('Layout check FAILED · see above (ui/layoutcheck.js)'); process.exit(1); }   // 3408: one layout check
