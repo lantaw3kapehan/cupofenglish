@@ -6168,6 +6168,8 @@ let CXP = null;
 const cxSplit = w => { const p = String(w || '').split(' · ').map(s => s.trim()).filter(Boolean); if(p.length >= 3 && /^([A-Z][a-z]{2} \d{1,2}|\d{1,2} [A-Z][a-z]{2}|\d{4}-\d\d-\d\d)(,? \d{1,2}:\d\d)?$/.test(p[p.length - 1])) return { r: p.slice(0, -2).join(' · '), by: p.slice(-2).join(' · ') }; return { r: p.join(' · '), by: '' }; };
 const cxWho2293 = r => { const re = /\s*(?:·|[-–—])\s*(from\s+(?:the\s+)?(parent|student|teacher|cupofenglish|school|management)|force majeure)\s*[.!]?\s*$/i; let m = String(r || '').match(re), k = '';
   if(m){ const w = (m[2] || '').toLowerCase(); k = /force/i.test(m[1]) ? 'force' : (w === 'parent' || w === 'student') ? 'parent' : w === 'teacher' ? 'teacher' : 'company'; r = String(r).slice(0, m.index); }
+  else { const p = String(r || '').match(/^\s*(?:(parent|student|teacher|management|school)\s+(?:asked|request(?:ed)?)|(force majeure)|(cupofenglish))\s*(?:·|:|[-–—])\s*/i);   /* 3565 (Misty 11 Dec): "Parent Asked · …" at the start too; "Requested by" already says who */
+    if(p){ const w = (p[1] || '').toLowerCase(); k = p[2] ? 'force' : p[3] ? 'company' : (w === 'parent' || w === 'student') ? 'parent' : w === 'teacher' ? 'teacher' : 'company'; r = String(r).slice(p[0].length); } }
   return { r: String(r || ''), k }; };
 const cxWhy = w => { const s = cxSplit(w); let r = s.r, en = '', k = r.indexOf(' · EN: '); if(k > -1){ en = r.slice(k + 7); r = r.slice(0, k); }   /* 2154 · 2293 */
   let a = cxWho2293(r), b = cxWho2293(en); r = a.r; en = b.r; const who = a.k || b.k;
@@ -7705,7 +7707,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2989;
+const COE_V = 2990;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
