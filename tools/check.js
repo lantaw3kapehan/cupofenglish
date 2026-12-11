@@ -11,6 +11,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
   if (require('./test-profit-label.js')(file)) { console.error('Profit label checks failed · see above'); process.exit(1); }   // 1995
   return Promise.resolve(require('./test-weekly-same-id.js')(file)).then(async (wk) => {   // 2052: an "I'm in" only on its own day (10 Nov, Jimmy)
     if (wk) { console.error('Weekly class check failed · an "I\'m in" shows on another day · see above'); process.exit(1); }
+    if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
     if (await require('./test-google-off-fast.js')(file)) { console.error('Google-off speed check failed · see above'); process.exit(1); }   // 3558
