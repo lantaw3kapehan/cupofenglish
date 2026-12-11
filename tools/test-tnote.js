@@ -28,7 +28,7 @@ module.exports = async (file, shots) => {
       await new Promise(z => setTimeout(z, 300)); let muts = 0; const mo = new MutationObserver(m => { muts += m.length; }); mo.observe(root, { childList: true, subtree: true, attributes: true, characterData: true });
       await new Promise(z => setTimeout(z, 1500)); mo.disconnect();
       const o = { muts };
-      if (mode === 'teacher') { const fc = document.querySelector('.fc .tn3562'); o.focusNote = fc ? fc.innerText : ''; o.gotBtn = !!document.querySelector('.fc .tng'); o.icons = document.querySelectorAll('tr .tni3562').length; o.lucyIcon = !!document.querySelector('tr[data-id="c2"] .tni3562'); o.newDot = !!document.querySelector('.tni3562.nw'); o.noHw = tnNoHw('ST-2026-125'); }
+      if (mode === 'teacher') { const fc = document.querySelector('.fc .tn3562'); o.focusNote = fc ? fc.innerText : ''; o.gotBtn = !!document.querySelector('.fc .tng'); o.icons = document.querySelectorAll('tr .tni3562').length; o.lucyIcon = !!document.querySelector('tr[data-id="c2"] .tni3562'); o.newDot = !!document.querySelector('.tni3562.nw'); o.noHw = tnNoHw('ST-2026-125'); await new Promise(z => setTimeout(z, 3200)); o.wrapped = !!(window.classBrief && window.classBrief.__3562 && window.noteSheet && window.noteSheet.__3562); }
       else { const c = document.querySelector('.tn3562m'); o.card = c ? c.textContent : ''; o.beforeOv = !!(c && c.nextElementSibling && c.nextElementSibling.classList.contains('ov72')); }
       if (window.__shot3562) {} const sh = document.createElement('div'); sh.id = 'shot3562'; sh.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#F3F5F6;padding:24px;font-family:Inter,system-ui,sans-serif;overflow:auto'; const cp = root.cloneNode(true); cp.removeAttribute('id'); cp.style.cssText = 'display:block;background:#fff;border-radius:18px;padding:20px;max-width:700px;font-size:15px'; sh.appendChild(cp); document.body.appendChild(sh);
       return o;
@@ -41,6 +41,7 @@ module.exports = async (file, shots) => {
       if (r.icons !== 1 || r.lucyIcon) bad.push('teacher: row icon should be on Abner only (icons ' + r.icons + ')');
       if (!r.newDot) bad.push('teacher: new note not marked on the icon');
       if (!r.noHw) bad.push('teacher: tnNoHw false for a No homework note');
+      if (!r.wrapped) bad.push('teacher: Class brief / class note do not show the note and the Parent asked something link');
       if (r.gotBtn) await p.evaluate(() => document.querySelector('.fc .tng').click()); await p.waitForTimeout(300); if (gotCalls !== 2) bad.push('teacher: Got it sent ' + gotCalls + ' of 2');
       if (shots) await p.screenshot({ path: shots + '/tn-teacher.png', clip: { x: 0, y: 0, width: 700, height: 360 } });
     } else {
