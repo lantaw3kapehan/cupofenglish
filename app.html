@@ -22507,7 +22507,8 @@ function mailParts(inv){
 async function mail(inv, blob){
   if(!inv.email) throw new Error('No email address on this payment confirmation.');
   const m = mailParts(inv), f = { to: inv.email, subject: m.subject, html: m.html, text: m.text, file: { name: fileName(inv), b64: await b64(blob) }, no: inv.no };
-  let r; try{ r = await apiNow('mailInvoice', tok(), f); }catch(x){ r = { ok: false, msg: String(x && x.message || x) }; }
+  /* 3560 (Misty chose "Our Gmail"): sent by the database (coe-mail, works@ Gmail, port 465) — Google's mailInvoice is switched off */
+  let r; try{ r = await fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-mail', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: tok(), action: 'invoice', no: inv.no, to: f.to, subject: f.subject, html: f.html, text: f.text, file: f.file }) }).then(x => x.json()); if(r && !r.ok && r.error) r.msg = r.error; }catch(x){ r = { ok: false, msg: 'The email was not sent · check your internet and try again' }; }
   if(!r || !r.ok){ const m2 = String((r && (r.msg || r.error)) || ''); throw new Error(/unknown action/i.test(m2) ? 'Email is not switched on yet (the Google part still needs its update).' : (m2 || 'The email was not sent.')); }
   call('mailed', { no: inv.no }).catch(() => {});
   return r; }
