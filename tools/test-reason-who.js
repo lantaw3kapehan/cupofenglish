@@ -6,7 +6,7 @@ module.exports = function(file){
   if(i < 0){ console.error('Reason check: cxWho2293 missing'); return true; }
   const j = src.indexOf('return { r: String(r || \'\'), k }; };', i); const f = new Function(src.slice(i, j + 36) + '; return cxWho2293;')();
   const C = [['Parent Asked · Hello teacher! I cannot attend the Sunday class.', 'Hello teacher! I cannot attend the Sunday class.', 'parent'],
-    ['Teacher asked: sick', 'sick', 'teacher'], ['Family trip · from the parent', 'Family trip', 'parent'], ['Parents asked for more speaking', 'Parents asked for more speaking', ''], ['Student sick', 'Student sick', '']];
+    ['Teacher asked: sick', 'sick', 'teacher'], ['Parent asked · Due to a family emergency. · from the parent', 'Due to a family emergency.', 'parent'], ['Family trip · from the parent', 'Family trip', 'parent'], ['Parents asked for more speaking', 'Parents asked for more speaking', ''], ['Student sick', 'Student sick', '']];
   const bad = C.filter(([a, r, k]) => { const o = f(a); return o.r.trim() !== r || o.k !== k; });
   bad.forEach(([a]) => console.error('Reason check: wrong for "' + a + '" → ' + JSON.stringify(f(a))));
   if(!bad.length) console.log('Reason check OK · "Parent Asked · …" shows only the parent\'s words; Requested by says who (' + C.length + ' cases)');
