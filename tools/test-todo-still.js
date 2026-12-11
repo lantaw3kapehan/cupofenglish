@@ -58,8 +58,9 @@ module.exports = async function(file){
         const line = v.querySelector('#tdFocus .li .mute'); line.click();
         setTimeout(() => { const g = v.querySelector('#td3487'); if(g) g.insertAdjacentHTML('beforeend', '<div style="height:80px">late load</div>'); }, 250);
         await new Promise(r => setTimeout(r, 1800)); const tr = document.getElementById('tdfx0').getBoundingClientRect();
-        const arrow = (tr.top >= 0 && tr.bottom <= window.innerHeight) ? 'on screen at ' + Math.round(tr.top) : 'NOT on screen (top ' + Math.round(tr.top) + ')';
-        return { moves, worst, rows: v.querySelectorAll('.dk-row').length, drift, dbg: [before, afterGrow, afterShrink].join('/'), arrow, arrowOk: tr.top >= 0 && tr.bottom <= window.innerHeight };
+        const slid = [...v.querySelectorAll('.dk-lane, .dk-b')].filter(e => e.scrollTop > 0).map(e => (e.id || e.parentElement.id) + ' ' + e.scrollTop + ' px').join(', ');
+        const arrow = slid ? 'slid a box inside instead of the page: ' + slid : (tr.top >= 0 && tr.bottom <= window.innerHeight) ? 'on screen at ' + Math.round(tr.top) : 'NOT on screen (top ' + Math.round(tr.top) + ')';
+        return { moves, worst, rows: v.querySelectorAll('.dk-row').length, drift, dbg: [before, afterGrow, afterShrink].join('/'), arrow, arrowOk: !slid && tr.top >= 0 && tr.bottom <= window.innerHeight };
       });
       if(r.skip){ console.log('skip ' + w + ' px · To do stays still · ' + r.skip); continue; }
       if(r.err || r.fail){ console.error('FAIL ' + w + ' px · To do stays still · ' + (r.err || r.fail)); failed = true; continue; }
