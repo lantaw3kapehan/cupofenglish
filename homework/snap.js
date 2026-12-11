@@ -9,7 +9,11 @@ const SAFE2740 = new Map(), SVG2743 = new WeakMap();   /* 2740: which photos can
   if(window.coeSnap) return;
   const tr = s => !s || s === 'transparent' || /rgba\(.*,\s*0\)$/.test(s);
   /* 3484: a picture to share is English only · the page's Chinese is taken out for the moment of the picture (ui/copypic.js CoeEnPic.dom) */
-  function shot(parts, ink, opt){ const back = window.CoeEnPic && CoeEnPic.dom ? CoeEnPic.dom((parts || []).filter(Boolean)) : null; try{ return shot0(parts, ink, opt); } finally { if(back) back(); } }
+  /* 3567 (Misty 11 Dec 19:13, Talk of the Day: the teacher's boxes landed a line lower than the words she boxed): when the screen has drawings,
+     the Chinese taken out keeps its place (hidden, not removed), so nothing under it moves and every drawing stays on what it marked. */
+  function inked(ink){ try{ if(!ink || !ink.width || !ink.height || ink.classList.contains('hid')) return false; const w = 160, h = Math.max(1, Math.round(160 * ink.height / ink.width)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(ink, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; for(let i = 3; i < d.length; i += 4) if(d[i]) return true; }catch(e){ return true; } return false; }
+  function shot(parts, ink, opt){ const back = window.CoeEnPic && CoeEnPic.dom ? CoeEnPic.dom((parts || []).filter(Boolean), { keep: inked(ink) }) : null; try{ return shot0(parts, ink, opt); } finally { if(back) back(); } }
   function shot0(parts, ink, opt){ opt = opt || {}; parts = parts.filter(Boolean);
     const box = parts.map(n => n.getBoundingClientRect()), L = Math.min(...box.map(r => r.left)), Rr = Math.max(...box.map(r => r.right)), GAP = opt.gap == null ? 18 : opt.gap;
     const pad = opt.pad == null ? 28 : opt.pad, z = 2, tot = box.reduce((a, r) => a + r.height, 0) + GAP * (box.length - 1), cv = document.createElement('canvas');

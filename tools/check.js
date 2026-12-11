@@ -13,6 +13,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (wk) { console.error('Weekly class check failed · an "I\'m in" shows on another day · see above'); process.exit(1); }
     if (require('./test-reason-who.js')(file)) { console.error('Reason check failed · see above'); process.exit(1); }   // 3565
     if (await require('./test-net-strip.js')()) { console.error('Connection strip check failed · see above'); process.exit(1); }   // 3566
+    if (await require('./test-ink-stays.js')()) { console.error('Drawings-stay check failed · see above'); process.exit(1); }   // 3567
     if (await require('./test-class-pin.js')(file)) { console.error('Class pin check failed · see above'); process.exit(1); }   // 3553
     if (await require('./test-proof-week.js')(file)) { console.error('Class picture week check failed · see above'); process.exit(1); }   // 3552
     if (await require('./test-nav-mark.js')(file)) { console.error('Phone tab mark check failed · see above'); process.exit(1); }   // 3551

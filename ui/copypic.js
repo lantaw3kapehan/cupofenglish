@@ -54,10 +54,11 @@
      a mixed line keeps its English, and a " · " left in front of a removed Chinese part goes too. Put back straight after (the same moment, never painted). */
   const armed = () => !HOLD && Date.now() - AT < WIN;
   const cjkN = t => (String(t).match(/[\u3400-\u9fff]/g) || []).length, latN = t => (String(t).match(/[A-Za-z]/g) || []).length;
-  function dom(parts){ if(!armed()) return () => {}; const undo = [];
-    const hide = e => { if(e.__en3484) return; const st = e.getAttribute('style'); undo.push(() => { if(st == null) e.removeAttribute('style'); else e.setAttribute('style', st); e.__en3484 = 0; }); e.__en3484 = 1; e.style.setProperty('display', 'none', 'important'); };
+  function dom(parts, o){ if(!armed()) return () => {}; const undo = [], keep = !!(o && o.keep);   /* 3567: keep = the screen has drawings · hidden Chinese keeps its place */
+    const hide = e => { if(e.__en3484) return; const st = e.getAttribute('style'); undo.push(() => { if(st == null) e.removeAttribute('style'); else e.setAttribute('style', st); e.__en3484 = 0; }); e.__en3484 = 1; if(keep) e.style.setProperty('visibility', 'hidden', 'important'); else e.style.setProperty('display', 'none', 'important'); };
     const enKeep = v => { const a = /^\s*/.exec(v)[0], b = /\s*$/.exec(v)[0], m = en(v); return m ? a + m + (/[.,;:!?]$/.test(m) ? b : b) : (a || b ? ' ' : ''); };
-    const setT = (n, v) => { const o = n.nodeValue; if(o === v) return; undo.push(() => { n.nodeValue = o; }); n.nodeValue = v; };
+    const hold = e => { if(!keep || !e || e.__hd3567) return; const st = e.getAttribute('style'), h = e.getBoundingClientRect().height; undo.push(() => { if(st == null) e.removeAttribute('style'); else e.setAttribute('style', st); e.__hd3567 = 0; }); e.__hd3567 = 1; e.style.setProperty('min-height', h + 'px', 'important'); e.style.setProperty('box-sizing', 'border-box', 'important'); };   /* 3567: a line that gets shorter keeps its height */
+    const setT = (n, v) => { const o = n.nodeValue; if(o === v) return; hold(n.parentElement); undo.push(() => { n.nodeValue = o; }); n.nodeValue = v; };
     try{ (parts || []).forEach(root => { if(!root) return;
       const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = []; let n; while((n = tw.nextNode())) if(ZH.test(n.nodeValue)) L.push(n);
       L.forEach(t => { const p = t.parentElement; if(p && p.closest('[data-zh-keep]')) return;   /* 3498: a Chinese seal keeps its Chinese, like the letterhead */ if(!p || p === root) { setT(t, enKeep(t.nodeValue)); return; }
