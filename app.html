@@ -2244,7 +2244,7 @@ if(!GAS){ const write = !API_READ.test(fn) && !API_BG.test(fn) && !(typeof SB_R 
 const run = async () => { let last, net = false;
 for(let a = 0; a < (safe ? 4 : 1); a++){
 if(a) await new Promise(z => setTimeout(z, [0, 1500, 4000, 10000][a]));
-let r; try{ r = await apiOnce(fn, args, safe ? (/^(editClass|addClass|mgmtEnrolPaid|mgmtRenewPaid|classCheck)$/.test(fn) ? 240000 : 45000) : 0, rid); net = false; }catch(e){ last = e; net = true; continue; }
+let r; try{ r = await apiOnce(fn, args, safe ? (/^(editClass|addClass|mgmtEnrolPaid|mgmtRenewPaid|classCheck)$/.test(fn) ? 240000 : 45000) : 0, rid); net = false; }catch(e){ last = e; net = true; if(/switched off/.test(String(e && e.message || ''))) break; continue; }   /* 3558: Google is off (3147) — a refusal is final, not a weak signal: no 1.5 + 4 + 10 s retries */
 if(r.ok) return r.data; const e = new Error(r.error); if(r.error === 'AUTH'){ logout(true); throw e; }
 if(safe && /lock|timed? ?out|too many|busy|service|internal|try again/i.test(String(r.error || ''))){ last = e; continue; }
 throw e; }
@@ -5994,8 +5994,8 @@ openSheet(`<h1>New class</h1><div class="mute small">Goes straight into the app'
 <div class="row" style="gap:10px;align-items:flex-start"><div class="grow"><label>Date</label><input id="cD" class="in-t" type="date" value="${esc(day)}"></div>
 <div class="grow"><label>Time</label>${timeSel('cH', '', 'Choose time')}</div>
 <div class="grow"><label>Length</label><select id="cM" class="in-t">${lens.map(m=>`<option value="${m}"${m===mins?' selected':''}>${m} min</option>`).join('')}</select></div></div>
-<label class="check" style="margin-top:14px"><input type="checkbox" id="cR" onchange="classRep()"><div><b>Weekly package</b><div class="small mute">Tap the days · each day can have its own time</div></div></label>
-<div id="cRep" class="hide"><label>Days</label><div class="seg" id="cDays" style="margin-top:0">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>`<button type="button" data-d="${(i+1)%7}" onclick="this.classList.toggle('on');classPrev()">${d}</button>`).join('')}</div>
+<label class="check" style="margin-top:14px"><input type="checkbox" id="cR" onchange="classRep()"><div><b>Repeating package</b><div class="small mute">Every week, every 2 or 3 weeks, or monthly · tap the days · each day can have its own time</div></div></label>
+<div id="cRep" class="hide"><label>Repeats</label><div class="seg" id="cEv" style="margin-top:0;flex-wrap:wrap">${[[1,'Every week'],[2,'Every 2 weeks'],[3,'Every 3 weeks'],[4,'Monthly']].map(([k,l])=>`<button type="button" data-ev="${k}" class="${k===1?'on':''}" onclick="classEv(${k})">${l}</button>`).join('')}</div><div id="cEvNote" class="small mute" style="margin-top:4px"></div><label>Days</label><div class="seg" id="cDays" style="margin-top:0">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>`<button type="button" data-d="${(i+1)%7}" onclick="this.classList.toggle('on');classPrev()">${d}</button>`).join('')}</div>
 <label>Number of classes</label><input id="cN" class="in-t" type="number" min="2" max="60" value="12" oninput="classPrev()"><div class="skc" style="margin-top:6px">${[[15,'15'],[33,'30 + 3'],[68,'60 + 8']].map(([u, l]) => `<button type="button" onclick="classFill(${u})">${l} lessons</button>`).join('')}</div><div id="cRest" style="margin-top:8px"></div><div class="small mute" style="margin-top:4px">Tap the package and the number of classes is worked out from the length · a 25-min class is half a lesson (15 lessons = 30 × 25 min)</div></div>
 <div id="cPrev" class="mini" style="margin-top:12px"></div>
 <button class="btn block" id="cGo" style="margin-top:14px" onclick="sendClass()">Add to calendar</button>
@@ -6010,8 +6010,14 @@ if(on && !classDays().length && $('cD').value){ const d = new Date($('cD').value
 classPrev(); }
 function classDates(){ const rep = $('cR') && $('cR').checked, days = classDays(), n = Math.max(1, Math.min(140, +($('cN')||{}).value || 1)), out = [];
 if(!$('cD').value) return out; if(!rep || !days.length || n < 2) return [$('cD').value];
-const d = new Date($('cD').value+'T12:00:00'); for(let k=0; out.length < n && k < 1500; k++){ const x = new Date(d); x.setDate(d.getDate()+k); if(days.includes(x.getDay())) out.push(ymdLocal(x)); }
+const d = new Date($('cD').value+'T12:00:00'), ev = classEvN(); let f0 = -1; for(let k=0; out.length < n && k < 1500 * ev; k++){ const x = new Date(d); x.setDate(d.getDate()+k); if(!days.includes(x.getDay())) continue; if(f0 < 0) f0 = k; if(Math.floor((k - f0) / 7) % ev === 0) out.push(ymdLocal(x)); }   /* 3561: every 1/2/3/4 weeks, 7-day blocks from the first class (same rule as the server) */
 return out; }
+/* 3561 (Misty 11 Dec): repeats every week / 2 weeks / 3 weeks / monthly (= every 4 weeks). The pace is saved on the package: validity = 4/8/12 months × pace, max 24 (coe_valid_months). */
+function classEvN(){ const b = document.querySelector('#cEv button.on'); return b ? Math.max(1, Math.min(4, +b.dataset.ev || 1)) : 1; }
+const EVW = { 1: ['every week', '每周'], 2: ['every 2 weeks', '每两周一次'], 3: ['every 3 weeks', '每三周一次'], 4: ['monthly (every 4 weeks)', '每四周一次'] };
+function classEv(k){ document.querySelectorAll('#cEv button').forEach(b => b.classList.toggle('on', +b.dataset.ev === k)); const nt = $('cEvNote');
+  if(nt) nt.textContent = k === 1 ? 'Validity as usual: under 30 lessons 4 months · under 60 · 8 months · 60+ · 12 months' : 'Validity: the usual months × ' + k + ' (max 24) · 15 lessons → ' + Math.min(24, 4 * k) + ' months · saved on this student\'s package';
+  classPrev(); }
 function classNextCode(){ const y = new Date().getFullYear(); let n = 0; ((SL && SL.students) || []).concat(Object.values(SCC || {}).flatMap(c => (c && c.events) || [])).forEach(x => { const mm = String(x.code || '').match(/^ST-(\d{4})-(\d{3})$/i); if(mm && +mm[1] === y) n = Math.max(n, +mm[2]); });     return 'ST-' + y + '-' + String(n + 1).padStart(3, '0'); }
 function classUseNew(){ const el = $('cS'), nm = (el.value || '').replace(/\bST[\s\-]*\d{0,4}[\s\-]*\d{0,3}\b/ig, ' ').replace(/[·\-]/g, ' ').replace(/\b(TC|SC|trial)\b/ig, ' ').replace(/\s+/g, ' ').trim();
 el.value = classNextCode() + ' · ' + nm; if(!CKSET) classKind('TC', 1); classPick(); if(!nm){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); toast('Now type the student’s name after the code'); } }
@@ -6077,8 +6083,9 @@ const e = { start: st.toISOString(), end: en.toISOString(), student: s.name.repl
 CXP = { kind: 'class', e, why: '', by: '', zh: '', cn: (window.NAMEFIX && NAMEFIX[String(s.code).toUpperCase()]) ? (NAMEFIX['cn:' + String(s.code).toUpperCase()] || f.cn || '') : (cxCnOf(s.code) || f.cn || ''), url: '', added: 1 };
 if(ds.length > 1){ const W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], WZ = '日一二三四五六', dd = [...new Set(ds.map(d => at(d).getDay()))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)), last = at(ds[ds.length - 1]);
 const lu = Math.round(ds.length * mins / 50 * 10) / 10;   /* 25-min class = half a lesson: the parent sees the lessons too, and the last class is not read as the package end */
-CXP.pkg = { en: ds.length + ' classes' + (mins < 50 ? ' (= ' + lu + ' lessons)' : '') + ' · every ' + (window._mxLbl ? window._mxLbl.en : dd.map(d => W[d]).join(' & ')) + ' · last class ' + last.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-zh: '共' + ds.length + '节课' + (mins < 50 ? '（' + lu + '课时）' : '') + ' · ' + (window._mxLbl ? window._mxLbl.zh : '每周' + dd.map(d => WZ[d]).join('、')) + ' · 最后一节课 ' + (last.getMonth() + 1) + '月' + last.getDate() + '日' }; }
+const ev = +f.every || 1, evW = (typeof EVW !== 'undefined' && EVW[ev]) || ['every week', '每周'];   /* 3561 */
+CXP.pkg = { en: ds.length + ' classes' + (mins < 50 ? ' (= ' + lu + ' lessons)' : '') + ' · ' + (ev > 1 ? evW[0] + ' · ' : 'every ') + (window._mxLbl ? window._mxLbl.en : dd.map(d => W[d]).join(' & ')) + ' · last class ' + last.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+zh: '共' + ds.length + '节课' + (mins < 50 ? '（' + lu + '课时）' : '') + ' · ' + (ev > 1 ? evW[1] + ' · 周' + dd.map(d => WZ[d]).join('、') : (window._mxLbl ? window._mxLbl.zh : '每周' + dd.map(d => WZ[d]).join('、'))) + ' · 最后一节课 ' + (last.getMonth() + 1) + '月' + last.getDate() + '日' }; }
 cxSheet();
 }
 let CSRC = '', CREF = null;
@@ -6105,7 +6112,7 @@ const whenFree = fn => { if(!$('sheet').classList.contains('on')) return fn(); l
 async function sendClass(){
 const s = classStu(); if(!s) return toast('Choose a student from the list');
 const D = classDates(), f = {code:s.code, student:s.name, kind:CKIND, fresh: !!s.fresh, cn: s.fresh ? (($('cCn')||{}).value || '').trim() : '', birth: s.fresh ? (($('cBd')||{}).value || '') : '', book:$('cB').value, teacher:$('cT').value, date:$('cD').value, time:$('cH').value.trim(), mins:$('cM').value,
-days: $('cR').checked ? classDays() : [], count: D.length, force: ckForce() || !!window.CFORCE};
+days: $('cR').checked ? classDays() : [], every: $('cR').checked ? classEvN() : 1, count: D.length, force: ckForce() || !!window.CFORCE};
 if(CKIND === 'TC' && CSRC){ if(CSRC === 'Student'){ classRefChk(); if(!CREF) return toast('Pick the referring student from the list'); if(CREF.code === s.code) return toast('A student cannot refer themselves'); Object.assign(f, { src: 'Student', refCode: CREF.code, refName: CREF.name }); } else Object.assign(f, { src: CSRC, partner: CSRC === 'Partner' ? (($('cPt') || {}).value || '').trim() : '' }); }
 if($('cR').checked && !f.days.length) return toast('Choose the days of the week');
 if(!f.teacher) return toast('Choose a teacher');
@@ -7707,7 +7714,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2993;
+const COE_V = 2994;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -7942,10 +7949,10 @@ const RP_PK = [[15, 0], [30, 3], [60, 8]];
 function rpTot(){ return (+RPS.pkg || 0) + (+RPS.free || 0); }
 function rpNc(){ const p = ($('rpD') || {}).value; if(!p) return null; const t0 = new Date(p + 'T00:00:00').getTime(), L = ((RPS && RPS.cls) || []).filter(c => !c.cancelled && !/-TC\s*$/i.test(String(c.title || '').replace(/\s+X$/i, '')) && new Date(c.start).getTime() >= t0).sort((a, b) => new Date(a.start) - new Date(b.start)); return L.length ? new Date(L[0].start) : null; }
 function rpDl(){ const n = rpNc(), s = n ? ymdLocal(n) : String(($('rpD') || {}).value || ''); if(!/^\d{4}-\d{2}-\d{2}$/.test(s) || !window.coeRenew) return '';   /* 1583: the shared rule · new lessons (paid + free) from the first class, month end kept */
-  const v = coeRenew.validFrom(s, rpTot()); return v ? new Date(v + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  const v = coeRenew.validFrom(s, rpTot(), RPS && RPS.code); return v ? new Date(v + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
 function rpPrev(){ const p = $('rpP'); if(!p || !RPS || !RPS.info) return; const I = RPS.info, t = rpTot(), tot = Math.round((I.left + t) * 10) / 10;
 p.innerHTML = `<div style="font-size:15px"><b>${I.left}</b> left + <b>${t}</b> new = <b style="font-size:20px;color:#00737B">${tot} lessons</b></div>
-<div class="small" style="margin-top:4px">Valid until <b>${rpDl()}</b> · ${rpTot() < 30 ? '4' : rpTot() < 60 ? '8' : '12'} months (${rpTot()} new lessons) from ${(() => { const n = rpNc(); return n ? 'the next class (' + n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ')' : 'the paid date (no class booked yet)'; })()}</div>
+<div class="small" style="margin-top:4px">Valid until <b>${rpDl()}</b> · ${window.coeRenew ? coeRenew.months(rpTot(), RPS && RPS.code) : (rpTot() < 30 ? 4 : rpTot() < 60 ? 8 : 12)} months${typeof paceOf === 'function' && RPS && paceOf(RPS.code) > 1 ? ' (' + paceLbl(paceOf(RPS.code)) + ')' : ''} (${rpTot()} new lessons) from ${(() => { const n = rpNc(); return n ? 'the next class (' + n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ')' : 'the paid date (no class booked yet)'; })()}</div>
 <div class="small" style="margin-top:4px">${RPS.sched ? '📅 ' + RPS.sched : '<span class="mute">Checking the schedule…</span>'}</div>`; }
 function rpPick(p, f){ RPS.pkg = p; RPS.free = f; document.querySelectorAll('.rpk').forEach(b => b.classList.toggle('on', +b.dataset.p === p && +b.dataset.f === f)); const o = $('rpO'); if(o) o.classList.toggle('hide', RP_PK.some(x => x[0] === p && x[1] === f)); rpPrev(); }
 function rpOther(){ RPS.pkg = ''; RPS.free = 0; document.querySelectorAll('.rpk').forEach(b => b.classList.toggle('on', b.dataset.p === 'o')); $('rpO').classList.remove('hide'); rpPrev(); }
@@ -15121,7 +15128,15 @@ ${L.map(x => `<tr style="border-top:1px solid var(--line)"><td style="padding:6p
     return [now(), String(p.date || '').slice(0, 10) + 'T00:00:00', t ? '1899-12-30T' + t[1].padStart(2, '0') + ':' + t[2] + ':00' : '', p.code || '', p.student || '', p.teacher || '', p.eventId || '',
       [].concat(p.checks || []).join(' · '), p.note || '', by, '', '']; }
   const _api = api; api = function(fn, ...args){
-    if(fn === 'mgmtMonitor' && typeof D !== 'undefined' && D && D.mgr){ try{ const p = args[1] || {}; if(p.eventId && p.teacher && !p.ack) post('mgmtMonRow', [rowOf(p)]).catch(() => {}); }catch(e){} }
+    if(fn === 'mgmtMonitor' && typeof D !== 'undefined' && D && D.mgr){ try{ const p = args[1] || {};
+      /* 3557 (speed sweep 11 Dec): Google is switched off (3147), so the Google half of this save waited ~15 s, failed twice, showed a false
+         "Weak signal" and was re-sent every 5 min. The database row IS the save: finish when the database has it. */
+      if(p.eventId && p.teacher && !p.ack){ const by = (D.me && D.me.name) || '';
+        const dbSave = post('mgmtMonRow', [rowOf(p)]);
+        if(window.__goff3147) return dbSave.then(r => (r && r.ok === false) ? { ok: false, msg: 'This class visit could not be saved · check the class and try again' } : { ok: true, by: by, at: now(), db: true });
+        dbSave.catch(() => {}); }
+      else if(window.__goff3147) return Promise.resolve({ ok: false, msg: 'Nothing to save for this class visit' });
+    }catch(e){} }
     return _api(fn, ...args); };
 })();
 </script>
@@ -16287,7 +16302,8 @@ window.invFile = fl => new Promise(res => { const rd = new FileReader(); rd.onlo
   /* all the class dates, in order, each with its slot time */
   function plan(){ const S = window.classSlots(), d0 = ($('cD') || {}).value, n = Math.max(1, Math.min(140, +($('cN') || {}).value || 1)), out = [];
     if(!S.length || !d0) return out; const by = {}; S.forEach(x => { (by[x.d] = by[x.d] || []).push(pad(x.time)); }); Object.values(by).forEach(a => a.sort());
-    const d = new Date(d0 + 'T12:00:00'); for(let k = 0; out.length < n && k < 1500; k++){ const x = new Date(d); x.setDate(d.getDate() + k); const T = by[x.getDay()]; if(!T) continue;
+    const d = new Date(d0 + 'T12:00:00'), ev = typeof classEvN === 'function' ? classEvN() : 1; let f0 = -1; for(let k = 0; out.length < n && k < 1500 * ev; k++){ const x = new Date(d); x.setDate(d.getDate() + k); const T = by[x.getDay()]; if(!T) continue;
+      if(f0 < 0) f0 = k; if(Math.floor((k - f0) / 7) % ev) continue;   /* 3561: every 1/2/3/4 weeks */
       for(const t of T){ if(out.length >= n) break; out.push({ day: ymdLocal(x), d: x.getDay(), time: t }); } }
     return out; }
   window.classPlan = plan;
@@ -16335,7 +16351,7 @@ window.invFile = fl => new Promise(res => { const rd = new FileReader(); rd.onlo
     const bad = slots().find(x => !okT(x.time)); if(bad) return toast('Choose a time for ' + WN[bad.d]);
     const P = plan(); if(!P.length) return toast('Choose the start date');
     const G = groups(P), L = label(P), force = ckForce() || !!window.CFORCE;
-    const base = { code: s.code, student: s.name, kind: CKIND, fresh: !!s.fresh, cn: s.fresh ? (($('cCn') || {}).value || '').trim() : '', birth: s.fresh ? (($('cBd') || {}).value || '') : '', book: $('cB').value, teacher, mins: $('cM').value, force };
+    const base = { code: s.code, student: s.name, kind: CKIND, fresh: !!s.fresh, cn: s.fresh ? (($('cCn') || {}).value || '').trim() : '', birth: s.fresh ? (($('cBd') || {}).value || '') : '', book: $('cB').value, teacher, mins: $('cM').value, force, every: typeof classEvN === 'function' ? classEvN() : 1 };
     if(CKIND === 'TC' && CSRC){ if(CSRC === 'Student'){ classRefChk(); if(!CREF) return toast('Pick the referring student from the list'); if(CREF.code === s.code) return toast('A student cannot refer themselves'); Object.assign(base, { src: 'Student', refCode: CREF.code, refName: CREF.name }); } else Object.assign(base, { src: CSRC, partner: CSRC === 'Partner' ? (($('cPt') || {}).value || '').trim() : '' }); }
     const bk = 'c:' + s.code + '|mx|' + P[0].day; if(BUSY[bk]) return toast('Still adding these classes · wait a moment'); BUSY[bk] = 1;
     const body = $('sheetBody'), snap = body.innerHTML, vals = {}; body.querySelectorAll('input,select,textarea').forEach(el => { if(el.id) vals[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value; });
@@ -22501,7 +22517,8 @@ function mailParts(inv){
 async function mail(inv, blob){
   if(!inv.email) throw new Error('No email address on this payment confirmation.');
   const m = mailParts(inv), f = { to: inv.email, subject: m.subject, html: m.html, text: m.text, file: { name: fileName(inv), b64: await b64(blob) }, no: inv.no };
-  let r; try{ r = await apiNow('mailInvoice', tok(), f); }catch(x){ r = { ok: false, msg: String(x && x.message || x) }; }
+  /* 3560 (Misty chose "Our Gmail"): sent by the database (coe-mail, works@ Gmail, port 465) — Google's mailInvoice is switched off */
+  let r; try{ r = await fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-mail', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: tok(), action: 'invoice', no: inv.no, to: f.to, subject: f.subject, html: f.html, text: f.text, file: f.file }) }).then(x => x.json()); if(r && !r.ok && r.error) r.msg = r.error; }catch(x){ r = { ok: false, msg: 'The email was not sent · check your internet and try again' }; }
   if(!r || !r.ok){ const m2 = String((r && (r.msg || r.error)) || ''); throw new Error(/unknown action/i.test(m2) ? 'Email is not switched on yet (the Google part still needs its update).' : (m2 || 'The email was not sent.')); }
   call('mailed', { no: inv.no }).catch(() => {});
   return r; }
@@ -26451,8 +26468,8 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   const URL = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-night';
   const w = function(fn){ const a = Array.prototype.slice.call(arguments, 1), self = this, go = () => base.apply(self, [fn].concat(a));
     if(fn === 'mgmtNight' && typeof LIVE !== 'undefined' && LIVE && a[0]){
-      return fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'night', token: a[0], ds: a[1] || '' }) })
-        .then(x => x.json()).then(r => (r && r.ok && r.data) ? r.data : go(), go); }
+      const one = () => fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'night', token: a[0], ds: a[1] || '' }) }).then(x => x.json()).then(r => (r && r.ok && r.data) ? r.data : null, () => null);
+      return one().then(d => d || new Promise(z => setTimeout(z, 800)).then(one)).then(d => d || go()); }   /* 3559: Google is off — ask the database twice before the old door */
     return base.apply(this, arguments); };
   w.__1363 = 1; window.api = w;
 })();
@@ -28709,9 +28726,19 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
       var rs; try{ rs = sh.cssRules; }catch(e){ return; } if(rs) walk(rs, ''); });
     var txt = emit(); if(txt !== last){ last = txt; rest.textContent = txt; }
     if(document.head.lastElementChild !== rest) document.head.appendChild(rest);
-    window.__880stat.ms = Math.round(performance.now() - t0);
+    window.__880stat.ms = Math.round(performance.now() - t0); keep3550();
   };
-  scan();
+  /* 3550 (faster opening): the result of this pass is the same for the same app version, so it is saved once and reused when the app
+     opens again: the saved table is put back, the rules already there are only marked as seen, and new styles are still worked out */
+  var CK = 'coe.css880.' + (typeof COE_V !== 'undefined' ? COE_V : '') + '.' + document.styleSheets.length, kt = 0;
+  var keep3550 = function(){ clearTimeout(kt); kt = setTimeout(function(){ try{ localStorage.setItem(CK, JSON.stringify({ t: last, m: Array.from(MAP.entries()) }));
+    for(var i = localStorage.length - 1; i >= 0; i--){ var k = localStorage.key(i); if(k && k.indexOf('coe.css880.') === 0 && k !== CK) localStorage.removeItem(k); } }catch(e){} }, 2500); };
+  var mark = function(rules){ for(var k = 0; k < rules.length; k++){ var r = rules[k]; if(seen) seen.add(r); if(r.cssRules) mark(r.cssRules); } };
+  var got = null; try{ got = JSON.parse(localStorage.getItem(CK) || 'null'); }catch(e){}
+  if(got && got.m && seen){ var t1 = performance.now(); got.m.forEach(function(kv){ MAP.set(kv[0], kv[1]); });
+    [].forEach.call(document.styleSheets, function(sh){ var o = sh.ownerNode; if(!o || o === base || o === rest || !document.head.contains(o)) return; var rs; try{ rs = sh.cssRules; }catch(e){ return; } if(rs) mark(rs); });
+    last = got.t || ''; rest.textContent = last; if(document.head.lastElementChild !== rest) document.head.appendChild(rest); window.__880stat = { cached: true, ms: Math.round(performance.now() - t1) }; }
+  else scan();
   var tq = 0, mo = new MutationObserver(function(ms){
     for(var k = 0; k < ms.length; k++) for(var j = 0; j < ms[k].addedNodes.length; j++){ var n = ms[k].addedNodes[j];
       if(n !== rest && n !== base && (n.nodeName === 'STYLE' || n.nodeName === 'LINK')){ clearTimeout(tq); tq = setTimeout(scan, 120); return; } } });
@@ -29127,8 +29154,17 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
       if(sh.media && sh.media.mediaText && /print/i.test(sh.media.mediaText) && !/screen/i.test(sh.media.mediaText)) return;
       var rs; try{ rs = sh.cssRules; }catch(x){ return; } if(rs) walk(rs, ''); });
     var txt = emit() + '\n' + inl; if(txt !== last){ last = txt; o.textContent = txt; }
-    place(); window.__901stat.ms = Math.round(performance.now() - t0); };
-  scan();
+    place(); window.__901stat.ms = Math.round(performance.now() - t0); keep3550(); };
+  /* 3550 (faster opening): saved once per app version and reused on the next opening (see 880) */
+  var CK = 'coe.css901.' + (typeof COE_V !== 'undefined' ? COE_V : '') + '.' + document.styleSheets.length, kt = 0;
+  var keep3550 = function(){ clearTimeout(kt); kt = setTimeout(function(){ try{ localStorage.setItem(CK, JSON.stringify({ t: last, m: Array.from(MAP.entries()) }));
+    for(var i = localStorage.length - 1; i >= 0; i--){ var k = localStorage.key(i); if(k && k.indexOf('coe.css901.') === 0 && k !== CK) localStorage.removeItem(k); } }catch(e){} }, 2500); };
+  var mark = function(rules){ for(var k = 0; k < rules.length; k++){ var r = rules[k]; if(seen) seen.add(r); if(r.cssRules) mark(r.cssRules); } };
+  var got = null; try{ got = JSON.parse(localStorage.getItem(CK) || 'null'); }catch(e){}
+  if(got && got.m && seen){ var t1 = performance.now(); got.m.forEach(function(kv){ MAP.set(kv[0], kv[1]); });
+    [].forEach.call(document.styleSheets, function(sh){ var on = sh.ownerNode; if(!on || on === t || on === o || on === p || !document.head.contains(on)) return; var rs; try{ rs = sh.cssRules; }catch(x){ return; } if(rs) mark(rs); });
+    last = got.t || ''; o.textContent = last; place(); window.__901stat = { cached: true, ms: Math.round(performance.now() - t1) }; }
+  else scan();
   var tq = 0, mo = new MutationObserver(function(ms){
     for(var k = 0; k < ms.length; k++) for(var j = 0; j < ms[k].addedNodes.length; j++){ var n = ms[k].addedNodes[j];
       if(!mine(n) && (n.nodeName === 'STYLE' || n.nodeName === 'LINK')){ clearTimeout(tq); tq = setTimeout(scan, 140); return; } } });
@@ -38712,8 +38748,8 @@ html body #sheet .seg{border-radius:0!important;overflow:visible!important;flex-
     : fn === 'mgmtTab' && /^(PAY|MONEY|TODAY)$/.test(String(a[1] || '')) ? { token: a[0], op: 'tab', key: String(a[1]), pick: a[2] || '', pick2: a[3] || '' } : null;
   const w = function(fn){ const a = Array.prototype.slice.call(arguments, 1), self = this, go = () => base.apply(self, [fn].concat(a)), fb = () => (typeof an0 === 'function' ? an0.apply(self, [fn].concat(a)) : go());
     const b = a[0] ? body(fn, a) : null; if(!b) return base.apply(this, arguments);
-    return fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) })
-      .then(x => x.json()).then(r => (r && r.ok && r.data != null) ? r.data : fb(), fb); };
+    const one = () => fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).then(x => x.json()).then(r => (r && r.ok && r.data != null) ? { d: r.data } : null, () => null);
+    return one().then(x => x || new Promise(z => setTimeout(z, 800)).then(one)).then(x => x ? x.d : fb()); };   /* 3559: ask the database twice before the old door */
   w.__1770 = 1; window.api = w;
   const an = window.apiNow; if(typeof an === 'function') window.apiNow = apiNow = function(fn){ const a = Array.prototype.slice.call(arguments, 1);
     if(a[0] && body(fn, a)) return w.apply(this, arguments);
@@ -38731,8 +38767,8 @@ html body #sheet .seg{border-radius:0!important;overflow:visible!important;flex-
     : fn === 'getBootstrap' && !(typeof D !== 'undefined' && D && D.me && !D.mgr) ? { token: a[0], op: 'bootstrap' } : null;   /* 2047: management start data from the database */
   const w = function(fn){ const a = Array.prototype.slice.call(arguments, 1), self = this, go = () => base.apply(self, [fn].concat(a)), fb = () => (typeof an0 === 'function' ? an0.apply(self, [fn].concat(a)) : go());
     const b = a[0] ? body(fn, a) : null; if(!b) return base.apply(this, arguments);
-    return fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) })
-      .then(x => x.json()).then(r => (r && r.ok && r.data != null) ? r.data : fb(), fb); };
+    const one = () => fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).then(x => x.json()).then(r => (r && r.ok && r.data != null) ? { d: r.data } : null, () => null);
+    return one().then(x => x || new Promise(z => setTimeout(z, 800)).then(one)).then(x => x ? x.d : fb()); };   /* 3559: ask the database twice before the old door */
   w.__1773 = 1; window.api = w;
   let shAt = 0; const an = window.apiNow; if(typeof an === 'function') window.apiNow = apiNow = function(fn){ const a = Array.prototype.slice.call(arguments, 1);
     if(a[0] && body(fn, a)) return w.apply(this, arguments);
@@ -38751,8 +38787,8 @@ html body #sheet .seg{border-radius:0!important;overflow:visible!important;flex-
     : fn === 'mgmtPayReady' ? { token: a[0], op: 'payready' } : fn === 'tPayReady' ? { token: a[0], op: 'tpayready' } : fn === 'mgmtTrialFus' ? { token: a[0], op: 'trialfus' } : null;
   const w = function(fn){ const a = Array.prototype.slice.call(arguments, 1), self = this, go = () => base.apply(self, [fn].concat(a)), fb = () => (typeof an0 === 'function' ? an0.apply(self, [fn].concat(a)) : go());
     const b = a[0] ? body(fn, a) : null; if(!b) return base.apply(this, arguments);
-    return fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) })
-      .then(x => x.json()).then(r => (r && r.ok && r.data != null) ? r.data : fb(), fb); };
+    const one = () => fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).then(x => x.json()).then(r => (r && r.ok && r.data != null) ? { d: r.data } : null, () => null);
+    return one().then(x => x || new Promise(z => setTimeout(z, 800)).then(one)).then(x => x ? x.d : fb()); };   /* 3559: ask the database twice before the old door */
   w.__1775 = 1; window.api = w;
   const an = window.apiNow; if(typeof an === 'function') window.apiNow = apiNow = function(fn){ const a = Array.prototype.slice.call(arguments, 1);
     if(a[0] && body(fn, a)) return w.apply(this, arguments); return an.apply(this, arguments); };
@@ -39532,7 +39568,7 @@ body:not(.role-t) #navIn > [data-v="mypay"]{order:32}
   body:not(.role-t) nav #navIn > .g37x:has(> .g37i) > svg{display:none!important}
   body:not(.role-t) nav #navIn > .g37x > .g37i{display:flex;align-items:center;justify-content:center}
   body:not(.role-t) nav #navIn > .g37x > .g37i svg{width:22px;height:22px}
-  body:not(.role-t) nav #navIn > .g37on{color:#00575F!important;font-weight:700!important;background:transparent!important;box-shadow:#00707A 0 3px 0 inset!important}
+  body:not(.role-t) nav #navIn > .g37on{color:#00575F!important;font-weight:700!important;background:transparent!important;box-shadow:none!important}   /* 3556: one mark only (the pill), as on the teacher bar (3551) */
   body:not(.role-t) nav #navIn > .g37on > .g37l{color:#00575F}
   body:not(.role-t) nav #navIn > .g37on svg{border-radius:12px;color:#00575F;background:#D7EFF1!important;padding:3px 10px!important;width:44px!important;height:28px!important;margin:-3px 0!important;box-sizing:border-box}
   body:not(.role-t) #g37bar.on{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;margin:0}
@@ -49288,7 +49324,7 @@ body:where(.is-mgr):not(.mgr) ::selection{background:#F1F0F5}
 :where(body.is-mgr) .as-tbl th{text-transform:capitalize;letter-spacing:.01em}
 :where(body.is-mgr) .as-tbl tr.on td{background:#F1F0F5;color:#0E6F68}
 :where(body.is-mgr) .as-path button.on{border-color:#0E6F68;background:#F1F0F5;color:#0E6F68}
-@media (max-width:899px){body:where(.is-mgr):not(.role-t) nav #navIn>.g37on{color:#0E6F68!important;box-shadow:#0E6F68 0 3px 0 inset!important}}
+@media (max-width:899px){body:where(.is-mgr):not(.role-t) nav #navIn>.g37on{color:#0E6F68!important;box-shadow:none!important}}
 @media (max-width:899px){body:where(.is-mgr):not(.role-t) nav #navIn>.g37on>.g37l{color:#0E6F68}}
 @media (max-width:899px){body:where(.is-mgr):not(.role-t) nav #navIn>.g37on svg{color:#0E6F68}}
 @media (max-width:899px){:where(body.is-mgr) #g37bar button.on{border-color:#0E6F68}}
@@ -50034,7 +50070,7 @@ body.is-mgr #sheet #sheetBody .t46 .hd h1 .nm71:not(#q1):not(#q2):not(#q3):not(#
           + '<div class="lg80"><span><i style="background:#1D7A52"></i>Held</span><span><i style="background:#0E6F68"></i>Make-up</span><span><i style="background:#A15C07"></i>Family cancelled</span><span><i style="background:#C0392B"></i>Teacher cancelled</span>' + (AT80.T.oth ? '<span><i style="background:#B9B6C6"></i>Other or not recorded</span>' : '') + '</div>'
           + '<div class="ft80"><span>' + E(AT80.since ? 'From ' + dd(AT80.since) + ' · ' + AT80.months.length + ' month' + (AT80.months.length === 1 ? '' : 's') : '') + '</span><button type="button" class="pic72" onclick="attPic80()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Attendance Picture</button></div>'; })() : '<div class="r72"><span class="d" style="grid-column:1/-1">No classes on the calendar yet.</span></div>';
     const slots = hero ? [...hero.querySelectorAll('.shwk:not(.ld1594) .sl')]   /* 3075: never the loading placeholder (it read "Mon 00:00") */.map(x => x.textContent.replace(/(\D)(\d)/, '$1 $2').trim()).filter(Boolean) : [];
-    const wkl = '<div class="wk72">' + (slots.length ? '<span class="lb">Every week</span>' + slots.map(x => '<span class="sl">' + E(x) + '</span>').join('') : '<span class="lb">No weekly classes yet</span>') + '<button type="button" class="pic72 wk" onclick="go72(\'wk\')">Weekly Picture</button><button type="button" class="pic72" onclick="go72(\'pic\')">' + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar Picture for Parents</button></div>';
+    const wkl = '<div class="wk72">' + (slots.length ? (typeof paceSel === 'function' ? paceSel(STU.code) : '<span class="lb">Every week</span>') + slots.map(x => '<span class="sl">' + E(x) + '</span>').join('') : '<span class="lb">No weekly classes yet</span>') + '<button type="button" class="pic72 wk" onclick="go72(\'wk\')">Weekly Picture</button><button type="button" class="pic72" onclick="go72(\'pic\')">' + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar Picture for Parents</button></div>';
     const g2 = '<div class="g272"><div class="cd72"><h3><span>Coming Classes · ' + up.length + '</span><span>' + E(new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) + '</span></h3>' + wkl + rows + '</div><div class="cd72"><h3><span>Attendance</span><span>held / scheduled · score under each month</span></h3>' + chart + '</div></div>';
     w = document.createElement('div'); w.className = 'ov72'; w.dataset.c = sig; w.innerHTML = jy + tl + g2; tabs.insertAdjacentElement('afterend', w);
   }catch(e){ console.warn('ov72', e); } }
@@ -53580,6 +53616,35 @@ html.dk3544o #v-home .dk-none{display:none!important}
     if(j === -1){ try{ toast('This class changed while it was open · open it again', 4000); }catch(x){} return; }
     return se.call(this, j, action, src);
   };
+})();</script>
+<script id="s3561">/* 3561 (Misty 11 Dec "students who study every week or two"): how often a student has classes · 1 every week · 2 every 2 weeks · 3 every 3 weeks · 4 monthly.
+   Saved on the package (coe_packages.pace_weeks); validity = 4/8/12 months × pace, max 24 (database coe_valid_months; the app's copy below follows it).
+   mgmt:coePaces lists the students slower than weekly; the student page sets it (coe-mgmt pkgPace); + Class › Repeating package sets it when booked. */
+(function(){
+  const LBL = { 1: 'Every week', 2: 'Every 2 weeks', 3: 'Every 3 weeks', 4: 'Monthly' };
+  window.PACE = window.PACE || {};
+  window.paceLbl = k => LBL[k] || LBL[1];
+  window.paceOf = code => { const k = +(window.PACE || {})[String(code || '').toUpperCase()]; return k >= 1 && k <= 4 ? k : 1; };
+  window.paceLoad = async function(){ try{ if(typeof sbDoc !== 'function' || typeof TOKEN === 'undefined' || !TOKEN || typeof D === 'undefined' || !D || !D.mgr) return; const d = await sbDoc('mgmt:coePaces'); if(d && d.data && d.data.paces) window.PACE = Object.assign({}, d.data.paces); }catch(e){} };
+  const fix = () => { const R = window.coeRenew; if(!R || R.__3561) return !!R; const m0 = R.months;
+    R.months = (tot, code) => Math.min(24, m0(tot) * (code ? paceOf(code) : 1));
+    R.validFrom = (start, tot, code) => start ? R.addM(start, R.months(tot, code)) : '';
+    R.__3561 = 1; return true; };
+  if(!fix()){ let n = 0; const t = setInterval(() => { if(fix() || ++n > 60) clearInterval(t); }, 500); }
+  window.paceSel = function(code){ const k = paceOf(code), c = String(code || '').replace(/[^A-Z0-9-]/gi, '');
+    if(typeof D === 'undefined' || !D || !D.mgr) return '<span class="lb">' + LBL[k] + '</span>';
+    return '<select class="lb pc3561" aria-label="How often" onchange="paceSet(\'' + c + '\', +this.value, this)">' + [1, 2, 3, 4].map(v => '<option value="' + v + '"' + (v === k ? ' selected' : '') + '>' + LBL[v] + '</option>').join('') + '</select>'; };
+  window.paceSet = async function(code, k, el){ const was = paceOf(code); if(k === was) return;
+    try{ const r = await fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'pkgPace', token: TOKEN, code, every: k }) }).then(x => x.json());
+      const d = r && r.ok && r.data; if(!d || !d.ok) throw new Error((d && d.msg) || 'Not saved · try again');
+      if(k > 1) window.PACE[code.toUpperCase()] = k; else delete window.PACE[code.toUpperCase()];
+      const day = x => x ? new Date(x + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+      toast('✓ ' + LBL[k] + (d.fixed ? ' · the valid-until date was set by hand, so it stays ' + day(d.deadline) : ' · valid until ' + day(d.was) + ' → ' + day(d.deadline)), 6000);
+    }catch(e){ if(el) el.value = String(was); toast(e.message || 'Not saved · try again'); } };
+  const css = document.createElement('style');
+  css.textContent = '.wk72 select.pc3561{appearance:auto;font:inherit;font-weight:700;color:inherit;background:#fff;border:1.5px solid #0E6F68;border-radius:999px;padding:4px 10px;min-height:32px;cursor:pointer}';
+  document.head.appendChild(css);
+  setTimeout(() => { try{ paceLoad(); }catch(e){} }, 4000); setInterval(() => { try{ if(!document.hidden) paceLoad(); }catch(e){} }, 10 * 6e4);
 })();</script>
 </body>
 </html>

@@ -14,6 +14,10 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (require('./test-reason-who.js')(file)) { console.error('Reason check failed · see above'); process.exit(1); }   // 3565
     if (await require('./test-net-strip.js')()) { console.error('Connection strip check failed · see above'); process.exit(1); }   // 3566
     if (await require('./test-ink-stays.js')()) { console.error('Drawings-stay check failed · see above'); process.exit(1); }   // 3567
+    if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
+    if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
+    if (await require('./test-google-off-fast.js')(file)) { console.error('Google-off speed check failed · see above'); process.exit(1); }   // 3558
+    if (await require('./test-visit-save.js')(file)) { console.error('Class visit save check failed · see above'); process.exit(1); }   // 3557
     if (await require('./test-class-pin.js')(file)) { console.error('Class pin check failed · see above'); process.exit(1); }   // 3553
     if (await require('./test-proof-week.js')(file)) { console.error('Class picture week check failed · see above'); process.exit(1); }   // 3552
     if (await require('./test-nav-mark.js')(file)) { console.error('Phone tab mark check failed · see above'); process.exit(1); }   // 3551
