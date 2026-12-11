@@ -17,7 +17,7 @@
   function plain(t){ let s = String(t == null ? '' : t), kind = ''; if(!RAW.test(s)) return s;
     RULES.forEach(([re, say, k]) => { re.lastIndex = 0; if(re.test(s)){ re.lastIndex = 0; s = s.replace(re, say); kind = kind || k; } });
     RULES.forEach(([, say]) => { const d = say + ' ' + say; while(s.includes(d)) s = s.replace(d, say); });   /* one sentence, not the same twice */
-    s = s.replace(/\s*·\s*·\s*/g, ' · ').replace(/\s{2,}/g, ' ').trim(); if(kind === 'net') down(); return s; }
+    s = s.replace(/\s*·\s*·\s*/g, ' · ').replace(/\s{2,}/g, ' ').trim(); if(kind === 'net') check(); return s; }   /* 3566: old text alone never shows the strip; the connection is checked */
   /* rewrite technical text where it appears (only text nodes that contain it; inputs and the drawing layer are left alone) */
   function fix(root){ try{ if(!root) return; if(root.nodeType === 3){ if(RAW.test(root.nodeValue) && !(root.parentElement && root.parentElement.closest('script,style,textarea,[contenteditable="true"],#ed,[data-raw-ok]'))) root.nodeValue = plain(root.nodeValue); return; }
       if(root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|CANVAS|SVG)$/i.test(root.tagName) || root.isContentEditable) return;
@@ -33,8 +33,17 @@
     if(typeof window.reload === 'function'){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try again'; b.onclick = () => { try{ window.reload(true); }catch(e){} b.textContent = 'Trying…'; setTimeout(() => { if(b.isConnected) b.textContent = 'Try again'; }, 4000); }; bar.appendChild(b); }
     document.body.appendChild(bar); }
   function up(){ if(bar && Date.now() - downAt > 1500){ bar.remove(); bar = null; } }
+  /* 3566 (Misty 11 Dec 19:10 "the no wifi is appearing · why"): one failed request is not a lost connection (a reload or an app update
+     cuts requests that are still running; a refused outside address fails too). The strip shows only when the connection really is down:
+     the browser says offline, or a tiny check to our own site fails. While it shows, the check runs every 5 s and the strip goes when it answers. */
+  let leaving = false, checking = 0, poll = 0;
+  addEventListener('pagehide', () => { leaving = true; }); addEventListener('beforeunload', () => { leaving = true; });
+  function probe(){ const ac = window.AbortController ? new AbortController() : null, t = ac ? setTimeout(() => ac.abort(), 5000) : 0;
+    return F.call(window, location.origin + '/version.txt?ping=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(r => { clearTimeout(t); return !!r; }, () => { clearTimeout(t); return false; }); }
+  function check(){ if(leaving || document.hidden || checking) return; if(navigator.onLine === false){ down(); return; } checking = 1;
+    probe().then(ok => { checking = 0; if(leaving) return; if(ok){ downAt = 0; up(); } else { down(); if(!poll) poll = setInterval(() => { probe().then(ok2 => { if(ok2){ downAt = 0; up(); clearInterval(poll); poll = 0; } }); }, 5000); } }); }
   /* the server answered → the strip goes; a network failure → the strip shows (the request itself is passed on unchanged) */
-  const F = window.fetch; if(F && !F.__err3409){ const W = function(){ return F.apply(this, arguments).then(r => { up(); return r; }, e => { if(e && e.name !== 'AbortError' && /fetch|network|load failed/i.test(String(e.message || e))) down(); throw e; }); }; W.__err3409 = 1; window.fetch = W; }
+  const F = window.fetch; if(F && !F.__err3409){ const W = function(){ return F.apply(this, arguments).then(r => { up(); return r; }, e => { if(e && e.name !== 'AbortError' && /fetch|network|load failed/i.test(String(e.message || e))) check(); throw e; }); }; W.__err3409 = 1; window.fetch = W; }
   addEventListener('offline', down); addEventListener('online', () => setTimeout(up, 1600));
   function start(){ fix(document.body); try{ new MutationObserver(M => M.forEach(m => { if(m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); })).observe(document.body, { childList: true, subtree: true, characterData: true }); }catch(e){} if(navigator.onLine === false) down(); }
   window.CoeErr = { plain, fix };
