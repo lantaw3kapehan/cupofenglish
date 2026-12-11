@@ -3,3 +3,9 @@
 -- (a shared parent room she already uses is kept), otherwise blank so the 14:00 reminder asks her for it.
 -- Tested 11 Dec: Julia→Kat takes Kat's 389 0024 1325 · Julia→Martin (no ID) blank · shared Julia/Mayi room kept · same teacher typing a new ID kept.
 -- See the live definition: select pg_get_functiondef('public.coe_meet_follows_teacher'::regproc);
+
+-- 3542 (11 Dec, Misty: no shared rooms — each teacher sends her own ID). Migration meet_one_teacher_3542:
+--  · coe_meet_from_write: a teacher saving her ID now updates ALL her upcoming classes with that student (it stopped at 180 days).
+--  · coe_meet_follows_teacher: on a hand-over the class takes the new teacher's last saved ID for that student, else one only she uses, else blank.
+--  · coe_guard_meet_owner (in coe_fix_guard): fails if any upcoming class shows an ID another teacher also has for that student.
+--  · Data: Cy ST-2023-087 → 357 0856 0877 (51 classes), Rose ST-2026-020 → 368 0673 6421 (53), Mayi ST-2025-064 cleared (54; Julia's room since 1 Jul).
