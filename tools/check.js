@@ -11,6 +11,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
   if (require('./test-profit-label.js')(file)) { console.error('Profit label checks failed · see above'); process.exit(1); }   // 1995
   return Promise.resolve(require('./test-weekly-same-id.js')(file)).then(async (wk) => {   // 2052: an "I'm in" only on its own day (10 Nov, Jimmy)
     if (wk) { console.error('Weekly class check failed · an "I\'m in" shows on another day · see above'); process.exit(1); }
+    if (await require('./test-class-pin.js')(file)) { console.error('Class pin check failed · see above'); process.exit(1); }   // 3553
     if (await require('./test-proof-week.js')(file)) { console.error('Class picture week check failed · see above'); process.exit(1); }   // 3552
     if (await require('./test-nav-mark.js')(file)) { console.error('Phone tab mark check failed · see above'); process.exit(1); }   // 3551
     if (require('./test-no-hover-move.js')(file)) { console.error('Hover check failed · see above'); process.exit(1); }   // 3387
