@@ -837,20 +837,28 @@ else loadBook().then(() => msg('Choose a page on the left.'));
    below 220 px), the buttons show only their icons; still too tight, the clock hides. Translate and Look up get icons too. */
 (function(){ const H = document.querySelector('header'); if(!H) return;
   const lab = b => { if(b.querySelector(':scope > .t')) return; const sp0 = b.querySelector(':scope > span.hide-s, :scope > span:not([class])'); if(sp0){ sp0.classList.add('t'); if(!b.title) b.title = sp0.textContent.trim(); return; } [...b.childNodes].forEach(n => { if(n.nodeType === 3 && n.nodeValue.trim()){ const sp = document.createElement('span'); sp.className = 't'; sp.textContent = n.nodeValue.trim(); n.replaceWith(sp); if(!b.title) b.title = sp.textContent; } }); };
-  const icons = () => { H.querySelectorAll(':scope > button[data-ctr], :scope > button[data-clk]').forEach(b => { if(window.COEBAR && !b.querySelector('svg')){ const t = b.textContent.trim(); b.innerHTML = COEBAR.icon(b.dataset.ctr ? 'tr' : 'lk', ' width="16" height="16"') + '<span class="t">' + t + '</span>'; if(!b.title) b.title = t; } }); };
+  const SV3589 = { say: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', pic: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>' };
+  const icons = () => { H.querySelectorAll(':scope > button[data-ctr], :scope > button[data-clk]').forEach(b => { if(window.COEBAR && !b.querySelector('svg')){ const t = b.textContent.trim(); b.innerHTML = COEBAR.icon(b.dataset.ctr ? 'tr' : 'lk', ' width="16" height="16"') + '<span class="t">' + t + '</span>'; if(!b.title) b.title = t; } });
+    /* 3589: Say it simply and Picture (added by 3473) fold to icons like the other helpers; they used to keep their words and push Present and Close off the right edge */
+    H.querySelectorAll(':scope > button[data-csm]').forEach(b => { if(b.querySelector('svg')) return; const t = b.textContent.trim(), k = b.dataset.csm === 'Picture' ? 'pic' : 'say'; b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SV3589[k] + '</svg><span class="t">' + t + '</span>'; b.setAttribute('aria-label', t); }); };
   let q = 0, busy = 0;
   const fit = () => { if(busy || document.body.classList.contains('present') || innerWidth <= 600) return; busy = 1;
     try{ icons(); H.querySelectorAll(':scope > .btn').forEach(b => { if(b.querySelector(':scope > svg')) lab(b); });
       H.classList.remove('tight2', 'tight3'); const B = [...H.querySelectorAll(':scope > .btn')].filter(b => b.querySelector(':scope > .t')); B.forEach(b => b.classList.remove('ico'));
       const tt = H.querySelector('.tt'), bad = () => H.scrollWidth > H.clientWidth + 1 || (tt && tt.getBoundingClientRect().width < 160);
       /* one button at a time, the least used first; Present keeps its word longest */
-      const order = [H.querySelector(':scope > button[data-clk]'), H.querySelector(':scope > button[data-ctr]'), $('quizBt'), $('gamesBt'), $('wrPg'), $('boardBt'), $('copyPg'), $('present')].filter(b => b && B.includes(b));
+      const order = [...H.querySelectorAll(':scope > button[data-csm]')].reverse().concat([H.querySelector(':scope > button[data-clk]'), H.querySelector(':scope > button[data-ctr]'), $('quizBt'), $('gamesBt'), $('wrPg'), $('boardBt'), $('copyPg'), $('present')]).filter(b => b && B.includes(b));
       for(const b of order){ if(!bad()) break; b.classList.add('ico'); }
       if(bad()) H.classList.add('tight2'); if(bad()) H.classList.add('tight3');   /* 3438 */
       try{ document.documentElement.style.setProperty('--hh2798', H.offsetHeight + 'px'); }catch(e){} }finally{ busy = 0; try{ mo.takeRecords(); }catch(e){} } };
   const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; fit(); }); };
   const mo = new MutationObserver(later); mo.observe(H, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style'] });
   addEventListener('resize', later); document.addEventListener('fullscreenchange', later); setTimeout(later, 80); setTimeout(later, 600);
+  /* 3589 (layout morning 13 Dec, Dezza 1358 px, seen 4): the fit also runs when Present ends (buttons that arrived while presenting were never fitted),
+     when the window's fonts finish loading, when the tab comes back to the front, and whenever the bar's size changes */
+  try{ new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
+  try{ document.fonts && document.fonts.ready.then(later); }catch(e){} document.addEventListener('visibilitychange', () => { if(!document.hidden) later(); });
+  try{ new ResizeObserver(later).observe(H); }catch(e){}
   H.addEventListener('mouseup', () => { try{ const a = document.activeElement; if(a && H.contains(a)) a.blur(); }catch(e){} }); })();
 </script>
 <script src="../homework/fresh.js"></script>
