@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3005;
+const COE_V = 3006;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -53483,7 +53483,7 @@ html.dk3544o #v-home .dk-none{display:none!important}
      breaks in innerText. The card's words are now read with a break after each block, the same as when it is open. */
   var BLK = /^(DIV|P|LI|UL|OL|SECTION|ARTICLE|HEADER|FOOTER|H1|H2|H3|H4|H5|H6|TR|TABLE|DETAILS|SUMMARY|BR|SMALL|BUTTON|LABEL|A)$/;
   function textOf(el){ if(el.offsetParent !== null && getComputedStyle(el).display !== 'none') return (el.innerText || '');
-    var out = []; (function walk(n){ for(var c = n.firstChild; c; c = c.nextSibling){ if(c.nodeType === 3) out.push(c.nodeValue); else if(c.nodeType === 1){ var tg = c.tagName; if(tg === 'SCRIPT' || tg === 'STYLE' || tg === 'svg' || tg === 'SVG' || tg === 'TEMPLATE') continue; var bl = BLK.test(tg); if(bl) out.push('\n'); walk(c); if(bl) out.push('\n'); } } })(el);
+    var out = []; (function walk(n){ for(var c = n.firstChild; c; c = c.nextSibling){ if(c.nodeType === 3) out.push(c.nodeValue); else if(c.nodeType === 1){ var tg = c.tagName; if(tg === 'SCRIPT' || tg === 'STYLE' || tg === 'svg' || tg === 'SVG' || tg === 'TEMPLATE') continue; var bl = BLK.test(tg); out.push(bl ? '\n' : ' '); walk(c); out.push(bl ? '\n' : ' '); } } })(el);
     return out.join('').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n'); }
   var CJK = /[\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff01-\uff60]+/g;   /* management screens are English only (names stay in English) */
   function info(el, r){ var txt = textOf(el).trim(), L = txt.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
@@ -53504,7 +53504,7 @@ html.dk3544o #v-home .dk-none{display:none!important}
         /* 3573 (QA 12 Dec): a card that was never drawn this session (To do not opened yet) used to count as "All clear" after 25 s, so
            Overview showed 4 items while To do had 10. It now shows what To do last showed (remembered on this device, at most 12 h),
            and says "open To do to check" when there is nothing to go on — never "All clear" for a card it has not seen. */
-        if(sn && Date.now() - sn.at < 12 * 36e5){ out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: sn.n, sub: sn.sub, age: sn.age, hot: sn.hot, clear: sn.clear, head: sn.head || '', seen: sn.at }); return; }
+        if(sn && Date.now() - sn.at < 12 * 36e5){ var hh = new Date(sn.at); out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: sn.n, sub: (sn.clear ? '' : 'as of ' + String(hh.getHours()).padStart(2, '0') + ':' + String(hh.getMinutes()).padStart(2, '0') + ' · ') + (sn.sub || ''), age: sn.age, hot: sn.hot, clear: sn.clear, head: sn.head || '', seen: sn.at }); return; }
         out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: null, sub: w ? '' : 'open To do to check', age: '', hot: false, clear: false, wait: true, unknown: !w, head: '' }); return; }
       var hidden = !textOf(el).trim() || /x2178-empty/.test(el.className) || (getComputedStyle(el).display === 'none' && !el.closest('.dk-b'));
       var x = info(el, r); if(hidden) x.clear = true; out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: x.n, sub: x.sub, age: x.age, hot: x.hot, clear: x.clear, head: x.head });
@@ -53612,14 +53612,14 @@ html.dk3544o #v-home .dk-none{display:none!important}
   window.dk3544go = function(k){ OPEN[k] = 1; keepOpen(); TAB = 'all'; FIND = ''; try{ go('mtoday'); }catch(e){} setTimeout(function(){ build(); var it = document.getElementById('dki-' + k); if(it){ it.classList.add('open'); it.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 120); };
   /* ---------- Overview: lane counts + Next up, from the same list ---------- */
   function paintO(){ if(!mgr()) return; var v = document.getElementById('v-home'); if(!v) return; var top = v.querySelector('.ovc > .x-top'); if(!top) return;
-    var L = window.coeDesk().filter(function(x){ return !x.clear && !x.wait; }); if(!L.length){ document.documentElement.classList.remove('dk3544o'); var o0 = document.getElementById('dk3544o'); if(o0) o0.remove(); return; }
+    var ALL = window.coeDesk(), U = ALL.filter(function(x){ return x.unknown; }).length, L = ALL.filter(function(x){ return !x.clear && !x.wait; }); if(!L.length && !U){ document.documentElement.classList.remove('dk3544o'); var o0 = document.getElementById('dk3544o'); if(o0) o0.remove(); return; }
     document.documentElement.classList.add('dk3544o');
     var cnt = { decide: 0, now: 0, check: 0, routine: 0 }; L.forEach(function(x){ cnt[x.lane]++; });
     var why = { decide: cnt.decide ? 'only you can decide' : 'nothing waiting', now: (function(){ var h = L.filter(function(x){ return x.lane === 'now' && x.hot; }).length; return h ? h + ' late or due tonight' : 'today'; })(),
       check: (function(){ var a = L.filter(function(x){ return x.lane === 'check'; }).map(function(x){ return parseInt(x.age, 10) || 0; }); var m = Math.max.apply(null, [0].concat(a)); return m ? 'oldest ' + m + ' days' : 'records'; })(), routine: 'when the rest is clear' };
     var boxes = ['decide', 'now', 'check', 'routine'].map(function(k){ var l = LANE[k]; return '<button type="button" class="dk-box" style="border-top-color:' + l[2] + '" onclick="go(\'mtoday\');dk3544tab(\'' + k + '\')"><span><span class="dk-chip" style="background:' + l[2] + '">' + l[0] + '</span><small>' + E(String(why[k]).slice(0, 60)) + '</small></span><span class="dk-bn">' + cnt[k] + '</span></button>'; }).join('');
     var rank = { now: 0, check: 1, routine: 2 }, nx = L.filter(function(x){ return x.lane !== 'decide'; }).sort(function(a, b){ return (b.hot - a.hot) || (rank[a.lane] - rank[b.lane]) || (REG.indexOf(BYK[a.k]) - REG.indexOf(BYK[b.k])); }).slice(0, 5);
-    var html = '<div class="dk-boxes">' + boxes + '</div><div class="dk-next"><div class="dk-nh"><div><b style="font-size:16px">Next up</b> <span class="small mute">· in this order · the same items as To do</span></div><a onclick="go(\'mtoday\');dk3544tab(\'all\')">All ' + L.length + ' in To do ›</a></div>' + nx.map(function(x){ return '<div class="dk-it">' + rowHtml(x, true) + '</div>'; }).join('') + '</div>';
+    var html = '<div class="dk-boxes">' + boxes + '</div><div class="dk-next"><div class="dk-nh"><div><b style="font-size:16px">Next up</b> <span class="small mute">· in this order · the same items as To do</span></div><a onclick="go(\'mtoday\');dk3544tab(\'all\')">' + (U ? U + ' not checked yet · open To do' : 'All ' + L.length + ' in To do') + ' ›</a></div>'   /* 3573: lists To do has not drawn yet are said, never counted as clear */ + nx.map(function(x){ return '<div class="dk-it">' + rowHtml(x, true) + '</div>'; }).join('') + '</div>';
     var o = document.getElementById('dk3544o'); if(!o){ o = document.createElement('section'); o.id = 'dk3544o'; o.setAttribute('aria-label', 'To do at a glance'); }
     if(o.parentNode !== top.parentNode) top.insertAdjacentElement('afterend', o);   /* 3546: only make sure it is there · its place is set by CSS order, so it never fights another block for the spot under the greeting */
     if(o.__h !== html){ o.__h = html; o.innerHTML = html; } empt(); }
