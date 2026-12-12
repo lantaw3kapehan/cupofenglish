@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3004;
+const COE_V = 3005;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -53468,7 +53468,8 @@ html.dk3544o #v-home .dk-none{display:none!important}
   var isOpen = function(r){ return r[0] in OPEN ? !!OPEN[r[0]] : r[1] === 'decide'; };   /* closed rows keep the screen still; you open what you work on */
   var T0 = Date.now();
   var TAB = 'all', FIND = '';
-  var MH = {}; try{ MH = JSON.parse(localStorage.getItem('coe.dk3544h') || '{}') || {}; }catch(e){}   /* last height of each open item: its space is kept from the first paint, so nothing grows into place */
+  var MH = {}; try{ MH = JSON.parse(localStorage.getItem('coe.dk3544h') || '{}') || {}; }catch(e){}
+  var SEEN = {}, seenAt = 0, seenDirty = 0; try{ SEEN = JSON.parse(localStorage.getItem('coe.dk3573') || '{}') || {}; }catch(e){}   /* 3573: what each card last showed */   /* last height of each open item: its space is kept from the first paint, so nothing grows into place */
   var keepMH = function(){ try{ localStorage.setItem('coe.dk3544h', JSON.stringify(MH)); }catch(e){} };
   var BTN = /^(›|‹|▸|▾|Show|Hide|Open|Copy|Copy message|Copy reminder( again)?|Mark (as )?sent|Remind( again| all.*)?|Review( validity)?|Done|Undo|Followed up|Checked|Slow to open|Reading is right|Misread|Today|Yesterday|Open Monitor|Open the library|Look)$/i;
   /* 3571 (Misty 12 Dec: Decide · 1 while the card said "Nothing waiting for your decision"): a closed row has no line breaks in its text
@@ -53478,23 +53479,37 @@ html.dk3544o #v-home .dk-none{display:none!important}
     if(h && h.length < t.length && t.toLowerCase().indexOf(h.toLowerCase()) === 0 && re.test(t.slice(h.length).replace(/^[\s·:]+/, '').slice(0, 200))) return true;
     var ti = String(title || '').trim(); if(ti && t.toLowerCase().indexOf(ti.toLowerCase()) === 0) return re.test(t.slice(ti.length).replace(/^[\s·:]+/, '').slice(0, 200));   /* the row's own title when the card's heading runs into its words */
     return false; };
-  function info(el, r){ var txt = (el.innerText || '').trim(), L = txt.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+  /* 3573 (QA 12 Dec): a closed row's text came out glued ("week0left", "accurate.MMisty", "◷Renewal"), because a hidden card has no line
+     breaks in innerText. The card's words are now read with a break after each block, the same as when it is open. */
+  var BLK = /^(DIV|P|LI|UL|OL|SECTION|ARTICLE|HEADER|FOOTER|H1|H2|H3|H4|H5|H6|TR|TABLE|DETAILS|SUMMARY|BR|SMALL|BUTTON|LABEL|A)$/;
+  function textOf(el){ if(el.offsetParent !== null && getComputedStyle(el).display !== 'none') return (el.innerText || '');
+    var out = []; (function walk(n){ for(var c = n.firstChild; c; c = c.nextSibling){ if(c.nodeType === 3) out.push(c.nodeValue); else if(c.nodeType === 1){ var tg = c.tagName; if(tg === 'SCRIPT' || tg === 'STYLE' || tg === 'svg' || tg === 'SVG' || tg === 'TEMPLATE') continue; var bl = BLK.test(tg); if(bl) out.push('\n'); walk(c); if(bl) out.push('\n'); } } })(el);
+    return out.join('').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n'); }
+  var CJK = /[\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff01-\uff60]+/g;   /* management screens are English only (names stay in English) */
+  function info(el, r){ var txt = textOf(el).trim(), L = txt.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
     var hEl = el.querySelector('h1,h2,h3,summary'), head = ((hEl && hEl.innerText) || L[0] || '').replace(/\s+/g, ' ').trim(), n = null, m;
     var hi = L.indexOf((hEl && hEl.innerText || '').split('\n')[0].trim()); if(hi > -1) L = L.slice(hi);
     if((m = (head + ' ' + (L[1] || '')).match(/(\d+)\s+to act on now/i))) n = +m[1]; else if((m = head.match(/·\s*(\d+)\s*$/) || head.match(/\s(\d+)(?:\s+to look at)?\s*$/) || head.match(/·\s*(\d+)\s+(?:teachers?|birthdays?|students?|cancelled)/i) || (L[1] || '').match(/^(\d+)\s*·/))) n = +m[1];
-    var sub = L.slice(1).filter(function(s){ return s.length > 6 && !BTN.test(s) && s !== head && !/^\d+$/.test(s); }).slice(0, 2).join(' · ');
+    var sub = L.slice(1).filter(function(s){ return s.length > 6 && !BTN.test(s) && s !== head && s !== r[3] && !/^\d+$/.test(s); }).slice(0, 2).join(' · ').replace(CJK, '').replace(/[◷⏱⚑✓✔]\s*/g, '').replace(/\s+·\s+·\s+/g, ' · ').replace(/\s{2,}/g, ' ').trim();
     if(L.length < 2){ var se = el.querySelector('h2 .c, h3 .c, .c, h3 + .small, h3 + div.small, .small, .mute'); sub = se ? (se.textContent || '').replace(/\s+/g, ' ').trim() : ''; if(hEl) head = (hEl.firstChild && hEl.firstChild.textContent || head).trim(); }   /* To do not drawn yet (hidden screen): read the card's own line */
     var days = 0; if(r[0] === 'tdFocus'){ txt.replace(/overdue\s+(\d+)\s+days?/gi, function(_, a){ days = Math.max(days, +a); }); } else if(r[0] === 'vr2609'){ var mm = txt.match(/(\d+)\s+days?\s+ago/); if(mm) days = +mm[1]; }
     var tonight = /\btonight\b|\bin \d+ min\b/i.test(txt), hot = (r[0] === 'tdFocus' && /overdue/i.test(txt)) || (r[0] === 'td3487' && /not reminded/i.test(txt)) || tonight;
-    var clear = (/x2178-empty/.test(el.className) || window.clr3571(txt, head, r[3]) || (r[0] === 'vid1882' && /All in yesterday/i.test(txt)) || (r[0] === 'talk2425m' && /All approved/i.test(txt)));
+    var clear = (/x2178-empty|o91quiet/.test(el.className) || window.clr3571(txt, head, r[3]) || (r[0] === 'vid1882' && /All in yesterday/i.test(txt)) || (r[0] === 'talk2425m' && /All approved/i.test(txt)));
     if(!txt) clear = true;
     return { n: n, sub: sub.slice(0, 160), age: days ? (r[0] === 'vr2609' ? 'oldest ' : '') + (days === 1 ? '1 day' : days + ' days') + (r[0] === 'tdFocus' ? ' late' : '') : (tonight ? 'tonight' : ''), hot: hot, clear: clear, head: head }; }
   /* the ONE list, read by To do and Overview */
   window.coeDesk = function(){ var v = document.getElementById('v-mtoday'), out = []; if(!v) return out;
     REG.forEach(function(r){ var el = v.querySelector('#' + CSS.escape(r[0])) || document.getElementById(r[0]);   /* read-only: a card shown on Overview at the moment is still counted */
-      if(!el){ var w = Date.now() - T0 < 25000; out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: null, sub: '', age: '', hot: false, clear: !w, wait: w, head: '' }); return; }
-      var hidden = !(el.innerText || '').trim() || getComputedStyle(el).display === 'none' || /x2178-empty/.test(el.className);
-      var x = info(el, r); if(hidden) x.clear = true; out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: x.n, sub: x.sub, age: x.age, hot: x.hot, clear: x.clear, head: x.head }); });
+      if(!el){ var sn = SEEN[r[0]], w = Date.now() - T0 < 25000;
+        /* 3573 (QA 12 Dec): a card that was never drawn this session (To do not opened yet) used to count as "All clear" after 25 s, so
+           Overview showed 4 items while To do had 10. It now shows what To do last showed (remembered on this device, at most 12 h),
+           and says "open To do to check" when there is nothing to go on — never "All clear" for a card it has not seen. */
+        if(sn && Date.now() - sn.at < 12 * 36e5){ out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: sn.n, sub: sn.sub, age: sn.age, hot: sn.hot, clear: sn.clear, head: sn.head || '', seen: sn.at }); return; }
+        out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: null, sub: w ? '' : 'open To do to check', age: '', hot: false, clear: false, wait: true, unknown: !w, head: '' }); return; }
+      var hidden = !textOf(el).trim() || /x2178-empty/.test(el.className) || (getComputedStyle(el).display === 'none' && !el.closest('.dk-b'));
+      var x = info(el, r); if(hidden) x.clear = true; out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: x.n, sub: x.sub, age: x.age, hot: x.hot, clear: x.clear, head: x.head });
+      SEEN[r[0]] = { n: x.n, sub: x.sub, age: x.age, hot: x.hot, clear: x.clear, head: x.head, at: Date.now() }; seenDirty = 1; });
+    if(seenDirty && Date.now() - seenAt > 5000){ seenAt = Date.now(); seenDirty = 0; try{ localStorage.setItem('coe.dk3573', JSON.stringify(SEEN)); }catch(e){} }
     return out; };
   function rowHtml(x, btn){ var L = LANE[x.lane], w = WHO[x.who] || WHO.Teachers;
     return '<div class="dk-row" role="button" tabindex="0" aria-expanded="' + (btn ? 'false' : 'true') + '" data-dk="' + E(x.k) + '"><div class="dk-ic" style="background:' + L[3] + '">' + ic(x.icon, L[2]) + '</div><div class="dk-tx"><div class="dk-t"><b>' + E(x.title) + '</b><span class="dk-who" style="color:' + w[0] + ';background:' + w[1] + '">' + E(x.who) + '</span>' + (x.age ? (x.hot ? '<span class="dk-chip sm" style="background:#C0391B">' + E(x.age) + '</span>' : '<span class="dk-age">' + E(x.age) + '</span>') : '') + '</div>' + (x.sub ? '<div class="dk-s" title="' + E(x.sub) + '">' + E(x.sub) + '</div>' : '') + '</div>' + (x.n != null ? '<span class="dk-n">' + x.n + '</span>' : '')
