@@ -2321,6 +2321,7 @@ warmProfiles(codes.concat((D.students||[]).map(s => s.code)), codes); });
 let WP_ON = false;
 async function warmProfiles(codes, always){
 if(WP_ON || !TOKEN) return; WP_ON = true; always = always || [];
+try{ await BIG_READY; }catch(e){}   /* 3563: the device store first, so nothing already saved is fetched again */
 let at = {}; try{ at = JSON.parse(store('get','coe.stu.@at') || '{}'); }catch(e){}
 try{ for(const c of [...new Set(codes)].filter(Boolean)){
 if(!TOKEN) break; if(always.indexOf(c) < 0 && at[c] && Date.now() - at[c] < 6*3600e3 && store('get','coe.stu.' + c)) continue;
@@ -3004,7 +3005,7 @@ FBF = r;
 if(!FBF.ok){ $('sheetBody').innerHTML = `<h1>Monthly feedback</h1><div class="empty">${esc(FBF.msg||'Not available')}</div>`; return; }
 fbStart(code);
 }
-async function fbPrefetch(){ if(window._fbpAt && Date.now() - window._fbpAt < 30 * 6e4) return; window._fbpAt = Date.now();
+async function fbPrefetch(){ if(window._fbpAt && Date.now() - window._fbpAt < 30 * 6e4) return; window._fbpAt = Date.now(); try{ await BIG_READY; }catch(e){}   /* 3563 */
 const L = (FB && FB.students || []).filter(x => x.form && !x.done);
 for(const x of L){ if(!TOKEN || D.mgr) return; while(document.hidden) await new Promise(r => setTimeout(r, 5000));
 let c = null; try{ c = JSON.parse(store('get','coe.doc.fbf.'+x.code)||'null'); }catch(e){}
@@ -7074,7 +7075,7 @@ async function fastView(ck, call, paint){ let c = null; try{ c = JSON.parse(stor
 if(c) paint(c, true);
 try{ const r = await call(); if(r && r.ok !== false){ const s = JSON.stringify(r); if(!c || s !== JSON.stringify(c)){ try{ store('set', ck, s); }catch(e){} paint(r, false); } } else if(!c) paint(r, false); return r; }
 catch(e){ if(!c) throw e; } }
-async function fastGet(ck, call, warm){ let c = null; try{ c = JSON.parse(store('get', ck)||'null'); }catch(e){}
+async function fastGet(ck, call, warm){ try{ await BIG_READY; }catch(e){}   /* 3563 */ let c = null; try{ c = JSON.parse(store('get', ck)||'null'); }catch(e){}
 const go = () => call().then(r => { if(r && r.ok){ r._at = Date.now(); try{ store('set', ck, JSON.stringify(r)); }catch(e){} } return r; });
 if(c && c.ok){ if(!warm || Date.now() - (c._at||0) > 6*3600e3) go().catch(()=>{}); return c; }
 return go(); }
@@ -7714,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2997;
+const COE_V = 2998;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8533,7 +8534,12 @@ return '<div class="small mute" style="margin-top:14px">Task status' + (cur ? ' 
 async function taskSet(id, st){ const R = $('mgR'), note = st === 'done' ? '' : ((R && R.value) || '').trim();
 try{ const x = await api('mgmtTaskStatus', TOKEN, id, st, note); if(!x.ok) throw x; toast('✓ ' + x.note + (note ? ' · note sent' : '')); closeSheet(); await loadMsgs(true); }catch(e){ toast((e && (e.msg || e.message)) || 'Not saved. Try again.'); } }
 try{ BIG_READY.then(() => { window.__t3471 = Object.assign(window.__t3471 || {}, { big: performance.now() }); }); }catch(e){}   /* 3471 */
-Promise.race([BIG_READY, new Promise(r => setTimeout(r, 1500))]).then(() => { try{ const c = TOKEN && document.readyState === 'loading' && store('get', KEY_D); if(c && window.__curtain1320) window.__curtain1320();   /* 1840: management too */ }catch(e){} boot(); });
+/* 3563 (Misty 11 Dec · teacher app opening ~5 s): a teacher with a saved copy starts as soon as the page is read, not after the whole device store (up to 1.5 s); the store is drawn in once it is there */
+let BOOTED3563 = false; const boot3563 = () => { if(BOOTED3563) return; BOOTED3563 = true; boot(); };
+window.__fast3563 = (() => { try{ return !!TOKEN && MODE !== 'mgmt' && !!store('get', KEY_D); }catch(e){ return false; } })();
+if(window.__fast3563){ const go = () => { boot3563(); BIG_READY.then(() => { try{ if(D && !D.mgr) render(); }catch(e){} }); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else setTimeout(go, 0); }
+Promise.race([BIG_READY, new Promise(r => setTimeout(r, 1500))]).then(() => { if(BOOTED3563) return; try{ const c = TOKEN && document.readyState === 'loading' && store('get', KEY_D); if(c && window.__curtain1320) window.__curtain1320();   /* 1840: management too */ }catch(e){} boot3563(); });
 </script>
 
 <script>
@@ -24699,7 +24705,7 @@ go();
   const vfJoin = d => { const o = Object.assign({}, VFD); Object.entries(d || {}).forEach(([k, v]) => { if(!o[k] || (v && (v.at || 0) >= (o[k].at || 0))) o[k] = v; }); return o; };
   const vfCall = b => fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-train', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(x => x.json());
   const vfMerge = L => L.map(x => { const d = vfBest(vfK(x)) || vfBest(x.id + '@'); if(!d || (d.at || 0) < (x.at || 0)) return x; if(x.st === d.st) return x;
-    if(!vfSent.has(vfK(x))){ vfSent.add(vfK(x)); try{ apiNow('mgmtVidFlagSet', TOKEN, x.id, d.st, d.note || '').catch(() => {}); }catch(e){} }
+    /* 3563: the decision lives in the database (vf_dec); no copy to Google */
     return Object.assign({}, x, { st: d.st, by: d.by, dat: d.at, dnote: d.note || '' }); });
   async function vfDecs(){ try{ const d = await vfCall({ action: 'vf_decs' }); if(d && d.ok){ VFD = vfJoin(d.dec); if(MF){ MF = vfMerge(MF); mPaint(); } } }catch(e){} }
   async function mLoad(){ if(mBusy || !TOKEN || !D || !D.mgr) return; mBusy = true; try{ vfDecs(); const r = await api('mgmtVidFlags', TOKEN); if(r && r.ok){ const L = vfMerge(r.list || []).filter(x => !(VLOC[vfK(x)] && VLOC[vfK(x)].rm)); if(MF && JSON.stringify(L) === JSON.stringify(MF)) return; MF = L; try{ localStorage.setItem('coe.vflagsm', JSON.stringify(MF)); }catch(e){} mPaint(); } }catch(e){} finally{ mBusy = false; } }
@@ -24718,13 +24724,13 @@ go();
     const who = typeof tName === 'function' ? tName(x.teacher) : x.teacher, when = dd(x.start, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
     window._vcRm = async () => { const b = $('vcRmGo'); if(b){ b.disabled = true; b.textContent = 'Removing…'; }
       let r = null; try{ r = await vfCall({ action: 'vf_remove', id: x.id, ds: x.ds || String(x.start || '').slice(0, 10), reason: ((x.flags || [])[0] || {}).t || '' }); if(r && !r.ok && /already removed/i.test(r.msg || '')) r = { ok: true }; if(r && !r.ok) r.msg = r.msg || r.error; }catch(e){ r = { ok: false, msg: e.message }; }   /* 2386: the database at once */
-      if(r && r.ok){ try{ vfCall({ action: 'vf_dec', k: vfK(x), st: 'ok', note: 'Removed · wrong file' }).catch(() => {}); }catch(e){} try{ apiNow('mgmtVidRemove', TOKEN, { id: x.id, ds: x.ds || String(x.start || '').slice(0, 10) }).catch(() => {}); }catch(e){} }   /* Google's Drive clean-up in the background */
+      if(r && r.ok){ try{ vfCall({ action: 'vf_dec', k: vfK(x), st: 'ok', note: 'Removed · wrong file' }).catch(() => {}); }catch(e){} }   /* 3563: removal is done by the database (coe_vid_remove); no copy to Google */
       if(!r || !r.ok){ if(b){ b.disabled = false; b.textContent = 'Remove the wrong video'; } return toast((r && r.msg) || 'Not removed · try again'); }
       VLOC[vfK(x)] = { st: 'ok', at: Date.now(), rm: 1 }; try{ localStorage.setItem('coe.vfloc', JSON.stringify(VLOC)); }catch(e){}
       closeSheet(); MF = (MF || []).filter(y => y.id !== id); try{ localStorage.setItem('coe.vflagsm', JSON.stringify(MF)); }catch(e){} mPaint();
       toast('Removed ✓ · ' + who + ' was asked to upload the right video'); };
     openSheet('<h3 style="margin:0 0 6px">Remove this video?</h3><div class="small mute">' + esc(who) + ' · ' + esc(x.student || x.code) + ' · ' + esc(when) + '</div>'
-      + '<div style="background:#FFF6E6;border:1.5px solid #F0D29A;border-radius:14px;padding:12px 14px;margin-top:10px;color:#7A5410;line-height:1.5">The video goes to Drive\'s Trash (it can be restored for 30 days), the class shows <b>no video</b> again, and ' + esc(who) + ' gets a message in the app to upload the right file. Her new upload counts as a late upload.</div>'
+      + '<div style="background:#FFF6E6;border:1.5px solid #F0D29A;border-radius:14px;padding:12px 14px;margin-top:10px;color:#7A5410;line-height:1.5">The video is taken off this class (the file itself stays in Drive), the class shows <b>no video</b> again, and ' + esc(who) + ' gets a message in the app to upload the right file. Her new upload counts as a late upload.</div>'
       + '<button class="btn block" id="vcRmGo" style="margin-top:12px;background:#B03A2E;color:#fff;border-color:#B03A2E" onclick="_vcRm()">Remove the wrong video</button><button class="btn ghost block" style="margin-top:8px" onclick="closeSheet()">Cancel</button>'); };
   window.vcSet = (id, st) => { if(st !== 'action') return vcSave(id, st, '');
     window._vcAct = () => { const n = (document.getElementById('vcAN') || {}).value || ''; closeSheet(); vcSave(id, 'action', n.trim()); };
@@ -24734,7 +24740,7 @@ go();
     try{ const d = await vfCall({ action: 'vf_dec', k: vfK(x), st, note: note || '' }); if(!d || !d.ok) throw new Error((d && d.error) || 'Not saved · try again'); VFD = vfJoin(d.dec); }catch(e){ return toast(e.message); }
     VLOC[vfK(x)] = { st, by: me, at: Date.now(), note: note || '' }; try{ localStorage.setItem('coe.vfloc', JSON.stringify(VLOC)); }catch(e){}
     if(i > -1) MF[i] = Object.assign({}, x, { st, by: me, dat: Date.now(), dnote: note || '' }); mPaint(); toast(st === 'ok' ? 'Marked OK ✓' : 'Marked Needs action');
-    vfSent.add(vfK(x)); try{ apiNow('mgmtVidFlagSet', TOKEN, id, st, note).catch(() => {}); }catch(e){} };
+    vfSent.add(vfK(x)); };   /* 3563: no copy to Google */
   try{ const hv = document.getElementById('v-home'); if(hv) new MutationObserver(() => { if(MF && D && D.mgr && !document.getElementById('vcmBox')) mPaint(); }).observe(hv, { childList: true }); }catch(e){}
   /* 720: Lates to decide on Overview */
   let LQS = '';
@@ -53773,5 +53779,116 @@ html.dk3544o #v-home .dk-none{display:none!important}
   wrapT(); setTimeout(wrapT, 3000); setTimeout(wrapT, 10000);
   setInterval(async () => { if(document.hidden) return; await load(); paintTodo(); }, 5 * 6e4);   /* Today picks fresh notes up at its next redraw (paintT is idempotent) */
 })();</script>
+<style id="st3564">
+/* 3564 (Misty 11 Dec "build it"): Overview on a laptop · a calm right column (Teachers today, From Operations, Coming up, Quality) */
+html.ov3564 #v-home{position:relative;padding-right:384px;box-sizing:border-box;max-width:1220px}
+html.ov3564 #v-home #ovMon,html.ov3564 #v-home .g890-risk,html.ov3564 #v-home .cn95,html.ov3564 #v-home #ov2518,html.ov3564 #v-home #x21c,html.ov3564 #v-home #vr2609{display:none!important}
+html.ov3564:not(.ov3564o) #v-home #pd2360{display:none!important}
+.ovs3564{display:none}
+html.ov3564 .ovs3564{display:flex;flex-direction:column;gap:16px;position:absolute;top:0;right:0;width:360px}
+.ovs3564 .sd{background:#fff;border:1px solid var(--line,#E4E2EC);border-radius:16px;padding:16px 20px;font:400 14px/1.45 Inter,system-ui,sans-serif;color:var(--ink,#2B2253)}
+.ovs3564 .hd3564{display:flex;align-items:baseline;gap:8px}
+.ovs3564 h3{margin:0!important;padding:0!important;border:0!important;flex:1;font-size:16px!important;font-weight:600!important;line-height:1.3!important;text-transform:none!important;letter-spacing:0!important}
+.ovs3564 .sd{margin:0!important;box-shadow:none!important}
+.ovs3564 .sd::before,.ovs3564 h3::before{display:none!important}
+html.ov3564 .ovs3564{top:16px}
+.ovs3564 .lk{font-weight:500;color:#0E6B64;cursor:pointer;background:none;border:0;padding:0;font:inherit;font-weight:500}
+.ovs3564 .lk:hover{color:#0A4F4A}
+.ovs3564 .mu{color:#5E5A76;font-size:13px}
+.ovs3564 .ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ovs3564 .ks>button{background:#F4F3F8;border:0;border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.ovs3564 .ks b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.ovs3564 .ks span{font-size:12px;color:#5E5A76}
+.ovs3564 .ks b.r{color:#A3301A}
+.ovs3564 .bar{height:6px;background:#EFEDF4;border-radius:3px;margin-top:8px;overflow:hidden}
+.ovs3564 .bar i{display:block;height:6px;background:#0E6B64;border-radius:3px}
+.ovs3564 .rw{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #EFEDF4;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left}
+.ovs3564 button.rw{cursor:pointer}
+.ovs3564 .rw .d{width:64px;flex:none;color:#5E5A76}
+.ovs3564 .rw .t{flex:1;min-width:0}
+.ovs3564 .rw b{font-weight:600;font-variant-numeric:tabular-nums}
+.ovs3564 .ls{margin-top:8px}
+.ovs3564 .wt{margin-top:10px;display:flex;gap:8px;align-items:center;border:1px solid #E3B4A8;border-radius:10px;padding:8px 12px;color:#A3301A;font-weight:500}
+</style>
+<script id="s3564">/* 3564 · Overview side column on a laptop (Misty 11 Dec 18:24 "build it now", mock "Overview · side column").
+   The full cards keep their own data and scripts and stay where they are (hidden on a laptop); nothing is moved, so their scripts never
+   re-create anything. One painter reads what those cards show and draws four short cards on the right. It writes only when its text changes.
+   Validity leaves the Overview (it lives in To do › Check). "Open ›" on From Operations shows her full card in place. */
+(function(){
+  if(window.__3564) return; window.__3564 = 1;
+  const H = document.documentElement, $q = (s, r) => (r || document).querySelector(s), $a = (s, r) => [...(r || document).querySelectorAll(s)];
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tx = el => el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  let last = '', busy = 0;
+  function on(){ try{ const v = document.getElementById('v-home'); return !!(v && typeof D !== 'undefined' && D && D.mgr && typeof VIEW !== 'undefined' && VIEW === 'home' && !v.classList.contains('hide') && window.innerWidth >= 1100); }catch(e){ return false; } }
+  const MO_ = { 'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5, 'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11 };
+  const dshort = ymd => { const d = new Date(ymd + 'T00:00:00'); return isNaN(d) ? '' : d.getDate() + ' ' + Object.keys(MO_)[d.getMonth()]; };
+  function teachers(v){ const c = $q('#ovMon', v); if(!c) return '';
+    const rows = $a('.ov-mb button', c).map((b, i) => '<button type="button" class="rw" data-i="' + i + '"><span class="t">' + E(tx(b).replace(/\s*·\s*(\d+)$/, '')) + '</span><b>' + E((tx(b).match(/·\s*(\d+)$/) || [])[1] || '') + '</b></button>').join('');
+    const up = tx($q('.small.mute', c));
+    return '<section class="sd" data-k="mon"><div class="hd3564"><h3>Teachers today</h3><button type="button" class="lk" data-go="mon">Monitor ›</button></div>'
+      + (rows ? '<div class="ls">' + rows + '</div>' : '<div class="mu" style="margin-top:8px">Nothing to look at.</div>') + (up ? '<div class="mu" style="margin-top:8px">' + E(up) + '</div>' : '') + '</section>'; }
+  function ops(v){ const c = $q('#pd2360', v); if(!c) return '';
+    const who = tx($q('h3', c)).replace(/^From Operations\s*·?\s*/, '') || 'Operations', st = tx($q('h3 + span', c)).replace(/\s*·\s*full activity log.*$/, '');
+    const k = $a('.k2474 > div', c).slice(0, 4).map((d, i) => { const b = $q('b', d); return '<button type="button" data-k="' + i + '"><b class="' + (b && b.classList.contains('r') ? 'r' : '') + '">' + E(tx(b)) + '</b><span>' + E(tx($q('span', d)).replace(/\s*›$/, '').replace(/^waiting for you$/, 'for you')) + '</span></button>'; }).join('');
+    const dt = $q('.dt2471', c), m = dt && String(dt.getAttribute('title') || '').match(/(\d+)\s*of\s*(\d+)/), pct = m && +m[2] ? Math.round(100 * m[1] / m[2]) : -1;
+    const wait = +(tx($q('.k2474 > div:nth-child(4) b', c)) || 0), open = H.classList.contains('ov3564o');
+    return '<section class="sd" data-k="ops"><div class="hd3564"><h3>From Operations · ' + E(who) + '</h3><button type="button" class="lk" data-go="ops">' + (open ? 'Close' : 'Open ›') + '</button></div>'
+      + '<div class="mu" style="margin-top:4px">' + E(st) + (m ? ' · today\'s list ' + m[1] + ' of ' + m[2] : '') + '</div>'
+      + (pct >= 0 ? '<div class="bar"><i style="width:' + Math.min(100, pct) + '%"></i></div>' : '') + (k ? '<div class="ks">' + k + '</div>' : '')
+      + (wait > 0 && !open ? '<button type="button" class="rw wt" data-go="ops"><span class="t">' + wait + ' waiting for your answer</span><span>Answer ›</span></button>' : '') + '</section>'; }
+  function coming(v){ const L = [];
+    const x = $q('#x21c', v); if(x) L.push({ s: '', d: 'Team', t: tx($q('b', x)), go: 'xmas' });
+    const r = $q('#ov2518', v); if(r){ const s = tx($q('.s', r)), m = s.match(/ends (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})/);
+      L.push({ s: m ? m[3] + '-' + String(MO_[m[2]] + 1).padStart(2, '0') + '-' + m[1].padStart(2, '0') : '', d: m ? m[1] + ' ' + m[2] : '', t: tx($q('b', r)) + (m ? ' ends' : ''), go: 'rev' }); }
+    const c = $q('.cn95', v); if(c) String(c.getAttribute('data-h') || '').replace(/^h/, '').split('|').filter(Boolean).forEach(p => { const m = p.match(/^(.*?)(\d{4}-\d{2}-\d{2})(\d{4}-\d{2}-\d{2})$/); if(!m) return;
+      L.push({ s: m[2], d: m[2] === m[3] ? dshort(m[2]) : dshort(m[2]).split(' ')[0] + '–' + dshort(m[3]), t: m[1] + ' · China', go: '' }); });
+    if(!L.length) return '';
+    L.sort((a, b) => (a.s || '0').localeCompare(b.s || '0'));
+    return '<section class="sd" data-k="cmg"><div class="hd3564"><h3>Coming up</h3>' + (c ? '<button type="button" class="lk" data-go="cn">See all dates ›</button>' : '') + '</div><div class="ls">'
+      + L.slice(0, 6).map(x => (x.go ? '<button type="button" class="rw" data-go="' + x.go + '">' : '<div class="rw">') + '<span class="d">' + E(x.d) + '</span><span class="t">' + E(x.t) + '</span>' + (x.go ? '</button>' : '</div>')).join('') + '</div></section>'; }
+  function quality(v){ const c = $q('.g890-risk', v); if(!c) return '';
+    const n = tx($q('.ov-ring b', c)), rows = [];
+    if(n) rows.push(['QA team average', n + ' / 5', 'perf']);
+    $a('.ov-ql', c).forEach(a => { const lab = tx($q('.ov-th > span', a)).replace(/\d+ = students taught that month/, '').replace(/\s*·.*$/, ''), val = tx($q('.ov-th > b', a)); if(val) rows.push([lab, val, /reports/i.test(lab) ? 'rep' : 'perf']); });
+    if(!rows.length) return '';
+    return '<section class="sd" data-k="q"><div class="hd3564"><h3>Quality</h3><button type="button" class="lk" data-go="perf">Performance ›</button></div><div class="ls">'
+      + rows.map(r => '<button type="button" class="rw" data-go="' + r[2] + '"><span class="t mu" style="font-size:14px">' + E(r[0]) + '</span><b>' + E(r[1]) + '</b></button>').join('') + '</div></section>'; }
+  let S = null;   /* no id on purpose: the screen's box memory (3455) copies boxes with an id back after a redraw */
+  function side(v){ let s = S; if(!s || s.parentNode !== v){ if(!s){ s = S = document.createElement('aside'); s.className = 'ovs3564'; s.setAttribute('aria-label', 'At a glance'); s.addEventListener('click', click); } v.appendChild(s); } return s; }
+  function click(ev){ const b = ev.target.closest('button'); if(!b) return; const v = document.getElementById('v-home'); const g = b.getAttribute('data-go');
+    try{
+      if(g === 'mon'){ const a = $q('#ovMon .ov-hd .lk', v); if(a) a.click(); return; }
+      if(b.hasAttribute('data-i')){ const x = $a('#ovMon .ov-mb button', v)[+b.getAttribute('data-i')]; if(x) x.click(); return; }
+      if(g === 'ops'){ H.classList.toggle('ov3564o'); paint(true); if(H.classList.contains('ov3564o')){ const c = $q('#pd2360', v); if(c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+      if(b.hasAttribute('data-k') && b.closest('[data-k="ops"]')){ const x = $a('#pd2360 .k2474 > div', v)[+b.getAttribute('data-k')]; if(x){ if(+b.getAttribute('data-k') === 3){ H.classList.add('ov3564o'); paint(true); } x.click(); } return; }
+      if(g === 'xmas'){ if(window.xmas1821) xmas1821(); return; }
+      if(g === 'rev'){ if(window.rev2518) rev2518(); return; }
+      if(g === 'cn'){ if(window.cn2196All) cn2196All(); return; }
+      if(g === 'rep'){ try{ RP_K = 'month'; }catch(e){} go('reports'); return; }
+      if(g === 'perf'){ go('perf'); return; }
+    }catch(e){ console.warn('3564', e); } }
+  function paint(force){ if(busy) return; busy = 1;
+    try{ const v = document.getElementById('v-home');
+      if(!on()){ if(H.classList.contains('ov3564')){ H.classList.remove('ov3564', 'ov3564o'); if(v) v.style.minHeight = ''; } busy = 0; return; }
+      const h = teachers(v) + ops(v) + coming(v) + quality(v);
+      if(!h){ H.classList.remove('ov3564', 'ov3564o'); v.style.minHeight = ''; busy = 0; return; }
+      const s = side(v); H.classList.add('ov3564');
+      if(force || h !== last || s.__h !== h){ s.innerHTML = h; s.__h = h; last = h; }
+      const mh = s.offsetHeight + 'px'; if(v.style.minHeight !== mh) v.style.minHeight = mh;
+    }catch(e){ console.warn('3564', e); }
+    busy = 0; }
+  window.ov3564 = paint;
+  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(paint, 120); };
+  const hook = () => { const v = document.getElementById('v-home'); if(!v){ setTimeout(hook, 1000); return; }
+    new MutationObserver(l => { if(busy) return; const s = S;
+      if(on() && s && !v.contains(s)){ paint(); return; }   /* the screen was redrawn: put the column back before paint */
+      if(l.some(m => !s || !s.contains(m.target))) later(); }).observe(v, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'title', 'data-h'] });
+    paint(); };
+  hook();
+  addEventListener('resize', later); addEventListener('hashchange', () => setTimeout(paint, 50));
+  setInterval(() => { if(!document.hidden) paint(); }, 3000);
+})();</script>
+
 </body>
 </html>

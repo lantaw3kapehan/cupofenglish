@@ -18,6 +18,7 @@ module.exports = async (file) => {
   // 3560: payment-confirmation email goes to the database sender, never to Google
   const src = require('fs').readFileSync(file, 'utf8');
   if (/api(Now)?\(\s*'mailInvoice'/.test(src)) out.push('payment-confirmation email still calls Google (mailInvoice)');
+  if (/api(Now)?\(\s*'mgmtVid(FlagSet|Remove)'/.test(src)) out.push('video check still sends a copy to Google (mgmtVidFlagSet / mgmtVidRemove)');   // 3563
   if (!/functions\/v1\/coe-mail/.test(src)) out.push('payment-confirmation email does not use coe-mail');
   if (r.err) out.push(r.err); else if (r.ms > 2500 || /still waiting/.test(r.msg)) out.push('a refused Google call took ' + r.ms + ' ms (' + r.msg.slice(0, 60) + ')');
   out.forEach(x => console.error('Google-off speed: ' + x));
