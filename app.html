@@ -3422,7 +3422,7 @@ const r = await api('mgmtPulse', TOKEN, PULSE.since);
 PULSE.time = r.time;
 if(r.items.length){
 const first = !PULSE.since; PULSE.since = r.items[0].t;
-if(!first){ r.items.forEach(x => PULSE.fresh[x.t] = 1); toast(r.items[0].detail); }
+if(!first){ r.items.forEach(x => PULSE.fresh[x.t] = 1); toast(String(r.items[0].detail || '').replace(/\b[a-z0-9]{20,}(?:_R\d{8}T\d{6}Z?)?(?:\|[0-9TZ:.\-]+)?\b/gi, 'a class').replace(/\s+·\s+a class$/, ' · a class')); }   /* 3576: never a raw class id in a message (Misty 12 Dec: "Celine · Schedule · 7skue3…") */
 const seen = new Set(PULSE.items.map(x=>x.t)); PULSE.items = r.items.filter(x=>!seen.has(x.t)).concat(PULSE.items).slice(0,40);
 store('set','coe.pulse', JSON.stringify({since:PULSE.since, items:PULSE.items}));
 if(!first){                                   
@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3008;
+const COE_V = 3009;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -27338,7 +27338,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   function board(T){
     const rows = T.map((t, ti) => { const L = t.classes.filter(c => !c.cancelled), E2 = L.filter(ended), S2 = L.filter(started);
       const vidN = E2.filter(c => c.code), hwN = E2.filter(need), ti0 = t.timeIn;
-      const tin = ti0 ? '<span class="' + (lateT(t) ? 'bad' : 'ok') + '">' + E(ti0.time || '✓') + (lateT(t) ? ' · late' : '') + (ti0.out ? ' → ' + E(ti0.out) : '') + '</span>' : (L.length && S2.length ? '<span class="bad">none</span>' : '<span class="mu">—</span>');
+      const tin = ti0 ? '<span class="' + (lateT(t) ? 'bad' : 'ok') + '">' + E(ti0.time || '✓') + (lateT(t) ? ' · late' : '') + (ti0.out ? ' → ' + E(ti0.out) : '') + '</span>' : (L.length && S2.length ? '<span class="bad">none</span>' : L.length ? '<span class="mu" title="first class today">first ' + E(tm(L.slice().sort((x, y) => String(x.start).localeCompare(String(y.start)))[0].start)) + '</span>' : '<span class="mu">—</span>');   /* 3576: not started yet · when she starts */
       let h = '<div class="mo-r" onclick="moOpen(' + ti + ')"><b>' + E(t.name) + '</b>' + tin + '<span>' + E2.length + ' / ' + L.length + '</span>' +
         cell(S2.filter(c => c.ci).length, S2.length) + cell(vidN.filter(c => c.vid).length, vidN.length) + cell(hwN.filter(c => c.hw).length, hwN.length, 'm-hw', isToday()) + cell(hwN.filter(c => c.note).length, hwN.length, 'm-nt', isToday()) + '</div>';
       if(M.open[t.name]) h += '<div class="mo-cl">' + (t.classes.map((c, ci) => { const m = miss(c), tag = (ok, k, l) => '<span class="mo-k ' + (ok ? '' : (k ? 'no' : 'wait')) + '">' + l + '</span>';
@@ -27346,11 +27346,11 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
             c.code ? tag(c.vid, m.vid, c.vid ? 'Video ✓' : 'Video') : '', need(c) ? tag(c.hw, m.hw, c.hw ? 'HW ✓' : 'HW') : '', need(c) ? tag(c.note, m.note, c.note ? 'Note ✓' : 'Note') : ''].join('');
           return '<div class="mo-c" onclick="event.stopPropagation();moClass(\'' + E(c.id) + '\')"><span class="tm">' + E(tm(c.start)) + '</span><span class="grow ell ' + (c.cancelled ? 'x' : '') + '">' + E(c.student || c.code) + ' <span class="mute small">' + E([c.book, c.type].filter(Boolean).join(' · ')) + '</span></span>' + st + '</div>'; }).join('') || '<div class="small mute" style="padding:8px 0">No classes</div>') + '</div>';
       return h; });
-    return '<div class="mo-b"><div class="mo-r hd"><span>Teacher</span><span>Time-In</span><span>Classes</span><span>I’m In</span><span>Video</span><span class="m-hw">Homework</span><span class="m-nt">Note</span></div>' + (rows.join('') || '<div class="small mute" style="padding:14px">No classes on this day</div>') + '</div>'; }
+    return '<div class="mo-b"><div class="mo-r hd"><span>Teacher</span><span>Time-In</span><span title="classes finished / classes today">Classes Done</span><span title="classes she checked in / classes started">I’m In</span><span>Video</span><span class="m-hw">Homework</span><span class="m-nt">Note</span></div>' + (rows.join('') || '<div class="small mute" style="padding:14px">No classes on this day</div>') + '</div>'; }
   function feed(){ const F = (M.data && M.data.feed) || [], who = M.who.toLowerCase();
     let L = F.filter(x => (M.tab === 'All' || x.tab === M.tab) && (!who || String(x.who).toLowerCase() === who));
     if((M.tab === 'Schedule' || M.tab === 'All') && isToday()){ try{ const day = M.data.day; (PULSE.items || []).filter(x => x && !x.db && (!x.day || x.day === day) && /schedule|class|moved|cancel/i.test(String(x.kind || x.detail || '')) && (!who || String(x.detail || x.who || '').toLowerCase().indexOf(who) > -1))
-        .forEach(x => L.push({ t: x.t, time: x.time, who: x.who || '', tab: 'Schedule', kind: 'Schedule', student: String(x.detail || '').replace(/^[^·]*·\s*/, '').slice(0, 90), status: 'done' })); }catch(e){} L.sort((a, b) => b.t - a.t); }
+        .forEach(x => L.push({ t: x.t, time: x.time, who: x.who || '', tab: 'Schedule', kind: 'Schedule', student: String(x.detail || '').replace(/^[^·]*·\s*/, '').replace(/\b[a-z0-9]{20,}(?:_R\d{8}T\d{6}Z?)?(?:\|[0-9TZ:.\-]+)?\b/gi, 'a class').slice(0, 90), status: 'done' })); }catch(e){} L.sort((a, b) => b.t - a.t); }
     if(!L.length) return '<div class="small mute" style="padding:10px 2px">Nothing yet.</div>';
     return L.slice(0, 300).map(x => '<div class="mo-it"><span class="tm">' + E(x.time) + '</span><span class="kd">' + (x.fn === 'tFbPlusCheck' ? 'Feedback helper' : E(window.actLabel ? actLabel(x.kind, x.fn) : x.kind)) + '</span><span class="grow"><b>' + E(x.who) + '</b>' + (x.fn === 'tFbPlusCheck' ? ' · ' + E(String(x.student || x.error || '').replace(/ differs: (.*)$/, '')) + ' <span class="mute small">· used Google\'s copy (database copy behind' + (/differs: (.+)$/.test(String(x.error || x.student || '')) ? ': ' + E(String(x.error || x.student || '').replace(/^.*differs: /, '')) : '') + ') · nothing lost</span>' : (x.student ? ' · ' + E(x.student) : '') + (x.status === 'error' ? ' <span class="er">· not saved: ' + E(x.error || '') + '</span>' : x.status === 'new' ? ' <span class="mute small">· saving…</span>' : '')) + '</span></div>').join(''); }
   function tabBar(cur){ const F = (M.data && M.data.feed) || [], n = {}; F.forEach(x => n[x.tab] = (n[x.tab] || 0) + 1);
@@ -53346,21 +53346,26 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   const mm = s => { s = Math.round(+s || 0); return s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.round((s % 3600) / 60) + ' min' : s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s'; };
   const when = t => { try{ return new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Manila', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }catch(e){ return String(t).slice(0, 16); } };
   const SN = { board: 'Board', act: 'Act it out', model: 'Model', picture: 'Picture', check: 'Check', example: 'Example' };
+  /* 3576 (Misty 12 Dec "can it be the best?"): one record of 6 h (a laptop left asleep) made Kat's week 6 h 49 min. A single time away
+     counts at most 50 min (the longest class) and says so; management names are not teachers here; empty columns are left out. */
+  const CAP = 3000, NOT_T = /^(misty|cupofenglish|celine|management|operations)$/i;
   function build(R){ const T = {};
-    R.forEach(r => { const k = String(r.teacher || '').trim(); if(!k) return; const t = T[k] = T[k] || { n: k, away: [], vid: 0, vs: 0, simp: 0, pic: 0, longT: 0, st: {} };
+    R = (R || []).map(r => (r && r.kind === 'away' && +r.secs > CAP) ? Object.assign({}, r, { secs: CAP, capped: +r.secs }) : r);
+    R.forEach(r => { const k = String(r.teacher || '').trim(); if(!k || NOT_T.test(k)) return; const t = T[k] = T[k] || { n: k, away: [], vid: 0, vs: 0, simp: 0, pic: 0, longT: 0, st: {} };
       if(r.kind === 'away' && r.in_class) t.away.push(r); else if(r.kind === 'away:video'){ t.vid++; t.vs += +r.secs || 0; }
       else if(r.kind === 'simplify') t.simp++; else if(r.kind === 'picture') t.pic++; else if(r.kind === 'translate:long') t.longT++;
       else if(/^strategy:/.test(r.kind)){ const x = r.kind.slice(9); t.st[x] = (t.st[x] || 0) + 1; } });
+    const hasSt = Object.values(T).some(t => Object.keys(t.st).length);
     const L = Object.values(T).sort((a, b) => b.away.reduce((s, x) => s + (+x.secs || 0), 0) - a.away.reduce((s, x) => s + (+x.secs || 0), 0) || a.n.localeCompare(b.n));
     const cell = 'padding:8px 10px;border-top:1px solid #EEEBF4;text-align:left;vertical-align:top;font-size:14px';
     return '<h2 style="margin:28px 0 4px">In class · last 7 days</h2><div class="mute small" style="margin-bottom:8px">Left the class screen = another tab or the browser minimised for 10 s or more during her class (clicking into the meeting app is not counted; YouTube time is shown apart). Say it simply, pictures and strategies keep teachers on screen.</div>'
       + (L.length ? '<div style="overflow-x:auto;background:#fff;border:1px solid #E7E5EE;border-radius:14px"><table style="border-collapse:collapse;width:100%;min-width:720px"><thead><tr>'
-        + ['Teacher', 'Left the class screen', 'YouTube', 'Say it simply', 'Pictures', 'Strategies used', 'Long text in Translate'].map(h => '<th style="' + cell + ';border-top:0;font-size:12px;color:#5E5A76;font-weight:700">' + h + '</th>').join('') + '</tr></thead><tbody>'
+        + ['Teacher', 'Left the class screen', 'YouTube', 'Say it simply', 'Pictures', 'Strategies used', 'Long text in Translate'].filter(h => h !== 'Strategies used' || hasSt).map(h => '<th style="' + cell + ';border-top:0;font-size:12px;color:#5E5A76;font-weight:700">' + h + '</th>').join('') + '</tr></thead><tbody>'
         + L.map(t => { const as = t.away.reduce((s, x) => s + (+x.secs || 0), 0), st = Object.keys(t.st).map(k => (SN[k] || k) + ' ' + t.st[k]).join(' · ');
           return '<tr><td style="' + cell + ';font-weight:600">' + esc(t.n) + '</td><td style="' + cell + '">' + (t.away.length ? '<details><summary style="cursor:pointer;color:#9A4330;font-weight:600">' + t.away.length + ' time' + (t.away.length > 1 ? 's' : '') + ' · ' + mm(as) + '</summary><div style="margin-top:6px;font-size:13px;line-height:1.6">'
-              + t.away.slice(0, 30).map(x => esc(when(x.at)) + ' · ' + esc(x.class_code || '') + ' · ' + mm(x.secs)).join('<br>') + '</div></details>' : '<span class="mute">—</span>') + '</td>'
+              + t.away.slice(0, 30).map(x => esc(when(x.at)) + ' · ' + esc(x.class_code || '') + ' · ' + mm(x.secs) + (x.capped ? ' <span class="mute">(away ' + mm(x.capped) + ', likely the laptop asleep · counted as 50 min)</span>' : '')).join('<br>') + '</div></details>' : '<span class="mute">—</span>') + '</td>'
             + '<td style="' + cell + '">' + (t.vid ? t.vid + ' · ' + mm(t.vs) : '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.simp || '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.pic || '<span class="mute">—</span>') + '</td>'
-            + '<td style="' + cell + '">' + (st ? esc(st) : '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.longT || '<span class="mute">—</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+            + (hasSt ? '<td style="' + cell + '">' + (st ? esc(st) : '<span class="mute">—</span>') + '</td>' : '') + '<td style="' + cell + '">' + (t.longT || '<span class="mute">—</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>'
       : '<div class="mute">Nothing yet this week.</div>'); }
   function put(){ const v = document.getElementById('v-monitor'); if(!v || !H) return; let c = document.getElementById('ch3473'); if(!c){ c = document.createElement('section'); c.id = 'ch3473'; v.appendChild(c); } if(c.innerHTML !== H) c.innerHTML = H; }
   function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN || typeof D === 'undefined' || !D || !D.mgr) return; if(H && Date.now() - at < 120000) return put(); busy = true;
