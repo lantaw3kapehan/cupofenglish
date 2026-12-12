@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3006;
+const COE_V = 3007;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -13977,7 +13977,12 @@ function svPill(id, html, kind){
     return fly; }
   api = function(fn, ...args){
     if(fn === 'mgmtOverview' && typeof D !== 'undefined' && D && D.mgr && TOKEN) return ovDb()   /* 3571e: also before the live line is up · a start used an old saved Overview (October pay) for a few seconds */
-      .catch(() => new Promise(z => setTimeout(z, 1500)).then(() => ovDb())).then(r => { try{ window.LATE_OFF1943 = 0; }catch(e){} return r; }, async () => { const g = await base(fn, ...args);   /* 2050: the database twice before Google */   /* 1943: Google's lates are never shown */
+      .catch(() => new Promise(z => setTimeout(z, 1500)).then(() => ovDb())).then(r => { try{ window.LATE_OFF1943 = 0; }catch(e){} return r; }, async () => { let g = await base(fn, ...args);   /* 2050: the database twice before Google */
+        /* 3573c (QA 12 Dec: Overview showed "October pay · ₱14,000" from an old Google copy built 26 Nov): a copy older than 2 hours is never
+           used; the database is asked again (3 more tries, 5 s apart) and, if it still does not answer, the screen keeps what it has. */
+        const old = x => !x || typeof x !== 'object' || !x.built || Date.now() - Date.parse(x.built) > 2 * 36e5;
+        for(let i = 0; i < 3 && old(g); i++){ await new Promise(z => setTimeout(z, 5000)); try{ const r2 = await ovDb(); if(r2){ window.LATE_OFF1943 = 0; return r2; } }catch(e){} }
+        if(old(g)){ try{ console.warn('3573c old overview copy refused', g && g.built); }catch(e){} throw new Error('Overview not loaded · old copy'); }   /* 1943: Google's lates are never shown */
       try{ if(g && typeof g === 'object'){ g.late = []; window.LATE_OFF1943 = Date.now(); } }catch(e){} return g; });
     if(/^(decideLate|timeIn|timeOut)$/.test(fn)) at = 0;   /* a decision or a time-in: the next Overview is read fresh */
     return base(fn, ...args); };
