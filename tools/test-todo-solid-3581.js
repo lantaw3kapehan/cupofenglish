@@ -23,6 +23,8 @@ module.exports = function(file){
   has(/who: 'Management' \}\);   \/\* 3587/, "Celine sees You on the President's items again (3587)");
   has(/Date\.now\(\) - T0 > 25000 && \(!cd \|\|/, 'an empty open row keeps white space again (3587)');
   has(/\.dk-b \.chip\.k3586-bday:not\(#c3586\)/, 'Celebrate chips can change colour again (3586)');
+  has(/if\(!el && \(PRES\[r\[0\]\] \|\| \(TDAT && Date\.now\(\) - TDAT > 25000\)\)\)/, 'a list that removed its card keeps an old row that cannot open (3588)');
+  if(/\['td-ref', 'routine'/.test(s)) bad.push('Package deadlines is back in the desk with nothing to open (3588)');
   if(/var REG = \[/.test(s)){ const ids = (s.match(/var REG = \[([^]*?)\];/) || [,''])[1].match(/\['([\w-]+)'/g) || [], css = (s.match(/#v-mtoday > :is\(([^)]*)\)\{display:none!important\}/) || [,''])[1];
     ids.map(x => x.slice(2, -1)).forEach(id => { if(css.indexOf('#' + id) < 0) bad.push('card ' + id + ' is in the desk but can still show loose'); }); }
   if(bad.length){ console.error('To do check: ' + bad.join(' · ')); return true; }

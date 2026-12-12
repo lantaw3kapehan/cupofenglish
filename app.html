@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3022;
+const COE_V = 3023;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -46996,7 +46996,7 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
     v.insertAdjacentHTML('beforeend', h); var nn = document.getElementById(id); if(nn) nn.__h = h; }
   /* 2628 (Misty 15:54): on a phone (no To do screen) both cards show on Today, 5 rows each */
   function ph(){ try{ return matchMedia('(max-width: 760px)').matches; }catch(e){ return false; } }
-  function host(){ return document.getElementById(ph() ? 'v-home' : 'v-mtoday'); }
+  function host(){ return document.getElementById(ph() && !document.documentElement.classList.contains('dk3544') ? 'v-home' : 'v-mtoday'); }   /* 3588: with the To do rows, Who asked? and Validity live in To do on a phone too (their rows opened onto nothing) */
   function paint(){ if(!mgr()) return; try{ ov(); }catch(e){} var v = host(); if(!v) return; ['wa2609', 'vr2609'].forEach(function(id){ var o = document.getElementById(id); if(o && !v.contains(o)) o.remove(); });   /* 3584: a card in its To do row is inside the screen too (it was taken out and put back at every refresh) */ put('wa2609', whoHtml(), v); try{ put('vr2609', valHtml(), v); }catch(e){}
     try{ var dc = document.getElementById('dc2849'); if(!(dc && dc.contains(document.activeElement))) put('dc2849', decHtml(), v); }catch(e){} }   /* 2853: its place comes from the stylesheet (order 2), like the other cards */
   (window.__kick3185 = window.__kick3185 || []).push(function(){ AT = 0; load(); });   /* 3185: a save anywhere reaches To do / Overview at once */
@@ -53606,7 +53606,7 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
     ['tn3562', 'check', 'msg', 'For the teacher · notes', 'Celine'],   /* 3562 */
     ['pf2640', 'routine', 'box', 'Package start dates', 'You'],
     ['td-renew', 'routine', 'refresh', 'Renewals due', 'Celine'],
-    ['td-ref', 'routine', 'cal', 'Package deadlines · next 30 days', 'Celine'],
+    /* 3588: 'Package deadlines · next 30 days' (td-ref) left the desk: it says 'no action needed', 2053 hides it in To do on purpose, and Deadlines and Overview › Coming up show the package ends; its row opened onto nothing */
     ['td-celebrate', 'routine', 'gift', 'Celebrate', 'Celine'],
     ['bf2547', 'routine', 'book', 'Books that opened slowly', 'You'],
     ['talk2425m', 'routine', 'msg', 'Talk of the Day', 'You']
@@ -53616,7 +53616,7 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
   var keepOpen = function(){ try{ localStorage.setItem('coe.dk3544', JSON.stringify(OPEN)); }catch(e){} };
   var isOpen = function(r){ return r[0] in OPEN ? !!OPEN[r[0]] : r[1] === 'decide'; };   /* closed rows keep the screen still; you open what you work on */
   var T0 = Date.now();
-  var TAB = 'all', FIND = '';
+  var TAB = 'all', FIND = '', PRES = {}, TDAT = 0;   /* 3588: cards seen on the screen this session; when To do was first drawn */
   var MH = {}; try{ MH = JSON.parse(localStorage.getItem('coe.dk3544h') || '{}') || {}; }catch(e){}
   var SEEN = {}, seenAt = 0, seenDirty = 0; try{ SEEN = JSON.parse(localStorage.getItem('coe.dk3573') || '{}') || {}; }catch(e){}   /* 3573: what each card last showed */   /* last height of each open item: its space is kept from the first paint, so nothing grows into place */
   var keepMH = function(){ try{ localStorage.setItem('coe.dk3544h', JSON.stringify(MH)); }catch(e){} };
@@ -53650,6 +53650,11 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
   window.coeDesk = function(){ var v = document.getElementById('v-mtoday'), out = []; if(!v) return out;
     REG.forEach(function(r){ var el = v.querySelector('#' + CSS.escape(r[0])) || document.getElementById(r[0]);   /* read-only: a card shown on Overview at the moment is still counted */
       if(!el && r[4] === 'You' && !(typeof isPres === 'function' && isPres())) return;   /* 3587 (Misty 12 Dec 19:36, Celine's To do): a President's list that is not drawn on her screen is not shown to her as checking… */
+      if(el) PRES[r[0]] = 1;
+      /* 3588 (Misty 12 Dec 19:58: "Books that opened slowly · as of 17:15 · 1" and its arrow did nothing): a list removes its card when
+         nothing is left (the slow book was more than 24 h old), and the row kept showing what it last saw. A card that was on the screen
+         earlier, or that To do has had 25 s to draw, and is not there now, is all clear. */
+      if(!el && (PRES[r[0]] || (TDAT && Date.now() - TDAT > 25000))){ out.push({ k: r[0], lane: r[1], icon: r[2], title: r[3], who: r[4], n: null, sub: '', age: '', hot: false, clear: true, head: '' }); SEEN[r[0]] = { n: null, sub: '', clear: true, head: '', at: Date.now() }; seenDirty = 1; return; }
       if(!el){ var sn = SEEN[r[0]], w = Date.now() - T0 < 25000;
         /* 3573 (QA 12 Dec): a card that was never drawn this session (To do not opened yet) used to count as "All clear" after 25 s, so
            Overview showed 4 items while To do had 10. It now shows what To do last showed (remembered on this device, at most 12 h),
@@ -53671,7 +53676,7 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
       + (btn ? '<button type="button" class="btn sm ' + (x.lane === 'decide' || x.lane === 'now' ? 'teal' : 'ghost') + '" onclick="event.stopPropagation();dk3544go(\'' + E(x.k) + '\')">Open</button>' : '<span class="dk-chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span>') + '</div>'; }
   /* ---------- To do ---------- */
   var busy = 0;
-  function build(){ if(busy || !mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; busy = 1;
+  function build(){ if(busy || !mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; if(!TDAT && typeof VIEW !== 'undefined' && VIEW === 'mtoday') TDAT = Date.now(); busy = 1;
     try{
       document.documentElement.classList.add('dk3544');   /* on the page, not on the screen: the app resets the screen's classes when it switches to it */
       /* the app keeps a saved copy of this screen and shows it at once on opening: our rows in that copy are old, so they are
@@ -53694,7 +53699,7 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
         if(!it){ it = document.createElement('div'); it.id = 'dki-' + r[0]; it.className = 'dk-it'; it.innerHTML = '<div class="dk-rw"></div><div class="dk-b"></div>'; }
         var ln = document.getElementById('dk3544-' + r[1]); if(!it.parentNode) ln.appendChild(it); var body = it.querySelector('.dk-b'); if(el && el.parentNode !== body) body.appendChild(el); if(el && el.classList.contains('g891-c')) el.classList.remove('g891-c'); });   /* 3581: the desk row opens and closes a card; the old Show/Hide fold (891) is not used inside it */
       /* any card not in the registry (a new one) goes to Routine as it is, so nothing is ever lost */
-      [].slice.call(v.children).forEach(function(c){ if(c === h || c === tabs || c === clr || c === lead || /^dk3544-/.test(c.id) || !c.id || c.classList.contains('tdsum') || !c.querySelector('h2,h3') || !(c.innerText || '').trim()) return; if(!BYK[c.id]){ REG.push([c.id, 'routine', 'box', ((c.querySelector('h2,h3,b') || {}).textContent || 'More').trim().slice(0, 60), 'Celine']); BYK[c.id] = REG[REG.length - 1]; } });
+      [].slice.call(v.children).forEach(function(c){ if(c === h || c === tabs || c === clr || c === lead || /^dk3544-/.test(c.id) || !c.id || c.classList.contains('tdsum') || !c.querySelector('h2,h3') || !(c.innerText || '').trim() || (!BYK[c.id] && getComputedStyle(c).display === 'none')) return; if(!BYK[c.id]){   /* 3588: a list the screen hides on purpose (td-ref, 2053) is not a new row */ REG.push([c.id, 'routine', 'box', ((c.querySelector('h2,h3,b') || {}).textContent || 'More').trim().slice(0, 60), 'Celine']); BYK[c.id] = REG[REG.length - 1]; } });
       var L = window.coeDesk(), cnt = { decide: 0, now: 0, check: 0, routine: 0 }, nclr = { decide: 0, now: 0, check: 0, routine: 0 }, clear = [], q = FIND.toLowerCase();
       { var inL = {}; L.forEach(function(x){ inL[x.k] = 1; }); REG.forEach(function(r){ var it0 = document.getElementById('dki-' + r[0]); if(it0 && !inL[r[0]] && it0.style.display !== 'none') it0.style.display = 'none'; }); }   /* 3587: an item that is not in the list (a President's list on Celine's screen) has no row */
       L.forEach(function(x){ var it = document.getElementById('dki-' + x.k); if(!it) return; var lane = document.getElementById('dk3544-' + x.lane);
