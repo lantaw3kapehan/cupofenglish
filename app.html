@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3009;
+const COE_V = 3010;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -27347,10 +27347,12 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
           return '<div class="mo-c" onclick="event.stopPropagation();moClass(\'' + E(c.id) + '\')"><span class="tm">' + E(tm(c.start)) + '</span><span class="grow ell ' + (c.cancelled ? 'x' : '') + '">' + E(c.student || c.code) + ' <span class="mute small">' + E([c.book, c.type].filter(Boolean).join(' · ')) + '</span></span>' + st + '</div>'; }).join('') || '<div class="small mute" style="padding:8px 0">No classes</div>') + '</div>';
       return h; });
     return '<div class="mo-b"><div class="mo-r hd"><span>Teacher</span><span>Time-In</span><span title="classes finished / classes today">Classes Done</span><span title="classes she checked in / classes started">I’m In</span><span>Video</span><span class="m-hw">Homework</span><span class="m-nt">Note</span></div>' + (rows.join('') || '<div class="small mute" style="padding:14px">No classes on this day</div>') + '</div>'; }
-  function feed(){ const F = (M.data && M.data.feed) || [], who = M.who.toLowerCase();
-    let L = F.filter(x => (M.tab === 'All' || x.tab === M.tab) && (!who || String(x.who).toLowerCase() === who));
-    if((M.tab === 'Schedule' || M.tab === 'All') && isToday()){ try{ const day = M.data.day; (PULSE.items || []).filter(x => x && !x.db && (!x.day || x.day === day) && /schedule|class|moved|cancel/i.test(String(x.kind || x.detail || '')) && (!who || String(x.detail || x.who || '').toLowerCase().indexOf(who) > -1))
+  function feedList(tab, who){ const F = (M.data && M.data.feed) || [], M2 = { tab, who }; who = String(who || '').toLowerCase();
+    let L = F.filter(x => (M2.tab === 'All' || x.tab === M2.tab) && (!who || String(x.who).toLowerCase() === who));
+    if((M2.tab === 'Schedule' || M2.tab === 'All') && isToday()){ try{ const day = M.data.day; (PULSE.items || []).filter(x => x && !x.db && (!x.day || x.day === day) && /schedule|class|moved|cancel/i.test(String(x.kind || x.detail || '')) && (!who || String(x.detail || x.who || '').toLowerCase().indexOf(who) > -1))
         .forEach(x => L.push({ t: x.t, time: x.time, who: x.who || '', tab: 'Schedule', kind: 'Schedule', student: String(x.detail || '').replace(/^[^·]*·\s*/, '').replace(/\b[a-z0-9]{20,}(?:_R\d{8}T\d{6}Z?)?(?:\|[0-9TZ:.\-]+)?\b/gi, 'a class').slice(0, 90), status: 'done' })); }catch(e){} L.sort((a, b) => b.t - a.t); }
+    return L; }
+  function feed(){ const L = feedList(M.tab, M.who);   /* 3577: one list for the board and the summary */
     if(!L.length) return '<div class="small mute" style="padding:10px 2px">Nothing yet.</div>';
     return L.slice(0, 300).map(x => '<div class="mo-it"><span class="tm">' + E(x.time) + '</span><span class="kd">' + (x.fn === 'tFbPlusCheck' ? 'Feedback helper' : E(window.actLabel ? actLabel(x.kind, x.fn) : x.kind)) + '</span><span class="grow"><b>' + E(x.who) + '</b>' + (x.fn === 'tFbPlusCheck' ? ' · ' + E(String(x.student || x.error || '').replace(/ differs: (.*)$/, '')) + ' <span class="mute small">· used Google\'s copy (database copy behind' + (/differs: (.+)$/.test(String(x.error || x.student || '')) ? ': ' + E(String(x.error || x.student || '').replace(/^.*differs: /, '')) : '') + ') · nothing lost</span>' : (x.student ? ' · ' + E(x.student) : '') + (x.status === 'error' ? ' <span class="er">· not saved: ' + E(x.error || '') + '</span>' : x.status === 'new' ? ' <span class="mute small">· saving…</span>' : '')) + '</span></div>').join(''); }
   function tabBar(cur){ const F = (M.data && M.data.feed) || [], n = {}; F.forEach(x => n[x.tab] = (n[x.tab] || 0) + 1);
@@ -27363,15 +27365,82 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
     if(M.att) T = T.map(t => Object.assign({}, t, { classes: M.att === 'late' ? t.classes : t.classes.filter(c => miss(c)[M.att]) })).filter(t => M.att === 'late' ? lateT(t) : t.classes.length);
     const showBoard = ['All', 'Classes', 'Videos', 'Homework & notes'].indexOf(M.tab) > -1, A = counts(who ? (d.teachers || []).filter(t => t.name.toLowerCase() === who) : (d.teachers || []));
     const tday = d.day === d.today, yd = new Date(Date.parse(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-    v.innerHTML = '<div class="mo-h"><h1>Monitor</h1><div class="seg" style="margin:0"><button class="' + (tday ? 'on' : '') + '" onclick="moDay(\'\')">Today</button><button class="' + (d.day === yd ? 'on' : '') + '" onclick="moDay(\'' + yd + '\')">Yesterday</button></div><span class="grow"></span><span class="small mute">Updated ' + E(d.now) + '</span><button class="btn ghost sm" onclick="moLoad()">↻</button></div>' +
-      tabBar(M.tab) +
+    const sumOn = tday && !moFull();   /* 3577: Today opens on the summary; the full board is one click away */
+    v.innerHTML = '<div class="mo-h"><h1>Monitor</h1><div class="seg" style="margin:0"><button class="' + (tday ? 'on' : '') + '" onclick="moDay(\'\')">Today</button><button class="' + (d.day === yd ? 'on' : '') + '" onclick="moDay(\'' + yd + '\')">Yesterday</button></div><span class="grow"></span><span class="small mute">Updated ' + E(d.now) + '</span><button class="btn ghost sm" onclick="moLoad()" aria-label="Refresh">↻</button>' + (tday ? '<button class="mo7-sw" onclick="moFullSet(' + (sumOn ? 1 : 0) + ')">' + (sumOn ? 'Show full board' : 'Show summary') + '</button>' : '') + '</div>' +
+      (sumOn ? summary(d) : tabBar(M.tab) +
       '<div class="mo-who"><button class="' + (M.who ? '' : 'on') + '" onclick="moWho(\'\')">All Teachers</button>' + (d.teachers || []).map(t => '<button class="' + (M.who === t.name ? 'on' : '') + '" onclick="moWho(\'' + E(t.name) + '\')">' + E(t.name) + '</button>').join('') + '</div>' +
       (showBoard ? '<div class="mo-att">' + (ATT.some(([k]) => A[k]) ? ATT.filter(([k]) => A[k]).map(([k, l]) => '<button class="' + (M.att === k ? 'on' : '') + '" onclick="moAtt(\'' + k + '\')">' + l + ' · ' + A[k] + '</button>').join('') : '<button class="ok">Nothing missing so far</button>') + (M.att ? '<button class="ok" style="cursor:pointer" onclick="moAtt(\'\')">Show all</button>' : '') + '</div>' + board(T.filter(t => M.who || (t.classes || []).some(c => !c.cancelled) || t.timeIn)) : '') +
-      '<div class="mo-f"><h2>' + (M.tab === 'All' ? 'Everything done in the app' : E(M.tab)) + (M.who ? ' · ' + E(M.who) : '') + '</h2>' + feed() + '</div>'; }
+      '<div class="mo-f"><h2>' + (M.tab === 'All' ? 'Everything done in the app' : E(M.tab)) + (M.who ? ' · ' + E(M.who) : '') + '</h2>' + feed() + '</div>'); }
+  /* 3577 (Misty 12 Dec 15:09 "Build it now", mock "Monitor · redesign mock"): Today opens on a summary. Four count boxes, Needs you now
+     (only what is off track), the latest in the app, and one card per teacher with one status line. Same data and the same rules as the
+     board (miss, lateT, moTagged); the full board, tabs and decisions are unchanged behind "Show full board". */
+  function moFull(){ try{ return localStorage.getItem('coe.mo.full') === '1'; }catch(e){ return false; } }
+  const pl = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
+  const andJ = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  function summary(d){ const T = (d.teachers || []).filter(t => (t.classes || []).some(c => !c.cancelled) || t.timeIn), tg = window.moTagged ? moTagged() : {}, nowT = now();
+    const byStart = (a, b) => String(a.start).localeCompare(String(b.start));
+    let all = 0, done = 0, live = [], tin = 0, tinDue = 0, late = [], vidT = 0, hwT = 0, noteT = 0, missT = 0, redT = 0; const rows = [], cards = [];
+    T.forEach(t => { const L = t.classes.filter(c => !c.cancelled).sort(byStart), E2 = L.filter(ended), S2 = L.filter(started), cur = L.find(c => started(c) && !ended(c)), nx = L.find(c => !started(c));
+      all += L.length; done += E2.length; if(cur) live.push(t.name);
+      if(S2.length){ tinDue++; if(t.timeIn) tin++; } if(lateT(t)) late.push(t);
+      let ci = 0, vid = 0, hw = 0, note = 0; L.forEach(c => { const m = miss(c); if(m.ci && !tg[c.id + '|late']) ci++; if(m.vid && !tg[c.id + '|video']) vid++;
+        if(ended(c) && need(c) && isToday()){ if(!c.hw) hw++; if(!c.note) note++; } else { if(m.hw) hw++; if(m.note) note++; } });
+      vidT += vid; hwT += hw; noteT += note; if(vid || hw || note) missT++;
+      const noTin = S2.length && !t.timeIn, red = !!(noTin || ci || vid), parts = [];
+      if(noTin) parts.push('No Time-in yet; her first class started at ' + tm(S2[0].start) + '.');
+      if(ci) parts.push('No “I’m In” for ' + pl(ci, 'class', 'classes') + ' that started.');
+      if(vid) parts.push(pl(vid, 'class video') + ' not in yet.');
+      if(hw || note) parts.push([hw ? pl(hw, 'homework', 'homework') : '', note ? pl(note, 'class note') : ''].filter(Boolean).join(' and ') + ' not in yet, due by 23:59.');
+      if(lateT(t)) parts.push('Late Time-in at ' + E(t.timeIn.time || '') + '.');
+      if(parts.length){ if(red) redT++; rows.push({ red, late: lateT(t) && !red && !(vid || hw || note), n: t.name, h: '<button class="mo7-nr" onclick="moFocus(\'' + E(t.name) + '\')"><span class="mo7-dt ' + (red ? 'r' : 'a') + '"></span><span class="mo7-nt"><b>Teacher ' + E(t.name) + '</b><span>' + parts.join(' ') + '</span></span><span class="mo7-go">Open ›</span></button>' }); }
+      const st = cur ? (cur.ci || !started(cur) ? '<span class="g">Teaching now' + (cur.student ? ', ' + E(cur.student) : '') + '</span>' : '<span class="r">Teaching now, no “I’m In”</span>')
+        : nx ? (E2.length ? 'Next class ' + E(tm(nx.start)) : '<span class="m">First class ' + E(tm(nx.start)) + '</span>') : '<span class="m">Done for today</span>';
+      const wk = !E2.length ? '<span class="m">No class finished yet</span>' : vid ? '<span class="r">' + pl(vid, 'video') + ' missing</span>' : (hw || note) ? '<span class="a">Homework or notes due by 23:59</span>' : '<span class="g">All after-class work done</span>';
+      const ti = t.timeIn ? (lateT(t) ? '<span class="a">In ' + E(t.timeIn.time || '') + ', late</span>' : 'In ' + E(t.timeIn.time || '')) : (noTin ? '<span class="r">No Time-in</span>' : 'Not in yet');
+      const rank = red ? 0 : cur ? 1 : (vid || hw || note) ? 2 : nx && E2.length ? 3 : nx ? 5 : 4;
+      cards.push({ rank, n: t.name, h: '<button class="mo7-tc' + (!E2.length && !cur ? ' w' : '') + '" onclick="moFocus(\'' + E(t.name) + '\')"><span class="mo7-th"><b>' + E(t.name) + '</b><span>' + ti + '</span></span><span class="mo7-st">' + st + '</span><span class="mo7-bar"><i style="width:' + (L.length ? Math.round(100 * E2.length / L.length) : 0) + '%"></i></span><span class="mo7-sm">' + E2.length + ' of ' + pl(L.length, 'class', 'classes') + ' done</span><span class="mo7-sm">' + wk + '</span></button>' }); });
+    rows.sort((a, b) => (b.red - a.red) || (a.late - b.late) || a.n.localeCompare(b.n)); cards.sort((a, b) => a.rank - b.rank || a.n.localeCompare(b.n));
+    const box = (lab, big, sub, cls) => '<div class="mo7-bx ' + (cls || '') + '"><div class="mo7-bl">' + lab + '</div><div class="mo7-bn">' + big + '</div>' + sub + '</div>';
+    const nxAll = T.map(t => t.classes.filter(c => !c.cancelled && !started(c)).sort(byStart)[0]).filter(Boolean).sort(byStart)[0];
+    const bx = '<div class="mo7-bxs">' +
+      box('Classes done', done + ' <small>of ' + all + '</small>', '<span class="mo7-bar"><i style="width:' + (all ? Math.round(100 * done / all) : 0) + '%"></i></span>') +
+      box('Teaching now', String(live.length), '<div class="mo7-bs">' + (live.length ? 'Teacher ' + E(andJ(live)) : nxAll ? 'Next class ' + E(tm(nxAll.start)) : 'No more classes today') + '</div>') +
+      box('Time-in', tin + ' <small>of ' + tinDue + ' started</small>', '<div class="mo7-bs ' + (late.length ? 'a' : 'g') + '">' + (late.length ? pl(late.length, 'late') + ': ' + late.map(t => 'Teacher ' + E(t.name) + ', ' + E(t.timeIn.time || '')).join('; ') : 'Nobody late') + '</div>', tinDue > tin ? 'r' : '') +
+      box('After-class work missing', missT + ' <small>' + (missT === 1 ? 'teacher' : 'teachers') + '</small>', '<div class="mo7-bs">' + (missT ? andJ([vidT ? pl(vidT, 'video') : '', hwT ? pl(hwT, 'homework', 'homework') : '', noteT ? pl(noteT, 'note') : ''].filter(Boolean)) + ' not in yet' : 'All in so far') + '</div>', vidT ? 'r' : missT ? '' : 'ok') + '</div>';
+    const F = feedList('All', '').slice(0, 6);
+    const fd = '<section class="mo7-c mo7-fd"><h2>Latest in the app</h2>' + (F.length ? F.map(x => '<div class="mo7-fi"><span class="tm">' + E(x.time) + '</span><span><b>' + E(x.who) + '</b> ' + E(window.actLabel ? actLabel(x.kind, x.fn) : x.kind) + (x.student ? ', ' + E(x.student) : '') + '</span></div>').join('') : '<div class="mo7-fi"><span class="m">Nothing yet today.</span></div>') + '<button class="mo7-more" onclick="moFullSet(1)">See everything today</button></section>';
+    const nd = '<section class="mo7-c mo7-nd"><h2>Needs you now <span>Only what is off track today</span></h2>' + (rows.length ? rows.map(r => r.h).join('') : '<div class="mo7-ok">Nothing is off track right now.</div>') + (late.length ? '<button class="mo7-more" onclick="go(\'mtoday\')">Decide lates in To do</button>' : '') + '</section>';
+    return '<div class="mo7">' + bx + '<div class="mo7-row">' + nd + fd + '</div><h2 class="mo7-h2">Teachers today <span>Open a teacher to see her classes</span></h2><div class="mo7-g">' + (cards.map(c => c.h).join('') || '<div class="mo7-ok">No classes today.</div>') + '</div></div>'; }
+  window.moFullSet = on => { try{ localStorage.setItem('coe.mo.full', on ? '1' : '0'); }catch(e){} if(!on){ M.who = ''; M.att = ''; M.tab = 'All'; keepUi(); } paint(); };
+  window.moFocus = n => { try{ localStorage.setItem('coe.mo.full', '1'); }catch(e){} M.tab = 'All'; M.att = ''; M.who = n; M.open[n] = 1; keepUi(); paint(); try{ scrollTo({ top: 0 }); }catch(e){} };
+  document.head.insertAdjacentHTML('beforeend', '<style id="css3577">' + [
+    '#app #v-monitor .mo7-sw{height:36px;border:1px solid #DDDAE6;background:#fff;border-radius:10px;padding:0 14px;font:600 14px var(--ui-font,Inter,sans-serif);color:#00707A;cursor:pointer}',
+    '#app #v-monitor .mo7{display:flex;flex-direction:column;gap:20px}',
+    '#app #v-monitor .mo7-bxs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}',
+    '#app #v-monitor .mo7-bx{background:#fff;border:1px solid #E9E7F0;border-radius:14px;padding:16px 18px;min-width:0}#app #v-monitor .mo7-bx.r{background:#FBEDEA;border-color:#F3D3CB}#app #v-monitor .mo7-bx.ok{background:#E8F4EE;border-color:#CFE6DA}',
+    '#app #v-monitor .mo7-bl{font-size:14px;color:#6B6782}#app #v-monitor .mo7-bn{font-size:28px;font-weight:700;color:#2f2752;margin-top:4px;font-variant-numeric:tabular-nums}#app #v-monitor .mo7-bn small{font-size:15px;font-weight:500;color:#6B6782}',
+    '#app #v-monitor .mo7-bs{font-size:13.5px;font-weight:500;color:#6B6782;margin-top:6px;line-height:1.4}#app #v-monitor .mo7-bx.r .mo7-bn,#app #v-monitor .mo7-bx.r .mo7-bs{color:#9A3F2B}',
+    '#app #v-monitor .mo7-bar{display:block;height:6px;border-radius:3px;background:#EEEDF3;overflow:hidden;margin-top:10px}#app #v-monitor .mo7-bar i{display:block;height:100%;background:#00808B}',
+    '#app #v-monitor .mo7-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}#app #v-monitor .mo7-c{background:#fff;border:1px solid #E9E7F0;border-radius:14px;overflow:hidden;min-width:0}',
+    '#app #v-monitor .mo7-nd{flex:999 1 520px}#app #v-monitor .mo7-fd{flex:1 1 300px}#app #v-monitor .mo7-c h2,#app #v-monitor .mo7-h2{font:600 18px var(--ui-font,Inter,sans-serif);color:#2f2752;margin:0;padding:14px 16px 10px}#app #v-monitor .mo7-h2{padding:0}',
+    '#app #v-monitor .mo7-c h2 span,#app #v-monitor .mo7-h2 span{font-size:14px;font-weight:400;color:#6B6782;margin-left:8px}',
+    '#app #v-monitor .mo7-nr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid #EFEDF4;background:#fff;padding:12px 16px;font:inherit;color:#2f2752;cursor:pointer;min-height:44px}#app #v-monitor .mo7-nr:hover{background:#FAFAFD}',
+    '#app #v-monitor .mo7-dt{width:10px;height:10px;border-radius:50%;flex:none;background:#D9962B}#app #v-monitor .mo7-dt.r{background:#B5533C}',
+    '#app #v-monitor .mo7-nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#app #v-monitor .mo7-nt b{font-weight:600;font-size:15px}#app #v-monitor .mo7-nt span{font-size:14px;color:#5E5A76;line-height:1.45}',
+    '#app #v-monitor .mo7-go{font-size:14px;font-weight:600;color:#00707A;flex:none}',
+    '#app #v-monitor .mo7-ok{padding:14px 16px;border-top:1px solid #EFEDF4;color:#2E7D5B;font-weight:500}',
+    '#app #v-monitor .mo7-fi{display:flex;gap:12px;padding:9px 16px;border-top:1px solid #EFEDF4;font-size:14px;line-height:1.4}#app #v-monitor .mo7-fi .tm{width:44px;flex:none;color:#6B6782;font-variant-numeric:tabular-nums}#app #v-monitor .mo7-fi b{font-weight:600}',
+    '#app #v-monitor .mo7-more{display:block;width:100%;text-align:left;border:0;border-top:1px solid #EFEDF4;background:#fff;padding:12px 16px;font:600 14px var(--ui-font,Inter,sans-serif);color:#00707A;cursor:pointer}',
+    '#app #v-monitor .mo7-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:-8px}',
+    '#app #v-monitor .mo7-tc{display:flex;flex-direction:column;gap:8px;text-align:left;background:#fff;border:1px solid #E9E7F0;border-radius:14px;padding:14px 16px;font:inherit;color:#2f2752;cursor:pointer;min-width:0}#app #v-monitor .mo7-tc:hover{border-color:#C9C5D6}#app #v-monitor .mo7-tc.w{background:#FAFAFD}',
+    '#app #v-monitor .mo7-th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#app #v-monitor .mo7-th b{font-size:16px;font-weight:600}#app #v-monitor .mo7-th span{font-size:13px;color:#6B6782;white-space:nowrap}',
+    '#app #v-monitor .mo7-st{font-size:14px;font-weight:500;min-height:20px}#app #v-monitor .mo7-tc .mo7-bar{margin-top:0}#app #v-monitor .mo7-sm{font-size:13px;color:#6B6782}',
+    '#app #v-monitor .mo7 .g{color:#2E7D5B}#app #v-monitor .mo7 .r{color:#B5533C}#app #v-monitor .mo7 .a{color:#97600F}#app #v-monitor .mo7 .m{color:#6B6782}#app #v-monitor .mo7-sm .g,#app #v-monitor .mo7-sm .r,#app #v-monitor .mo7-sm .a{font-weight:500}',
+    '@media(max-width:900px){#app #v-monitor .mo7-bxs{grid-template-columns:repeat(2,minmax(0,1fr))}}'].join('') + '</style>');
   window.moLoad = () => load(true); window.__monData = () => M.data;
-  window.moTab = t => { if(t === 'Time-ins'){ M.tab = 'Time-ins'; keepUi(); go('team'); return; } M.tab = t; keepUi(); if(VIEW !== 'monitor') go('monitor'); else paint(); };
+  window.moTab = t => { if(t === 'Time-ins'){ M.tab = 'Time-ins'; keepUi(); go('team'); return; } M.tab = t; keepUi(); if(t !== 'All') try{ localStorage.setItem('coe.mo.full', '1'); }catch(e){} if(VIEW !== 'monitor') go('monitor'); else paint(); };
   window.moWho = w => { M.who = w; keepUi(); paint(); };
-  window.moAtt = k => { M.att = M.att === k ? '' : k; if(M.att){ (M.data.teachers || []).forEach(t => M.open[t.name] = 1); } paint(); };
+  window.moAtt = k => { if(k) try{ localStorage.setItem('coe.mo.full', '1'); }catch(e){} M.att = M.att === k ? '' : k; if(M.att){ (M.data.teachers || []).forEach(t => M.open[t.name] = 1); } paint(); };
   window.moOpen = i => { let T = (M.data.teachers || []); if(M.who) T = T.filter(t => t.name.toLowerCase() === M.who.toLowerCase()); if(M.att) T = T.filter(t => M.att === 'late' ? lateT(t) : t.classes.some(c => miss(c)[M.att])); const t = T[i]; if(!t) return; M.open[t.name] = !M.open[t.name]; paint(); };
   window.moDay = d => { M.day = d; M.data = null; paint(); load(true); };
   window.moClass = async id => { try{ if(typeof SC !== 'undefined' && SC && SC.events){ const k = SC.events.findIndex(e => e.id === id); if(k > -1) return classEdit(k, ''); }
@@ -53358,11 +53427,21 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
     const hasSt = Object.values(T).some(t => Object.keys(t.st).length);
     const L = Object.values(T).sort((a, b) => b.away.reduce((s, x) => s + (+x.secs || 0), 0) - a.away.reduce((s, x) => s + (+x.secs || 0), 0) || a.n.localeCompare(b.n));
     const cell = 'padding:8px 10px;border-top:1px solid #EEEBF4;text-align:left;vertical-align:top;font-size:14px';
-    return '<h2 style="margin:28px 0 4px">In class · last 7 days</h2><div class="mute small" style="margin-bottom:8px">Left the class screen = another tab or the browser minimised for 10 s or more during her class (clicking into the meeting app is not counted; YouTube time is shown apart). Say it simply, pictures and strategies keep teachers on screen.</div>'
+    /* 3577: three plain notes above the table, and a bar for each teacher's time away */
+    const sec = t => t.away.reduce((s, x) => s + (+x.secs || 0), 0), tot = L.reduce((s, t) => s + sec(t), 0), mx = L.length ? sec(L[0]) : 0, nm = a => a.map(t => 'Teacher ' + esc(t.n)), aj = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const top2 = L.filter(t => sec(t) > 0).slice(0, 2), sh = tot ? Math.round(100 * top2.reduce((s, t) => s + sec(t), 0) / tot) : 0;
+    const tools = L.filter(t => t.pic + t.simp > 0).sort((a, b) => (b.pic + b.simp) - (a.pic + a.simp)).slice(0, 2), yt = L.filter(t => t.vid), lt = L.reduce((s, t) => s + t.longT, 0);
+    const note = (h, x) => '<div style="background:#fff;border:1px solid #E9E7F0;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5;color:#2f2752"><b style="display:block;font-size:15px;font-weight:600;margin-bottom:4px">' + h + '</b>' + x + '</div>';
+    const notes = L.length ? '<div class="in3577" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0 0 12px">'
+      + note('Most time away', !tot ? 'Nobody left the class screen this week.' : top2.length === 2 && sh >= 30 ? aj(nm(top2)) + ' make up ' + sh + '% of the team’s time away this week.' : 'Time away is spread across the team this week.')
+      + note('Best use of class tools', tools.length ? tools.map(t => 'Teacher ' + esc(t.n) + ' used pictures or Say It Simply ' + (t.pic + t.simp) + ' times').join('; ') + '.' : 'No pictures or Say It Simply this week yet.')
+      + note('Worth a word', (yt.length ? aj(nm(yt)) + (yt.length > 1 ? ' opened' : ' opened') + ' YouTube during class.' : 'No YouTube during class.') + ' ' + (lt ? 'Long text went into Translate ' + lt + (lt === 1 ? ' time.' : ' times.') : 'No long text in Translate.')) + '</div>' : '';
+    const bar = t => '<span style="display:inline-block;vertical-align:middle;width:120px;height:6px;border-radius:3px;background:#EEEDF3;overflow:hidden;margin-right:10px"><i style="display:block;height:100%;width:' + (mx ? Math.max(3, Math.round(100 * sec(t) / mx)) : 0) + '%;background:' + (sec(t) >= mx * .7 ? '#B5533C' : sec(t) >= mx * .35 ? '#D9962B' : '#00808B') + '"></i></span>';
+    return '<h2 style="margin:28px 0 4px">In class, last 7 days</h2><div class="mute small" style="margin-bottom:10px">Time away from the class screen: another tab or the browser minimised for 10 s or more during her class. The meeting app does not count, YouTube is shown apart, and one time away counts for at most 50 min.</div>' + notes
       + (L.length ? '<div style="overflow-x:auto;background:#fff;border:1px solid #E7E5EE;border-radius:14px"><table style="border-collapse:collapse;width:100%;min-width:720px"><thead><tr>'
-        + ['Teacher', 'Left the class screen', 'YouTube', 'Say it simply', 'Pictures', 'Strategies used', 'Long text in Translate'].filter(h => h !== 'Strategies used' || hasSt).map(h => '<th style="' + cell + ';border-top:0;font-size:12px;color:#5E5A76;font-weight:700">' + h + '</th>').join('') + '</tr></thead><tbody>'
+        + ['Teacher', 'Time Away', 'YouTube', 'Say It Simply', 'Pictures', 'Strategies Used', 'Long Text in Translate'].filter(h => h !== 'Strategies Used' || hasSt).map(h => '<th style="' + cell + ';border-top:0;font-size:12px;color:#5E5A76;font-weight:700">' + h + '</th>').join('') + '</tr></thead><tbody>'
         + L.map(t => { const as = t.away.reduce((s, x) => s + (+x.secs || 0), 0), st = Object.keys(t.st).map(k => (SN[k] || k) + ' ' + t.st[k]).join(' · ');
-          return '<tr><td style="' + cell + ';font-weight:600">' + esc(t.n) + '</td><td style="' + cell + '">' + (t.away.length ? '<details><summary style="cursor:pointer;color:#9A4330;font-weight:600">' + t.away.length + ' time' + (t.away.length > 1 ? 's' : '') + ' · ' + mm(as) + '</summary><div style="margin-top:6px;font-size:13px;line-height:1.6">'
+          return '<tr><td style="' + cell + ';font-weight:600">' + esc(t.n) + '</td><td style="' + cell + '">' + (t.away.length ? '<details><summary style="cursor:pointer;color:#9A4330;font-weight:600">' + bar(t) + t.away.length + ' time' + (t.away.length > 1 ? 's' : '') + ' · ' + mm(as) + '</summary><div style="margin-top:6px;font-size:13px;line-height:1.6">'
               + t.away.slice(0, 30).map(x => esc(when(x.at)) + ' · ' + esc(x.class_code || '') + ' · ' + mm(x.secs) + (x.capped ? ' <span class="mute">(away ' + mm(x.capped) + ', likely the laptop asleep · counted as 50 min)</span>' : '')).join('<br>') + '</div></details>' : '<span class="mute">—</span>') + '</td>'
             + '<td style="' + cell + '">' + (t.vid ? t.vid + ' · ' + mm(t.vs) : '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.simp || '<span class="mute">—</span>') + '</td><td style="' + cell + '">' + (t.pic || '<span class="mute">—</span>') + '</td>'
             + (hasSt ? '<td style="' + cell + '">' + (st ? esc(st) : '<span class="mute">—</span>') + '</td>' : '') + '<td style="' + cell + '">' + (t.longT || '<span class="mute">—</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>'
