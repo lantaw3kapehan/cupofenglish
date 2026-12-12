@@ -10,7 +10,8 @@ module.exports = function(file){
   const clear = [['For your decision\nNothing waiting for your decision', 'For your decision'], ['For your decisionNothing waiting for your decision', 'For your decision'],
     ['Lates\nNothing to Decide', 'Lates'], ['Picture checkAll clear', 'Picture check'], ['From Teachers\nNothing New', 'From Teachers']];
   const busy = [['For your decision · 2\nPay to release · ₱19,580', 'For your decision · 2'], ['Do next7 to act on now', 'Do next'], ['Notes\nNothing to decide yet but 3 waiting', 'Notes']];
-  const bad = clear.filter(([t, h]) => !f(t, h)).map(([t]) => 'NOT CLEAR: ' + t.replace('\n', ' | ')).concat(busy.slice(0, 2).filter(([t, h]) => f(t, h)).map(([t]) => 'WRONGLY CLEAR: ' + t.split('\n')[0]));
+  clear.push(['For your decisionNothing waiting for your decision', 'For your decisionNothing waiting for your decision', 'For your decision']);
+  const bad = clear.filter(([t, h, ti]) => !f(t, h, ti)).map(([t]) => 'NOT CLEAR: ' + t.replace('\n', ' | ')).concat(busy.slice(0, 2).filter(([t, h]) => f(t, h)).map(([t]) => 'WRONGLY CLEAR: ' + t.split('\n')[0]));
   if(bad.length){ console.error('Desk all-clear check: ' + bad.join(' · ')); return true; }
   console.log('Desk all-clear check OK · "Nothing waiting…" counts as all clear, also in a closed row; cards with work still count');
   return false;
