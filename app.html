@@ -2892,7 +2892,7 @@ const c = (D.schedule||[]).find(x=>x.id===id); if(!c) return;
 const hw = (D.hw||{})[id];
 openSheet(`<h1>Homework</h1><div class="mute small">${esc(c.student||c.code)} · ${tm(c.start)}</div>
 <label>What homework did you give?</label><input id="hwT" class="in-t" placeholder="Workbook p. 12–13 · 5 new words" value="${esc(hw&&hw.text||'')}">
-<label class="check" style="margin-top:8px"><input type="checkbox" id="hwNo"><span>No homework today · the parent or student asked for none</span></label>
+${window.tnNoHw && tnNoHw(c.code) ? '<div class="tnh3562">Parent asks: no homework</div>' : ''}<label class="check" style="margin-top:8px"><input type="checkbox" id="hwNo"${window.tnNoHw && tnNoHw(c.code) ? ' checked' : ''}><span>No homework today · the parent or student asked for none</span></label>
 <button class="btn teal block" id="hwGo" style="margin-top:16px" onclick="markHw('${esc(id)}')">${hw?'Update':'Homework given'}</button>`);
 setTimeout(()=>{ const i=$('hwT'); if(i) i.focus(); }, 250);
 }
@@ -7714,7 +7714,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2995;
+const COE_V = 2996;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -53438,6 +53438,7 @@ html.dk3544o #v-home .dk-none{display:none!important}
     ['sr2320', 'check', 'image', 'Picture check', 'You'],
     ['vr2609', 'check', 'cal', 'Validity to review', 'Celine'],
     ['vid1882', 'check', 'video', 'Class videos', 'Teachers'],
+    ['tn3562', 'check', 'msg', 'For the teacher · notes', 'Celine'],   /* 3562 */
     ['pf2640', 'routine', 'box', 'Package start dates', 'You'],
     ['td-renew', 'routine', 'refresh', 'Renewals due', 'Celine'],
     ['td-ref', 'routine', 'cal', 'Package deadlines · next 30 days', 'Celine'],
@@ -53653,6 +53654,119 @@ html.dk3544o #v-home .dk-none{display:none!important}
   css.textContent = '.wk72 select.pc3561{appearance:auto;font:inherit;font-weight:700;color:inherit;background:#fff;border:1.5px solid #0E6F68;border-radius:999px;padding:4px 10px;min-height:32px;cursor:pointer}';
   document.head.appendChild(css);
   setTimeout(() => { try{ paceLoad(); }catch(e){} }, 4000); setInterval(() => { try{ if(!document.hidden) paceLoad(); }catch(e){} }, 10 * 6e4);
+})();</script>
+<script id="s3562">/* 3562 (Misty 11 Dec): "For the teacher" notes per student · Parent asks (chips + the parent's words in English) · From management.
+   One place to set them: the student page (management). Teachers see the full note only on the next-class card (and the class bar in books);
+   elsewhere a small icon. "Got it" once per new or changed note. Check-again date (3 months) and teacher suggestions come to To do (Check lane).
+   "No homework": the Homework window opens with "No homework" ticked. Minimal by request: short lines, no boxes inside boxes. Server: coe-tnote. */
+(function(){
+  const U = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-tnote', KEY = 'coe.tn3562';
+  const TAGL = { nohw: 'No homework', speak: 'Focus on speaking', read: 'Focus on reading', gram: 'Focus on grammar', slow: 'Go slower', cn: 'Some Chinese is OK', nocn: 'English only', exam: 'Exam prep' };
+  const E = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const UP = x => String(x || '').toUpperCase(), mgr = () => typeof D !== 'undefined' && D && D.mgr, tok = () => (typeof TOKEN !== 'undefined' && TOKEN) || '';
+  let TN = { notes: [], sugg: [] }; try{ TN = JSON.parse(localStorage.getItem(KEY) || 'null') || TN; }catch(e){}
+  const post = b => fetch(U, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: tok() }, b)) }).then(x => x.json());
+  const notesOf = code => (TN.notes || []).filter(n => UP(n.code) === UP(code));
+  window.tnNoHw = code => notesOf(code).some(n => (n.tags || []).indexOf('nohw') > -1);
+  const day = x => x ? new Date(String(x).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const tn = s => String(s || '').replace(/^./, c => c.toUpperCase());
+  const parentLine = n => [(n.tags || []).map(t => TAGL[t]).filter(Boolean).join(' · '), n.body ? '“' + n.body + '”' : ''].filter(Boolean).join(' — ');
+  /* one short block: two lines at most */
+  function lines(ns){ return ns.map(n => '<div class="tnl"><b>' + (n.kind === 'mgmt' ? 'From management' : 'Parent asks') + ':</b> ' + E(n.kind === 'mgmt' ? n.body : parentLine(n)) + '</div>').join(''); }
+  const ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  let busy = 0;
+  async function load(){ if(busy || !tok() || typeof D === 'undefined' || !D) return; busy = 1;
+    try{ const r = await post({ op: mgr() ? 'all' : 'mine' }); if(r && r.ok){ TN = { notes: r.notes || [], sugg: r.sugg || [], today: r.today || '', at: Date.now() }; try{ localStorage.setItem(KEY, JSON.stringify(TN)); }catch(e){} } }catch(e){} busy = 0; }
+  window.tnLoad = load;
+
+  /* ── teacher ── */
+  async function got(ids){ for(const n of ids){ try{ await post({ op: 'got', id: n.id, ver: n.ver }); n.got = true; }catch(e){} } try{ localStorage.setItem(KEY, JSON.stringify(TN)); }catch(e){} paintT(); }
+  window.tnGot = code => got(notesOf(code).filter(n => !n.got));
+  window.tnOpen = function(code){ const ns = notesOf(code); if(!ns.length) return; const nw = ns.some(n => !n.got);
+    openSheet('<h1>For the teacher</h1>' + lines(ns).replace(/class="tnl"/g, 'class="tnl tns"') + (nw ? '<button class="btn teal block" style="margin-top:16px" onclick="tnGot(\'' + E(code) + '\');closeSheet()">Got it</button>' : '')); };
+  window.tnSuggest = function(code, name){ openSheet('<h1>Parent asked something</h1><div class="mute small">' + E(name || code) + ' · Celine adds it as a note for every teacher</div><label>What did the parent ask? (in English)</label><textarea id="tnSg" class="in-t" rows="3" placeholder="e.g. More reading, fewer games"></textarea><button class="btn teal block" style="margin-top:14px" onclick="tnSend(\'' + E(code) + '\')">Send to Celine</button>'); };
+  window.tnSend = async function(code){ const t = (document.getElementById('tnSg') || {}).value || ''; if(t.trim().length < 3) return toast('Write what the parent asked');
+    try{ const r = await post({ op: 'suggest', code, body: t.trim() }); if(!r || !r.ok) throw new Error((r && r.error) || 'Not sent · try again'); closeSheet(); toast('Sent to Celine'); }catch(e){ toast(e.message); } };
+  function paintT(){ try{ if(mgr()) return; const v = document.getElementById('v-today'); if(!v) return;
+      const S = (D.schedule || []);
+      v.querySelectorAll('.fc[data-id]').forEach(fc => { const c = S.find(x => x.id === fc.dataset.id), ns = c ? notesOf(c.code) : [], sig = ns.map(n => n.id + ':' + n.ver + ':' + (n.got ? 1 : 0)).join(',');
+        let b = fc.querySelector(':scope > .tn3562'); if(!ns.length){ if(b) b.remove(); return; } if(b && b.dataset.s === sig) return;
+        if(!b){ b = document.createElement('div'); b.className = 'tn3562'; const acts = fc.querySelector(':scope > .acts'); if(acts) acts.before(b); else fc.appendChild(b); }
+        b.dataset.s = sig; b.innerHTML = lines(ns) + (ns.some(n => !n.got) ? '<button type="button" class="tng" onclick="tnGot(\'' + E(c.code) + '\')">Got it</button>' : ''); });
+      v.querySelectorAll('tr[data-id] td.n .np[data-s], .cls .row > .nm').forEach(np => { const code = np.dataset.s || ((np.closest('.cls') && (np.closest('.cls').querySelector('[onclick^="classBrief("]') || {}).getAttribute) ? (S.find(x => x.id === ((np.closest('.cls').querySelector('[onclick^="classBrief("]').getAttribute('onclick').match(/classBrief\('([^']+)'/) || [])[1])) || {}).code : '');
+        const ns = code ? notesOf(code) : [], nx = np.nextElementSibling, has = nx && nx.classList.contains('tni3562');
+        if(!ns.length){ if(has) nx.remove(); return; } const nw = ns.some(n => !n.got) ? ' nw' : ''; if(has){ if(nx.className !== 'tni3562' + nw) nx.className = 'tni3562' + nw; return; }
+        const i = document.createElement('button'); i.type = 'button'; i.className = 'tni3562' + nw; i.setAttribute('aria-label', 'For the teacher · open the note'); i.innerHTML = ICON;
+        i.addEventListener('click', e => { e.stopPropagation(); tnOpen(code); }); np.after(i); }); }catch(e){} }
+  window.p3562 = paintT;
+
+  /* ── management: the student page card ── */
+  let ED = null;   /* the note being edited: { id?, code, kind, tags:Set, body, check_on } */
+  function card(code){ const ns = notesOf(code);
+    const row = n => { const need = n.need || [], gotL = n.got || []; const who = need.map(t => tn(t) + (gotL.indexOf(t) > -1 ? ' ✓' : ' · not yet')).join(' · ');
+      return '<div class="tnr"><div class="tnl"><b>' + (n.kind === 'mgmt' ? 'From management' : 'Parent asks') + ':</b> ' + E(n.kind === 'mgmt' ? n.body : parentLine(n)) + '</div>'
+        + '<div class="tnm">' + [who, n.check_on ? 'check again ' + day(n.check_on) : ''].filter(Boolean).map(E).join(' · ') + ' <button type="button" class="tnk" onclick="tnEdit(' + n.id + ')">Edit</button></div></div>'; };
+    return '<div class="tnh"><b>For the teacher</b><button type="button" class="tnk" onclick="tnEdit(0,\'' + E(code) + '\')">+ Add</button></div>' + (ns.length ? ns.map(row).join('') : '<div class="tnm">Nothing yet · e.g. no homework, focus on speaking</div>') + (ED && UP(ED.code) === UP(code) ? form() : ''); }
+  function form(){ const k = ED.kind, chip = t => '<button type="button" class="tnc' + (ED.tags.has(t) ? ' on' : '') + '" onclick="tnTag(\'' + t + '\')">' + TAGL[t] + '</button>';
+    return '<div class="tnf"><div class="tnseg"><button type="button" class="' + (k === 'parent' ? 'on' : '') + '" onclick="tnKind(\'parent\')">The parent</button><button type="button" class="' + (k === 'mgmt' ? 'on' : '') + '" onclick="tnKind(\'mgmt\')">Management</button></div>'
+      + (k === 'parent' ? '<div class="tncs">' + Object.keys(TAGL).map(chip).join('') + '</div>' : '')
+      + '<textarea id="tnB" class="in-t" rows="2" placeholder="' + (k === 'parent' ? 'In the parent’s words, in English (optional)' : 'What the teacher should do') + '">' + E(ED.body) + '</textarea>'
+      + '<label class="tnd">Check again on <input id="tnD" type="date" value="' + E(ED.check_on) + '"></label>'
+      + '<div class="tnb"><button type="button" class="btn teal" onclick="tnSave()">Save</button><button type="button" class="btn ghost" onclick="tnCancel()">Cancel</button>' + (ED.id ? '<button type="button" class="btn ghost tnx" onclick="tnRemove()">Remove</button>' : '') + '</div></div>'; }
+  const in3m = () => { const d = new Date(); d.setMonth(d.getMonth() + 3); return ymdLocal(d); };
+  function paintM(){ try{ if(!mgr() || typeof STU === 'undefined' || !STU || !STU.code) return; const sb = document.getElementById('sheetBody'), ov = sb && sb.querySelector('.ov72'); if(!ov) return;
+      let el = sb.querySelector(':scope .tn3562m'); const h = card(STU.code); if(el && el.dataset.h === h && el.nextElementSibling === ov) return;
+      if(!el){ el = document.createElement('section'); el.className = 'tn3562m'; } if(el.nextElementSibling !== ov) ov.before(el); if(el.dataset.h !== h){ el.innerHTML = h; el.dataset.h = h; } }catch(e){} }
+  const sync = () => { const b = document.getElementById('tnB'), d = document.getElementById('tnD'); if(ED){ if(b) ED.body = b.value; if(d) ED.check_on = d.value; } };
+  window.tnEdit = function(id, code){ const n = id ? (TN.notes || []).find(x => x.id === id) : null; ED = n ? { id: n.id, code: n.code, kind: n.kind, tags: new Set(n.tags || []), body: n.body || '', check_on: n.check_on || in3m() } : { id: 0, code, kind: 'parent', tags: new Set(), body: '', check_on: in3m() }; paintM(); };
+  window.tnKind = k => { sync(); ED.kind = k; paintM(); };
+  window.tnTag = t => { sync(); ED.tags.has(t) ? ED.tags.delete(t) : ED.tags.add(t); paintM(); };
+  window.tnCancel = () => { ED = null; paintM(); };
+  window.tnSave = async function(){ sync(); try{ const r = await post({ op: 'save', id: ED.id || 0, code: ED.code, kind: ED.kind, tags: [...ED.tags], body: ED.body, check_on: ED.check_on }); if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved · try again');
+      ED = null; await load(); paintM(); paintTodo(); toast(r.changed ? '✓ Saved · each teacher taps Got it' : '✓ Saved'); }catch(e){ toast(e.message); } };
+  window.tnRemove = async function(){ if(!ED || !ED.id) return; try{ const r = await post({ op: 'remove', id: ED.id }); if(!r || !r.ok) throw new Error((r && r.error) || 'Not removed'); ED = null; await load(); paintM(); paintTodo(); toast('Removed'); }catch(e){ toast(e.message); } };
+
+  /* ── management: To do (Check lane) ── */
+  function todoHtml(){ const due = (TN.notes || []).filter(n => n.due), sg = TN.sugg || [], nm = c => { try{ const s = (SL && SL.students || []).find(x => UP(x.code) === UP(c)); return s ? s.name : c; }catch(e){ return c; } };
+    const n = due.length + sg.length; if(!n) return '<h3>For the teacher · notes</h3><div class="small mute">All clear</div>';
+    return '<h3>For the teacher · notes · ' + n + '</h3>'
+      + due.map(x => '<div class="tnt"><div><b>' + E(nm(x.code)) + '</b> · still true? ' + E(x.kind === 'mgmt' ? x.body : parentLine(x)) + '</div><span><button class="btn sm teal" onclick="tnKeep(' + x.id + ')">Still true</button><button class="btn sm ghost" onclick="openStudent(\'' + E(x.code) + '\')">Change</button></span></div>').join('')
+      + sg.map(x => '<div class="tnt"><div><b>' + E(nm(x.code)) + '</b> · Teacher ' + E(tn(x.teacher)) + ': “' + E(x.body) + '”</div><span><button class="btn sm teal" onclick="tnSg(' + x.id + ',\'add\')">Add as parent note</button><button class="btn sm ghost" onclick="tnSg(' + x.id + ',\'dismiss\')">Not now</button></span></div>').join(''); }
+  function paintTodo(){ try{ if(!mgr()) return; const v = document.getElementById('v-mtoday'); if(!v) return; let el = document.getElementById('tn3562');
+      if(!el){ el = document.createElement('section'); el.className = 'sec'; el.id = 'tn3562'; v.appendChild(el); } const h = todoHtml(); if(el.dataset.h !== h){ el.innerHTML = h; el.dataset.h = h; } }catch(e){} }
+  window.tnKeep = async id => { try{ const r = await post({ op: 'keep', id }); if(!r || !r.ok) throw 0; await load(); paintTodo(); toast('✓ Check again in 3 months'); }catch(e){ toast('Not saved · try again'); } };
+  window.tnSg = async (id, a) => { try{ const r = await post({ op: 'sugg', id, action: a }); if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved'); await load(); paintTodo(); toast(a === 'add' ? '✓ Added · the teachers tap Got it' : 'Dismissed'); }catch(e){ toast(e.message); } };
+
+  /* paint before the screen is drawn (observer callbacks run before paint): nothing moves into place later */
+  const css = document.createElement('style');
+  css.textContent = '.tn3562{margin:10px 0 2px;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.45;color:#2D2A4A}.tn3562 .tnl b,.tn3562m .tnl b,.tns b{color:#0E5A54}'
+    + '.tn3562 .tng{align-self:flex-start;margin-top:6px;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:#0E6F68;color:#fff;font:inherit;font-weight:700;cursor:pointer}'
+    + '.tni3562{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:4px;border-radius:50%;border:0;background:#E3F2F0;color:#0E5A54;cursor:pointer;vertical-align:middle;position:relative}.tni3562.nw::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#C0391B}'
+    + '.tns{margin:8px 0;font-size:15px;line-height:1.5}'
+    + '.tn3562m{margin:0 0 14px;padding:12px 0;border-bottom:1px solid #ECEBF2}.tn3562m .tnh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.tn3562m .tnr{padding:6px 0}.tn3562m .tnl{font-size:14.5px;line-height:1.45}.tn3562m .tnm{font-size:12.5px;color:#6B6880;margin-top:2px}'
+    + '.tnk{border:0;background:none;color:#00575F;font:inherit;font-weight:600;cursor:pointer;padding:4px 6px;min-height:32px}.tnf{display:flex;flex-direction:column;gap:10px;margin-top:10px}.tnseg{display:flex;gap:6px}'
+    + '.tnseg button,.tnc{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #DCDBE6;background:#fff;color:#2D2A4A;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.tnseg button.on,.tnc.on{background:#0E6F68;border-color:#0E6F68;color:#fff}'
+    + '.tncs{display:flex;flex-wrap:wrap;gap:6px}.tnd{display:flex;align-items:center;gap:8px;font-size:13px;color:#4C4868}.tnd input{min-height:36px;border:1px solid #DCDBE6;border-radius:10px;padding:0 8px;font:inherit}.tnb{display:flex;gap:8px}.tnb .tnx{margin-left:auto;color:#9A3B22}'
+    + '#tn3562 .tnt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #F2F1F6;font-size:14px}#tn3562 .tnt span{display:flex;gap:6px}'
+    + '.tnh3562{margin-top:10px;font-weight:700;color:#0E5A54}';
+  document.head.appendChild(css);
+  let q = 0; const run = () => { q = 0; paintT(); paintM(); };
+  try{ new MutationObserver(() => { if(q) return; q = 1; Promise.resolve().then(run); }).observe(document.body, { childList: true, subtree: true }); }catch(e){}
+  const rt = () => { const f = window.renderMToday; if(typeof f === 'function' && !f.__3562){ const w = function(){ const r = f.apply(this, arguments); paintTodo(); return r; }; w.__3562 = 1; window.renderMToday = w; } };
+  rt(); setTimeout(rt, 3000);
+  setTimeout(async () => { await load(); run(); paintTodo(); }, 2500);
+  /* Class brief: one quiet link at the end · the class note: one line when the parent asked for speaking */
+  const sb = () => document.getElementById('sheetBody');
+  const wrapT = () => {
+    const cb = window.classBrief; if(typeof cb === 'function' && !cb.__3562){ const w = async function(id){ const r = await cb.apply(this, arguments);
+        try{ if(!mgr()){ const c = (D.schedule || []).find(x => x.id === id), b = sb(); if(c && c.code && b && !b.querySelector('.tnsg3562')){
+          const ns = notesOf(c.code); b.insertAdjacentHTML('beforeend', (ns.length ? '<div class="tns" style="margin-top:14px">' + lines(ns) + '</div>' : '') + '<button type="button" class="tnk tnsg3562" style="margin-top:12px" onclick="tnSuggest(\'' + E(c.code) + '\',\'' + E(c.student || '') + '\')">+ Parent asked something</button>'); } } }catch(e){} return r; };
+      w.__3562 = 1; window.classBrief = w; }
+    const ns0 = window.noteSheet; if(typeof ns0 === 'function' && !ns0.__3562){ const w = function(code){ const r = ns0.apply(this, arguments);
+        try{ if(!mgr() && notesOf(code).some(n => (n.tags || []).indexOf('speak') > -1)){ const b = sb(); if(b && !b.querySelector('.tnsp3562')){ const h1 = b.querySelector('h1'); const d = document.createElement('div'); d.className = 'tnsp3562 tns'; d.innerHTML = '<b>Parent asks: focus on speaking</b> · write how the student did in speaking'; if(h1) h1.after(d); else b.prepend(d); } } }catch(e){} return r; };
+      w.__3562 = 1; window.noteSheet = w; } };
+  wrapT(); setTimeout(wrapT, 3000); setTimeout(wrapT, 10000);
+  setInterval(async () => { if(document.hidden) return; await load(); paintTodo(); }, 5 * 6e4);   /* Today picks fresh notes up at its next redraw (paintT is idempotent) */
 })();</script>
 </body>
 </html>
