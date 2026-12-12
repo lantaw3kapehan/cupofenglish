@@ -15,6 +15,7 @@ module.exports = function(file){
   has(/#fy2630 > \.fyh:not\(:has\(button\)\)\{position:absolute!important/, 'For your decision repeats its heading again (3582)');
   has(/setTimeout\(early, MO \? 300 : 50\); \}\)\(\);   \/\* 3583/, 'Overview can be drawn without For your decision for a moment again (3583)');
   has(/localStorage\.setItem\('coe\.cmg3583', sv\)/, 'Coming up grows after opening again (3583)');
+  has(/function whoHtml\(\)\{ if\(!W\) return ''; if\(!W\.length\) return '<div class="card x2178-empty" id="wa2609"/, 'Who asked? stays on checking when nothing is left (3584)');
   if(/var REG = \[/.test(s)){ const ids = (s.match(/var REG = \[([^]*?)\];/) || [,''])[1].match(/\['([\w-]+)'/g) || [], css = (s.match(/#v-mtoday > :is\(([^)]*)\)\{display:none!important\}/) || [,''])[1];
     ids.map(x => x.slice(2, -1)).forEach(id => { if(css.indexOf('#' + id) < 0) bad.push('card ' + id + ' is in the desk but can still show loose'); }); }
   if(bad.length){ console.error('To do check: ' + bad.join(' · ')); return true; }

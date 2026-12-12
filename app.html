@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3019;
+const COE_V = 3020;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -46923,7 +46923,9 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
     var L = (W || []).filter(function(x){ return sug(x.why); }); b.disabled = true; var ok = 0, i = 0;
     (function next(){ if(i >= L.length){ toast('Saved ' + ok + ' of ' + L.length); paint(); return; } var x = L[i++]; b.textContent = 'Saving ' + i + ' of ' + L.length + '…';
       ops({ op: 'clsby', id: x.id, who: sug(x.why) }).then(function(r){ if(r && r.ok){ ok++; W = W.filter(function(y){ return y.id !== x.id; }); } }).catch(function(){}).then(next); })(); };
-  function whoHtml(){ if(!W || !W.length) return '';
+  /* 3584 (Misty 12 Dec 19:05, To do › Check: "Who asked? … checking…" never changed): with nothing left to tap the card was not drawn
+     at all, so the desk kept waiting for it. Once the list is loaded and empty it now says so, and the desk shows it as all clear. */
+  function whoHtml(){ if(!W) return ''; if(!W.length) return '<div class="card x2178-empty" id="wa2609" style="margin-top:14px"><h3 style="margin:0">Who asked? · cancelled classes</h3><div class="small mute">All clear · every cancelled class has who asked</div></div>';
     return '<div class="card" id="wa2609" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Who asked? · ' + W.length + ' cancelled class' + (W.length === 1 ? '' : 'es') + '</h3><span class="small mute">tap one · only cancellations the teacher asked for count against the teacher</span></div>'
       + (function(){ var n = W.filter(function(x){ return sug(x.why); }).length; return n ? '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px"><button class="btn sm teal" id="wa2626all" onclick="wa2626all(this)">Save all ' + n + ' suggested</button><span class="small mute">suggested from the reason · check them first · the rest need a tap</span></div>' : ''; })()
       + W.slice(0, ph() ? 5 : 12).map(function(x){ var sg = sug(x.why); return '<div class="li" style="align-items:center;gap:10px;flex-wrap:wrap"><div class="grow" style="min-width:200px"><b>' + E(x.student) + '</b> <span class="small mute">' + E(x.code) + ' · Teacher ' + E(x.teacher) + ' · ' + E(x.at) + '</span>' + (x.why ? '<div class="small mute">' + E(x.why) + '</div>' : '') + (sg ? '<div class="small" style="color:#0E6B73">Suggested: ' + { parent: 'Parent', teacher: 'Teacher', company: 'CupOfEnglish' }[sg] + ' · not saved yet</div>' : '') + '</div><div style="display:flex;gap:6px">'
@@ -46992,7 +46994,7 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
   /* 2628 (Misty 15:54): on a phone (no To do screen) both cards show on Today, 5 rows each */
   function ph(){ try{ return matchMedia('(max-width: 760px)').matches; }catch(e){ return false; } }
   function host(){ return document.getElementById(ph() ? 'v-home' : 'v-mtoday'); }
-  function paint(){ if(!mgr()) return; try{ ov(); }catch(e){} var v = host(); if(!v) return; ['wa2609', 'vr2609'].forEach(function(id){ var o = document.getElementById(id); if(o && o.parentElement !== v) o.remove(); }); put('wa2609', whoHtml(), v); try{ put('vr2609', valHtml(), v); }catch(e){}
+  function paint(){ if(!mgr()) return; try{ ov(); }catch(e){} var v = host(); if(!v) return; ['wa2609', 'vr2609'].forEach(function(id){ var o = document.getElementById(id); if(o && !v.contains(o)) o.remove(); });   /* 3584: a card in its To do row is inside the screen too (it was taken out and put back at every refresh) */ put('wa2609', whoHtml(), v); try{ put('vr2609', valHtml(), v); }catch(e){}
     try{ var dc = document.getElementById('dc2849'); if(!(dc && dc.contains(document.activeElement))) put('dc2849', decHtml(), v); }catch(e){} }   /* 2853: its place comes from the stylesheet (order 2), like the other cards */
   (window.__kick3185 = window.__kick3185 || []).push(function(){ AT = 0; load(); });   /* 3185: a save anywhere reaches To do / Overview at once */
   (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ AT = 0; }); function load(){ if(!mgr() || BUSY || Date.now() - AT < 120e3) return paint(); BUSY = 1;
