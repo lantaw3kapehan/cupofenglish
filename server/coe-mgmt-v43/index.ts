@@ -226,7 +226,11 @@ Deno.serve(async (req: Request) => {
     const stopAll = act === "cancel" && !!f.forward;   // 19 Oct · "Stop this schedule": this class and every later one on the same weekday and time, saved here at once
     const moveAll = act === "move" && !!f.forward;     // 20 Oct · "Moving forward · also move the later classes": the same shift, new time and teacher, up to 80 classes (Google's rule)
     if (!id || !/^(cancel|restore|move)$/.test(act) || (f.forward && !stopAll && !moveAll) || (act === "cancel" && f.makeup && f.forward)) return out({ ok: false, error: "google" }, 400);
-    const { data: row } = await db.from("classes").select("*").eq("id", id + "|" + String(f.start || "")).maybeSingle();
+    let { data: row } = await db.from("classes").select("*").eq("id", id + "|" + String(f.start || "")).maybeSingle();
+    if (!row && f.start && !isNaN(Date.parse(String(f.start)))) {   // 3570 (12 Dec, Elaine): a class moved in the Google days keeps its old date in its row key; find it by its own id and its real start
+      const { data: alt } = await db.from("classes").select("*").like("id", id.replace(/[%_]/g, "") + "|%").eq("starts_at", new Date(String(f.start)).toISOString()).limit(2);
+      if (alt && alt.length === 1 && String((alt[0].data || {}).id || "") === id) row = alt[0];
+    }
     if (!row || !row.data) return out({ ok: false, error: "google" }, 404);
     const d = JSON.parse(JSON.stringify(row.data)), now = new Date(), hm = (x: Date) => new Date(x.getTime() + 8 * 3600e3).toISOString().slice(11, 16);
     const md = now.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "Asia/Manila" }) + ", " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Manila" });   // 26 Nov 2026 · 2978: date and time of the cancel (Misty)
