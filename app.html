@@ -7714,7 +7714,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 2996;
+const COE_V = 2997;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -53253,7 +53253,12 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
      last place at once (not clickable until the fresh one comes), and the fresh copy takes its place when it arrives. A remembered box that
      does not come back within 20 s is taken away (its own code decided it is not needed now). */
   var MEM = {}, HOLD = [], BOXID = /^[A-Za-z][\w-]{2,40}$/, QUIET = 0;
-  function live(e){ e.removeAttribute('data-c3455'); e.inert = false; e.__h3455 = 0; HOLD = HOLD.filter(function(o){ return o.el !== e; }); }
+  /* 3569 (Misty 12 Dec 10:56, "I have clicked this already but it's still here" · Lates to Decide after Waive): a copy shown again and again
+     on every redraw never reached its 20 s limit, so a box its own code had dropped stayed on screen, not clickable. The 20 s now count from
+     the FIRST time the copy was shown; after that it is forgotten (screen and device), until its own code draws it again. */
+  var FIRST = {};
+  function forget(vid, id){ delete FIRST[id]; MEM[vid] = (MEM[vid] || []).filter(function(x){ return x.id !== id; }); try{ localStorage.setItem(memKey(vid), JSON.stringify(MEM[vid])); }catch(e){} }
+  function live(e){ e.removeAttribute('data-c3455'); e.inert = false; e.__h3455 = 0; delete FIRST[e.id]; HOLD = HOLD.filter(function(o){ return o.el !== e; }); }
   /* a shown copy is confirmed when its own code looks it up to update it (it may then write nothing, because the copy already says the same) */
   var gEBI = Document.prototype.getElementById;
   Document.prototype.getElementById = function(id){ var e = gEBI.call(this, id); if(e && e.__h3455 && !IN && !QUIET) live(e); return e; };
@@ -53267,17 +53272,17 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
     return out; }
   function remember(vid){ QUIET++; try{ remember0(vid); } finally { QUIET--; } }
   function remember0(vid){ var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
-    (MEM[vid] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; })) L.push(x); });
+    (MEM[vid] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; }) && !(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000)) L.push(x); });
     MEM[vid] = L; try{ localStorage.setItem(memKey(vid), JSON.stringify(L)); }catch(e){} }
   function fill(vid){ QUIET++; try{ fill0(vid); } finally { QUIET--; } }
   function fill0(vid){ var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[vid];
     if(!L){ try{ L = MEM[vid] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[vid] = []; } }
-    L.forEach(function(x){ if(document.getElementById(x.id)) return; var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
+    L.slice().forEach(function(x){ if(document.getElementById(x.id)) return; if(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000){ forget(vid, x.id); return; } var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
       var near = function(L){ L = Array.isArray(L) ? L : (L ? [L] : []); for(var i = 0; i < L.length; i++){ var n = document.getElementById(L[i]); if(n && n.parentElement === par) return n; } return null; };
       var a = near(x.a), b = near(x.b), T = document.createElement('template'); T.innerHTML = x.h;
       var el = T.content.firstElementChild; if(!el) return; el.setAttribute('data-c3455', '1'); el.inert = true; el.__h3455 = 1;
       if(a) a.after(el); else if(b) b.before(el); else if(!x.a || !x.a.length) par.prepend(el); else if(!x.b || !x.b.length) par.append(el); else return;
-      HOLD.push({ el: el, id: x.id, at: Date.now() }); }); }
+      if(!FIRST[x.id]) FIRST[x.id] = Date.now(); HOLD.push({ el: el, id: x.id, at: FIRST[x.id] }); }); }
   new MutationObserver(function(recs){ if(!HOLD.length) return; var now = Date.now();
     HOLD = HOLD.filter(function(o){ if(!o.el.isConnected) return false;
       /* its own code wrote into the shown copy (box.innerHTML = …): it is the fresh box now */

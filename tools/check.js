@@ -14,6 +14,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (require('./test-reason-who.js')(file)) { console.error('Reason check failed · see above'); process.exit(1); }   // 3565
     if (await require('./test-net-strip.js')()) { console.error('Connection strip check failed · see above'); process.exit(1); }   // 3566
     if (await require('./test-ink-stays.js')()) { console.error('Drawings-stay check failed · see above'); process.exit(1); }   // 3567
+    if (await require('./test-box-forget.js')(file)) { console.error('Box memory check failed · see above'); process.exit(1); }   // 3569
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
