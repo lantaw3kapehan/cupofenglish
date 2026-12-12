@@ -34,7 +34,7 @@ module.exports = async function(file){
       const txt = s.textContent.replace(/\s+/g, ' ');
       const need = ['Teachers today', 'No Video', 'From Operations · Ann', '8 of 14', 'Coming up', 'Christmas Eve', document.querySelector('#ov2518') ? 'Performance Review' : 'Quality', 'Quality', '20 / 24', '2 waiting for your answer'].filter(w => txt.indexOf(w) < 0);
       if(need.length) return { fail: 'side column misses: ' + need.join(', ') + ' · ' + txt.slice(0, 400) };
-      const seen = id => { const e = document.querySelector(id); return !!(e && e.offsetHeight); };
+      const seen = id => { const e = document.querySelector(id); return !!(e && getComputedStyle(e).display !== 'none'); };
       const shown = ['#ovMon', '#pd2360', '#vr2609', '.cn95', '#ov2518', '#x21c', '.g890-risk'].filter(seen);
       if(shown.length) return { fail: 'still shown in the main column: ' + shown.join(', ') };
       const sb = s.getBoundingClientRect(), lb = document.getElementById('lanes').getBoundingClientRect();
