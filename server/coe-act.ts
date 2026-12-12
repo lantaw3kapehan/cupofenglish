@@ -90,11 +90,14 @@ Deno.serve(async (req: Request) => {
         db.from("coe_training_sessions").select("id,training_id,starts_at,mins,facilitator,invited,note,status").gte("starts_at", PH(from)).lt("starts_at", PH(to)).order("starts_at"),
         db.from("coe_trainings").select("id,title"),
         db.from("coe_msgs").select("at,subject,memo_no").eq("kind", "memo").gte("at", PH(from)).lt("at", PH(to)).order("at"),
-        db.from("coe_packages").select("code,name,teacher,deadline,active,renewal_status").is("removed_at", null).eq("active", true).gte("deadline", from).lt("deadline", to).order("deadline"),
+        db.from("coe_pkg_calc").select("id,code,name,teacher,deadline").gte("deadline", from).lt("deadline", to).order("deadline"),   // 3574: the engine's deadline (the stored column was empty for 4 of 9)
         db.from("docs").select("data").eq("key", "sys:sunbonus").maybeSingle(),
         db.from("docs").select("data").eq("key", "mgmt:events").maybeSingle(),
       ]);
       for (const q of [gQ, tQ, trQ, mQ, pQ]) if (q.error) throw new Error(q.error.message);
+      { const ids = (pQ.data || []).map((r: any) => r.id); const { data: act } = ids.length ? await db.from("coe_packages").select("id,active,renewal_status,removed_at").in("id", ids) : { data: [] as any[] };
+        const A: Record<string, any> = {}; for (const r of act || []) A[String(r.id)] = r;
+        (pQ as any).data = (pQ.data || []).filter((r: any) => { const a = A[String(r.id)]; return a && a.active && !a.removed_at; }).map((r: any) => ({ ...r, renewal_status: (A[String(r.id)] || {}).renewal_status || "" })); }
       const T: Record<string, string> = {}; for (const r of trQ.data || []) T[r.id] = r.title;
       const memos: any[] = []; const seenM = new Set<string>();
       for (const r of mQ.data || []) { const subj = String(r.subject || "").trim(); if (!subj || /test/i.test(subj)) continue; const d = dOfPH(r.at), k = d + "|" + subj; if (seenM.has(k)) continue; seenM.add(k); memos.push({ day: d, subject: subj, no: r.memo_no || null }); }
