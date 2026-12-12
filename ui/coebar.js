@@ -47,5 +47,41 @@
   const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   async function fsToggle(){ try{ if(fsOn()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); else await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); }catch(e){} }
   function fsIcon(b){ if(!b) return; const x = fsOn() ? 'x' : 'f'; if(b.dataset.st === x) return; b.dataset.st = x; b.innerHTML = icon(x === 'x' ? 'fx' : 'fs'); b.title = x === 'x' ? 'Exit Full Screen' : 'Full Screen'; b.setAttribute('aria-label', b.title); }
-  window.COEBAR = { icon, wire, fit, menu, closeMenu, fsOn, fsToggle, fsIcon };
+  /* 3589 (Misty 12 Dec 22:58-23:04, mock "Class bar · calmer mock" approved): fewer things in view on every class bar.
+     Kept on the bar: Back, Translate, Look up, Picture, Pen, Board, Copy, Full Screen, the page count, ‹ and Next.
+     Into More (⋯): Say it simply, zoom (− Fit +), Page style, + Page, Games, Quiz. More only presses the original buttons, so each
+     tool keeps its own behaviour. Pen opens and closes the drawing tools (they start closed). localStorage coe.calm = "0" turns it off. */
+  const MORE = [['#pzo', 'Zoom out', 'smaller page'], ['#pz', 'Fit the page', 'whole page in view'], ['#pzi', 'Zoom in', 'bigger page'],
+    ['[data-csm]:not([data-csm="Picture"])', 'Say it simply', 'an easier sentence'], ['#pstyle', 'Page style', 'on the board'], ['#pnew', '+ Page', 'a blank page'],
+    ['#pgames', 'Games', 'for this unit'], ['#pquiz', 'Quiz', 'after-class quiz']];
+  const calmOff = () => { try{ return localStorage.getItem('coe.calm') === '0'; }catch(e){ return false; } };
+  function calm(bar){ if(!bar || !bar.isConnected || calmOff()) return; bar.classList.add('calm');
+    const found = []; MORE.forEach(m => { bar.querySelectorAll(':scope > ' + m[0]).forEach(b => { if(!b.classList.contains('cb-mh')) b.classList.add('cb-mh'); found.push([b, m[1], m[2]]); }); });
+    let mo = bar.querySelector(':scope > .cb-mo');
+    if(found.length && !mo){ mo = document.createElement('button'); mo.type = 'button'; mo.className = 'ic cb-mo'; mo.title = 'More: ' + found.map(f => f[1]).join(', '); mo.setAttribute('aria-label', 'More'); mo.setAttribute('aria-haspopup', 'menu');
+      mo.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+      mo.addEventListener('click', e => { e.stopPropagation(); const L = MORE.map(m => [...bar.querySelectorAll(':scope > ' + m[0])].map(b => [b, m[1], m[2]])).flat().filter(x => !x[0].hidden && !x[0].disabled && getComputedStyle(x[0]).visibility !== 'hidden');
+        menu(mo, L.map((x, i) => ({ key: 'm' + i, title: x[1], sub: x[2], run: () => { try{ x[0].click(); }catch(err){} } }))); });
+      const fs = bar.querySelector(':scope > #pfs, :scope > #fs, :scope > #cFs') || [...bar.querySelectorAll(':scope > button')].find(b => /full screen/i.test(b.title || b.getAttribute('aria-label') || ''));
+      if(fs && fs.nextSibling) bar.insertBefore(mo, fs.nextSibling); else { const sp = bar.querySelector(':scope > .sp'); if(sp) bar.insertBefore(mo, sp); else bar.appendChild(mo); } }
+    if(mo) mo.hidden = !found.some(f => !f[0].hidden);
+    /* Pen: only where the drawing tools are on */
+    let pen = bar.querySelector(':scope > .cb-pen');
+    if(document.body && document.body.classList.contains('ink-on')){
+      if(!pen){ pen = document.createElement('button'); pen.type = 'button'; pen.className = 'cb-pen'; pen.title = 'Pen: open or close the drawing tools'; pen.setAttribute('aria-label', 'Pen');
+        pen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><span class="t">Pen</span>';
+        pen.addEventListener('click', () => { document.body.classList.toggle('ink-min'); });
+        const bd = bar.querySelector(':scope > #pboard, :scope > #cB'); if(bd) bar.insertBefore(pen, bd); else if(mo && mo.parentNode === bar) bar.insertBefore(pen, mo); else { const sp = bar.querySelector(':scope > .sp'); if(sp) bar.insertBefore(pen, sp); else bar.appendChild(pen); } }
+      pen.hidden = false; pen.classList.toggle('on', !document.body.classList.contains('ink-min')); document.body.classList.add('cb-pen');
+    } else if(pen) pen.hidden = true; }
+  /* the drawing tools start closed in each class session; Pen opens them */
+  function penWatch(){ if(!document.body || document.body.__pw3589) return; document.body.__pw3589 = 1; let was = document.body.classList.contains('ink-on');
+    const tick = () => { if(calmOff()) return; const on = document.body.classList.contains('ink-on'); if(on && !was){ document.body.classList.add('ink-min'); } was = on; document.querySelectorAll('.coebar').forEach(b => { try{ calm(b); }catch(e){} }); };
+    try{ new MutationObserver(tick).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
+    if(was && !calmOff()) document.body.classList.add('ink-min'); }
+  function calmAll(){ if(calmOff()) return; try{ penWatch(); }catch(e){} document.querySelectorAll('.coebar').forEach(b => { try{ calm(b); }catch(e){} }); }
+  { let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; calmAll(); }); };
+    const start = () => { calmAll(); try{ new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); }catch(e){} };
+    if(document.body) start(); else document.addEventListener('DOMContentLoaded', start); }
+  window.COEBAR = { icon, wire, fit, menu, closeMenu, fsOn, fsToggle, fsIcon, calm };
 })();
