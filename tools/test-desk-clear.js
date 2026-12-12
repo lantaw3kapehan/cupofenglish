@@ -5,6 +5,7 @@
 module.exports = function(file){
   const src = require('fs').readFileSync(file, 'utf8'), i = src.indexOf('window.clr3571 = function'), j = src.indexOf('return false; };', i);
   if(i < 0 || j < 0){ console.error('Desk all-clear check: rule not found'); return true; }
+  if(!/vt\.querySelectorAll\('#fy2630'\)\)\.forEach/.test(src)){ console.error('Desk all-clear check: To do copy of For your decision is not kept up to date'); return true; }
   const window = {}; eval(src.slice(i, j + 16)); const f = window.clr3571;
   const clear = [['For your decision\nNothing waiting for your decision', 'For your decision'], ['For your decisionNothing waiting for your decision', 'For your decision'],
     ['Lates\nNothing to Decide', 'Lates'], ['Picture checkAll clear', 'Picture check'], ['From Teachers\nNothing New', 'From Teachers']];
