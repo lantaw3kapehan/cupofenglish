@@ -11,6 +11,10 @@ module.exports = function(file){
   has(/else if\(nat > 40\)\{ if\(nat !== it\.__mh\)/, 'a card keeps old white space again');
   has(/\.dk-b \.chip:not\(#c3581\)\{background:#fff!important;border:1px solid #E4E2EC!important/, 'chips inside To do lost the one style');
   has(/\.dk-b \.btn\.teal:not\(#b3581\)/, 'buttons inside To do lost the one style');
+  has(/const part = F && \(ns < F\.ns \* 0\.95 \|\| nd < F\.nd \* 0\.95\) && performance\.now\(\) < 30000;/, 'Celebrate can be drawn from part-loaded lists again (3582)');
+  has(/#fy2630 > \.fyh:not\(:has\(button\)\)\{position:absolute!important/, 'For your decision repeats its heading again (3582)');
+  has(/setTimeout\(early, MO \? 300 : 50\); \}\)\(\);   \/\* 3583/, 'Overview can be drawn without For your decision for a moment again (3583)');
+  has(/localStorage\.setItem\('coe\.cmg3583', sv\)/, 'Coming up grows after opening again (3583)');
   if(/var REG = \[/.test(s)){ const ids = (s.match(/var REG = \[([^]*?)\];/) || [,''])[1].match(/\['([\w-]+)'/g) || [], css = (s.match(/#v-mtoday > :is\(([^)]*)\)\{display:none!important\}/) || [,''])[1];
     ids.map(x => x.slice(2, -1)).forEach(id => { if(css.indexOf('#' + id) < 0) bad.push('card ' + id + ' is in the desk but can still show loose'); }); }
   if(bad.length){ console.error('To do check: ' + bad.join(' · ')); return true; }

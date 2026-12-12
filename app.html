@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3017;
+const COE_V = 3019;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -24320,8 +24320,14 @@ go();
        part-loaded (a refresh in between) made the card vanish. A shorter list only counts when those lists are as full as last time;
        otherwise the last full list stays (minus what was just marked). To do redrawing itself puts the card back too. */
     try{ const ns = (students() || []).length, nd = ((dbx() || {}).rows || []).length, G = window.__cel3485;
+      /* 3582 (Misty 12 Dec 18:43, To do part 2): on opening, Celebrate was drawn from the first part-loaded lists and its rows swapped
+         order 3-4 times in the first ~8 s. The sizes of the last full lists are now remembered on this device: until the students and
+         the DATABASE copy are that full again, a first list is not drawn (the desk row says it is checking) and a drawn one stays. */
+      let F = null; try{ F = JSON.parse(localStorage.getItem('coe.cel3582') || 'null'); }catch(e){}
+      const part = F && (ns < F.ns * 0.95 || nd < F.nd * 0.95) && performance.now() < 30000;   /* never longer than 30 s after opening */
+      if(part && !G){ if(!old) return; ITEMS = ITEMS && ITEMS.length ? ITEMS : L; return; }
       if(G && (ns < G.ns * 0.9 || nd < G.nd * 0.9)){ const done = {}; ((CEL && CEL.marks) || []).forEach(m => done[m.k] = 1); const keep = G.L.filter(x => !done[x.k]); if(keep.length > L.length) L = keep; }
-      else window.__cel3485 = { ns, nd, L }; }catch(e){}
+      else { window.__cel3485 = { ns, nd, L }; if(!part && ns && nd){ try{ localStorage.setItem('coe.cel3582', JSON.stringify({ ns: Math.max(ns, (F && F.ns * 0.98) || 0) | 0, nd: Math.max(nd, (F && F.nd * 0.98) || 0) | 0 })); }catch(e){} } } }catch(e){}
     ITEMS = L;
     if(!L.length){ if(old) old.remove(); return; }
     const nb = L.filter(x => x.kind === 'bday').length, nk = L.length - nb;
@@ -46744,7 +46750,7 @@ body.pres2630 #app #v-home #be2501{display:none!important}
     MO = new MutationObserver(function(){ try{ if(pres()) paint(); }catch(e){} }); MO.observe(vh, { childList: true }); MO.observe(vt, { childList: true });
     var ovc = vh.querySelector('.ovc'); if(ovc) MO.observe(ovc, { childList: true }); }
   setInterval(function(){ try{ watch(); }catch(e){} }, 500);
-  var t0 = Date.now(); (function early(){ try{ if(pres()){ load(); paint(); } }catch(e){} if(Date.now() - t0 < 20e3) setTimeout(early, 300); })();
+  var t0 = Date.now(); (function early(){ try{ watch(); if(pres()){ load(); paint(); } }catch(e){} if(Date.now() - t0 < 20e3) setTimeout(early, MO ? 300 : 50); })();   /* 3583: watching from the start, so Overview is never drawn for a moment without this card (it pushed the page 84 px down at 1.1 s) */
   setInterval(function(){ try{ if(pres() && !document.hidden){ load(); paint(); } }catch(e){} }, 2000);
 })();
 
@@ -53559,6 +53565,8 @@ html.dk3544 body #app #v-mtoday .dk-b .btn.ghost:not(#b3581){background:#fff!imp
 /* one box: the desk row is the card; the card's own frame and its repeated heading are not drawn (the heading stays readable for counting) */
 html.dk3544 body #app #v-mtoday .dk-b > :is(section.sec,details.sec,.card,div[id]):not(#z){border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important;border-radius:0!important}
 html.dk3544 body #app #v-mtoday .dk-b > * > :is(h2,h3):first-child:not(:has(button:not(.g891-t),a.btn,select,input)),html.dk3544 body #app #v-mtoday .dk-b > * > div:first-child > :is(h2,h3):first-child:not(:has(button:not(.g891-t),a.btn,select,input)){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+/* 3582: For your decision has its own heading line (.fyh), the same words as its desk row */
+html.dk3544 body #app #v-mtoday .dk-b > #fy2630 > .fyh:not(:has(button)){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
 /* rows: the words keep their width; when the buttons do not fit beside them, the buttons go on the next line, on the right */
 html.dk3544 body #app #v-mtoday .dk-b .tdr:not(#z){flex-wrap:wrap!important;row-gap:10px}
 html.dk3544 body #app #v-mtoday .dk-b .tdr > .grow{flex:1 1 340px!important;min-width:0}
@@ -54015,7 +54023,11 @@ html.ov3564 .ovs3564{top:16px}
       L.push({ s: m ? m[3] + '-' + String(MO_[m[2]] + 1).padStart(2, '0') + '-' + m[1].padStart(2, '0') : '', d: m ? m[1] + ' ' + m[2] : '', t: tx($q('b', r)) + (m ? ' ends' : ''), go: 'rev' }); }
     const c = $q('.cn95', v); if(c) String(c.getAttribute('data-h') || '').replace(/^h/, '').split('|').filter(Boolean).forEach(p => { const m = p.match(/^(.*?)(\d{4}-\d{2}-\d{2})(\d{4}-\d{2}-\d{2})$/); if(!m) return;
       L.push({ s: m[2], d: m[2] === m[3] ? dshort(m[2]) : dshort(m[2]).split(' ')[0] + '–' + dshort(m[3]), t: m[1] + ' · China', go: 'cn' }); });
-    try{ const U = window.dl2911up ? dl2911up(21) : null;   /* 3578: the Deadlines engine */
+    try{ let U = window.dl2911up ? dl2911up(21) : null;   /* 3578: the Deadlines engine */
+      /* 3583: the Deadlines months load a few seconds after opening, and Coming up then grew by 3 rows, pushing Quality down. The last list
+         is kept on this device and shown until the new one is in (dates already past are left out). */
+      try{ const t = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); if(U){ const sv = JSON.stringify(U.map(x => ({ day: x.day, title: x.title, kind: x.kind, st: x.st || null }))); if(sv !== window.__cmg3583){ window.__cmg3583 = sv; localStorage.setItem('coe.cmg3583', sv); } }
+        else { U = (JSON.parse(localStorage.getItem('coe.cmg3583') || 'null') || []).filter(x => x.day >= t || (x.st && x.st[0] === 'late')); if(!U.length) U = null; } }catch(e){}
       if(U){ const seen = {}; L.forEach(x => { seen[x.s + '|' + String(x.t).toLowerCase().slice(0, 12)] = 1; });
         const pk = U.filter(x => x.kind === 'pkg'), late = U.filter(x => x.st && x.st[0] === 'late');
         late.forEach(x => L.push({ s: '0000-' + x.day, d: 'Overdue', t: x.title, go: 'mcal', r: 1 }));
