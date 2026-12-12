@@ -8,8 +8,9 @@ module.exports = function(file){
   if((s.match(/window\.validityEndedAll \? validityEndedAll\(\)/g) || []).length < 2) bad.push('To do or For your decision no longer reads every package');
   const i = s.indexOf('function endedAll(){'); if(i < 0 || !/dl >= t\) return;[^]*?out\[key\]/.test(s.slice(i, i + 2000)) || /nw\[k\] !== dl|dl !== nw\[k\]/.test(s.slice(i, i + 2000))) bad.push('older packages are skipped again');
   if(!/function counts\(\)\{ if\(window\.moCounts\) return moCounts\(\);/.test(s) || !/window\.moCounts = \(\) =>/.test(s)) bad.push("Overview's Teachers Today counts its own way again");
+  if(!/window\.dl2911up = function/.test(s) || !/const U = window\.dl2911up \? dl2911up\(21\)/.test(s)) bad.push("Overview's Coming up no longer reads the Deadlines engine");
   if(bad.length){ console.error('One-engine check: ' + bad.join(' · ')); return true; }
-  console.log('One-engine check OK · validity per package · Overview counts from Monitor');
+  console.log('One-engine check OK · validity per package · Overview counts from Monitor · Coming up from Deadlines');
   return false;
 };
 if(require.main === module) process.exit(module.exports(process.argv[2] || 'app.html') ? 1 : 0);

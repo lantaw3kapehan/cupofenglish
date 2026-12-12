@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3012;
+const COE_V = 3013;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -45474,6 +45474,12 @@ body.is-mgr #app #v-mtoday > *::before{box-shadow:none}
       if(!U.length && !late.length) s += '<div class="x11-empty">Nothing else this month.</div>'; }
     v.innerHTML = h + '<div class="x11-wrap"><div class="x11-card x11-hideph" style="padding:12px">' + g + '</div><div class="x11-card x11-side">' + s + '</div></div>';
   }
+  /* 3578 (audit 12 Dec, one engine): Overview's Coming up reads the same items as Deadlines (pay, dues, memos, reports, trainings,
+     events, holidays, package ends) for the next 21 days, instead of only the China dates and two cards. Loads quietly in the background. */
+  window.dl2911up = function(days){ if(!mgr()) return null; const t = today(), end = new Date(Date.parse(t + 'T00:00:00Z') + (days || 21) * 864e5).toISOString().slice(0, 10), ms = [t.slice(0, 7), end.slice(0, 7)].filter((x, i, a) => a.indexOf(x) === i);
+    let ok = true; ms.forEach(m => { if(!C.r[m]){ ok = false; loadM(m); } }); if(!ok) return null;
+    let L = []; ms.forEach(m => { try{ L = L.concat(items(m)); }catch(e){} });
+    return L.filter(x => x.day >= t && x.day <= end && !x.done).concat(items(t.slice(0, 7)).filter(x => x.st && x.st[0] === 'late')); };
   window.dl2911 = {
     mv(n){ C.m = n ? addM(C.m, n) : today().slice(0, 7); C.sel = null; paintC(); loadM(C.m); },
     tg(k){ C.off[k] = !C.off[k]; try{ localStorage.setItem('coe.dl2911', JSON.stringify(C.off)); }catch(e){} paintC(); },
@@ -53976,11 +53982,17 @@ html.ov3564 .ovs3564{top:16px}
     const r = $q('#ov2518', v); if(r){ const s = tx($q('.s', r)), m = s.match(/ends (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})/);
       L.push({ s: m ? m[3] + '-' + String(MO_[m[2]] + 1).padStart(2, '0') + '-' + m[1].padStart(2, '0') : '', d: m ? m[1] + ' ' + m[2] : '', t: tx($q('b', r)) + (m ? ' ends' : ''), go: 'rev' }); }
     const c = $q('.cn95', v); if(c) String(c.getAttribute('data-h') || '').replace(/^h/, '').split('|').filter(Boolean).forEach(p => { const m = p.match(/^(.*?)(\d{4}-\d{2}-\d{2})(\d{4}-\d{2}-\d{2})$/); if(!m) return;
-      L.push({ s: m[2], d: m[2] === m[3] ? dshort(m[2]) : dshort(m[2]).split(' ')[0] + '–' + dshort(m[3]), t: m[1] + ' · China', go: '' }); });
+      L.push({ s: m[2], d: m[2] === m[3] ? dshort(m[2]) : dshort(m[2]).split(' ')[0] + '–' + dshort(m[3]), t: m[1] + ' · China', go: 'cn' }); });
+    try{ const U = window.dl2911up ? dl2911up(21) : null;   /* 3578: the Deadlines engine */
+      if(U){ const seen = {}; L.forEach(x => { seen[x.s + '|' + String(x.t).toLowerCase().slice(0, 12)] = 1; });
+        const pk = U.filter(x => x.kind === 'pkg'), late = U.filter(x => x.st && x.st[0] === 'late');
+        late.forEach(x => L.push({ s: '0000-' + x.day, d: 'Overdue', t: x.title, go: 'mcal', r: 1 }));
+        U.filter(x => x.kind !== 'pkg' && !(x.st && x.st[0] === 'late')).forEach(x => { const k = x.day + '|' + String(x.title).toLowerCase().slice(0, 12); if(seen[k]) return; seen[k] = 1; L.push({ s: x.day, d: dshort(x.day), t: x.title, go: 'mcal' }); });
+        if(pk.length){ const p0 = pk.slice().sort((a, b) => a.day.localeCompare(b.day)); L.push({ s: p0[0].day, d: dshort(p0[0].day), t: pk.length === 1 ? p0[0].title : pk.length + ' packages end by ' + dshort(p0[p0.length - 1].day), go: 'mcal' }); } } }catch(e){}
     if(!L.length) return '';
     L.sort((a, b) => (a.s || '0').localeCompare(b.s || '0'));
-    return '<section class="sd" data-k="cmg"><div class="hd3564"><h3>Coming up</h3>' + (c ? '<button type="button" class="lk" data-go="cn">See all dates ›</button>' : '') + '</div><div class="ls">'
-      + L.slice(0, 6).map(x => (x.go ? '<button type="button" class="rw" data-go="' + x.go + '">' : '<div class="rw">') + '<span class="d">' + E(x.d) + '</span><span class="t">' + E(x.t) + '</span>' + (x.go ? '</button>' : '</div>')).join('') + '</div></section>'; }
+    return '<section class="sd" data-k="cmg"><div class="hd3564"><h3>Coming up</h3><button type="button" class="lk" data-go="mcal">Deadlines ›</button></div><div class="ls">'
+      + L.slice(0, 6).map(x => (x.go ? '<button type="button" class="rw" data-go="' + x.go + '">' : '<div class="rw">') + '<span class="d"' + (x.r ? ' style="color:#B5533C"' : '') + '>' + E(x.d) + '</span><span class="t">' + E(x.t) + '</span>' + (x.go ? '</button>' : '</div>')).join('') + '</div></section>'; }
   function quality(v){ const c = $q('.g890-risk', v); if(!c) return '';
     const n = tx($q('.ov-ring b', c)), rows = [];
     if(n) rows.push(['QA team average', n + ' / 5', 'perf']);
@@ -54001,6 +54013,7 @@ html.ov3564 .ovs3564{top:16px}
       if(g === 'cn'){ if(window.cn2196All) cn2196All(); return; }
       if(g === 'rep'){ try{ RP_K = 'month'; }catch(e){} go('reports'); return; }
       if(g === 'perf'){ go('perf'); return; }
+      if(g === 'mcal'){ go('mcal'); return; }
     }catch(e){ console.warn('3564', e); } }
   function paint(force){ if(busy) return; busy = 1;
     try{ const v = document.getElementById('v-home');
