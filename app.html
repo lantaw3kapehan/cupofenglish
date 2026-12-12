@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3011;
+const COE_V = 3012;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -12957,6 +12957,17 @@ try{ if(VIEW === 'payroll') renderPayroll(); }catch(e){}
   let tmr = 0; new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(paint, 250); }).observe(document.body, { childList: true, subtree: true });
   setInterval(paint, 60 * 6e4);   /* the day count moves on by itself */
   window.validityEnded = ended;
+  /* 3578 (audit 12 Dec): one entry per PACKAGE whose own validity has ended with lessons left, not only each student's newest package.
+     Grace (older package ended 14 Nov, 6 left) and Emma (package ended 25 Dec 2025, 4.5 left) were hidden because they also have a newer
+     package. Each package keeps its own decision record (coe_validity_review, code + date), so a decided one stays decided. */
+  function endedAll(){ const out = {}, t = today();
+    try{ if(!(D && D.mgr)) return ended(); const A = table(); if(!A || !A.cols) return out; const C = {}; A.cols.forEach((c, i) => C[c] = i), nw = {};
+      (A.rows || []).forEach(r => { const k = String(r[C.code] || '').toUpperCase(), dl = String(r[C.deadline] || '').slice(0, 10); if(!/^ST-/.test(k) || !r[C.active] || !/^\d{4}-\d{2}-\d{2}$/.test(dl)) return; if(!nw[k] || dl > nw[k]) nw[k] = dl; });
+      (A.rows || []).forEach(r => { const k = String(r[C.code] || '').toUpperCase(), dl = String(r[C.deadline] || '').slice(0, 10); if(!/^ST-/.test(k) || !r[C.active] || !/^\d{4}-\d{2}-\d{2}$/.test(dl) || dl >= t) return;
+        const left = (r[C.available] !== '' && +r[C.available] > 0) || (r[C.available] === '' && r[C.shared]); if(!left) return;
+        const key = k + '@' + dl; if(!out[key]) out[key] = { dl, days: dayN(t) - dayN(dl), code: k, newer: nw[k] > dl ? nw[k] : '' }; }); }catch(e){}
+    return out; }
+  window.validityEndedAll = endedAll;
   /* 2588: Review validity sheet */
   window.valRev2588 = function(code, dl){ if(!code || !dl) return; const P = typeof isPres === 'function' && isPres(), L = window.vr2588Rows(code, dl), K = { review: 'Review asked', extend: 'Extension approved', exception: 'Exception approved · classes continue', date_error: 'Date on record is wrong', closed: 'Package closed', other: 'Decided' };
     const opt = (v, t) => '<option value="' + v + '">' + t + '</option>';
@@ -27438,6 +27449,8 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
     '#app #v-monitor .mo7 .g{color:#2E7D5B}#app #v-monitor .mo7 .r{color:#B5533C}#app #v-monitor .mo7 .a{color:#97600F}#app #v-monitor .mo7 .m{color:#6B6782}#app #v-monitor .mo7-sm .g,#app #v-monitor .mo7-sm .r,#app #v-monitor .mo7-sm .a{font-weight:500}',
     '@media(max-width:900px){#app #v-monitor .mo7-bxs{grid-template-columns:repeat(2,minmax(0,1fr))}}'].join('') + '</style>');
   window.moLoad = () => load(true); window.__monData = () => M.data;
+  /* 3578: Overview's Teachers Today counts come from Monitor's own rules (decided items left out), not a second copy */
+  window.moCounts = () => { const d = M.data; if(!d || d.day !== d.today) return null; return Object.assign(counts(d.teachers || []), { teachers: (d.teachers || []).length, at: d.now }); };
   window.moTab = t => { if(t === 'Time-ins'){ M.tab = 'Time-ins'; keepUi(); go('team'); return; } M.tab = t; keepUi(); if(t !== 'All') try{ localStorage.setItem('coe.mo.full', '1'); }catch(e){} if(VIEW !== 'monitor') go('monitor'); else paint(); };
   window.moWho = w => { M.who = w; keepUi(); paint(); };
   window.moAtt = k => { if(k) try{ localStorage.setItem('coe.mo.full', '1'); }catch(e){} M.att = M.att === k ? '' : k; if(M.att){ (M.data.teachers || []).forEach(t => M.open[t.name] = 1); } paint(); };
@@ -27463,7 +27476,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   if(window.__811) return; window.__811 = 1;
   document.head.insertAdjacentHTML('beforeend', '<style>.ov-mon .ov-mb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ov-mon .ov-mb button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#FDECEA;color:#B4442F}.ov-mon .ov-mb button.ok{background:#E8F6EE;color:#1C7A55}</style>');
   const ATT = [['late', 'Late Time-In'], ['ci', 'No “I’m In”'], ['vid', 'No Video'], ['hw', 'No Homework'], ['note', 'No Class Note']];
-  function counts(){ let d = null; try{ d = JSON.parse(localStorage.getItem('coe.mon') || 'null'); d = d && d.data; }catch(e){} if(!d || d.day !== d.today) return null;
+  function counts(){ if(window.moCounts) return moCounts(); let d = null; try{ d = JSON.parse(localStorage.getItem('coe.mon') || 'null'); d = d && d.data; }catch(e){} if(!d || d.day !== d.today) return null;
     const now = Date.now(), a = { late: 0, ci: 0, vid: 0, hw: 0, note: 0, teachers: (d.teachers || []).length, at: d.now };
     (d.teachers || []).forEach(t => { if(t.timeIn && /late/i.test(t.timeIn.status || '')) a.late++;
       t.classes.forEach(c => { if(c.cancelled) return; const st = Date.parse(c.start) <= now, en = Date.parse(c.end) <= now, nd = c.code && c.type !== 'Trial';
@@ -46901,11 +46914,11 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
         + [['parent', 'Parent'], ['teacher', 'Teacher'], ['company', 'CupOfEnglish']].map(function(o){ return '<button class="btn sm ghost' + (sg === o[0] ? ' sg3184' : '') + '" onclick="wa2609(this,\'' + E(x.id).replace(/\\/g, '') + '\',\'' + o[0] + '\')" aria-label="' + E(o[1] + ' asked: ' + x.student + ' ' + x.at) + '">' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('')
       + (W.length > (ph() ? 5 : 12) ? '<div class="small mute" style="margin-top:6px">' + (W.length - (ph() ? 5 : 12)) + ' more after these</div>' : '') + '</div>'; }
   function valHtml(){ if(window.vr2588Ready && !vr2588Ready()) return '';   /* 3108 */
-    var Ev = window.validityEnded ? validityEnded() : {}, L = Object.keys(Ev).map(function(k){ return Ev[k]; }).sort(function(a, b){ return a.dl < b.dl ? -1 : 1; }); if(!L.length) return '';
+    var Ev = window.validityEndedAll ? validityEndedAll() : window.validityEnded ? validityEnded() : {}, L = Object.keys(Ev).map(function(k){ return Ev[k]; }).sort(function(a, b){ return a.dl < b.dl ? -1 : 1; }); if(!L.length) return '';
     var rows = function(x){ var R = (window.vr2588Rows && vr2588Rows(x.code, x.dl)) || [], s = R[0], st = !s ? 'review needed' : s.kind === 'review' ? 'review pending' : s.kind === 'extend' ? 'extension approved' : s.kind === 'exception' ? 'exception approved' : s.kind === 'closed' ? 'package closed' : s.kind === 'other' ? 'decided' : 'date to correct';
       var nm = (((typeof MS !== 'undefined' && Array.isArray(MS)) ? MS : []).find(function(m){ return String(m.code).toUpperCase() === x.code; }) || {}).name || '';
       if(s && s.kind === 'review') st = 'reviewed by ' + (s.by_name || 'Operations') + (s.note ? ': \u201c' + s.note + '\u201d' : '');   /* 2650 */
-      return { done: !!s && s.kind !== 'review' && s.kind !== 'date_error', pend: !!s && s.kind === 'review', h: '<div class="li vr2839" style="align-items:center;gap:10px"><div class="grow"><b>' + E(nm || x.code) + '</b> <span class="small mute">' + (nm ? '<span class="nw">' + E(x.code) + '</span> · ' : '') + 'validity ended <span class="nw">' + E((function(d){ var t = new Date(String(d).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); })(x.dl)) + '</span> · ' + x.days + ' days ago</span>' + (function(){ /* 3101: Operations' review and the President's decision, each with who wrote it */ if(!s || !window.cm3101) return '<div class="small" style="color:' + (st === 'review needed' ? '#A2462C' : '#6C6883') + '">' + E(st) + '</div>';
+      return { done: !!s && s.kind !== 'review' && s.kind !== 'date_error', pend: !!s && s.kind === 'review', h: '<div class="li vr2839" style="align-items:center;gap:10px"><div class="grow"><b>' + E(nm || x.code) + '</b> <span class="small mute">' + (nm ? '<span class="nw">' + E(x.code) + '</span> · ' : '') + (x.newer ? 'older package · ' : '') + 'validity ended <span class="nw">' + E((function(d){ var t = new Date(String(d).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); })(x.dl)) + '</span> · ' + x.days + ' days ago</span>' + (function(){ /* 3101: Operations' review and the President's decision, each with who wrote it */ if(!s || !window.cm3101) return '<div class="small" style="color:' + (st === 'review needed' ? '#A2462C' : '#6C6883') + '">' + E(st) + '</div>';
         var rv = R.find(function(y){ return y.kind === 'review'; }), dc = s.kind !== 'review' ? s : null;
         return (rv ? cm3101(rv.by_name || 'Operations', rv.at, rv.note || 'Reviewed.', { pres: /^(cupofenglish|misty)$/i.test(String(rv.by_name || '')), tag: 'review' }) : '') + (dc ? cm3101(dc.by_name || 'Misty', dc.at, dc.note || '', { pres: true, tag: st }) : '<div class="small" style="color:#A15C07;margin-left:40px">Waiting for the President</div>'); })()
         + '</div><button class="btn sm ghost" onclick="valRev2588(\'' + x.code + '\',\'' + x.dl + '\')">' + (s && s.kind !== 'review' ? 'History' : 'Review validity') + '</button></div>' }; };
@@ -46916,7 +46929,7 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
       + (done.length ? '<details><summary class="small mute" style="cursor:pointer;margin-top:6px">Decided · ' + done.length + '</summary>' + done.map(function(a){ return a.h; }).join('') + '</details>' : '') + '</div>'; }
   /* 2849 (Misty 24 Nov 16:42): "needs my decision is at the bottom · this has to be on top and improve it" · the President's validity decisions get their own card
      at the very top of To do (phone: top of Today), with what Operations found and one-tap answers. The Validity card keeps the rest. */
-  function decHtml(){ if(!(typeof isPres === 'function' && isPres())) return ''; var Ev = window.validityEnded ? validityEnded() : {};
+  function decHtml(){ if(!(typeof isPres === 'function' && isPres())) return ''; var Ev = window.validityEndedAll ? validityEndedAll() : window.validityEnded ? validityEnded() : {};
     var L = Object.keys(Ev).map(function(k){ return Ev[k]; }).map(function(x){ var R = (window.vr2588Rows && vr2588Rows(x.code, x.dl)) || [], s = R[0]; return s && s.kind === 'review' ? { x: x, s: s } : null; }).filter(Boolean)
       .filter(function(o){ return !(DECD[o.x.code + '|' + o.x.dl] && Date.now() - DECD[o.x.code + '|' + o.x.dl] < 30 * 6e4); })   /* 2851: just decided here */
       .sort(function(a, b){ return String(a.s.at) < String(b.s.at) ? -1 : 1; });

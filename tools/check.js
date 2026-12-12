@@ -18,6 +18,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (require('./test-desk-clear.js')(file)) { console.error('Desk all-clear check failed · see above'); process.exit(1); }   // 3571
     if (require('./test-monitor-clean.js')(file)) { console.error('Monitor check failed · see above'); process.exit(1); }   // 3576
     if (require('./test-monitor-summary.js')(file)) { console.error('Monitor summary check failed · see above'); process.exit(1); }   // 3577
+    if (require('./test-one-engine-3578.js')(file)) { console.error('One-engine check failed · see above'); process.exit(1); }   // 3578
     if (await require('./test-teacher-fast-open.js')(file)) { console.error('Teacher fast-open check failed · see above'); process.exit(1); }   // 3563
     if (await require('./test-ov-side.js')(file)) { console.error('Overview side column check failed · see above'); process.exit(1); }   // 3564
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
