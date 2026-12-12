@@ -75,6 +75,8 @@ async function mirrorUrl(u: string): Promise<string> {
   const { error } = await db.storage.from("talk").upload(path, buf, { contentType: type, upsert: false }); if (error) throw new Error(error.message);
   return Deno.env.get("SUPABASE_URL") + "/storage/v1/object/public/talk/" + path;
 }
+/* 3575 (Misty 12 Dec 13:42, "cut" showed a knife on onions: "careful of the knife since our students are mostly young learners"):
+   no knives, blades or other sharp tools in our pictures. */
 /* 3494 (Misty 10 Dec 10:22): Pixabay fills the photos a topic is missing (SafeSearch on). The photo is copied into our storage,
    as Pixabay asks (no linking to their files) and so it loads in China; the credit names the photographer and Pixabay. */
 const PXC: Record<string, any> = {};
@@ -83,7 +85,7 @@ async function pixa(q: string, big = false): Promise<{ img: string; credit: stri
   if (qq in PXC) return PXC[qq];
   try {
     const r = await fetch("https://pixabay.com/api/?key=" + k + "&q=" + encodeURIComponent(qq) + "&image_type=photo&safesearch=true&per_page=40&lang=en");
-    const j = r.ok ? await r.json() : {}, NO = /[^a-z](figur\w*|toys?|lego|playmobil|miniature\w*|doll\w*|clown\w*|joker|mask\w*|riot\w*|swat|handcuff\w*|arrest\w*|crime\w*|prison\w*|protest\w*|crash\w*|accident\w*|halloween|horror|scary|skull\w*|blood\w*|gun\w*|weapon\w*|war|soldier\w*|military|army|sexy|bikini|lingerie|nud\w*|smok\w*|beer|wine|alcohol|cartoon\w*|illustration\w*|3d|render\w*)(?=[^a-z])/;
+    const j = r.ok ? await r.json() : {}, NO = /[^a-z](figur\w*|toys?|lego|playmobil|miniature\w*|doll\w*|clown\w*|joker|mask\w*|riot\w*|swat|handcuff\w*|arrest\w*|crime\w*|prison\w*|protest\w*|crash\w*|accident\w*|halloween|horror|scary|skull\w*|blood\w*|gun\w*|weapon\w*|knife|knives|blade\w*|sword\w*|dagger\w*|axe|axes|razor\w*|cleaver\w*|machete\w*|war|soldier\w*|military|army|sexy|bikini|lingerie|nud\w*|smok\w*|beer|wine|alcohol|cartoon\w*|illustration\w*|3d|render\w*)(?=[^a-z])/;
     const ok = (j.hits || []).filter((x: any) => !NO.test(" " + String(x.tags || "").toLowerCase().replace(/,/g, " ") + " ")), w1 = qq.split(" ").filter((w) => w.length >= 3);
     const tags = (x: any) => String(x.tags || "").toLowerCase().split(/\s*,\s*/), st = (w: string) => w.replace(/(es|s)$/, "");
     // a word gets a photo only when a photo is tagged with that very word (concrete words: earthworm, balcony); words like "guess",
