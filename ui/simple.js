@@ -178,7 +178,8 @@
   /* ---------- 3514 (Misty 10 Dec 11:40, mock approved): class clock · wrap-up note (3 min for 25-min classes, 5 for longer) · Wrap up · Stars ----------
      All four sit on the class bar or float over the screen with data-nocopy, so "Copy this screen" and the parents' picture never show them.
      The only thing that reaches the parents' picture is one line, "Lucy earned 8 stars today!", when stars were given (Story Time). */
-  const css3 = `.cso{display:inline-flex;align-items:center;gap:6px;height:36px;border-radius:999px;padding:0 12px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;flex:none;border:1px solid #CFE7EA;background:#F3FAFA;color:#0E6F68}
+  const css3 = `.cso-h{margin-left:12px}.cso-h.cso-h1{margin-left:auto}.chd > .cso-h + .r,header > .cso-h + .r{margin-left:16px}
+.cso{display:inline-flex;align-items:center;gap:6px;height:36px;border-radius:999px;padding:0 12px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;flex:none;border:1px solid #CFE7EA;background:#F3FAFA;color:#0E6F68}
 .cso.amber{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E}.cso svg{width:18px;height:18px;flex:none}
 .cso-st{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E;padding:0 4px 0 12px}.cso-st .n{cursor:pointer;min-width:34px}.cso-st button{border:0;background:#FFE8A3;color:#7A4E0E;border-radius:999px;height:28px;padding:0 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-st button:hover{background:#FFDD7A}
 .coebar.tight .cso .w{display:none}.cso-pk{background:#FFF1C9;border-color:#E0A100;color:#7A4E0E;cursor:pointer;font-weight:700;animation:csoPulse 1.6s ease-in-out 3}@keyframes csoPulse{50%{box-shadow:0 0 0 6px rgba(224,161,0,.25)}}
@@ -213,7 +214,12 @@
   const ring = f => '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="56.5" stroke-dashoffset="' + (56.5 * (1 - f)).toFixed(1) + '" transform="rotate(-90 11 11)" stroke-linecap="round"/></svg>';
   let CLK = null, STAR = null, noted = '';
   function bar(){ return document.querySelector('.coebar'); }
-  function mount(el){ const b = bar(); if(!b || !el) return; if(el.parentNode === b) return; const lv = b.querySelector(':scope > .lv'); if(lv && lv.nextSibling) b.insertBefore(el, lv.nextSibling); else b.appendChild(el); }
+  /* 3589 (Misty 12 Dec 23:03): the clock and the stars sit in the class header beside the student, when the screen shows one; otherwise on the bar as before */
+  function head(){ try{ if(localStorage.getItem('coe.calm') === '0') return null; }catch(e){} const cb = bar(); if(!cb || !cb.getClientRects().length) return null;   /* only while the class bar is on screen (not on a list page) */
+    return [...document.querySelectorAll('.chd, header')].find(h => { const r = h.getBoundingClientRect(); return h.offsetParent !== null && r.height >= 40 && r.top < 140 && r.width > 320; }) || null; }
+  function mount(el){ if(!el) return; const h = head();
+    if(h){ if(el.parentNode !== h){ el.classList.add('cso-h'); const r = h.querySelector(':scope > .r'); if(r) h.insertBefore(el, r); else h.appendChild(el); } h.querySelectorAll(':scope > .cso-h').forEach((c, i) => c.classList.toggle('cso-h1', i === 0)); return; }
+    el.classList.remove('cso-h'); const b = bar(); if(!b) return; if(el.parentNode === b) return; const lv = b.querySelector(':scope > .lv'); if(lv && lv.nextSibling) b.insertBefore(el, lv.nextSibling); else b.appendChild(el); }
   function paintClock(){ if(!CLASSPG) return; if(!CN || !CN.end){ if(CLK) CLK.remove(); CLK = null; return; }
     const end = new Date(CN.end).getTime(), start = new Date(CN.start).getTime(), now = Date.now(), left = Math.ceil((end - now) / 6e4), f = Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start)));
     if(left < -2){ if(CLK) CLK.remove(); CLK = null; return; }
@@ -384,6 +390,8 @@
   window.CoeStars = { n: () => young() ? sGet() : 0, add: k => { sSet(sGet() + (k || 1)); log('star'); setTimeout(() => { try{ pickChip(); }catch(e){} }, 1500); }, who: () => (CN && CN.student) || '', spec, prep, draw, total: sTotal, choose: () => choose() };
   window.coeWrapUp = wrapUp;
   if(CLASSPG){ const tick = () => { cnLoad().then(() => { try{ sSync(); paintClock(); paintStars(); }catch(e){} }); };
-    tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && !window.coeOwnStars && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){} }
+    tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && !window.coeOwnStars && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){}
+    /* 3589: the class view opens and closes by body's class · move the clock and stars between the header and the bar at once */
+    try{ let was = ''; new MutationObserver(() => { const now = document.body.className; if(now === was) return; was = now; [CLK, STAR, PCHIP].forEach(x => { try{ if(x && x.isConnected) mount(x); }catch(e){} }); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', () => [CLK, STAR, PCHIP].forEach(x => { try{ if(x && x.isConnected) mount(x); }catch(e){} })); }catch(e){} }
   window.coeSimple = { buttons, open, picture, close, big };
 })();

@@ -36,7 +36,7 @@
     if(M.classList.contains('on') && owner === btn){ closeMenu(); return; }
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     M.innerHTML = (note ? '<div class="nm"><span>' + esc(note.text) + '</span><button type="button" data-n="1">' + esc(note.label) + '</button></div>' : '')
-      + items.map((it, i) => '<button type="button" role="menuitem" data-i="' + i + '"' + (it.primary ? ' class="pp"' : '') + '>' + (it.pic ? '<img src="' + esc(it.pic) + '" alt="">' : icon('scr', ' style="width:22px;height:22px;color:#00707A"')) + '<b>' + esc(it.title) + '<span>' + esc(it.sub) + '</span></b></button>').join('')
+      + items.map((it, i) => '<button type="button" role="menuitem" data-i="' + i + '"' + (it.primary ? ' class="pp"' : '') + '>' + (it.pic ? '<img src="' + esc(it.pic) + '" alt="">' : it.path ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;color:#00707A">' + it.path + '</svg>' : icon('scr', ' style="width:22px;height:22px;color:#00707A"')) + '<b>' + esc(it.title) + '<span>' + esc(it.sub) + '</span></b></button>').join('')
       + '<i class="ar"></i>';
     M.onclick = e => { const b = e.target.closest('button'); if(!b) return; closeMenu(); if(b.dataset.n && note) return note.run(); const it = items[+b.dataset.i]; if(it && it.run) it.run(); };
     owner = btn; M.classList.add('on');
@@ -47,5 +47,62 @@
   const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   async function fsToggle(){ try{ if(fsOn()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); else await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); }catch(e){} }
   function fsIcon(b){ if(!b) return; const x = fsOn() ? 'x' : 'f'; if(b.dataset.st === x) return; b.dataset.st = x; b.innerHTML = icon(x === 'x' ? 'fx' : 'fs'); b.title = x === 'x' ? 'Exit Full Screen' : 'Full Screen'; b.setAttribute('aria-label', b.title); }
-  window.COEBAR = { icon, wire, fit, menu, closeMenu, fsOn, fsToggle, fsIcon };
+  /* 3589 (Misty 12 Dec 22:58-23:04, mock "Class bar · calmer mock" approved): fewer things in view on every class bar.
+     Kept on the bar: Back, Translate, Look up, Picture, Pen, Board, Copy, Full Screen, the page count, ‹ and Next.
+     Into More (⋯): Say it simply, zoom (− Fit +), Page style, + Page, Games, Quiz. More only presses the original buttons, so each
+     tool keeps its own behaviour. Pen opens and closes the drawing tools (they start closed). localStorage coe.calm = "0" turns it off. */
+  const MZ = '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/>';
+  const MORE = [['#pzo', 'Zoom out', 'smaller page · key −', MZ + '<path d="M7.5 10.5h6"/>'], ['#pz', 'Fit the page', 'whole page in view · key 0', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'], ['#pzi', 'Zoom in', 'bigger page · key +', MZ + '<path d="M7.5 10.5h6M10.5 7.5v6"/>'],
+    ['[data-csm]:not([data-csm="Picture"])', 'Say it simply', 'an easier sentence', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'], ['#pstyle', 'Page style', 'on the board', '<path d="M4 6h16M4 12h16M4 18h10"/>'], ['#pnew', '+ Page', 'a blank page', '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M12 11v6M9 14h6"/>'],
+    ['#pgames', 'Games', 'for this unit', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'], ['#pquiz', 'Quiz', 'after-class quiz', '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>']];
+  /* on a phone (under 600 px) four more go into More, so ‹ and Next always stay on screen */
+  const PHONE = [['[data-clk]:not([data-csm])', 'Look up', 'a word', MZ], ['[data-csm="Picture"]', 'Picture', 'show it big', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'],
+    ['#pboard, #cB', 'Board', 'blank board', '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'], ['#pcopy, #cp', 'Copy', 'this screen', '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>']];
+  const narrow = () => window.innerWidth < 600;
+  const lists = () => narrow() ? MORE.concat(PHONE) : MORE;
+  /* is the original button shown by its own page (hidden only by More)? Page style and + Page show only on the board */
+  const shownByPage = b => { if(b.hidden || b.disabled) return false; b.classList.remove('cb-mh'); const cs = getComputedStyle(b), ok = cs.display !== 'none' && cs.visibility !== 'hidden'; b.classList.add('cb-mh'); return ok; };
+  const calmOff = () => { try{ return localStorage.getItem('coe.calm') === '0'; }catch(e){ return false; } };
+  /* Say it simply and Picture that a page keeps in its own header (Talk of the Day) join the bar while the class bar is on screen, and go back when it closes */
+  function adopt(bar){ const on = !!bar.getClientRects().length;
+    document.querySelectorAll('[data-csm]').forEach(b => { const inBar = b.parentNode === bar; if(!inBar && [...bar.children].some(x => x.dataset && x.dataset.csm === b.dataset.csm)) return;   /* the bar has its own */
+      if(on && !inBar && !b.closest('.coebar') && !b.__home3589){ b.__home3589 = [b.parentNode, b.nextSibling]; }
+      if(on && b.__home3589){ const lk = [...bar.children].find(x => x.tagName === 'BUTTON' && !(x.dataset && x.dataset.csm) && /look up/i.test(x.title || x.getAttribute('aria-label') || x.textContent));
+        let a = lk ? lk.nextSibling : (bar.querySelector(':scope > .cb-pen, :scope > #pboard, :scope > #cB, :scope > .cb-mo')), placed = false;
+        if(lk){ while(a && a.dataset && a.dataset.csm){ if(a === b) placed = true; a = a.nextSibling; } }
+        if(b.parentNode === bar && (a ? b.nextSibling === a : !b.nextSibling)) placed = true;   /* already there: moving it again would wake the watcher */
+        if(!placed){ if(a) bar.insertBefore(b, a); else bar.appendChild(b); } }
+      else if(!on && inBar && b.__home3589){ const [par, nx] = b.__home3589; if(par && par.isConnected){ if(nx && nx.parentNode === par) par.insertBefore(b, nx); else par.appendChild(b); } } }); }
+  function calm(bar){ if(!bar || !bar.isConnected || calmOff()) return; if(!bar.classList.contains('calm')) bar.classList.add('calm');
+    try{ adopt(bar); }catch(e){}
+    const found = []; lists().forEach(m => { bar.querySelectorAll(':scope > ' + m[0]).forEach(b => { if(!b.classList.contains('cb-mh')) b.classList.add('cb-mh'); found.push([b, m[1], m[2]]); }); });
+    if(!narrow()) PHONE.forEach(m => bar.querySelectorAll(':scope > ' + m[0]).forEach(b => { if(b.classList.contains('cb-mh')) b.classList.remove('cb-mh'); }));
+    let mo = bar.querySelector(':scope > .cb-mo');
+    if(found.length && !mo){ mo = document.createElement('button'); mo.type = 'button'; mo.className = 'ic cb-mo'; mo.title = 'More: ' + found.map(f => f[1]).join(', '); mo.setAttribute('aria-label', 'More'); mo.setAttribute('aria-haspopup', 'menu');
+      mo.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+      mo.addEventListener('click', e => { e.stopPropagation(); const L = lists().map(m => [...bar.querySelectorAll(':scope > ' + m[0])].map(b => [b, m[1], m[2], m[3]])).flat().filter(x => shownByPage(x[0]));
+        menu(mo, L.map((x, i) => ({ key: 'm' + i, title: x[1], sub: x[2], path: x[3], run: () => { try{ x[0].click(); }catch(err){} } }))); });
+      const fs = bar.querySelector(':scope > #pfs, :scope > #fs, :scope > #cFs') || [...bar.querySelectorAll(':scope > button')].find(b => /full screen/i.test(b.title || b.getAttribute('aria-label') || ''));
+      if(fs && fs.nextSibling) bar.insertBefore(mo, fs.nextSibling); else { const sp = bar.querySelector(':scope > .sp'); if(sp) bar.insertBefore(mo, sp); else bar.appendChild(mo); } }
+    if(mo){ const mh = !found.some(f => !f[0].hidden); if(mo.hidden !== mh) mo.hidden = mh; }
+    /* Pen: only where the drawing tools are on */
+    let pen = bar.querySelector(':scope > .cb-pen');
+    if(document.body && document.body.classList.contains('ink-on')){
+      if(!pen){ pen = document.createElement('button'); pen.type = 'button'; pen.className = 'cb-pen'; pen.title = 'Pen: open or close the drawing tools'; pen.setAttribute('aria-label', 'Pen');
+        pen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><span class="t">Pen</span>';
+        pen.addEventListener('click', () => { document.body.classList.toggle('ink-min'); });
+        const bd = bar.querySelector(':scope > #pboard, :scope > #cB') || [...bar.children].find(x => x.tagName === 'BUTTON' && /board/i.test(x.title || x.getAttribute('aria-label') || x.textContent)); const fs2 = bar.querySelector(':scope > #pfs, :scope > #fs, :scope > #cFs') || [...bar.querySelectorAll(':scope > button')].find(x => /full screen/i.test(x.title || x.getAttribute('aria-label') || ''));
+        if(bd) bar.insertBefore(pen, bd); else if(fs2) bar.insertBefore(pen, fs2); else if(mo && mo.parentNode === bar) bar.insertBefore(pen, mo); else { const sp = bar.querySelector(':scope > .sp'); if(sp) bar.insertBefore(pen, sp); else bar.appendChild(pen); } }
+      if(pen.hidden) pen.hidden = false; const pOn = !document.body.classList.contains('ink-min'); if(pen.classList.contains('on') !== pOn) pen.classList.toggle('on', pOn); if(!document.body.classList.contains('cb-pen')) document.body.classList.add('cb-pen');   /* only real changes: a class set on body wakes the watcher again (3589 loop) */
+    } else if(pen && !pen.hidden) pen.hidden = true; }
+  /* the drawing tools start closed in each class session; Pen opens them */
+  function penWatch(){ if(!document.body || document.body.__pw3589) return; document.body.__pw3589 = 1; let was = document.body.classList.contains('ink-on');
+    const tick = () => { if(calmOff()) return; const on = document.body.classList.contains('ink-on'); if(on && !was){ document.body.classList.add('ink-min'); } was = on; document.querySelectorAll('.coebar').forEach(b => { try{ calm(b); }catch(e){} }); };
+    try{ new MutationObserver(tick).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
+    if(was && !calmOff()) document.body.classList.add('ink-min'); }
+  function calmAll(){ if(calmOff()) return; try{ penWatch(); }catch(e){} document.querySelectorAll('.coebar').forEach(b => { try{ calm(b); }catch(e){} }); }
+  { let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; calmAll(); }); };
+    const start = () => { calmAll(); try{ new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); }catch(e){} };
+    if(document.body) start(); else document.addEventListener('DOMContentLoaded', start); addEventListener('resize', later); }
+  window.COEBAR = { icon, wire, fit, menu, closeMenu, fsOn, fsToggle, fsIcon, calm };
 })();

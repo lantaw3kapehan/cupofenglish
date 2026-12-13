@@ -87,5 +87,15 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
   ['games/index.html', 'games/quiz.html', 'games/teen.html'].forEach(f => need(f, 'loads ui/simple.js (Say it simply · Picture)', /simple\.js\?v=/.test(read(f))));
   const sm = read('ui/simple.js'); need('ui/simple.js', 'in-app time is not counted as away (3513)', sm.includes("'coe.vt'")); need('app.html', 'adds to the on-screen counter (3513)', read('app.html').includes('id="x3513"')); }
 
+/* 3589 (13 Dec): the calmer bar watches body's class; setting a class there, even one it already has, wakes the watcher again and froze the class page.
+   Inside calm() every class set on body or the bar must first check it is not there yet. */
+{ const cb = read('ui/coebar.js'), i = cb.indexOf('function calm(bar)'), j = cb.indexOf('function penWatch()'), body = i > 0 && j > i ? cb.slice(i, j) : '';
+  need('ui/coebar.js', 'calm() found', !!body);
+  for(const m of body.matchAll(/(document\.body|bar)\.classList\.add\('([\w-]+)'\)/g)){ const pre = body.slice(Math.max(0, m.index - 80), m.index);
+    need('ui/coebar.js', 'calm() sets "' + m[2] + '" only when missing (no watcher loop)', pre.includes(m[1] + ".classList.contains('" + m[2] + "')")); }
+  need('ui/coebar.js', 'calm() no unguarded hidden = false/true', !/[^=!]\s(?:pen|mo)\.hidden = (?:false|true|!)/.test(body.replace(/if\((?:pen|mo)\.hidden(?: !== \w+)?\)\s*(?:pen|mo)\.hidden = [^;]+;|if\(pen && !pen\.hidden\) pen\.hidden = true;/g, ''))); }
+
+need('reader/index.html', 'Books wall clock joins the header row when the stars are there (3589, no overlap)', read('reader/index.html').includes('body.present header:has(> .cso-h) > .clk{position:static') && read('reader/index.html').includes('body:not(.present) header > .cso-h{display:none}'));
+
 if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('Class bars check OK · Books, Speaking, Story Time, Class Games, Quiz, Writing · drawing tools the same everywhere');
