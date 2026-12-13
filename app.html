@@ -7715,7 +7715,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3027;
+const COE_V = 3028;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -11151,6 +11151,12 @@ toast(t.student + ' enrolled · trial and enquiry updated'); if(VIEW === 'trials
     window._FTLAST = box; if(window.ft1484) ft1484.set(box); if(old && old.__h3537 === box && old.isConnected) return;
     if(old) old.remove(); const lead = root.querySelector('.lead'); if(lead) lead.insertAdjacentHTML('afterend', box); else root.insertAdjacentHTML('afterbegin', box); const nb = $('ftBox'); if(nb) nb.__h3537 = box; }
   const _rt = window.renderToday; window.renderToday = function(){ const r = _rt.apply(this, arguments); try{ paint(); }catch(e){ console.warn('follow-through', e); } return r; };
+  /* 3591 (Misty 13 Dec "the Final warning box loads late and pushes the cards down"): other redraws of Today (not through renderToday) took the box out,
+     so it blinked off and on while loading and could stay away (Teacher Virgo, level 3, gone after 10 s). Put the last box back before the screen is drawn:
+     a MutationObserver runs before the browser paints, and it only adds the box when it is missing, so it never loops. */
+  (function keep3591(){ const v = $('v-today'); if(!v){ setTimeout(keep3591, 300); return; }
+    try{ new MutationObserver(() => { try{ if(!D || D.mgr || $('ftBox') || !window._FTLAST) return; const lead = v.querySelector('.lead'); if(!lead) return;
+      lead.insertAdjacentHTML('afterend', window._FTLAST); const nb = $('ftBox'); if(nb) nb.__h3537 = window._FTLAST; }catch(e){} }).observe(v, { childList: true }); }catch(e){} })();
   setTimeout(() => { try{ if(D && !D.mgr && TOKEN) myVisits(); }catch(e){} }, 4000);
 
   // ── Management · Messages: who is not acting on feedback
