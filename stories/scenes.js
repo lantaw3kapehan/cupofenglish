@@ -84,11 +84,11 @@
       { bg: 'indoor', p: ['table'], i: [[BREAD, 40, 34, 14], [HEN, 6, 6, 15], [T('No. I did all the work.'), 4, 50], [BREAD, 28, 6, 8], [CHICK, 20, 6, 7], [CHICK, 37, 6, 7, 1], [CHICK, 44, 6, 7, 1], [CAT, 70, 6, 10, 1], [DOG, 80, 6, 11, 1], [DUCK, 90, 6, 9, 1], [Q, 80, 40, 5]] }],
     'sheep-pen': [
       { bg: 'dusk', p: ['fence'], i: [[HOUSE, 78, 24, 16], [{ draw: 'sheepSleep' }, 24, 8, 15], [{ draw: 'sheepSleep' }, 42, 8, 15], [{ draw: 'sheepSleep' }, 60, 8, 15], [ZZ, 30, 22, 6], [ZZ, 66, 22, 6], [P(MAN, 'stand', 'smile'), 4, 2, A], [MOON, 84, 72, 9]] },
-      { bg: 'morning', p: ['fenceHole'], i: [[SH, 14, 35, 11, 0, '', 'b'], [SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [SUN, 84, 74, 9]] },
+      { bg: 'morning', p: ['fenceHole'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'point', 'worry'), 20, 2, A], [Q, 30, 52, 6], [SUN, 84, 74, 9]] },
       { bg: 'night', p: ['fenceHole'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [{ draw: 'wolfTake' }, 30, 12, 26], [MOON, 8, 72, 10]] },
       { bg: 'day', p: ['fenceHole'], i: [[SH, 75, 35, 11, 0, '', 'b'], [SH, 87, 35, 11, 0, '', 'b'], [P(NEIGH, 'point', 'worry'), 60, 2, A, 1], [T('Fix the pen now!'), 52, 56, 0, 1], [P(MAN, 'talk', 'calm'), 10, 2, A], [T('Why fix it?'), 8, 54], [SUN, 84, 76, 8]] },
       { bg: 'morning', p: ['fenceHole'], i: [[SH, 70, 35, 11, 0, '', 'b'], [P(MAN, 'stand', 'sad'), 20, 2, A], [SUN, 84, 74, 9]] },
-      { bg: 'day', p: ['fenceFixed'], i: [[SH, 62, 35, 11, 0, '', 'b'], [SH, 76, 35, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 23, 2, A], ['1f4a5', 37, 26, 7], [SUN, 84, 76, 8]] }],
+      { bg: 'day', p: ['fenceFixed'], i: [[SH, 70, 35, 11, 0, '', 'b'], [P(MAN, 'hammer', 'smile'), 23, 2, A], ['1f4a5', 37, 26, 7], [SUN, 84, 76, 8]] }],
     'pull-plants': [
       { bg: 'day', p: ['rows', 'seedRow'], i: [[P(FARM, 'stand', 'smile'), 6, 2, A], [SUN, 84, 74, 9]] },
       { bg: 'day', p: ['rows', 'seedRow', 'threeDays'], i: [[P(FARM, 'stand', 'worry'), 8, 2, A], [Q, 23, 41, 6]] },
@@ -234,7 +234,7 @@
     window.COE_SCENES['blue-vase'] = [
       { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 66, 6, 22], [{ draw: 'vaseBlue' }, 46, 6, 7], [BALL, 30, 30, 7], [P(ANA, 'throw', 'laugh'), 10, 2, K]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 66, 6, 22], [{ draw: 'vaseBroken' }, 40, 4, 16], [BALL, 30, 4, 6], [P(ANA, 'stand', 'wow'), 10, 2, K]] },
-      { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 62, 6, 24], [{ draw: 'vaseBroken' }, 36, 4, 16], [P(ANA, 'stand', 'worry'), 18, 2, K], [Q, 30, 52, 6]] },
+      { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 62, 6, 24], [{ draw: 'vaseBroken' }, 48, 3, 12], [P(ANA, 'hold', 'worry'), 26, 2, K], [T('Under the sofa?', 'Ana', '#C99A1E', 1), 14, 54]] },   /* 3595 (Misty 13 Dec): she is about to hide the pieces under the sofa */
       { bg: 'indoor', p: ['livingRoom'], i: [[P(ANA, 'hold', 'calm'), 26, 2, K], [{ draw: 'vaseBroken' }, 31, 15, 9], [IDEA, 40, 54, 7], [DOOR, 76, 6, 16]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[P(ANA, 'hold', 'sad'), 20, 2, K], [{ draw: 'vaseBroken' }, 25, 15, 9], [T('Mum, I’m sorry.', 'Ana', '#F2C14E'), 12, 48], [P(MUM, 'stand', 'calm'), 58, 2, A, 1]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[P(MUM, 'hug', 'smile'), 40, 2, A], [P(ANA, 'stand', 'smile'), 26, 2, K], [HEART, 36, 56, 7], [T('Thank you for telling me the truth.', 'Mum', '#5B6FB0'), 50, 50, 0, 1]] }];
@@ -615,8 +615,8 @@
       { bg: 'day', p: ['fence'], i: [[COW, 10, 6, 18], [SHEEP, 36, 6, 14], [HORSE, 58, 6, 20], [P(PAUL, 'point', 'smile'), 82, 2, A, 1]] },
       { bg: 'morning', p: ['fence'], i: [[HEN, 30, 6, 10], [HEN, 46, 6, 10, 1], [P(DAISY, 'throw', 'smile'), 8, 2, K], [P(CHAR, 'stand', 'smile'), 66, 2, K, 1]] },
       { bg: 'day', p: ['rows'], i: [[TRACTOR, 30, 6, 32], [P(CHAR, 'sit', 'laugh'), 40, 22, KS], [P(PAUL, 'wave', 'laugh'), 66, 2, A, 1]] },
-      { bg: 'day', p: ['tallPlants'], i: [[CAT, 46, 6, 12], [P(DAISY, 'point', 'wow'), 20, 2, K], [HEART, 56, 30, 5]] },
-      { bg: 'dusk', p: ['fence'], i: [[P(DAISY, 'talk', 'smile'), 30, 2, K], [T('Can we come back next year?', 'Daisy', '#8E5BA8'), 4, 52], [P(PAUL, 'stand', 'laugh'), 62, 2, A, 1], [CAT, 46, 6, 8]] }];
+      { bg: 'day', p: ['tallPlants'], i: [[CAT, 46, 6, 12, 0, 'filter:grayscale(1) brightness(1.9)'], [P(DAISY, 'point', 'wow'), 20, 2, K], [HEART, 56, 30, 5]] },
+      { bg: 'dusk', p: ['fence'], i: [[P(DAISY, 'talk', 'smile'), 30, 2, K], [T('Can we come back next year?', 'Daisy', '#8E5BA8'), 4, 52], [P(PAUL, 'stand', 'laugh'), 62, 2, A, 1], [CAT, 46, 6, 8, 0, 'filter:grayscale(1) brightness(1.9)']] }];
     S['rc-m5'] = [
       { bg: 'day', p: ['park'], i: [[TREE, 44, 6, 44], [CAT, 54, 50, 8, 0, 'filter:grayscale(1) brightness(1.9)'], [P(DAISY, 'point', 'wow'), 14, 2, K]] },
       { bg: 'day', p: ['park'], i: [[TREE, 44, 6, 44], [CAT, 54, 50, 8, 0, 'filter:grayscale(1) brightness(1.9)'], [T('Meow!', 'Snowy', '#8E5BA8'), 70, 66], [P(DAISY, 'stand', 'sad'), 14, 2, K]] },
@@ -676,7 +676,7 @@
       { bg: 'indoor', p: ['livingRoom'], i: [[P(MRSB, 'hold', 'smile'), 64, 2, A, 1], [HOT, 60, 26, 7], [P(EMMA, 'hold', 'laugh'), 20, 2, K], [HOT, 32, 24, 6], [P(OLI, 'hold', 'laugh'), 40, 2, K], [HEART, 52, 50, 5]] }];
     /* 3427 stories 7–12 */
     const BATH = '1f6c1', DUCK = '1f986', FROG = '1f438', CAR = '1f697', GIRAFFE = '1f992', ELEPHANT = '1f418', MONKEY = '1f412', CROC = '1f40a', FOOTBALL = '26bd', PRESENT = '1f381', DICE = '1f3b2', ROWBOAT = '26f5', ROD = '1f3a3', COAT = '1f9e5', CARROT = '1f955', TROPHY = '1f3c6', BUS = '1f68c', BUSSTOP = '1f68f', MAP = '1f5fa', CASTLE = '1f3f0', SEED = '1f331', POTATO = '1f954', LADDER = '1fa9c', BASKET = '1f9fa', BREAD = '1f35e', BIN = '1f5d1', DRESS = '1f457',
-      SATURN = '1fa90', ROCKET = '1f680', HELMET = '26d1', MOONF = '1f315', EARTH = '1f30d', VIOLIN = '1f3bb', NEWS = '1f4f0', LAPTOP = '1f4bb', PHOTO = '1f4f7', PRINTER = '1f5a8', SKATE = '1f6f9', HOSP = '1f3e5', BANDAGE = '1fa79', CAMEL = '1f42b', CACTUS = '1f335', SHADES = '1f576', CARD = '1f48c', FLOWERS = '1f490', MEMO = '1f4dd', IDEA = '1f4a1', BOTTLE = '1f37e', SAD = '1f4a7';
+      SATURN = '1fa90', ROCKET = '1f680', HELMET = '26d1', MOONF = '1f315', EARTH = '1f30d', VIOLIN = '1f3bb', NEWS = '1f4f0', LAPTOP = '1f4bb', PHOTO = '1f4f7', PRINTER = '1f5a8', SKATE = '1f6f9', HOSP = '1f3e5', BANDAGE = '1fa79', CAMEL = '1f42a', CACTUS = '1f334', SHADES = '1f576', CARD = '1f48c', FLOWERS = '1f490', MEMO = '1f4dd', IDEA = '1f4a1', BOTTLE = '1f37e', SAD = '1f4a7';
     const MRG = { shirt: '#7A6A5A', pants: '#3B3B45', hair: 'bald', beard: 1 }, LUCY = { shirt: '#E8A33B', pants: '#4B5B7A', hair: 'braids', hairCol: '#C98E52' }, TOM = { shirt: '#6E8FB3', pants: '#3B4A6B', hair: 'short', hairCol: '#5A3E2B' }, FARMER = { shirt: '#5FA35A', pants: '#4A6FA5', hair: 'short', hairCol: '#7A5A3A', beard: '#7A5A3A' },
       DRIVER = { shirt: '#2F5D8A', pants: '#2E3A4A', hair: 'short', hairCol: '#3A3A3A' }, MUSIC = { robe: '#8E5BA8', sash: '#F2C14E', hair: 'buns', hairCol: '#3A2A1E' }, MRBROWN = { shirt: '#8C6B4E', pants: '#4A4A52', hair: 'grey', glasses: 1 }, NURSE = { robe: '#7FB6D9', sash: '#F2F2F2', hair: 'buns', hairCol: '#2E2A33' }, DOCF = { robe: '#F4F4F6', sash: '#7FB6D9', hair: 'buns', hairCol: '#5A3E2B', glasses: 1 }, MRST = { robe: '#3E9B8A', sash: '#F2C14E', hair: 'buns', hairCol: '#B07A45', glasses: 1 }, KIDA = { shirt: '#F2C14E', pants: '#4B5B7A', hair: 'short', hairCol: '#2E2A33' }, KIDB = { shirt: '#7FA65A', pants: '#3B4A6B', hair: 'braids', hairCol: '#5A3E2B' }, EMUM = { robe: '#5B8FC9', sash: '#F2F2F2', hair: 'buns', hairCol: '#5A3E2B' }, EDAD = { shirt: '#C0392B', pants: '#3B4A6B', hair: 'short', hairCol: '#5A3E2B', glasses: 1 };
     const GREY = 'filter:grayscale(1) brightness(1.55)', RH = { draw: 'hatRed' };
@@ -754,7 +754,7 @@
       { bg: 'day', p: ['riverR'], i: [[BASKET, 24, 6, 9], [P(CMUM, 'sit', 'smile'), 0, 4, A - 2], [P(CHAR, 'sit', 'laugh'), 12, 4, K - 2], [P(DAISY, 'sit', 'laugh'), 30, 4, K - 2, 1], [DUCK, 70, 14, 8]] },
       { bg: 'day', p: ['park'], i: [[SAND, 30, 10, 10], [APPLE, 44, 10, 8], [BANANA, 54, 10, 8], [DRINK, 66, 10, 8]] },
       { bg: 'day', p: ['riverR'], i: [[DUCK, 52, 12, 12], [DUCK, 70, 14, 10], [P(DAISY, 'hold', 'smile'), 14, 2, K], [BREAD, 26, 26, 7], [T('Can we give them our bread?', 'Daisy', '#8E5BA8'), 4, 58]] },
-      { bg: 'day', p: ['riverR'], i: [[DUCK, 56, 12, 12], [P(CDAD, 'talk', 'smile'), 10, 2, A], [T('Give them these seeds.', 'Dad', '#5B8FC9'), 2, 58], [SEED, 34, 26, 6]] },
+      { bg: 'day', p: ['riverR'], i: [[DUCK, 56, 12, 12], [P(CDAD, 'talk', 'smile'), 10, 2, A], [T('Give them these seeds.', 'Dad', '#5B8FC9'), 2, 58], [{ draw: 'seeds' }, 32, 24, 7]] },
       { bg: 'day', p: ['park'], i: [[BOTTLE, 40, 6, 7], [PAGE, 54, 6, 7], [BOTTLE, 66, 6, 6, 1], [P(CHAR, 'point', 'worry'), 14, 2, K]] },
       { bg: 'day', p: ['riverR'], i: [[P(CHAR, 'hold', 'laugh'), 4, 2, K], [BIN, 16, 20, 8], [P(DAISY, 'wave', 'laugh'), 22, 2, K, 1], [SPARK, 60, 50, 6], [DUCK, 72, 14, 9, 1]] }];
     S['rc-m12'] = [
@@ -797,7 +797,7 @@
       { bg: 'morning', p: ['dunes'], i: [[P(Object.assign({}, EDAD, { wear: ['hat', 'sunglasses'], hatCol: '#E8C468' }), 'stand', 'smile'), 10, 2, A], [P(Object.assign({}, EMUM, { wear: ['hat', 'sunglasses'], hatCol: '#E07A9B' }), 'stand', 'smile'), 28, 2, A], [P(Object.assign({}, EMMA, { glasses: 0, wear: ['hat', 'sunglasses'], hatCol: '#F2C14E' }), 'wave', 'laugh'), 48, 2, K + 2], [SUN, 78, 70, 16]] },
       { bg: 'morning', p: ['dunes'], i: [[CAMEL, 16, 6, 32], [P(Object.assign({}, EMMA, { glasses: 0, wear: ['hat', 'sunglasses'], hatCol: '#F2C14E' }), 'wave', 'laugh'), 25, 22, K - 3], [P(Object.assign({}, EDAD, { wear: ['hat', 'sunglasses'], hatCol: '#E8C468' }), 'stand', 'smile'), 62, 16, K + 1], [CAMEL, 52, 6, 30], [SUN, 86, 82, 8]] },
       { bg: 'morning', p: ['dunes'], i: [[CAMEL, 46, 6, 30], [P(GUIDE, 'talk', 'smile'), 10, 2, A], [T('Camels can walk for days without water.', 'Guide', '#6E8FB3'), 2, 60]] },
-      { bg: 'morning', p: ['dunes'], i: [[P(EMMA, 'hold', 'laugh'), 30, 2, K], [BOTTLE, 42, 30, 6, 0, 'filter:hue-rotate(160deg)'], [SUN, 80, 70, 12], [DROP, 50, 44, 5]] },
+      { bg: 'morning', p: ['dunes'], i: [[P(EMMA, 'hold', 'laugh'), 30, 2, K], [{ draw: 'waterBottle' }, 42, 30, 5], [SUN, 80, 70, 12], [DROP, 50, 44, 5]] },
       { bg: 'night', p: ['dunes'], i: [[STAR, 14, 74, 5], [STAR, 30, 82, 4], [STAR, 46, 70, 5], [STAR, 62, 80, 4], [STAR, 78, 72, 5], [MOON, 88, 84, 7], [P(EMMA, 'point', 'wow'), 30, 2, K], [P(EDAD, 'stand', 'wow'), 10, 2, A]] }];
     S['rc-f12'] = [
       { bg: 'indoor', p: ['classroom'], i: [[P(EMMA, 'stand', 'smile'), 20, 2, K], [P(OLI, 'stand', 'smile'), 36, 2, K], [SCHOOL, 64, 40, 14]] },
