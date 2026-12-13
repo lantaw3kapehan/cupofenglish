@@ -7732,7 +7732,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3029;
+const COE_V = 3030;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -54161,6 +54161,25 @@ html.ov3564 .ovs3564{top:16px}
   let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; tidy(); }); };
   const start = () => { tidy(); const v = document.getElementById('v-today'); if(v) try{ new MutationObserver(later).observe(v, { childList: true, subtree: true }); }catch(e){} else setTimeout(start, 300); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script id="b3593">
+/* 3593 (Misty 13 Dec "Celine's access is unresponsive again, and some teachers · fix it once and for all"): on Claude's test laptop every screen
+   opens in 0.1–0.8 s, so the freezes happen only on the slower laptops and phones and can't be seen from here. This watches for them where they
+   happen: a heartbeat every 500 ms, and when the page was stuck for 2 s or more, one line goes to the speed records ("stall") with the screen,
+   the last click, how long the app has been open, the page size, memory and how many app tabs are open. Nothing is shown on screen. */
+(function(){ if(window.__b3593) return; window.__b3593 = 1;
+  const t0 = Date.now(); let last = performance.now(), Q = [], tabs = 1, ck = '';
+  try{ const bc = new BroadcastChannel('coe3593'), me = Math.random().toString(36).slice(2), seen = {}; bc.onmessage = e => { if(e.data && e.data.id && e.data.id !== me) seen[e.data.id] = Date.now(); if(e.data && e.data.ask) bc.postMessage({ id: me }); };
+    setInterval(() => { bc.postMessage({ id: me, ask: 1 }); const now = Date.now(); tabs = 1 + Object.keys(seen).filter(k => now - seen[k] < 25000).length; }, 10000); }catch(e){}
+  document.addEventListener('click', e => { try{ const el = e.target && e.target.closest ? (e.target.closest('button,a,[onclick],summary,select,input') || e.target) : e.target; ck = ((el.tagName || '').toLowerCase() + (el.id ? '#' + el.id : '') + ' ' + ((el.getAttribute && el.getAttribute('onclick')) || el.textContent || '').trim().replace(/\s+/g, ' ')).slice(0, 26); ck += '@' + Date.now(); }catch(x){} }, true);
+  setInterval(() => { const now = performance.now(), gap = now - last - 500; last = now; if(gap < 2000 || document.hidden) return;
+    try{ const m = performance.memory, c = ck.split('@'), ago = c[1] ? Math.round((Date.now() - +c[1]) / 1000) : -1;
+      /* the speed records keep about 32 letters of view and 40 of fn: view = screen|minutes open|thousand page parts|memory MB|app tabs|seconds since the last click; fn = stall: + last click */
+      Q.push({ fn: ('stall:' + (c[0] || '-')).slice(0, 40), ms: Math.round(gap), ui: ago >= 0 && ago < 10, view: ((typeof VIEW !== 'undefined' ? String(VIEW || '').slice(0, 9) : '') + '|' + Math.round((Date.now() - t0) / 60000) + 'm|' + Math.round(document.getElementsByTagName('*').length / 1000) + 'k|' + (m ? Math.round(m.usedJSHeapSize / 1e6) : 0) + 'MB|t' + tabs + '|' + ago + 's').slice(0, 32),
+        v: typeof COE_V !== 'undefined' ? COE_V : 0, dev: (innerWidth || 0) < 900 ? 'phone' : 'laptop', at: new Date().toISOString() }); }catch(e){} }, 500);
+  setInterval(() => { if(!Q.length || typeof TOKEN === 'undefined' || !TOKEN) return; const rows = Q.splice(0, 20);
+    fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-notice', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, action: 'speed', rows }) }).catch(() => {}); }, 30000);
 })();
 </script>
 </body>
