@@ -234,7 +234,7 @@
     window.COE_SCENES['blue-vase'] = [
       { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 66, 6, 22], [{ draw: 'vaseBlue' }, 46, 6, 7], [BALL, 30, 30, 7], [P(ANA, 'throw', 'laugh'), 10, 2, K]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 66, 6, 22], [{ draw: 'vaseBroken' }, 40, 4, 16], [BALL, 30, 4, 6], [P(ANA, 'stand', 'wow'), 10, 2, K]] },
-      { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 62, 6, 24], [{ draw: 'vaseBroken' }, 48, 3, 12], [P(ANA, 'hold', 'worry'), 26, 2, K], [T('Under the sofa?', 'Ana', '#C99A1E', 1), 14, 54]] },   /* 3595 (Misty 13 Dec): she is about to hide the pieces under the sofa */
+      { bg: 'indoor', p: ['livingRoom'], i: [[SOFA, 62, 6, 24], [{ draw: 'vaseBroken' }, 48, 3, 12], [P(ANA, 'point', 'worry'), 26, 2, K], [T('Under the sofa?', 'Ana', '#C99A1E', 1), 14, 54]] },   /* 3595 (Misty 13 Dec): she is about to hide the pieces under the sofa */
       { bg: 'indoor', p: ['livingRoom'], i: [[P(ANA, 'hold', 'calm'), 26, 2, K], [{ draw: 'vaseBroken' }, 31, 15, 9], [IDEA, 40, 54, 7], [DOOR, 76, 6, 16]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[P(ANA, 'hold', 'sad'), 20, 2, K], [{ draw: 'vaseBroken' }, 25, 15, 9], [T('Mum, I’m sorry.', 'Ana', '#F2C14E'), 12, 48], [P(MUM, 'stand', 'calm'), 58, 2, A, 1]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[P(MUM, 'hug', 'smile'), 40, 2, A], [P(ANA, 'stand', 'smile'), 26, 2, K], [HEART, 36, 56, 7], [T('Thank you for telling me the truth.', 'Mum', '#5B6FB0'), 50, 50, 0, 1]] }];
