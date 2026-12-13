@@ -278,8 +278,10 @@
       { bg: 'indoor', p: ['livingRoom'], i: [[BOX, 34, 6, 16], [P(GMA, 'hold', 'smile'), 66, 2, A, 1], [CAKE, 64, 30, 8], [T('Are you hungry?', 'Grandma', '#5B6FB0'), 48, 54, 0, 1], [P(FRED, 'wave', 'laugh'), 8, 2, K]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[BOX, 30, 6, 18], [BOX, 48, 6, 16], [SHIP, 40, 30, 10], [CAKE, 44, 20, 6], [P(FRED, 'sit', 'laugh'), 12, 4, K + 1], [P(JANE, 'sit', 'laugh'), 70, 4, K + 1, 1], [T('The best day!', 'Fred', '#D9534F'), 4, 46]] }];
     window.COE_SCENES['lost-bag'] = [
-      { bg: 'indoor', p: ['airport'], i: [[CASE, 60, 6, 10], [P(DAD, 'stand', 'smile'), 6, 2, A], [P(MUM, 'stand', 'smile'), 22, 2, A], [P(HARRY, 'stand', 'smile'), 40, 2, K]] },
-      { bg: 'indoor', p: ['airport'], i: [[CASE, 64, 6, 10], [P(HARRY, 'stand', 'wow'), 36, 2, K], [T('My bag!', 'Harry', '#E8A33B'), 30, 44], [P(MUM, 'stand', 'worry'), 8, 2, A]] },
+      /* 3594 (Misty 13 Dec "it says green bag but photo is blue bag"): Harry's bag is the green one on every page. Page 1 shows it beside him;
+         page 2 ("I can't find my bag!") shows no bag at all, only the question; the blue suitcase is gone. */
+      { bg: 'indoor', p: ['airport'], i: [[{ draw: 'greenBag' }, 54, 6, 8], [P(DAD, 'stand', 'smile'), 6, 2, A], [P(MUM, 'stand', 'smile'), 22, 2, A], [P(HARRY, 'stand', 'smile'), 40, 2, K]] },
+      { bg: 'indoor', p: ['airport'], i: [[Q, 58, 30, 7], [P(HARRY, 'stand', 'wow'), 36, 2, K], [T('My bag!', 'Harry', '#E8A33B'), 30, 44], [P(MUM, 'stand', 'worry'), 8, 2, A]] },
       { bg: 'indoor', p: ['airport'], i: [[Q, 46, 30, 7], [P(HARRY, 'stand', 'sad'), 30, 2, K], [P(DAD, 'point', 'worry'), 6, 2, A], [P(MUM, 'stand', 'worry'), 64, 2, A, 1]] },
       { bg: 'indoor', p: ['airport'], i: [[P(PILOT, 'hold', 'smile'), 62, 2, A, 1], [{ draw: 'greenBag' }, 56, 22, 8], [T('Is this yours?', 'Pilot', '#3E4A5A'), 50, 52, 0, 1], [P(HARRY, 'stand', 'wow'), 20, 2, K]] },
       { bg: 'indoor', p: ['airport'], i: [[P(PILOT, 'talk', 'smile'), 62, 2, A, 1], [P(HARRY, 'hold', 'laugh'), 24, 2, K], [{ draw: 'greenBag' }, 36, 22, 8], [T('Thank you so much!', 'Harry', '#E8A33B'), 10, 46], [HEART, 48, 40, 5]] },
