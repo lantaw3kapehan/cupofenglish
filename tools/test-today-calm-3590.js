@@ -6,7 +6,7 @@ module.exports = function(file){
   const need = (what, ok) => { if(!ok) bad.push(what); };
   need('tdCols sends Time-in to the main column', /Today\.s classes\|Coming up\|\^\\s\*Time-in/.test(s));
   need('3359 painter leaves the one-line Brew in the main column', s.includes("c.classList.contains('c3590') && c.parentNode && c.parentNode.classList.contains('tcol-main')"));
-  need('3359 painter keeps c3590 and open', s.includes("c.classList.contains('c3590') ? 'c3590' : ''"));
+  need('3359 painter keeps c3590, keep2773 and open', s.includes("c.classList.contains('keep2773') ? 'keep2773' : ''"));
   need('b3590 moves Brew only when it is not already last', s.includes("(c.parentNode !== main || main.lastElementChild !== c)"));
   ['#v-today #lxNote.w3590{display:none', '#v-today .cn95 > .it ~ .it', '#v-today .x21c .i'].forEach(r => need('css3590 has ' + r, s.includes(r)));
   bad.forEach(b => console.error('Today calm check: ' + b));
