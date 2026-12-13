@@ -245,7 +245,7 @@
       SNOWF = '2744', FOX = '1f98a', PHONE = '1f4f1', BOOK = '1f4d6', ZZ = '1f4a4', MOON = '1f319', CLAP = '1f44f', MIC = '1f3a4', STAR = '2b50', DASH = '1f4a8';
     const ALEX = { shirt: '#5B8FC9', pants: '#4B5B7A', hair: 'short', hairCol: '#5A3E2B' }, DAD = { shirt: '#7FA65A', pants: '#4A3B2E', hair: 'short', hairCol: '#3A2A1E', beard: 1 };
     const FRED = { shirt: '#D9534F', pants: '#3B4A6B', hair: 'short', hairCol: '#B07A45' }, JANE = { shirt: '#8E5BA8', pants: '#4B5B7A', hair: 'braids', hairCol: '#5A3E2B' }, GMA = { robe: '#5B6FB0', sash: '#F2C14E', hair: 'scarf', scarf: '#E57373' };
-    const HARRY = { shirt: '#E8A33B', pants: '#3B4A6B', hair: 'short', hairCol: '#2E2A33' }, MUM = { robe: '#E07A9B', sash: '#F2F2F2', hair: 'buns', hairCol: '#3A2A1E' }, PILOT = { shirt: '#F4F4F6', pants: '#3E4A5A', hair: 'buns', hairCol: '#2E2A33' };
+    const HARRY = { shirt: '#E8A33B', pants: '#3B4A6B', hair: 'short', hairCol: '#2E2A33' }, MUM = { robe: '#E07A9B', sash: '#F2F2F2', hair: 'buns', hairCol: '#3A2A1E' }, PILOT = { shirt: '#F4F4F6', pants: '#3E4A5A', hair: 'buns', hairCol: '#2E2A33', wear: ['pilotcap'] };   /* 3594: she looks like a pilot */
     const LEOh = { shirt: '#3E9B8A', pants: '#4B5B7A', hair: 'short', hairCol: '#3A2A1E' }, MIAh = { shirt: '#F2C14E', pants: '#7A4E2D', hair: 'braids', hairCol: '#3A2A1E' }, LEOc = { shirt: '#C0392B', pants: '#4B5B7A', hair: 'short', hairCol: '#3A2A1E' }, MIAc = { shirt: '#5B8FC9', pants: '#7A4E2D', hair: 'braids', hairCol: '#3A2A1E' , wear: ['scarf'], scarfCol: '#E57373'};
     const KAI = { shirt: '#4F86C6', pants: '#2E3A4A', hair: 'short', hairCol: '#2E2A33' }, SIS = { shirt: '#E07A9B', pants: '#4B5B7A', hair: 'buns', hairCol: '#2E2A33' }, GPA = { shirt: '#C0392B', pants: '#3B4A6B', hair: 'bald', beard: 1 };
     const ZARA = { shirt: '#3E9B8A', pants: '#4B5B7A', hair: 'braids', hairCol: '#2E2A33' }, BRO = { shirt: '#E8A33B', pants: '#3B4A6B', hair: 'short', hairCol: '#2E2A33' }, TCH = { shirt: '#6E8FB3', pants: '#4A3B2E', hair: 'buns', hairCol: '#5A3E2B' }, KID1 = { shirt: '#D9534F', pants: '#3B4A6B', hair: 'short', hairCol: '#5A3E2B' }, KID2 = { shirt: '#7FA65A', pants: '#4B5B7A', hair: 'braids', hairCol: '#B07A45' };
@@ -278,8 +278,10 @@
       { bg: 'indoor', p: ['livingRoom'], i: [[BOX, 34, 6, 16], [P(GMA, 'hold', 'smile'), 66, 2, A, 1], [CAKE, 64, 30, 8], [T('Are you hungry?', 'Grandma', '#5B6FB0'), 48, 54, 0, 1], [P(FRED, 'wave', 'laugh'), 8, 2, K]] },
       { bg: 'indoor', p: ['livingRoom'], i: [[BOX, 30, 6, 18], [BOX, 48, 6, 16], [SHIP, 40, 30, 10], [CAKE, 44, 20, 6], [P(FRED, 'sit', 'laugh'), 12, 4, K + 1], [P(JANE, 'sit', 'laugh'), 70, 4, K + 1, 1], [T('The best day!', 'Fred', '#D9534F'), 4, 46]] }];
     window.COE_SCENES['lost-bag'] = [
-      { bg: 'indoor', p: ['airport'], i: [[CASE, 60, 6, 10], [P(DAD, 'stand', 'smile'), 6, 2, A], [P(MUM, 'stand', 'smile'), 22, 2, A], [P(HARRY, 'stand', 'smile'), 40, 2, K]] },
-      { bg: 'indoor', p: ['airport'], i: [[CASE, 64, 6, 10], [P(HARRY, 'stand', 'wow'), 36, 2, K], [T('My bag!', 'Harry', '#E8A33B'), 30, 44], [P(MUM, 'stand', 'worry'), 8, 2, A]] },
+      /* 3594 (Misty 13 Dec "it says green bag but photo is blue bag"): Harry's bag is the green one on every page. Page 1 shows it beside him;
+         page 2 ("I can't find my bag!") shows no bag at all, only the question; the blue suitcase is gone. */
+      { bg: 'indoor', p: ['airport'], i: [[{ draw: 'greenBag' }, 54, 6, 8], [P(DAD, 'stand', 'smile'), 6, 2, A], [P(MUM, 'stand', 'smile'), 22, 2, A], [P(HARRY, 'stand', 'smile'), 40, 2, K]] },
+      { bg: 'indoor', p: ['airport'], i: [[Q, 58, 30, 7], [P(HARRY, 'stand', 'wow'), 36, 2, K], [T('My bag!', 'Harry', '#E8A33B'), 30, 44], [P(MUM, 'stand', 'worry'), 8, 2, A]] },
       { bg: 'indoor', p: ['airport'], i: [[Q, 46, 30, 7], [P(HARRY, 'stand', 'sad'), 30, 2, K], [P(DAD, 'point', 'worry'), 6, 2, A], [P(MUM, 'stand', 'worry'), 64, 2, A, 1]] },
       { bg: 'indoor', p: ['airport'], i: [[P(PILOT, 'hold', 'smile'), 62, 2, A, 1], [{ draw: 'greenBag' }, 56, 22, 8], [T('Is this yours?', 'Pilot', '#3E4A5A'), 50, 52, 0, 1], [P(HARRY, 'stand', 'wow'), 20, 2, K]] },
       { bg: 'indoor', p: ['airport'], i: [[P(PILOT, 'talk', 'smile'), 62, 2, A, 1], [P(HARRY, 'hold', 'laugh'), 24, 2, K], [{ draw: 'greenBag' }, 36, 22, 8], [T('Thank you so much!', 'Harry', '#E8A33B'), 10, 46], [HEART, 48, 40, 5]] },
