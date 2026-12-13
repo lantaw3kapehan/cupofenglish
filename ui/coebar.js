@@ -36,9 +36,11 @@
     if(M.classList.contains('on') && owner === btn){ closeMenu(); return; }
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     M.innerHTML = (note ? '<div class="nm"><span>' + esc(note.text) + '</span><button type="button" data-n="1">' + esc(note.label) + '</button></div>' : '')
-      + items.map((it, i) => '<button type="button" role="menuitem" data-i="' + i + '"' + (it.primary ? ' class="pp"' : '') + '>' + (it.pic ? '<img src="' + esc(it.pic) + '" alt="">' : it.path ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;color:#00707A">' + it.path + '</svg>' : icon('scr', ' style="width:22px;height:22px;color:#00707A"')) + '<b>' + esc(it.title) + '<span>' + esc(it.sub) + '</span></b></button>').join('')
+      + items.map((it, i) => it.row ? '<div class="cb-zr" role="group" aria-label="' + esc(it.title) + '">' + (it.path ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;color:#00707A;flex:none">' + it.path + '</svg>' : '') + '<b>' + esc(it.title) + '<span>' + esc(it.sub) + '</span></b>' + it.row.map((r, k) => '<button type="button" data-i="' + i + '" data-k="' + k + '" aria-label="' + esc(r.label) + '" title="' + esc(r.label) + '">' + esc(r.t) + '</button>').join('') + '</div>' : '<button type="button" role="menuitem" data-i="' + i + '"' + (it.primary ? ' class="pp"' : '') + '>' + (it.pic ? '<img src="' + esc(it.pic) + '" alt="">' : it.path ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px;color:#00707A">' + it.path + '</svg>' : icon('scr', ' style="width:22px;height:22px;color:#00707A"')) + '<b>' + esc(it.title) + '<span>' + esc(it.sub) + '</span></b></button>').join('')
       + '<i class="ar"></i>';
-    M.onclick = e => { const b = e.target.closest('button'); if(!b) return; closeMenu(); if(b.dataset.n && note) return note.run(); const it = items[+b.dataset.i]; if(it && it.run) it.run(); };
+    M.onclick = e => { const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.k !== undefined){ const it = items[+b.dataset.i], r = it && it.row && it.row[+b.dataset.k]; if(r && r.run) r.run(); if(it && it.sub2){ const sp = b.parentNode.querySelector('b > span'); if(sp) setTimeout(() => { try{ sp.textContent = it.sub2(); }catch(err){} }, 60); } return; }   /* 3589: the zoom row stays open, so + can be pressed again */
+      closeMenu(); if(b.dataset.n && note) return note.run(); const it = items[+b.dataset.i]; if(it && it.run) it.run(); };
     owner = btn; M.classList.add('on');
     const r = btn.getBoundingClientRect(), left = Math.max(8, Math.min(window.innerWidth - 348, r.left + r.width / 2 - 170));
     M.style.left = left + 'px'; M.style.bottom = (window.innerHeight - r.top + 12) + 'px';
@@ -52,7 +54,7 @@
      Into More (⋯): Say it simply, zoom (− Fit +), Page style, + Page, Games, Quiz. More only presses the original buttons, so each
      tool keeps its own behaviour. Pen opens and closes the drawing tools (they start closed). localStorage coe.calm = "0" turns it off. */
   const MZ = '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/>';
-  const MORE = [['#pzo', 'Zoom out', 'smaller page · key −', MZ + '<path d="M7.5 10.5h6"/>'], ['#pz', 'Fit the page', 'whole page in view · key 0', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'], ['#pzi', 'Zoom in', 'bigger page · key +', MZ + '<path d="M7.5 10.5h6M10.5 7.5v6"/>'],
+  const MORE = [['#pz', 'Zoom', 'keys − 0 +', MZ, 'zoom'], ['#pzo', 'Zoom out', '', '', 'hide'], ['#pzi', 'Zoom in', '', '', 'hide'],   /* − and + live in the Zoom row */
     ['[data-csm]:not([data-csm="Picture"])', 'Say it simply', 'an easier sentence', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'], ['#pstyle', 'Page style', 'on the board', '<path d="M4 6h16M4 12h16M4 18h10"/>'], ['#pnew', '+ Page', 'a blank page', '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M12 11v6M9 14h6"/>'],
     ['#pgames', 'Games', 'for this unit', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'], ['#pquiz', 'Quiz', 'after-class quiz', '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>']];
   /* on a phone (under 600 px) four more go into More, so ‹ and Next always stay on screen */
@@ -78,10 +80,12 @@
     const found = []; lists().forEach(m => { bar.querySelectorAll(':scope > ' + m[0]).forEach(b => { if(!b.classList.contains('cb-mh')) b.classList.add('cb-mh'); found.push([b, m[1], m[2]]); }); });
     if(!narrow()) PHONE.forEach(m => bar.querySelectorAll(':scope > ' + m[0]).forEach(b => { if(b.classList.contains('cb-mh')) b.classList.remove('cb-mh'); }));
     let mo = bar.querySelector(':scope > .cb-mo');
-    if(found.length && !mo){ mo = document.createElement('button'); mo.type = 'button'; mo.className = 'ic cb-mo'; mo.title = 'More: ' + found.map(f => f[1]).join(', '); mo.setAttribute('aria-label', 'More'); mo.setAttribute('aria-haspopup', 'menu');
+    if(found.length && !mo){ mo = document.createElement('button'); mo.type = 'button'; mo.className = 'ic cb-mo'; mo.title = 'More: ' + [...new Set(found.map(f => f[1]).filter(t => !/^Zoom (in|out)$/.test(t)))].join(', '); mo.setAttribute('aria-label', 'More'); mo.setAttribute('aria-haspopup', 'menu');
       mo.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
-      mo.addEventListener('click', e => { e.stopPropagation(); const L = lists().map(m => [...bar.querySelectorAll(':scope > ' + m[0])].map(b => [b, m[1], m[2], m[3]])).flat().filter(x => shownByPage(x[0]));
-        menu(mo, L.map((x, i) => ({ key: 'm' + i, title: x[1], sub: x[2], path: x[3], run: () => { try{ x[0].click(); }catch(err){} } }))); });
+      mo.addEventListener('click', e => { e.stopPropagation(); const L = lists().map(m => [...bar.querySelectorAll(':scope > ' + m[0])].map(b => [b, m[1], m[2], m[3], m[4]])).flat().filter(x => x[4] !== 'hide' && shownByPage(x[0]));
+        menu(mo, L.map((x, i) => { if(x[4] === 'zoom'){ const z = sel => () => { const t = bar.querySelector(':scope > ' + sel); if(t) try{ t.click(); }catch(err){} }, pct = () => { try{ return typeof window.coeZoomPct === 'function' ? window.coeZoomPct() + '% · keys − 0 +' : 'keys − 0 +'; }catch(err){ return 'keys − 0 +'; } };
+            return { key: 'm' + i, title: x[1], sub: pct(), sub2: pct, path: x[3], row: [{ t: '−', label: 'Zoom out (key −)', run: z('#pzo') }, { t: 'Fit', label: 'Fit the page (key 0)', run: z('#pz') }, { t: '+', label: 'Zoom in (key +)', run: z('#pzi') }] }; }
+          return { key: 'm' + i, title: x[1], sub: x[2], path: x[3], run: () => { try{ x[0].click(); }catch(err){} } }; })); });
       const fs = bar.querySelector(':scope > #pfs, :scope > #fs, :scope > #cFs') || [...bar.querySelectorAll(':scope > button')].find(b => /full screen/i.test(b.title || b.getAttribute('aria-label') || ''));
       if(fs && fs.nextSibling) bar.insertBefore(mo, fs.nextSibling); else { const sp = bar.querySelector(':scope > .sp'); if(sp) bar.insertBefore(mo, sp); else bar.appendChild(mo); } }
     if(mo){ const mh = !found.some(f => !f[0].hidden); if(mo.hidden !== mh) mo.hidden = mh; }

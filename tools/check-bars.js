@@ -97,5 +97,7 @@ const css = fs.existsSync(path.join(R, 'ui/coebar.css')) ? read('ui/coebar.css')
 
 need('reader/index.html', 'Books wall clock joins the header row when the stars are there (3589, no overlap)', read('reader/index.html').includes('body.present header:has(> .cso-h) > .clk{position:static') && read('reader/index.html').includes('body:not(.present) header > .cso-h{display:none}'));
 
+{ const cb = read('ui/coebar.js'); need('ui/coebar.js', 'More has one Zoom row (− Fit +) that stays open while pressed (3589, Misty 13 Dec 10:56)', /'#pz', 'Zoom'/.test(cb) && /dataset\.k !== undefined[\s\S]{0,400}return; \}/.test(cb) && cb.indexOf("'#pzo', 'Zoom out', '', '', 'hide'") > 0); }
+
 if(bad.length){ console.error('Class bars check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('Class bars check OK · Books, Speaking, Story Time, Class Games, Quiz, Writing · drawing tools the same everywhere');
