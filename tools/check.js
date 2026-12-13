@@ -17,6 +17,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-box-forget.js')(file)) { console.error('Box memory check failed · see above'); process.exit(1); }   // 3569
     if (require('./test-desk-clear.js')(file)) { console.error('Desk all-clear check failed · see above'); process.exit(1); }   // 3571
     if (require('./test-today-calm-3590.js')(file)) { console.error('Today calm check failed · see above'); process.exit(1); }   // 3590
+    if (require('./test-quiet-3592.js')(file)) { console.error('Quiet setters check failed · see above'); process.exit(1); }   // 3592
     if (require('./test-monitor-clean.js')(file)) { console.error('Monitor check failed · see above'); process.exit(1); }   // 3576
     if (require('./test-monitor-summary.js')(file)) { console.error('Monitor summary check failed · see above'); process.exit(1); }   // 3577
     if (require('./test-one-engine-3578.js')(file)) { console.error('One-engine check failed · see above'); process.exit(1); }   // 3578
