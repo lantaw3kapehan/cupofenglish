@@ -19,6 +19,8 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (require('./test-today-calm-3590.js')(file)) { console.error('Today calm check failed · see above'); process.exit(1); }   // 3590
     if (require('./test-quiet-3592.js')(file)) { console.error('Quiet setters check failed · see above'); process.exit(1); }   // 3592
     if (require('./test-teacher-3596.js')(file)) { console.error('Teacher 3596 check failed · see above'); process.exit(1); }   // 3596
+    { const t3597 = require('./test-teacher-3597.js'); if (t3597(file) || t3597.winWork(file)) { console.error('Teacher 3597 check failed · see above'); process.exit(1); } }   // 3597 (Misty 14 Dec: "add the 3597 and 3599 tests to the checks")
+    if (require('./test-quicknote-3599.js')(file)) { console.error('Quick note check failed · see above'); process.exit(1); }   // 3599
     if (require('./test-stall-3593.js')(file)) { console.error('Stall check failed · see above'); process.exit(1); }   // 3593
     if (require('./test-monitor-clean.js')(file)) { console.error('Monitor check failed · see above'); process.exit(1); }   // 3576
     if (require('./test-monitor-summary.js')(file)) { console.error('Monitor summary check failed · see above'); process.exit(1); }   // 3577

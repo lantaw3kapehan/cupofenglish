@@ -3120,6 +3120,33 @@ function fixUse3597(ti){ const X = FX3597[ti]; if(!X || !X.parts) return; if(FBS
   const v = X.parts.map(p => p.eq != null ? p.eq : (p.skip ? p.o.join('') : p.n.join(''))).join(''); const ta = document.querySelectorAll('#sheetBody textarea.fbtx')[ti];
   FBS.texts[ti] = v; if(ta) ta.value = v; fbSave(); const c = $('fbc' + ti); if(c) c.textContent = v.trim().split(/\s+/).filter(Boolean).length + ' words';
   delete FX3597[ti]; fxPaint3597(ti); toast('Changes used · read it once more, then send as usual'); }
+/* 3601 (Misty 14 Dec: Check my English in the progress check and trial report too): the same check under every other long box of those sheets
+   (textarea.fbtx without its own button). The change list works on the box itself; "Use these changes" puts the text in the box and fires its own
+   input handler, so the sheet saves it exactly as if typed. */
+function fxAnyPaint3601(ta){ const box = ta.__fxBox, X = ta.__fx; if(!box) return; if(!X){ box.innerHTML = ''; return; }
+  if(X.same){ box.innerHTML = '<div class="small" style="color:#1C7A55;margin-top:6px">Checked · no changes needed</div>'; return; }
+  const P = X.parts, ch = P.map((p, k) => p.eq == null ? k : -1).filter(k => k >= 0);
+  const ctx = k => { let w = []; for(let q = k - 1; q >= 0 && w.join('').trim().split(/\s+/).length < 4; q--){ if(P[q].eq == null) break; w.unshift(P[q].eq); } return w.join('').replace(/^\s+/, ''); };
+  box.innerHTML = '<div class="fx3597"><div class="small" style="font-weight:700;color:#0E6F68;margin-bottom:4px">Check my English · ' + ch.length + ' change' + (ch.length === 1 ? '' : 's') + '</div>' +
+    ch.map(k => { const p = P[k]; return '<label class="fx3597c"><input type="checkbox" data-k="' + k + '"' + (p.skip ? '' : ' checked') + '><span>' + esc(ctx(k)) + ' ' + (p.o.join('').trim() ? '<s>' + esc(p.o.join('').trim()) + '</s> ' : '') + (p.n.join('').trim() ? '<b>' + esc(p.n.join('').trim()) + '</b>' : '<i class="mute">(removed)</i>') + '</span></label>'; }).join('') +
+    '<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn teal sm" data-use="1">Use these changes</button><button type="button" class="btn ghost sm" data-keep="1">Keep mine</button></div></div>';
+  box.onclick = e => { const c = e.target.closest('input[data-k]'); if(c){ X.parts[+c.dataset.k].skip = !c.checked; return; }
+    if(e.target.closest('[data-keep]')){ ta.__fx = null; fxAnyPaint3601(ta); return; }
+    if(e.target.closest('[data-use]')){ if(ta.value !== X.src){ ta.__fx = null; fxAnyPaint3601(ta); return toast('The text changed after the check · please check again'); }
+      ta.value = X.parts.map(p => p.eq != null ? p.eq : (p.skip ? p.o.join('') : p.n.join(''))).join(''); ta.__fx = null; fxAnyPaint3601(ta); try{ ta.dispatchEvent(new Event('input', { bubbles: true })); }catch(x){} toast('Changes used · read it once more, then send as usual'); } }; }
+async function fxAny3601(btn){ const ta = btn.__ta; if(!ta) return; const t = ta.value.trim(); if(t.length < 3) return toast('Write something first, then check it');
+  const was = btn.textContent; btn.disabled = true; btn.textContent = 'Checking…';
+  try{ const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 25000);
+    const r = await fetch(FAST_URL + '-tr', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, fn: 'fixEn', text: ta.value }), signal: ac.signal }).then(x => x.json()).finally(() => clearTimeout(tid));
+    if(!r || !r.ok || typeof r.fixed !== 'string') throw 0; const src = ta.value, parts = fxDiff3597(fxTok3597(src), fxTok3597(r.fixed)); if(!parts) throw 0;
+    ta.__fx = parts.some(p => p.eq == null) ? { src, parts } : { same: 1 }; fxAnyPaint3601(ta);
+  }catch(e){ toast('Could not check right now. Check your internet and try again.'); } finally{ btn.disabled = false; btn.textContent = was; } }
+(function(){ const add = () => { try{ const b = document.getElementById('sheetBody'); if(!b) return; b.querySelectorAll('textarea.fbtx').forEach(ta => { if(ta.__fx3601) return; const nx = ta.nextElementSibling; if(nx && nx.classList.contains('fx3597r')) { ta.__fx3601 = 1; return; }
+      ta.__fx3601 = 1; const row = document.createElement('div'); row.className = 'fx3597r'; const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn ghost sm'; bt.textContent = 'Check my English'; bt.__ta = ta; bt.onclick = () => fxAny3601(bt); row.appendChild(bt);
+      const box = document.createElement('div'); ta.__fxBox = box; ta.after(row); row.after(box); ta.addEventListener('input', () => { if(ta.__fx && ta.__fx.src !== ta.value){ ta.__fx = null; fxAnyPaint3601(ta); } }); }); }catch(e){} };
+  let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; add(); }); };
+  const go = () => { const b = document.getElementById('sheetBody'); if(!b){ setTimeout(go, 500); return; } try{ new MutationObserver(later).observe(b, { childList: true, subtree: true }); }catch(e){} add(); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
 function fbTx(ti, el){ FBS.texts[ti] = el.value; fbSave(); if(FX3597[ti] && FX3597[ti].src !== el.value){ delete FX3597[ti]; fxPaint3597(ti); } const c = $('fbc'+ti); if(c) c.textContent = el.value.trim().split(/\s+/).filter(Boolean).length + ' words'; }
 async function fbSend(){
 const T = fbTotals();
@@ -7786,7 +7813,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3034;
+const COE_V = 3035;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -54238,7 +54265,7 @@ html.ov3564 .ovs3564{top:16px}
   const onlyOff = () => { try{ return localStorage.getItem('coe.today3597') === '0'; }catch(e){ return false; } };
   const moreOn = () => { try{ return localStorage.getItem('coe.more3597') === '1'; }catch(e){ return false; } };
   window.more3597 = () => { try{ localStorage.setItem('coe.more3597', moreOn() ? '0' : '1'); }catch(e){} tidy(); };
-  if(!document.getElementById('css3597t')){ const st = document.createElement('style'); st.id = 'css3597t'; st.textContent = '@media(min-width:1100px){body.t3597:not(.more3597) #v-today .tcols{grid-template-columns:minmax(0,1fr)}body.t3597:not(.more3597) #v-today .tcol-main{max-width:980px}body.t3597:not(.more3597) #v-today .tcols > .tcol-side,body.t3597:not(.more3597) #v-today #cup3359,body.t3597:not(.more3597) #v-today > .x21c,body.t3597:not(.more3597) #v-today > .cn95{display:none!important}}#more3597{display:flex;justify-content:flex-end;margin-top:14px}#more3597 .due3597{color:#B5531F}'; document.head.appendChild(st); }
+  if(!document.getElementById('css3597t')){ const st = document.createElement('style'); st.id = 'css3597t'; st.textContent = '@media(min-width:1100px){body.t3597:not(.more3597) #v-today .tcols:not(:has(#ny2773)){grid-template-columns:minmax(0,1fr)}body.t3597:not(.more3597) #v-today .tcols:not(:has(#ny2773)) > .tcol-main{max-width:980px}body.t3597:not(.more3597) #v-today .tcols:not(:has(#ny2773)) > .tcol-side,body.t3597:not(.more3597) #v-today .tcol-side > :not(#ny2773),body.t3597:not(.more3597) #v-today #cup3359,body.t3597:not(.more3597) #v-today > .x21c,body.t3597:not(.more3597) #v-today > .cn95{display:none!important}}#more3597{display:flex;justify-content:flex-end;margin-top:14px}#more3597 .due3597{color:#B5531F}'; document.head.appendChild(st); }
   function tidy(){ try{ if(calmOff() || typeof D === 'undefined' || !D || D.mgr) return; const v = document.getElementById('v-today'); if(!v) return;
       const c = document.getElementById('cup3359'), main = v.querySelector('.tcols > .tcol-main, .n2792 > .tcol-main');
       if(c){ if(!c.classList.contains('c3590')) c.classList.add('c3590'); if(main && (c.parentNode !== main || main.lastElementChild !== c)) main.appendChild(c);
@@ -54255,7 +54282,7 @@ html.ov3564 .ovs3564{top:16px}
         let n = 0; if(side){ const m = /Needs you\s*·?\s*(\d+)/i.exec(side.textContent || ''); if(m) n = +m[1]; }
         let mb = document.getElementById('more3597'); if(!mb){ mb = document.createElement('div'); mb.id = 'more3597'; mb.className = 'keep2773'; mb.innerHTML = '<button type="button" class="btn ghost sm" onclick="more3597()"></button>'; }
         if(main.lastElementChild !== mb) main.appendChild(mb);
-        const lab = open ? 'Less' : 'More' + (n ? ' · Needs you ' + n : ''), b = mb.firstElementChild; if(b.textContent !== lab) b.textContent = lab; if(b.classList.contains('due3597') !== (!open && n > 0)) b.classList.toggle('due3597', !open && n > 0); }
+        const lab = open ? 'Less' : 'More',   /* 3601 (Misty 14 Dec): Needs you stays on Today (right column), so More no longer counts it */ b = mb.firstElementChild; if(b.textContent !== lab) b.textContent = lab; if(b.classList.contains('due3597')) b.classList.remove('due3597'); }
       const lx = document.getElementById('lxNote'); if(lx){ const w = /Waived/.test(lx.textContent) && !lx.querySelector('button, a.btn, .btn'); if(lx.classList.contains('w3590') !== w) lx.classList.toggle('w3590', w); }
     }catch(e){} }
   window.tidy3590 = tidy;
@@ -54416,7 +54443,7 @@ html.ov3564 .ovs3564{top:16px}
     /* where we ended + homework side by side (their own helpers stay with them) */
     const s2 = $('nxs2'), s4 = $('nxs4');
     if(s2 && s4){ const gd = document.createElement('div'); gd.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start'; s2.parentNode.insertBefore(gd, s2); gd.append(s2, s4); s2.style.margin = s4.style.margin = '10px 0 0';
-      [[s2, 'Where we ended'], [s4, 'Homework']].forEach(([st, t]) => { if(!st.querySelector('.q99t')) st.insertAdjacentHTML('afterbegin', '<div class="q99t" style="font-weight:700;font-size:13px;margin-bottom:6px">' + t + '</div>'); }); }
+      [[s2, 'Where we ended'], [s4, 'Homework']].forEach(([st, t]) => { if(!st.querySelector('.q99t')) st.insertAdjacentHTML('afterbegin', '<div class="q99t" style="font-weight:700;font-size:13px;margin-bottom:6px">' + t + '</div>'); });  if(window.NTRIAL){ s4.style.display = 'none'; gd.style.gridTemplateColumns = 'minmax(0,1fr)'; } }   /* 3601: a trial gives no homework, so its note shows only Where we ended */
     /* next class plan, written for her */
     const pl = document.createElement('div'); pl.className = 'q99p'; pl.id = 'q99p'; (s4 || s1).closest('div').after(pl);
     /* more options */
@@ -54456,13 +54483,13 @@ html.ov3564 .ovs3564{top:16px}
     const dr = !n && noteDraft(c.code, D.today), dP = dr && parts(dr.obs), lw = lastWork(s, c.id, D.today), F = facts(c.code, c.id, D.today), pg = (F.find(x => /^Read /.test(x)) || '').replace(/^Read /, '').replace(/\.$/, '');
     const w = P ? P.w : dP ? dP.w : '', v = P ? P.v : dP ? dP.v : '', en = n ? n.ended : (dr && dr.ended) || pg, hw = n ? n.homework : (dr && dr.homework) || '';
     return '<div class="f99r' + (n && !n.pending ? ' ok' : '') + '" data-id="' + E(c.id) + '" data-code="' + E(c.code) + '"><div><b>' + tm(c.start) + ' · ' + E(c.student || c.code) + '</b><div class="small mute" style="margin-top:3px">' + E(c.book || '') + '</div>' +
-      '<input class="f99e" aria-label="Where we ended" placeholder="Where we ended" value="' + E(en) + '" style="margin-top:6px"><input class="f99h" aria-label="Homework" placeholder="Homework" value="' + E(hw) + '" style="margin-top:6px"></div>' +
+      '<input class="f99e" aria-label="Where we ended" placeholder="Where we ended" value="' + E(en) + '" style="margin-top:6px"><input class="f99h" aria-label="Homework" placeholder="Homework" value="' + E(/^No homework/i.test(hw) ? '' : hw) + '" style="margin-top:6px"><label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" class="f99nh" style="width:auto"' + (/^No homework/i.test(hw) ? ' checked' : '') + '> No homework today</label></div>' +
       '<div>' + (lw && !n ? '<div class="small" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><span class="mute">Last: ' + E(lw.t) + '</span><button type="button" class="q99b same f99s" style="height:28px">Still the same</button><button type="button" class="q99b better f99b" style="height:28px">Better now</button></div>' : '') +
       '<textarea class="f99w" rows="2" aria-label="What to work on" placeholder="What to work on (required)">' + E(w) + '</textarea>' + (F.length ? '<div class="small mute" style="margin-top:4px">From the class: ' + E(F.join(' ')) + '</div>' : '') + '</div>' +
       '<div><input class="f99v" aria-label="One win" placeholder="One win (optional)" value="' + E(v) + '"></div>' +
       '<div style="text-align:right"><button type="button" class="btn ' + (n ? 'ghost' : 'teal') + ' sm f99go">' + (n ? 'Save changes' : 'Save') + '</button><div class="st">' + (n ? (n.pending ? 'Saving…' : 'Saved ' + E(n.at || '')) : '') + '</div></div></div>'; }
   async function saveRow(r){ const id = r.dataset.id, code = r.dataset.code, c = (D.schedule || []).find(x => x.id === id) || {}, s = (D.students || []).find(x => x.code === code) || {};
-    const W = r.querySelector('.f99w').value.trim(), V = r.querySelector('.f99v').value.trim(), en = r.querySelector('.f99e').value.trim(), hw = r.querySelector('.f99h').value.trim(), st = r.querySelector('.st');
+    const W = r.querySelector('.f99w').value.trim(), V = r.querySelector('.f99v').value.trim(), en = r.querySelector('.f99e').value.trim(), nh = r.querySelector('.f99nh') && r.querySelector('.f99nh').checked, hw = nh ? 'No homework (parent/student asked)' : r.querySelector('.f99h').value.trim(), st = r.querySelector('.st');   /* 3601: No homework today in the row */
     if(!W){ r.querySelector('.f99w').classList.add('bad'); r.querySelector('.f99w').focus(); st.textContent = 'Write one thing to work on'; return false; }
     if(!hw && c.type !== 'Trial'){ r.querySelector('.f99h').focus(); st.textContent = 'Write the homework (or No homework)'; return false; }
     const F = facts(code, id, D.today), obs = 'Work on: ' + W + (V ? '\nWin: ' + V : '') + (F.length ? '\nIn class: ' + F.join(' ') : '');
