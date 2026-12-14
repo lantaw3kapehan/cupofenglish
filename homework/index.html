@@ -584,7 +584,7 @@ const stB = k => STB[k] || stOwn(k);
 let OWN = (() => { try{ return localStorage.getItem('coe.hw.own') || ''; }catch(e){ return ''; } })();
 let STAMP = (() => { try{ const v = localStorage.getItem('coe.hw.stamp'); return STAMPS.some(x => x[0] === v) ? v : 'k_neat'; }catch(e){ return 'k_neat'; } })();
 /* 2313 · mark sizes (Misty 18:29: the tick is small). Medium is the new default; Small is the old size. Remembered on this device. */
-const SZ = { s: { tick: 3.2, pen: .28, text: 2.2, ring: .28 }, m: { tick: 4.6, pen: .36, text: 2.3, ring: .34 }, l: { tick: 7, pen: .5, text: 3.4, ring: .45 } };   /* 2315 (Misty 20:29): 7 was too big; M is now close to the first size */
+const SZ = { s: { tick: 3.2, pen: .28, text: 1.4, ring: .28 }, m: { tick: 4.6, pen: .36, text: 1.6, ring: .34 }, l: { tick: 7, pen: .5, text: 2.4, ring: .45 } };   /* 3598 (Misty 14 Dec, homework check: typed notes covered the student's writing): typed notes about the height of a handwritten line (2.3 % → 1.6 % of the photo's longer side); + and − still resize one note */   /* 2315 (Misty 20:29): 7 was too big; M is now close to the first size */
 let SIZE = 'm';   /* 2770 (Misty 23 Nov 13:00): one standard size for marks and typed notes, as on the books and speaking screens · the teacher zooms if a student needs it bigger (was S / M / L) */
 const SZN = () => SZ[SIZE] || SZ.m;
 const COLS = [['#D92D20', 'Red · a mistake (counts as to fix)'], ['#2563EB', 'Blue · a note or comment (not counted)'], ['#16A34A', 'Green · a note or comment (not counted)']];   /* 2896: Misty, blue and green are the teacher's notes while checking */
@@ -783,7 +783,10 @@ function pUp(){ if(RSZ){ const r = RSZ; RSZ = null; if(r.pushed){ dirty(); draw(
   push(); PIC.items.push(it); draw(); side(); }
 function openTxt(x, y, e){ const w = $('pwrap'), r = w.getBoundingClientRect(), inp = document.createElement('textarea'); inp.id = 'ptxt'; inp.rows = 1; inp.placeholder = 'Type here'; inp.dataset.c = COL; inp.style.color = COL; tFit2770(inp);
   inp.style.left = (e.clientX - r.left + w.scrollLeft) + 'px'; inp.style.top = (e.clientY - r.top + w.scrollTop - 14) + 'px'; inp.style.borderColor = COL; w.appendChild(inp); setTimeout(() => inp.focus(), 10);
-  let gone = false; const done = () => { if(gone) return; gone = true; const v = inp.value.replace(/\s+$/, '').replace(/^\s*\n/, ''); inp.remove(); if(v.trim()){ push(); PIC.items.push({ t: 'text', c: inp.dataset.c || COL, x, y: y - U() * SZN().text * .55, s: U() * SZN().text, txt: v }); SELI = PIC.items[PIC.items.length - 1]; draw(); side(); } };
+  let gone = false; const done = () => { if(gone) return; gone = true; const v = inp.value.replace(/\s+$/, '').replace(/^\s*\n/, ''); inp.remove(); if(v.trim()){ push(); const it0 = { t: 'text', c: inp.dataset.c || COL, x, y: y - U() * SZN().text * .55, s: U() * SZN().text, txt: v };
+      /* 3598: a note typed near the right edge was cut off ("war…"); it now moves left so all of it stays on the picture */
+      try{ const cx = document.createElement('canvas').getContext('2d'); cx.font = '600 ' + it0.s + 'px "COE Card Inter",Inter,sans-serif'; const W = PIC.base.width, w = Math.max(...v.split('\n').map(t => cx.measureText(t).width)) + it0.s * .7 + 6; if(it0.x + w > W) it0.x = Math.max(it0.s * .3, W - w); }catch(e){}
+      PIC.items.push(it0); SELI = PIC.items[PIC.items.length - 1]; draw(); side(); } };
   inp.oninput = () => tFit2770(inp); inp.onkeydown = ev => { if(ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)){ ev.preventDefault(); done(); } else if(ev.key === 'Escape'){ ev.preventDefault(); done(); } }; inp.onblur = done; }
 function editTxt(it, e){ closeTxt(); const w = $('pwrap'), r = w.getBoundingClientRect(), inp = document.createElement('textarea'); inp.id = 'ptxt'; inp.rows = 1; inp.value = it.txt; inp.dataset.c = it.c; inp.style.color = it.c; tFit2770(inp);
   inp.style.left = (e.clientX - r.left + w.scrollLeft) + 'px'; inp.style.top = (e.clientY - r.top + w.scrollTop - 14) + 'px'; inp.style.borderColor = it.c; w.appendChild(inp); setTimeout(() => { inp.focus(); inp.select(); }, 10);
