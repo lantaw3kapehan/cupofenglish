@@ -11,3 +11,6 @@ module.exports = function(file){
   return bad.length > 0;
 };
 if(require.main === module) process.exit(module.exports(process.argv[2] || 'app.html') ? 1 : 0);
+// 3602 · enrolment of a partner student on IELTS / adult uses the partner's program label (Michael, Dr. Spring, 14 Dec 2026)
+if(require.main !== module){ const f0 = module.exports; module.exports = function(file){ const s = require('fs').readFileSync(file, 'utf8'); let bad = f0(file);
+  if(!/window\.paProg3602 = function\(partner, course\)/.test(s) || !/const p2 = paProg3602\(f\.partner, f\.course\)/.test(s)){ console.error('Partner program label check: IELTS / adult enrolments can be priced as young learners again'); bad = true; } else console.log('Partner program label check OK'); return bad; }; }

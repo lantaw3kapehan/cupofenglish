@@ -7579,6 +7579,7 @@ const f = { code: S.code, name: S.name, teacher: $('enT').value, start: ($('enSx
 if(S.tr){ const fr = enTrFrom(), n = +($('enTn') || {}).value || 0, typed = String(($('enTf') || {}).value || '').trim(), out = !fr && typed && ($('enTx') || {}).checked; if(!fr && !out) return toast(typed ? 'Pick ' + typed + ' from the list, or tick "Not in our sheet"' : 'Type who the lessons come from'); if(!(n > 0)) return toast('Type how many lessons'); f.transfer = out ? { from: '', name: typed, n: n, outside: true } : { from: fr, n: n }; f.saleRow = 0; }
 else if(!(S.pkg + S.free > 0) && !S.sale) return toast('Type the number of lessons');
 if(!S.sale && !S.tr){ Object.assign(f, { pkg: +S.pkg || 0, free: +S.free || 0, date: $('enD').value, method: $('enM').value.trim(), partner: $('enPa').value.trim(), invoice: $('enI').value.trim() });
+  try{ if(window.paProg3602){ const p2 = paProg3602(f.partner, f.course); if(p2 && p2 !== f.partner){ f.partner = p2; toast('Partner set to ' + p2 + ' for the ' + f.course + ' course'); } } }catch(e){}
 const fl = $('enF') && $('enF').files[0]; if(fl){ if(fl.size > 8e6) return toast('The invoice file is too big (8 MB max)'); f.file = await invFile(fl); }
 try{ if(f.method) localStorage.setItem('coe.rpM', f.method); }catch(e){} }
 const bk = 'e:' + S.code; if(BUSY[bk]) return toast('Still saving ' + S.name + '\'s enrolment · wait a moment'); BUSY[bk] = 1;
@@ -7813,7 +7814,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3035;
+const COE_V = 3036;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -16395,6 +16396,14 @@ window.ctSave = async function(code){ const b = $('ctB'); if(b){ b.disabled = tr
   const nzP = x => String(x || '').toLowerCase().replace(/[\u2013\u2014]/g, '-').replace(/\b(dr|ms|mr|mrs|miss)\.?\s+/g, '').replace(/\s+/g, ' ').trim();
   const names = () => { const L = ((typeof ML !== 'undefined' && ML && Array.isArray(ML.partner) && ML.partner.length) ? ML.partner : BASE).slice(); BASE.forEach(x => { if(!L.some(y => nzP(y) === nzP(x))) L.push(x); }); return L; };
   function fill(sel, cur){ const L = names(); if(cur && L.indexOf(cur) < 0) L.unshift(cur); sel.innerHTML = L.map(x => '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '<option value="__o">Other…</option>'; if(!cur) sel.value = L.indexOf('CupOfEnglish') > -1 ? 'CupOfEnglish' : L[0]; }
+  /* 3602 (Misty 14 Dec, Dr. Spring's portal: Michael's 30 IELTS lessons showed ¥1,650 young-learner pricing; Jinan remitted ¥3,600): a partner with its own
+     IELTS / Adults label is priced by that label, so when the course is IELTS or adult and the partner was left on the plain label, the label of that
+     program is used (Jinan - Dr. Spring + IELTS → IELTS - Dr. Spring). Only a label that already exists in the list is chosen. */
+  window.paProg3602 = function(partner, course){ try{ const p = String(partner || '').trim(), c = String(course || ''); if(!p || !c) return p;
+      const prog = /ielts/i.test(c) ? /^ielts\b/i : /adult|business|work english/i.test(c) ? /^adults?\b|\badult$/i : null; if(!prog || prog.test(p)) return p;
+      const who = p.split(/\s+-\s+/).slice(1).join(' - ').trim(); if(!who) return p; const L = names();
+      const hit = L.find(x => prog.test(x) && nzP(x).indexOf(nzP(who)) > -1 && nzP(x) !== nzP(p)) || (/adult/i.test(String(prog)) ? L.find(x => nzP(x) === nzP(p + ' Adult')) : null);
+      return hit || p; }catch(e){ return partner; } };
   window.paPick = function(){ ['enPa', 'rpPa'].forEach(id => { const el = $(id); if(!el || el.tagName !== 'INPUT') return; const cur = el.value.trim(), s = document.createElement('select'); s.id = id; s.className = el.className; fill(s, cur);
     s.onchange = () => { if(s.value !== '__o') return; const v = (prompt('Partner name') || '').trim(); if(!v){ fill(s, cur); return; } const o = document.createElement('option'); o.textContent = v; s.insertBefore(o, s.firstChild); s.value = v; };
     el.replaceWith(s);
