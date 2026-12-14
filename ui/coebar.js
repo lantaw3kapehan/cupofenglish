@@ -4,6 +4,15 @@
    COEBAR.menu(btn, items)      the Copy menu over a button: items = [{ key, title, sub, pic?, primary?, run }] (+ optional note:{ text, label, run })
    COEBAR.closeMenu()
    COEBAR.fsOn() / COEBAR.fsToggle() / COEBAR.fsIcon(btn)   Full Screen */
+/* 3600 (Misty 14 Dec: the class note's "From the class" should also show the board and Talk of the Day): each class tool notes what was used for which student
+   on this computer (localStorage coe.act3600, today only): the student comes from the page's ?code=, else from the class on now (coe.today.cls).
+   window.coeAct(kind, title) · kinds: talk, speak, story, board, game. The class note reads it for that class's time. */
+window.coeAct = window.coeAct || function(kind, title){ try{ const now = Date.now(); let code = String(new URLSearchParams(location.search).get('code') || '').toUpperCase();
+    if(!/^ST-\d{4}-\d{3}$/.test(code)){ const T = JSON.parse(localStorage.getItem('coe.today.cls') || 'null'); const c = ((T && T.cls) || []).find(x => now >= x[0] - 10 * 6e4 && now <= x[1] + 15 * 6e4); code = c ? String(c[3] || '').toUpperCase() : ''; }
+    if(!/^ST-\d{4}-\d{3}$/.test(code)) return; const day = new Date(now + 8 * 36e5).toISOString().slice(0, 10), t = String(title || '').trim().slice(0, 80); if(!t) return;
+    let o = null; try{ o = JSON.parse(localStorage.getItem('coe.act3600') || 'null'); }catch(e){} if(!o || o.day !== day) o = { day, L: [] };
+    if(!o.L.some(x => x.code === code && x.k === kind && x.t === t && now - x.at < 4 * 3600e3)) o.L.push({ code, k: kind, t, at: now }); o.L = o.L.slice(-300); localStorage.setItem('coe.act3600', JSON.stringify(o)); }catch(e){} };
+
 (function(){
   if(window.COEBAR) return;
   const P = {
