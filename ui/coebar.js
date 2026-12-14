@@ -97,11 +97,15 @@
         pen.addEventListener('click', () => { document.body.classList.toggle('ink-min'); });
         const bd = bar.querySelector(':scope > #pboard, :scope > #cB') || [...bar.children].find(x => x.tagName === 'BUTTON' && /board/i.test(x.title || x.getAttribute('aria-label') || x.textContent)); const fs2 = bar.querySelector(':scope > #pfs, :scope > #fs, :scope > #cFs') || [...bar.querySelectorAll(':scope > button')].find(x => /full screen/i.test(x.title || x.getAttribute('aria-label') || ''));
         if(bd) bar.insertBefore(pen, bd); else if(fs2) bar.insertBefore(pen, fs2); else if(mo && mo.parentNode === bar) bar.insertBefore(pen, mo); else { const sp = bar.querySelector(':scope > .sp'); if(sp) bar.insertBefore(pen, sp); else bar.appendChild(pen); } }
-      if(pen.hidden) pen.hidden = false; const pOn = !document.body.classList.contains('ink-min'); if(pen.classList.contains('on') !== pOn) pen.classList.toggle('on', pOn); if(!document.body.classList.contains('cb-pen')) document.body.classList.add('cb-pen');   /* only real changes: a class set on body wakes the watcher again (3589 loop) */
+      if(pen.hidden) pen.hidden = false; const pOn = !document.body.classList.contains('ink-min'); if(pen.classList.contains('on') !== pOn) pen.classList.toggle('on', pOn);
+      /* 3598 (Misty 14 Dec, Blank Board: "the TOOLS aren't showing"): the bar that holds Pen is hidden on a board (the board has its own bar), so Pen
+         could not be reached and the small tools button was hidden too. The small tools button is hidden only while Pen can really be seen. */
+      const seen = bar.offsetHeight > 0 && getComputedStyle(bar).display !== 'none' && getComputedStyle(bar).visibility !== 'hidden';
+      if(document.body.classList.contains('cb-pen') !== seen) document.body.classList.toggle('cb-pen', seen);   /* only real changes: a class set on body wakes the watcher again (3589 loop) */
     } else if(pen && !pen.hidden) pen.hidden = true; }
   /* the drawing tools start closed in each class session; Pen opens them */
   function penWatch(){ if(!document.body || document.body.__pw3589) return; document.body.__pw3589 = 1; let was = document.body.classList.contains('ink-on');
-    const tick = () => { if(calmOff()) return; const on = document.body.classList.contains('ink-on'); if(on && !was){ document.body.classList.add('ink-min'); } was = on; document.querySelectorAll('.coebar').forEach(b => { try{ calm(b); }catch(e){} }); };
+    const tick = () => { if(calmOff()) return; const on = document.body.classList.contains('ink-on'); const bd = document.body.classList.contains('board'); if(on && !was && !bd){ document.body.classList.add('ink-min'); } if(bd && !document.body.__bd3598 && document.body.classList.contains('ink-min')) document.body.classList.remove('ink-min'); document.body.__bd3598 = bd;   /* 3598: a board is for drawing, so its tools open when the board opens */ was = on; document.querySelectorAll('.coebar').forEach(b => { try{ calm(b); }catch(e){} }); };
     try{ new MutationObserver(tick).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
     if(was && !calmOff()) document.body.classList.add('ink-min'); }
   function calmAll(){ if(calmOff()) return; try{ penWatch(); }catch(e){} document.querySelectorAll('.coebar').forEach(b => { try{ calm(b); }catch(e){} }); }
