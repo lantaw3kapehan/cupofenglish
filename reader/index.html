@@ -239,6 +239,7 @@ function endRec2699(){ const id = FID, pn = pageNo, d = doc, kk = id + '#' + pn;
     if(unit == null && cf && typeof unitOf === 'function' && unitOf(cf) != null && unitOf(cf) < 200) unit = unitOf(cf);
     if(printed == null && unit == null) return;
     const k = 'coe.rd.end.' + String(BOOK).toUpperCase(); let o = {}; try{ o = JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){}
+    try{ seen3597(kind, printed, unit); }catch(e){}
     const sc3596 = String(Q.get('code') || '').toUpperCase(); if(o.code && o.code !== sc3596) o = {}; o.code = sc3596;   /* 3596 (Misty 14 Dec): the record says whose class it was, so another student's notes never take it */
     o[kind] = { p: printed, u: unit, at: Date.now() }; o.at = Date.now(); localStorage.setItem(k, JSON.stringify(o)); where2729('end', kind, printed, unit); }catch(e){} }, 2500); }
 function clk2701(){ try{ const now = Date.now(), d = new Date(); const t = $('clkT'); if(!t) return; const ph = new Date(now + 8 * 3600e3), hm = String(ph.getUTCHours()).padStart(2, '0') + ':' + String(ph.getUTCMinutes()).padStart(2, '0'); if(t.textContent !== hm) t.textContent = hm;   /* 2701b: Philippine time, checked every second */
@@ -774,6 +775,12 @@ function hwRec2726(){ try{ if(!BOOK || typeof pageNo !== 'number') return; const
    per student. Opened for a student's class (?code=ST-…) → that student's own page on this computer; none yet → the page where that student's last
    class ended, from the record the reader saves with the student (any teacher, any computer); still none → the first page. Opened without a student
    (the library) → the page this computer last showed, as before. */
+/* 3597 (Misty 14 Dec, Note for later → auto-draft): the printed pages a teacher shows in a student's class are kept on this computer for that student
+   and day (coe.rd.seen.<code>), so the class note can start with "Read Unit 6, pp. 56–59" without the teacher typing anything during class. */
+function seen3597(kind, p, u){ const c = String(Q.get('code') || '').toUpperCase(); if(!/^ST-\d{4}-\d{3}$/.test(c) || p == null || !BOOK) return; const k = 'coe.rd.seen.' + c, day = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+  let o = null; try{ o = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){} if(!o || o.day !== day) o = { day, books: {} };
+  const bk = String(BOOK).toUpperCase(), b = (o.books[bk] = o.books[bk] || { sb: [], wb: [], u: null }), L = b[kind] = b[kind] || [];
+  if(!L.includes(p)){ L.push(p); L.sort((x, y) => x - y); } if(u != null && u < 200) b.u = u; o.at = Date.now(); try{ localStorage.setItem(k, JSON.stringify(o)); }catch(e){} }
 const STU3596 = /^ST-\d{4}-\d{3}$/i.test(String(Q.get('code') || '')) ? String(Q.get('code')).toUpperCase() : '';
 function pgKey3596(id){ return 'coe.reader.pg.' + id + (STU3596 ? '|' + STU3596 : ''); }
 async function where3596(id, n){ try{ if(!STU3596 || !BOOK || typeof TOKEN === 'undefined' || !TOKEN) return; const cf = FILES.find(x => x.id === id), nm = String((cf && cf.name) || TITLE || ''), kind = /work\s*book|\bWB\b/i.test(nm) ? 'wb' : /teacher|answer|\bTG\b/i.test(nm) ? '' : 'sb'; if(!kind) return;

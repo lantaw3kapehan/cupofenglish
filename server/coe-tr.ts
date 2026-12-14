@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-tr v12 (9 Dec 2026 · 3474 pics: Pixabay SafeSearch) · v11 (3473 Say it simply, help log, left-the-class-screen) · was v8 (18 Nov 2026 · 2391 Chinese only, no English lines from the translator) · was v1 (11 Nov 2026, 2082 · Misty: "CANCELLING A LESSON DOES NOT FEEL INSTANT" · "CAN YOU DO IT NOW INSTEAD?").
+// CupOfEnglish · coe-tr v13 (14 Dec 2026 · 3597 Check my English: fixEn) · v12 (9 Dec 2026 · 3474 pics: Pixabay SafeSearch) · v11 (3473 Say it simply, help log, left-the-class-screen) · was v8 (18 Nov 2026 · 2391 Chinese only, no English lines from the translator) · was v1 (11 Nov 2026, 2082 · Misty: "CANCELLING A LESSON DOES NOT FEEL INSTANT" · "CAN YOU DO IT NOW INSTEAD?").
 // The translate buttons (trEn: Chinese → English, trZh: English → Chinese) took 4–5 s through the Google Apps Script. This answers the
 // same question in well under a second with the same translation engine, called directly (no Apps Script, no sheets).
 // POST { token, fn: "trEn" | "trZh", text } → { ok: true, en } / { ok: true, zh }. Anyone signed in to the app; text up to 2000 characters.
@@ -185,11 +185,34 @@ Deno.serve(async (req: Request) => {
   let b: any; try { b = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "bad request" }, 400); }
   const fn = String(b.fn || ""), text = String(b.text || "").trim(), token = String(b.token || "");
   const HELP = /^(simplify|help|away|helpList|pics|classNow|stars)$/.test(fn);   // 3473 (Misty 9 Dec): Say it simply, Show a picture, left-the-class-screen flag
-  if (!HELP && (!/^tr(En|Zh|ZhParent)$/.test(fn) || !text || text.length > 2000)) return out({ ok: false, error: "not allowed" }, 400);
+  const FIX = fn === "fixEn" && text.length > 0 && text.length <= 4000;   // 3597 Check my English
+  if (!HELP && !FIX && (!/^tr(En|Zh|ZhParent)$/.test(fn) || !text || text.length > 2000)) return out({ ok: false, error: "not allowed" }, 400);
   if (token.length < 16) return out({ ok: false, error: "AUTH" }, 401);
   const { data: s } = await db.from("app_sessions").select("name,exp,mode").eq("token_hash", await sha(token)).maybeSingle();
   if (!s || new Date(s.exp).getTime() < Date.now()) return out({ ok: false, error: "AUTH" }, 401);
   if (HELP) return out(await help3473(fn, b, s, text), 200);
+  // 3597 (Misty 14 Dec: "Check my English" instead of Grammarly, whose developer kit closed in Jan 2024): a teacher's monthly report text comes back
+  // with spelling, grammar and punctuation fixed, her words and meaning kept. The app shows each change; nothing is sent to parents from here.
+  // POST { token, fn: "fixEn", text } → { ok, fixed }. Text up to 4000 characters, not stored. Logged in coe_class_help as kind "fixEn".
+  if (FIX) {
+    const KEY = Deno.env.get("ANTHROPIC_API_KEY") || ""; if (!KEY) return out({ ok: false, error: "no key" }, 200);
+    try {
+      const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 20000);
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal,
+        headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: Deno.env.get("COE_FIX_MODEL") || "claude-haiku-5-5", max_tokens: 2000,
+          system: "You proofread short reports that English teachers write about their students for parents. Fix only spelling, grammar, punctuation and capital letters, and a word that is clearly wrong. " +
+            "Keep the teacher's own words, sentence order, meaning, tone and line breaks; do not rewrite for style, do not add or remove information, praise or advice. Keep names, book titles, page and unit numbers, and any Chinese text exactly as written. " +
+            "If the text is already correct, return it unchanged. The text comes inside <text> tags. Reply with the corrected text only, inside <fixed> tags, with no notes.",
+          messages: [{ role: "user", content: "<text>\n" + text + "\n</text>" }] }) }).finally(() => clearTimeout(tid));
+      const j: any = await r.json().catch(() => null);
+      const raw = r.ok && j ? String((j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text || "").join("")) : "";
+      const m = /<fixed>([\s\S]*?)<\/fixed>/.exec(raw); const fixed = m ? m[1].replace(/^\n/, "").replace(/\n$/, "") : "";
+      if (!fixed) return out({ ok: false, error: "no answer" }, 200);
+      try { await db.from("coe_class_help").insert({ teacher: String(s.name || ""), kind: "fixEn", page: "monthly report" }); } catch (_e) { /* the log is optional */ }
+      return out({ ok: true, fixed }, 200);
+    } catch (_e) { return out({ ok: false, error: "timeout" }, 200); }
+  }
   // 2328 (Misty 17 Nov: "keep the Chinese, just ensure it is accurate and native"): homework and notes for Chinese parents are translated
   // by Claude with an education-centre brief (natural Simplified Chinese a native teacher would write); Google is the fallback.
   // 18 Nov (Misty: "keep their student's name as exactly it is"): names given by the caller are kept letter for letter (Lucy stays Lucy, never 露西)
