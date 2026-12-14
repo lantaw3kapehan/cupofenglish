@@ -790,7 +790,11 @@ html:root:root{
     DEPTH++; try{ items.forEach(function(e){ nCT(e[0]); stats.fast++; try{ e[1](); }catch(x){ setTimeout(function(){ throw x; }, 0); } }); } finally{ DEPTH--; }
     var dt = now() - t0, n = now(); taskMs += dt; if(n - spentAt > 1000){ spentAt = n; spent = 0; } spent += dt; if(spent > 400){ offUntil = n + 2000; }
     stats.rounds = Math.max(stats.rounds, rounds); }
-  var qt = 0; function quiet(){ var d = document.documentElement; if(!d.classList.contains('n1111')) d.classList.add('n1111'); if(qt) nCT(qt); qt = nST(function(){ qt = 0; d.classList.remove('n1111'); }, 350); }
+  /* 3604 (freeze reports 14 Dec): switching this class on the whole page makes the browser restyle every part of it (17,000 on Today),
+     twice. It runs on every background redraw too (every 4 s on Today), so it is now used only within 1.5 s of a click or key, when a
+     screen is being finished in front of the person; background redraws leave the page's style alone. */
+  var UA = 0; try{ ['pointerdown', 'keydown'].forEach(function(t){ document.addEventListener(t, function(){ UA = Date.now(); }, true); }); }catch(e){}
+  var qt = 0; function quiet(){ if(Date.now() - UA > 1500 && !(document.documentElement.classList.contains('n1111'))) return; var d = document.documentElement; if(!d.classList.contains('n1111')) d.classList.add('n1111'); if(qt) nCT(qt); qt = nST(function(){ qt = 0; d.classList.remove('n1111'); }, 350); }
   function plan(){ if(!sched){ sched = true; queueMicrotask(flush); } if(!reset){ reset = nST(function(){ reset = 0; rounds = 0; taskMs = 0; PER = new Map(); }, 0); } }
   window.setTimeout = function(fn, ms){
     var a = Array.prototype.slice.call(arguments, 2), d = +ms || 0;
@@ -52593,7 +52597,7 @@ window.open3200 = function(title, run){ var t = String(title || ''), dest = /^Pi
       var who = nx ? 'Next: ' + E((function(n){ n = String(n || '').replace(/^teacher\s+/i, ''); n = n.charAt(0).toUpperCase() + n.slice(1); return 'Teacher ' + n; })(nx.teacher)) + ' · ' + (nx.days == null ? 'no visit yet' : nx.days + ' day' + (nx.days === 1 ? '' : 's') + ' since the last visit') + (nx.next && nx.next.start ? ' · ' + E(String(nx.next.student || '')) + ' at ' + E(new Date(nx.next.start).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Manila' })) : '') : (n >= T ? 'Done for today' : 'No more classes to visit today');
       var h = '<b>Class visits today</b> <b class="n" style="color:' + col + '">' + n + ' of ' + T + '</b><span class="bar"><i style="width:' + Math.min(100, Math.round(n / T * 100)) + '%;background:' + col + '"></i></span><span class="m">' + who + ' · counts only after Save Class Visit</span><button type="button" onclick="go(\'monitor\')">Open Monitor</button>';
       var c = document.getElementById('cv3264'); if(!c){ c = document.createElement('div'); c.id = 'cv3264'; }
-      var lead = v.querySelector(':scope > .lead'); if(lead){ if(lead.nextElementSibling !== c) lead.after(c); } else if(v.firstElementChild !== c) v.prepend(c);
+      var lead = v.querySelector(':scope > .lead'); if(c.parentNode && c.closest && c.closest('.dk-b')){ /* 3604: already in its To do row: left there (moving it out every 4 s made To do rebuild and the page restyle) */ } else if(lead){ if(lead.nextElementSibling !== c) lead.after(c); } else if(v.firstElementChild !== c) v.prepend(c);
       if(c.dataset.h !== h){ c.innerHTML = h; c.dataset.h = h; } }catch(e){ console.warn('3264', e); } }
   var _r = window.renderMToday; if(typeof _r === 'function') window.renderMToday = function(){ var x = _r.apply(this, arguments); paint(); return x; };
   var _a = window.api; window.api = function(fn){ if(fn === 'mgmtMonitor') at = 0; return _a.apply(this, arguments); };
