@@ -184,7 +184,7 @@
 .cso-st{background:#FFF7E8;border-color:#F2D49B;color:#7A4E0E;padding:0 4px 0 12px}.cso-st .n{cursor:pointer;min-width:34px}.cso-st button{border:0;background:#FFE8A3;color:#7A4E0E;border-radius:999px;height:28px;padding:0 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-st button:hover{background:#FFDD7A}
 .coebar.tight .cso .w{display:none}.cso-pk{background:#FFF1C9;border-color:#E0A100;color:#7A4E0E;cursor:pointer;font-weight:700;animation:csoPulse 1.6s ease-in-out 3}@keyframes csoPulse{50%{box-shadow:0 0 0 6px rgba(224,161,0,.25)}}
 .cso-note{position:fixed;right:18px;top:84px;max-width:min(520px,calc(100vw - 36px));z-index:2147483000;display:flex;align-items:center;gap:14px;background:#FFF7E8;border:1px solid #F2D49B;border-radius:16px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.10);font:14px Inter,system-ui,sans-serif;color:#7A4E0E;max-width:min(620px,94vw)}
-.cso-note b{font-size:15px}.cso-note button{border:0;border-radius:10px;height:36px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-note .go{background:#0E7C7B;color:#fff}.cso-note .no{background:transparent;color:#8A6A2E}
+.cso-wnx{box-shadow:0 0 0 4px #FFE7A8!important}.cso-nx{border:1px solid #DDDAE6;background:#fff;color:#4A4566;border-radius:10px;height:36px;min-width:36px;padding:0 10px;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;margin-right:6px}.cso-note b{font-size:15px}.cso-note button{border:0;border-radius:10px;height:36px;padding:0 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}.cso-note .go{background:#0E7C7B;color:#fff}.cso-note .no{background:transparent;color:#8A6A2E}
 .cso-wu{position:fixed;inset:0;z-index:2147483001;background:rgba(43,34,83,.28);display:flex;align-items:flex-start;justify-content:center;padding-top:9vh}
 .cso-wu .bx{width:min(640px,94vw);background:#fff;border-radius:20px;box-shadow:0 20px 50px rgba(43,34,83,.25);padding:20px 24px;font:14px Inter,system-ui,sans-serif;color:#2B2253}
 .cso-wu .hd{display:flex;align-items:baseline;gap:10px}.cso-wu .hd b{font:600 24px 'COE Card Fredoka','Fredoka One',Inter,sans-serif}.cso-wu .hd span{color:#5E5A76}.cso-wu .x{margin-left:auto;border:0;background:none;font-size:22px;color:#8A93A0;cursor:pointer}
@@ -220,18 +220,33 @@
   function mount(el){ if(!el) return; const h = head();
     if(h){ if(el.parentNode !== h){ el.classList.add('cso-h'); const r = h.querySelector(':scope > .r'); if(r) h.insertBefore(el, r); else h.appendChild(el); } h.querySelectorAll(':scope > .cso-h').forEach((c, i) => c.classList.toggle('cso-h1', i === 0)); return; }
     el.classList.remove('cso-h'); const b = bar(); if(!b) return; if(el.parentNode === b) return; const lv = b.querySelector(':scope > .lv'); if(lv && lv.nextSibling) b.insertBefore(el, lv.nextSibling); else b.appendChild(el); }
-  function paintClock(){ if(!CLASSPG) return; if(!CN || !CN.end){ if(CLK) CLK.remove(); CLK = null; return; }
+  function paintClock(){ if(!CLASSPG) return; if(!CN || !CN.end){ if(CLK) CLK.remove(); CLK = null; try{ nextWrap(false); }catch(e){} return; }
     const end = new Date(CN.end).getTime(), start = new Date(CN.start).getTime(), now = Date.now(), left = Math.ceil((end - now) / 6e4), f = Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start)));
-    if(left < -2){ if(CLK) CLK.remove(); CLK = null; return; }
+    if(left < -2){ if(CLK) CLK.remove(); CLK = null; try{ nextWrap(false); }catch(e){} return; }
     if(!CLK){ CLK = document.createElement('span'); CLK.className = 'cso cso-clk'; CLK.setAttribute('data-nocopy', ''); CLK.setAttribute('data-layout-ok', 'class clock chip'); CLK.title = 'Class time from the schedule · tap to wrap up'; CLK.setAttribute('role', 'button'); CLK.tabIndex = 0; CLK.style.cursor = 'pointer';
       CLK.onclick = () => { log('wrap:open'); wrapUp(); }; CLK.onkeydown = e => { if(e.key === 'Enter'){ log('wrap:open'); wrapUp(); } }; }   /* 3545: the clock opens Wrap up any time */
     const WARN = 2;   /* 3604 (Misty 14 Dec 18:43 "make it 2 minutes only"): the wrap-up comes in the last 2 minutes (3545: was 3) */
     mount(CLK); CLK.classList.toggle('amber', left <= WARN);
     CLK.innerHTML = ring(f) + '<span>' + (left > 0 ? left + ' min left' : 'Time is up') + '</span><span class="w" style="font-weight:500;opacity:.8">· ends ' + fmtT(CN.end) + '</span>';
-    const key = CN.code + '|' + CN.end; if(left <= WARN && left > 0 && noted !== key){ try{ if(sessionStorage.getItem('coe.wu5.' + key)) { noted = key; return; } sessionStorage.setItem('coe.wu5.' + key, '1'); }catch(e){} noted = key; note5(left); } }
+    const key = CN.code + '|' + CN.end; let wuo = false; try{ wuo = !!sessionStorage.getItem('coe.wuo.' + key); }catch(e){} try{ nextWrap(left <= WARN && left > -2 && !wuo); }catch(e){}
+    if(left <= WARN && left > 0 && noted !== key){ try{ if(sessionStorage.getItem('coe.wu5.' + key)) { noted = key; return; } sessionStorage.setItem('coe.wu5.' + key, '1'); }catch(e){} noted = key; note5(left); } }
+  /* 3604 (Misty 14 Dec 18:43 "teachers said they just ignore it", mock checked 20:00 "yes go ahead"): in the last 2 minutes the bar's Next
+     button becomes Wrap up, so the teacher's next click opens it; a small › beside it still turns the page (the → key too). Once Wrap up has
+     been opened for this class, Next is Next again. */
+  let NXW = null;
+  function nextBtn(){ const b = bar(); if(!b) return null; return [...b.querySelectorAll(':scope > button')].reverse().find(x => !x.classList.contains('cso-nx') && x.offsetParent !== null && /^\s*Next\b/i.test(x.__lab3604 || x.textContent || '')) || null; }
+  function nextWrap(on){ const b = on ? nextBtn() : (NXW && NXW.b); if(!b){ return; }
+    if(on){ if(NXW && NXW.b === b){ if(b.textContent !== 'Wrap up ›'){ NXW.lab = b.innerHTML; b.__lab3604 = b.textContent; b.innerHTML = 'Wrap up ›'; } return; } if(NXW) nextWrap(false); const lab = b.innerHTML, dis = b.disabled; b.__lab3604 = b.textContent; if(dis) b.disabled = false;   /* on the last page Next is off, Wrap up still works */ b.innerHTML = 'Wrap up ›'; b.classList.add('cso-wnx'); b.setAttribute('aria-label', 'Wrap up');
+      const grab = e => { if(!b.classList.contains('cso-wnx') || e.__page3604) return; e.preventDefault(); e.stopImmediatePropagation(); log('wrap:open:next'); wrapUp(); };
+      b.addEventListener('click', grab, true);
+      const sm = document.createElement('button'); sm.type = 'button'; sm.className = 'cso-nx'; sm.title = 'Next page (→ key)'; sm.setAttribute('aria-label', 'Next page'); sm.setAttribute('data-nocopy', ''); sm.textContent = '›';
+      if(dis) sm.disabled = true; sm.onclick = () => { b.classList.remove('cso-wnx'); try{ b.click(); }finally{ b.classList.add('cso-wnx'); } };
+      b.parentNode.insertBefore(sm, b); NXW = { b, lab, grab, sm, dis }; return; }
+    try{ b.removeEventListener('click', NXW.grab, true); b.innerHTML = NXW.lab; if(NXW.dis) b.disabled = true; b.classList.remove('cso-wnx'); b.removeAttribute('aria-label'); delete b.__lab3604; if(NXW.sm) NXW.sm.remove(); }catch(e){} NXW = null; }
+  window.coeNextWrap3604 = nextWrap;
   function note5(left){ const n = document.createElement('div'); n.className = 'cso-note'; n.setAttribute('role', 'status'); n.setAttribute('data-nocopy', '');
-    n.innerHTML = '<div style="flex:1"><b>' + left + ' minutes left · time to wrap up</b><div style="margin-top:2px;color:#8A6A2E">Picture for parents, homework and today\'s note, in one place.</div></div><button type="button" class="go">Wrap up</button><button type="button" class="no">Later</button>';
-    place(n); log('wrap:shown'); n.querySelector('.go').onclick = () => { n.remove(); log('wrap:open'); wrapUp(); }; n.querySelector('.no').onclick = () => { n.remove(); log('wrap:later'); }; }   /* 3545: stays until she taps it (it disappeared after 60 s, while she was still talking) · shown / open / later are counted */
+    n.innerHTML = '<div style="flex:1"><b>' + left + ' minutes left · time to wrap up</b><div style="margin-top:2px;color:#8A6A2E">Picture for parents, homework and today\'s note, in one place.</div></div><button type="button" class="go">Wrap up</button><button type="button" class="no" hidden>Later</button>';
+    place(n); log('wrap:shown'); n.querySelector('.go').onclick = () => { n.remove(); log('wrap:open'); wrapUp(); };   /* 3604 (Misty 14 Dec, mock checked "yes go ahead"): no Later · the note stays until Wrap up is opened */ n.querySelector('.no').onclick = () => { n.remove(); log('wrap:later'); }; }   /* 3545: stays until she taps it (it disappeared after 60 s, while she was still talking) · shown / open / later are counted */
   function paintStars(){ if(!young() || window.coeOwnStars){ if(STAR) STAR.remove(); STAR = null; return; }   /* 3530: Class Games has its own + Reward and star count, which feed this one total (no second star button) */
     if(!STAR){ STAR = document.createElement('span'); STAR.className = 'cso cso-st'; STAR.setAttribute('data-nocopy', ''); STAR.setAttribute('data-layout-ok', 'stars chip');
       STAR.innerHTML = '<span class="n" title="Stars today · tap to take one back" role="button" tabindex="0"></span><button type="button" title="Give a star (R)">+ Star</button>';
@@ -244,7 +259,7 @@
   /* Wrap up: gathers what teachers already do after class · each button uses the page's own Copy, the app's Give homework and Today's lesson note */
   function parentsPic(){ if(PAGE === 'story'){ const cp = document.getElementById('cp'); if(cp){ cp.click(); setTimeout(() => { const b = document.getElementById('cp2'); if(b) b.click(); }, 250); return true; } }
     const id = PAGE === 'talk' ? 'bCopyP' : PAGE === 'books' ? 'pcopy' : ''; const b = id && document.getElementById(id); if(b){ b.click(); return true; } return false; }
-  function wrapUp(){ const old = document.querySelector('.cso-wu'); if(old) old.remove();
+  function wrapUp(){ try{ if(CN) sessionStorage.setItem('coe.wuo.' + CN.code + '|' + CN.end, '1'); document.querySelectorAll('.cso-note').forEach(x => x.remove()); }catch(e){} try{ nextWrap(false); }catch(e){} const old = document.querySelector('.cso-wu'); if(old) old.remove();
     const w = document.createElement('div'); w.className = 'cso-wu'; w.setAttribute('data-nocopy', ''); const n = sGet(), stu = CN && CN.student ? CN.student : '';
     const left = CN && CN.end ? Math.ceil((new Date(CN.end).getTime() - Date.now()) / 6e4) : null;
     const canPic = PAGE === 'story' || PAGE === 'talk' || PAGE === 'books';

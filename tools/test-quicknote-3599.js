@@ -18,4 +18,7 @@ if(require.main !== module){ const f0 = module.exports; module.exports = functio
   if(!/RPS\.course = Object\.keys\(BK\)/.test(s) || !/paProg3602\(f\.partner, S\.course\)/.test(s)){ console.error('Partner program label check: IELTS / adult renewals can be priced as young learners again'); bad = true; } else console.log('Renewal partner label check OK');
   /* 3604: the freeze fixes stay: no page-wide restyle on background redraws, To do's timed round is a safety net, the visits line stays in its row */
   if(!/function quiet\(\)\{ if\(Date\.now\(\) - UA > 1500/.test(s) || !/\(on \? 20000 : 120000\)/.test(s) || !/c\.closest\('\.dk-b'\)\)\{ \/\* 3604/.test(s)){ console.error('Freeze check: a background redraw restyles the whole page again (Celine 14 Dec)'); bad = true; } else console.log('Freeze check OK · background redraws leave the page style alone');
+  /* 3605: the wrap-up comes at 2 minutes and takes over Next (Misty 14 Dec); the full click test is tools/qa/wrap_3604.py */
+  { const sj = require('fs').readFileSync(require('path').join(require('path').dirname(file), 'ui/simple.js'), 'utf8');
+    if(!/const WARN = 2;/.test(sj) || !/function nextWrap\(on\)/.test(sj) || /class="no">Later<\/button/.test(sj)){ console.error('Wrap up check: the 2-minute Wrap up on Next is gone, or Later is back'); bad = true; } else console.log('Wrap up check OK · 2 minutes · Next becomes Wrap up'); }
   return bad; }; }
