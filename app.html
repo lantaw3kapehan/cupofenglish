@@ -2580,7 +2580,7 @@ if(!D || D.mgr) return ''; const mine = (D.schedule || []).filter(c => c.day ===
 if(REM.day !== ymdLocal(new Date()) && !REM.busy && Date.now() - (REM.tried || 0) > 120000) setTimeout(() => tRemLoad().then(ok => { if(ok && VIEW === 'today') renderToday(); }), 0);   /* 498: at most one try every 2 minutes, redraw only when it loaded (was: a redraw loop when it failed) */
 const due = tRemDue(), sent = mine.filter(c => ['2h', '10m'].some(st => REM.map[scRemKey(c, st)])).length;
 if(!due.length) return sent ? `<div class="small mute" style="margin-top:10px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;flex:none" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Parent reminders: all sent<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#1D7A52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:4px" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>` : '';
-return `<div class="card" style="margin-top:12px;border:1.5px solid #0E6F68"><b><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0E6F68" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;flex:none" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Remind the Parents · ${due.length}</b><div class="small mute">Ops is off now, so please send these in each class WeChat group: Copy, open the group with the student code, type @ to tag the parent, paste.</div>` +
+return `<div class="card" id="rem3596" style="margin-top:12px;border:1.5px solid #0E6F68"><b><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#0E6F68" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;flex:none" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Remind the Parents · ${due.length}</b><div class="small mute">Ops is off now, so please send these in each class WeChat group: Copy, open the group with the student code, type @ to tag the parent, paste.</div>` +
 due.map(x => { const c = x.c; return `<div class="row" style="gap:8px;margin-top:8px;align-items:center"><div class="grow"><b>${tm(c.start)}</b> ${esc(c.student || c.title || '')}${c.code ? ` <button type="button" style="border:1.5px solid #2B2253;background:#fff;color:#2B2253;border-radius:8px;padding:1px 8px;font:700 13px ui-monospace,Menlo,monospace;cursor:pointer" onclick="navigator.clipboard.writeText('${esc(c.code)}').then(()=>toast('${esc(c.code)} copied · paste it in WeChat search to open the right group'))">${esc(c.code)}</button>` : ''}<div class="small" style="color:${x.st === '10m' ? '#C0392B' : '#00737B'}">${x.st === '10m' ? '10-minute reminder (with meeting ID)' : 'Early reminder · 2–3 hours before'}</div></div><button class="btn sm teal" onclick="tRemind('${esc(c.id)}')">Copy</button></div>`; }).join('') + `</div>`;
 }
 function tRemind(id){
@@ -2732,10 +2732,10 @@ function copyId(t){ try{ navigator.clipboard.writeText(t.replace(/\D/g,'')); toa
 function meetSheet(id){
 const c = (D.schedule||[]).find(x => x.id === id); if(!c) return;
 openSheet(`<h1>Meeting ID</h1><div class="mute small">${esc(c.student||c.code)} · ${esc(c.code)}</div>
-<label>VooV meeting ID</label><input id="mtI" class="in-t num" inputmode="numeric" placeholder="123 456 789" value="${esc(c.meet||'')}">
+<label>VooV meeting ID</label><input id="mtI" class="in-t num" inputmode="numeric" placeholder="123 456 789" value="${esc((!D.me || !D.me.name || meetT3541(c.teacher) === meetT3541(D.me.name)) ? (c.meet||'') : '')}">
 <div class="small mute" style="margin-top:8px">Changes the meeting ID on all your upcoming classes with ${esc(c.student||'this student')}. Management sees the new ID in Schedule. Nothing else about the class changes.</div>
 <button class="btn block" id="mtGo" style="margin-top:16px" onclick="sendMeet('${esc(id)}')">Save meeting ID</button>`);
-setTimeout(() => { const i = $('mtI'); if(i){ i.focus(); i.select(); } }, 250);
+setTimeout(() => { const i = $('mtI'); if(i && document.activeElement !== i){ i.focus(); i.select(); } }, 250);   /* 3596: no longer selects (and so replaces) digits a teacher already started typing */
 }
 async function sendMeet(id){
 const c = (D.schedule||[]).find(x => x.id === id), v = ($('mtI').value||'').replace(/\D/g,'');
@@ -2929,6 +2929,7 @@ const canNotify = () => 'Notification' in window && Notification.permission === 
 async function notify(title, body, tag, stay, hush){
 if(!canNotify()) return false;
 if(!hush && document.visibilityState === 'visible') hush = true;   /* 2032: on screen → the app's own sound only */
+if(window.__inClass3596) hush = true;   /* 3596: no notification sound during a class (VooV shares the computer's sound) */
 const o = { body, tag, renotify: true, silent: !!hush, vibrate: hush ? [] : [200,100,200], requireInteraction: !!stay, icon: 'icon-192.png', badge: 'icon-192.png' };
 try{ if(navigator.serviceWorker && navigator.serviceWorker.controller){ const r = await navigator.serviceWorker.ready; await r.showNotification(title, o); return true; } }catch(e){}
 try{ new Notification(title, o); return true; }catch(e){ return false; }
@@ -2948,8 +2949,8 @@ function acx(){ try{ ACX = ACX || new (window.AudioContext || window.webkitAudio
 ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, function u(){ acx(); document.removeEventListener(ev, u, true); }, true));
 function chime(kind){   
 const a = acx(); if(!a) return false;
-const notes = kind === 'now' ? [[1319,0],[1047,.45],[1319,1.2],[1047,1.65]] : [[1319,0],[1047,.45]];   /* 2006 · soft bell ding-dong */
-const P = [[1,.30,.7],[2.76,.14,.35],[5.4,.07,.15],[8.93,.03,.07]];   /* bell overtones: [ratio, level, fade seconds] */
+const notes = [[1319,0],[1047,.45]];   /* 2006 · soft bell ding-dong · 3596: one ding-dong only (was two for "now") */
+const P = [[1,.12,.5],[2.76,.05,.25],[5.4,.02,.1]];   /* 3596: about a third as loud, shorter */   /* bell overtones: [ratio, level, fade seconds] */
 notes.forEach(([f,t]) => P.forEach(([r,v,d]) => { if(f*r > 18000) return; const o = a.createOscillator(), g = a.createGain(), at = a.currentTime + t;
 o.type = 'sine'; o.frequency.value = f*r; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + .004); g.gain.exponentialRampToValueAtTime(0.0001, at + .004 + d*6.9);
 o.connect(g).connect(a.destination); o.start(at); o.stop(at + .01 + d*6.9); }));
@@ -2963,14 +2964,24 @@ toast(msg);
 function chimeToggle(){ store('set','coe.chime', chimeOn() ? 'off' : 'on'); if(chimeOn()) chime('soon'); toast(chimeOn() ? 'Class sound on' : 'Class sound off'); renderToday(); }
 function chimeTest(){ if(!chime('now')) toast('This browser cannot play sound.'); }
 function remTold(k){ let m = {}; try{ m = JSON.parse(store('get','coe.rem.'+D.today)||'{}'); }catch(e){} if(m[k]) return true; m[k] = 1; store('set','coe.rem.'+D.today, JSON.stringify(m)); return false; }
+/* 3596 (Misty 14 Dec, teachers: "the next class sound or bell, they find it annoying and student hears it too, especially when they're still in another class"):
+   "in a class" used to mean only the scheduled time, so a class running over, or a book still open on screen, still got the bell, and the phone or
+   laptop notification sound played into VooV. Now a teacher counts as in class while: a class is on by the schedule; or she tapped I'm in and the class
+   ended less than 20 minutes ago; or a book or class page was on her screen in the last minute. In class there is no bell and no notification sound
+   (a silent banner only). Between back-to-back classes the bell is silent too; it rings only before the first class of a stretch, once, softly. */
+function inClass3596(live, now){ try{ const t = +now;
+    if(live.some(x => t >= new Date(x.start) && t < new Date(x.end))) return true;
+    if(live.some(x => (D.classIns || {})[x.id] && t >= new Date(x.start) && t < +new Date(x.end) + 20 * 6e4)) return true;
+    const b = +localStorage.getItem('coe.rd.busy') || 0; if(b && t - b < 70e3) return true; }catch(e){} return false; }
 function hwTick(){
 if(!D || D.mgr || !D.schedule) return;
+try{ window.__inClass3596 = inClass3596((D.schedule || []).filter(c => c.day === D.today && !c.cancelled), new Date()); }catch(e){}
 const now = new Date(), live = (D.schedule||[]).filter(c => c.day===D.today && !c.cancelled).sort((a,b)=>a.start.localeCompare(b.start)), first = live[0];
 live.forEach(c => {
 const toStart = (new Date(c.start) - now) / 60000, toEnd = (new Date(c.end) - now) / 60000, who = c.student || c.code || 'your student';
 if(c === first && !D.timeIn && toStart <= 40 && toStart > -10 && !remTold('ti')) notify('Time-in is open', who + ' at ' + tm(c.start) + '. Time in by ' + tm(new Date(new Date(c.start).getTime() - 30*60000).toISOString()) + ' (30 min before class). Time in on the app, then send your time-in picture to Team Chat › Time-in.', 'coe-ti');
 const inAlready = (D.classIns||{})[c.id], i = live.indexOf(c), prev = live.slice(0, i).filter(x => new Date(x.end) <= new Date(c.start)).pop();
-const gap = prev ? (new Date(c.start) - new Date(prev.end)) / 60000 : 1e9, back = gap < 20, teaching = live.some(x => now >= new Date(x.start) && now < new Date(x.end));
+const gap = prev ? (new Date(c.start) - new Date(prev.end)) / 60000 : 1e9, back = gap < 20, teaching = inClass3596(live, now);
 const once = k => !HW_TOLD[k] && (HW_TOLD[k] = 1) && !remTold(k);
 if(!inAlready && !back){
 const lead = c === first ? 15 : 10;
@@ -2981,7 +2992,7 @@ notify('Starting now · ' + who, tm(c.start) + (c.book ? ' · ' + c.book : '') +
 if(!inAlready && back){
 const toPrevEnd = (new Date(prev.end) - now) / 60000, pw = prev.student || prev.code || 'your student';
 if(toPrevEnd <= 5 && toPrevEnd > 0 && once('wrap:' + c.id)) nudge('quiet', 'Wrap up with ' + pw + ' · next: ' + who + ' at ' + tm(c.start));
-if(toPrevEnd <= 0 && toStart > -3 && once('now:' + c.id)){ nudge(teaching ? 'quiet' : (toStart > 2 ? 'soon' : 'now'), 'Next: ' + who + ' at ' + tm(c.start) + (toStart > 0.5 ? ' · in ' + Math.ceil(toStart) + ' min' : ' · now') + ' · tap I\'m in');
+if(toPrevEnd <= 0 && toStart > -3 && once('now:' + c.id)){ nudge('quiet', 'Next: ' + who + ' at ' + tm(c.start) + (toStart > 0.5 ? ' · in ' + Math.ceil(toStart) + ' min' : ' · now') + ' · tap I\'m in');
 notify('Next · ' + who + ' at ' + tm(c.start), (c.book ? c.book + '. ' : '') + (prev.code && prev.type !== 'Trial' && !prev.cancelled ? 'Homework for ' + pw + ' after class. ' : '') + 'Tap I\'m in when you start.', 'coe-now-' + c.id, true); }
 }
 if(!back && !inAlready && toStart <= 10 && toStart > 0 && !remTold('pre:' + c.id)) notify('Class at ' + tm(c.start) + ' · ' + who, 'Starts in ' + Math.max(1, Math.round(toStart)) + ' min' + (c.book ? ' · ' + c.book : '') + '. Tap Class brief for last class notes.', 'coe-pre-' + c.id);
@@ -6686,8 +6697,14 @@ $('sheetBody').innerHTML = h;
 }
 function scStage(e){ if(!e || e.cancelled) return ''; const m = (new Date(e.start) - Date.now()) / 6e4; if(ymdLocal(new Date(e.start)) !== ymdLocal(new Date())) return ''; return m > 20 && m <= 180 ? '2h' : m > -5 && m <= 20 ? '10m' : ''; }
 /* While Ops (Celine) is off, teachers remind their own classes: Wednesday all day · Saturday classes before 14:00 · Sunday classes before 11:00. Change here. */
-const OPS_OFF = { 3: '24:00', 6: '14:00', 0: '11:00' };
-function remByTeacher(e){ const d = new Date(e.start), lim = OPS_OFF[d.getDay()]; return !!lim && tm(e.start) < lim; }
+/* 3596 (Misty 14 Dec, teachers: "the class reminder message when OPS is off duty, sometimes they cannot see it"): the old table only knew Wednesday,
+   Saturday before 14:00 and Sunday before 11:00, so on Mon, Tue, Thu and Fri a class before 14:00 had nobody reminding the parents, and late classes after
+   the shift too. Now it follows Celine's shift (Mon, Tue, Thu–Sat 13:00–22:00 · Sun 10:00–19:00 · Wed rest day): the teacher reminds the parents for a
+   class that starts before the first hour of the shift is over, or 10 minutes or more after the shift ends. */
+const OPS_SHIFT = { 0: ['10:00', '19:00'], 1: ['13:00', '22:00'], 2: ['13:00', '22:00'], 3: null, 4: ['13:00', '22:00'], 5: ['13:00', '22:00'], 6: ['13:00', '22:00'] };
+const OPS_OFF = { 3: '24:00', 6: '14:00', 0: '11:00', 1: '14:00', 2: '14:00', 4: '14:00', 5: '14:00' };   /* kept for anything else that reads it */
+function remByTeacher(e){ const d = new Date(e.start), s = OPS_SHIFT[d.getDay()]; if(!s) return true; const t = tm(e.start), add = (hm, m) => { const x = (+hm.slice(0, 2)) * 60 + (+hm.slice(3)) + m; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+  return t < add(s[0], 60) || t >= add(s[1], 10); }
 function scRemKey(e, st){ return 'coeRem:' + ymdLocal(new Date(e.start)) + ':' + new Date(e.start).toISOString() + ':' + (e.code || e.student || e.title) + ':' + st; }
 let REM = { day: '', map: {}, busy: 0, ts: 0 };
 (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ REM.ts = 0; }); function remFresh(){ return REM.day === ymdLocal(new Date()) && Date.now() - REM.ts < 12e4; }
@@ -7732,7 +7749,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3030;
+const COE_V = 3031;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -10852,6 +10869,9 @@ toast(t.student + ' enrolled · trial and enquiry updated'); if(VIEW === 'trials
       paint();
       try{ const now = Date.now(), want = books.map(b => String(b).toUpperCase()); let best = null;
         for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!/^coe\.rd\.end\./.test(k)) continue; const o = JSON.parse(localStorage.getItem(k) || 'null'), bk = k.slice(11);
+          /* 3596 (Misty 14 Dec): only this student's class. A record from the reader names the student; an older one without a name counts only if it was saved during this student's class time */
+          if(o && o.code && o.code !== String(code).toUpperCase()) continue;
+          if(o && !o.code){ let a3 = 0, b3 = 0; try{ const T = JSON.parse(localStorage.getItem('coe.today.cls') || 'null'), c = ((T && T.cls) || []).filter(x => x[3] === code).sort((p, q) => Math.abs(now - p[0]) - Math.abs(now - q[0]))[0]; if(c){ a3 = c[0] - 10 * 6e4; b3 = c[1] + 40 * 6e4; } }catch(e){} if(!(o.at >= a3 && o.at <= b3)) continue; }
           if(!o || now - (o.at || 0) > 4 * 3600e3) continue; const sc = (want.includes(bk) ? 1e13 : 0) + o.at; if(!best || sc > best.sc) best = { sc, bk, o }; }
         if(best && (want.length === 0 || want.includes(best.bk) || now - best.o.at < 90 * 6e4)){ const o = best.o, sb = o.sb || {}, wb = o.wb || {}, fresh = x => x && x.at && now - x.at < 4 * 3600e3;
           const R0 = { unit: fresh(sb) && sb.u != null ? sb.u : fresh(wb) && wb.u != null ? wb.u : null, sb: fresh(sb) ? sb.p : null, wb: fresh(wb) ? wb.p : null };
@@ -24500,6 +24520,10 @@ go();
      stopped (the upload link is kept on this device for 5½ hours).
    · The screen is kept awake while it uploads and closing the page asks first. Progress, speed and time left show in a pill. */
 (function(){
+  /* 3596: a clock in a worker (background tabs slow the page's own timers to once a minute) · waits so that one piece takes about bytes / 128 kB per second */
+  try{ if(!window.__pace3596){ let W = null, n = 0; const P = {};
+      const wk = () => { if(W) return W; try{ W = new Worker(URL.createObjectURL(new Blob(['onmessage=function(e){setTimeout(function(){postMessage(e.data.i)},e.data.ms)}'], { type: 'text/javascript' }))); W.onmessage = e => { const f = P[e.data]; delete P[e.data]; if(f) f(); }; }catch(e){ W = null; } return W; };
+      window.__pace3596 = (spent, bytes) => { const ms = Math.max(0, Math.round(bytes / 131072 * 1000) - spent); if(!ms) return Promise.resolve(); const w = wk(); if(!w) return new Promise(z => setTimeout(z, ms)); return new Promise(z => { const i = ++n; P[i] = z; w.postMessage({ i, ms }); }); }; } }catch(e){}
   const LS = 'coe.vup', sleep = ms => new Promise(z => setTimeout(z, ms));
   const get = () => { try{ return JSON.parse(localStorage.getItem(LS) || '{}') || {}; }catch(e){ return {}; } };
   const put = o => { try{ const keep = {}, cut = Date.now() - 2 * 864e5; for(const k in o) if((o[k].t || 0) > cut) keep[k] = o[k]; localStorage.setItem(LS, JSON.stringify(keep)); }catch(e){} };
@@ -24568,8 +24592,13 @@ go();
       prog();
       while(!fileId && off < N){
         if(window.vidHold){ let h, w = 0; while((h = vidHold(c))){ w = 1; show(vidHoldMsg(h, who, Math.floor(off / N * 100)), 'wait'); await sleep(15000); } if(w){ try{ const q = await ask(); if(q.done){ fileId = q.done; break; } off = q.off; }catch(x){ if(x.exp) throw x; } prog(); } }   /* 783: wait while a class is on */
-        const inCls990 = !!(window.vidBusy && vidBusy(c)); if(inCls990) await sleep(1200);   /* 990: during a class keep going, smaller pieces */
-        const end = Math.min(off + (inCls990 ? CH0 : CH), N);
+        const inCls990 = !!(window.vidBusy && vidBusy(c));   /* 990: during a class keep going, smaller pieces */
+        /* 3596 (Misty 14 Dec, teachers: "when they open for next class, they must stop uploading the video"): during a class the upload sent 8 MB pieces
+           one after another, which took most of the internet and made VooV lag, so teachers stopped it. Now, while a class is on, it sends 1 MB pieces at
+           about 1 Mbps (paced by a worker clock, which keeps time even when the app tab is in the background), leaving the class its internet;
+           between classes it goes at full speed again. Nothing to stop or restart. */
+        if(inCls990 && t1 && window.__pace3596) await window.__pace3596(Date.now() - t1, 1048576);
+        const end = Math.min(off + (inCls990 ? Math.min(CH0, 1048576) : CH), N);
         try{
           t1 = Date.now(); const r = await fetch(s.url, { method: 'PUT', headers: { 'Content-Range': 'bytes ' + off + '-' + (end - 1) + '/' + N }, body: f.slice(off, end) });
           if(r.status === 200 || r.status === 201){ const j = await r.json().catch(() => ({})); fileId = j.id || ''; off = N; if(!fileId){ const q = await ask(); fileId = q.done || ''; } }
@@ -42851,7 +42880,12 @@ html body #v-schedule .s2-wk a.s2-d.on:not(#z2222):not(#y2222):not(#x2222) :is(s
   if(window.__x2238) return; window.__x2238 = 1;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const all = () => [].concat((typeof D !== 'undefined' && D && D.schedule) || [], (typeof TS !== 'undefined' && TS && TS.events) || []);
-  const known = code => { const x = all().find(e => e.code === code && e.meet); return x ? String(x.meet) : ''; };
+  /* 3596 (Misty 14 Dec, teachers: "there's a filled meeting ID already even it's not theirs"): the box used to show the first ID found on ANY class of the
+     student in the lists, including a substitute's class or an old class of the student's previous teacher. Now it shows only an ID on the teacher's own
+     classes (upcoming first), else it stays empty for her to type hers. */
+  const me3596 = () => meetT3541((typeof D !== 'undefined' && D && D.me && D.me.name) || '');
+  const known = code => { const me = me3596(), now = Date.now(), L = all().filter(e => e.code === code && e.meet && !e.cancelled && (!me || meetT3541(e.teacher) === me));
+    const x = L.filter(e => new Date(e.end || e.start) >= now).sort((a, b) => new Date(a.start) - new Date(b.start))[0] || L.sort((a, b) => new Date(b.start) - new Date(a.start))[0]; return x ? String(x.meet) : ''; };
   window.m38Link = e => { try{ if(!e || !e.code || e.cancelled || new Date(e.end || e.start) < Date.now() || (typeof D !== 'undefined' && D && D.mgr)) return '';
     const m = e.meet || known(e.code);
     return ' <a class="m38' + (m ? '' : ' add') + '" onclick="event.stopPropagation();m38Sheet(\'' + E(e.code) + '\')">' + (m ? 'ID ' + E(m) + ' · Edit' : '+ Meeting ID') + '</a>'; }catch(x){ return ''; } };
@@ -42860,7 +42894,7 @@ html body #v-schedule .s2-wk a.s2-d.on:not(#z2222):not(#y2222):not(#x2222) :is(s
       '<label>VooV meeting ID</label><input id="mtI" class="in-t num" inputmode="numeric" placeholder="123 456 789" value="' + E(m) + '">' +
       '<div class="small mute" style="margin-top:8px">Changes the meeting ID on all your upcoming classes with ' + E(c.student || 'this student') + '. Management sees the new ID in Schedule. Nothing else about the class changes.</div>' +
       '<button class="btn block" id="mtGo" style="margin-top:16px" onclick="m38Send(\'' + E(code) + '\')">Save meeting ID</button>');
-    setTimeout(() => { const i = document.getElementById('mtI'); if(i){ i.focus(); i.select(); } }, 250); };
+    setTimeout(() => { const i = document.getElementById('mtI'); if(i && document.activeElement !== i){ i.focus(); i.select(); } }, 250); };
   window.m38Send = async code => { const v = ((document.getElementById('mtI') || {}).value || '').replace(/\D/g, '');
     if(v.length < 9 || v.length > 12) return toast('A meeting ID has 9 to 12 digits');
     if(known(code).replace(/\D/g, '') === v){ closeSheet(); return; }
@@ -54154,6 +54188,7 @@ html.ov3564 .ovs3564{top:16px}
         if(!c.__c3590){ c.__c3590 = 1; c.addEventListener('click', e => { if(!c.classList.contains('open') && !e.target.closest('button')){ e.stopPropagation(); c.classList.add('open'); } }, true); } }
       if(main){ const tin = main.querySelector(':scope > .tin'), h = tin && tin.previousElementSibling, keep = [tin, h && h.tagName === 'H2' && /Time-in/i.test(h.textContent) ? h : null, c && c.parentNode === main ? c : null];
         const ps = main.querySelector(':scope > .ps92'); if(ps && tin && tin.nextElementSibling !== ps) tin.after(ps); if(ps) keep.push(ps);   /* the class sound line and reminders stay with Time-in */
+        const rm = document.getElementById('rem3596'); if(rm){ if(main.firstElementChild !== rm) main.prepend(rm); keep.push(rm); }   /* 3596: "Remind the Parents" (Ops off duty) is a job due now: first in the main column, never under the side tasks */
         keep.forEach(x => { if(x && !x.classList.contains('keep2773')) x.classList.add('keep2773'); }); }   /* shown beside the new class list (tv2 hides the rest of the main column) */
       const lx = document.getElementById('lxNote'); if(lx){ const w = /Waived/.test(lx.textContent) && !lx.querySelector('button, a.btn, .btn'); if(lx.classList.contains('w3590') !== w) lx.classList.toggle('w3590', w); }
     }catch(e){} }

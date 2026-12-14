@@ -239,6 +239,7 @@ function endRec2699(){ const id = FID, pn = pageNo, d = doc, kk = id + '#' + pn;
     if(unit == null && cf && typeof unitOf === 'function' && unitOf(cf) != null && unitOf(cf) < 200) unit = unitOf(cf);
     if(printed == null && unit == null) return;
     const k = 'coe.rd.end.' + String(BOOK).toUpperCase(); let o = {}; try{ o = JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){}
+    const sc3596 = String(Q.get('code') || '').toUpperCase(); if(o.code && o.code !== sc3596) o = {}; o.code = sc3596;   /* 3596 (Misty 14 Dec): the record says whose class it was, so another student's notes never take it */
     o[kind] = { p: printed, u: unit, at: Date.now() }; o.at = Date.now(); localStorage.setItem(k, JSON.stringify(o)); where2729('end', kind, printed, unit); }catch(e){} }, 2500); }
 function clk2701(){ try{ const now = Date.now(), d = new Date(); const t = $('clkT'); if(!t) return; const ph = new Date(now + 8 * 3600e3), hm = String(ph.getUTCHours()).padStart(2, '0') + ':' + String(ph.getUTCMinutes()).padStart(2, '0'); if(t.textContent !== hm) t.textContent = hm;   /* 2701b: Philippine time, checked every second */
   let o = null; try{ o = JSON.parse(localStorage.getItem('coe.today.cls') || 'null'); }catch(e){}
@@ -305,7 +306,7 @@ async function openFile(id, name){ saveAnn(); FID = id; TITLE = name || TITLE;
         try{ if(WARM2831 && parent !== window) parent.postMessage({ warm2831: id, f }, location.origin); }catch(e){}
         return f; });
       if(c1 && c1.n === doc.numPages && c1.f >= 1 && c1.f <= doc.numPages){ PG1 = c1.f; (c1.s || []).forEach(n => SKIP.add(n)); } else PG1 = await ffP; }
-    pageNo = PG1; zoom = 1; try{ const lp = +localStorage.getItem('coe.reader.pg.' + id); if(lp > PG1 && lp <= doc.numPages) pageNo = lp; }catch(e){}   /* 2283: back to the page they stopped on */ $('msg').style.display = 'none'; $('wrap').style.display = ''; await render();
+    pageNo = PG1; zoom = 1; try{ const lp = +localStorage.getItem(pgKey3596(id)); if(lp > PG1 && lp <= doc.numPages) pageNo = lp; else if(STU3596) where3596(id, doc.numPages); }catch(e){}   /* 2283: back to the page they stopped on */ $('msg').style.display = 'none'; $('wrap').style.display = ''; await render();
     if(FIRST) FIRST = false; else try{ fetch(SB + '/functions/v1/coe-books', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'log', token: TOKEN, kind: 'pdf', id, title: $('fl').textContent || TITLE, book: LABEL }) }); }catch(e){}
   }catch(e){ bookFail('failed', id, STEP, (ERR ? ERR + ' · ' : '') + String((e && e.message) || e).slice(0, 80), (Date.now() - T0) / 1000); msg('This book could not open right now. Please try again, or tell Operations.<br><button class="btn" style="margin-top:10px" onclick="location.reload()">Try again</button>'); } }
 
@@ -493,7 +494,7 @@ async function render(){ if(!doc) return; const my = {}; rendering = my; if(isB(
   if(!cr && !tplW){ const lg = logoBottom(c); if(lg){ const g = c.getContext('2d'), m = Math.round(c.width * 0.01); g.fillStyle = lg.c; g.fillRect(lg.x - m, lg.y - m, lg.w + 2 * m, lg.h + 2 * m); } }   /* 2297 */
   c.style.width = w + 'px'; c.style.height = h + 'px';
   st.classList.toggle('fit', zoom <= 1);
-  if(rendering !== my) return; inkPage(); pages(); boardUI(); try{ localStorage.setItem('coe.reader.pg.' + FID, String(pageNo)); }catch(e){} try{ endRec2699(); }catch(e){}
+  if(rendering !== my) return; inkPage(); pages(); boardUI(); try{ localStorage.setItem(pgKey3596(FID), String(pageNo)); }catch(e){} try{ endRec2699(); }catch(e){}
   ahead(scale * dpr); }
 /* 2279 · the next two pages (and the one before) are drawn in the background, so turning pages is instant */
 const PRE = new Map(); let AH = 0;
@@ -597,6 +598,18 @@ try{ for(let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.k
 const bkPre = () => 'rd.' + DAY + '.' + WHO + '.' + (FID || '-') + '.', bdPre = () => 'rdb.' + DAY + '.' + WHO + '.';
 const inkKey = pg => (/^b\d+$/.test(String(pg)) ? bdPre() : bkPre()) + pg;
 const tsFor = (w, h) => 0.025 * Math.max(w, h) / Math.max(1, w);   /* 2813: a note is 2.5 % of the page's longer side */
+/* 3596 (Misty 14 Dec, teachers: "for RE-F, DK English and Pathways the texts are too big … so it does not cover the book texts"): on these books the
+   typed note follows the size of the book's own print on that page (about 1.25 × the usual text height, read from the page), never larger than before
+   and never under half of it. A page with no readable text (a scan) uses 70 % of the usual size. Other books keep the usual size. */
+const TS3596 = {};
+function ts3596(w, h){ const base = tsFor(w, h); try{ if(!/^(RE|DK|PATH|PW)/i.test(String(BOOK || '')) || typeof pageNo !== 'number' || !doc) return base;
+    const k = FID + '#' + pageNo; if(k in TS3596) return TS3596[k] ? Math.max(base * 0.5, Math.min(base, TS3596[k])) : base * 0.7;
+    TS3596[k] = 0; const my = pageNo, f = FID;
+    doc.getPage(my).then(pg => pg.getTextContent().then(tc => { const vw = pg.getViewport({ scale: 1 }).width, H = [];
+      tc.items.forEach(it => { const t = String(it.str || '').trim(); if(t.length < 2 || !it.transform) return; const hh = Math.hypot(it.transform[2], it.transform[3]); if(hh > 0) H.push(hh); });
+      if(H.length < 8) return; H.sort((a, b) => a - b); TS3596[k] = H[Math.floor(H.length / 2)] * 1.25 / vw;
+      if(f === FID && my === pageNo) try{ inkPage(); }catch(e){} })).catch(() => {});
+    return base * 0.7; }catch(e){ return base; } }
 CoeInk.open();
 /* the page on screen gets the drawing layer; old drawings (saved before 3404, in page height proportions) are moved over once */
 const OLD3404 = {};
@@ -604,7 +617,7 @@ function inkPage(){ const c = $('pdf'); if(!c || !c.width) return; const k = ink
   if(OLD3404[pg] && OLD3404[pg].length && !CoeInk.get(k).length){ const r = c.height / c.width, Y = q => [q[0], q[1] * r];
     CoeInk.set(k, OLD3404[pg].map(a => a.t === 'text' ? Object.assign({}, a, { y: a.y * r }) : Object.assign({}, a, { p: (a.p || []).map(Y) }))); }
   delete OLD3404[pg];
-  CoeInk.page($('wrap'), k, { fixed: 1, ts: tsFor(c.width, c.height), wk: wf(), onChange: inkChanged, onGoto: k2 => { const pre = /^rdb\./.test(k2) ? bdPre() : bkPre(); if(k2.indexOf(pre) !== 0) return; const p2 = k2.slice(pre.length); pageNo = /^b/.test(p2) ? p2 : +p2; render(); } }); }
+  CoeInk.page($('wrap'), k, { fixed: 1, ts: ts3596(c.width, c.height), wk: wf(), onChange: inkChanged, onGoto: k2 => { const pre = /^rdb\./.test(k2) ? bdPre() : bkPre(); if(k2.indexOf(pre) !== 0) return; const p2 = k2.slice(pre.length); pageNo = /^b/.test(p2) ? p2 : +p2; render(); } }); }
 window.__rd3404 = { inkKey, tsFor, page: () => pageNo, pagePic: n => pagePic(n) };   /* for the Books drawing test (tools/qa/rd_ink.py) */
 /* the pages with drawings today (for "copy before closing" and the stamp count) */
 function inkPages(){ return CoeInk.keys(bkPre()).map(k => k.slice(bkPre().length)).concat(CoeInk.keys(bdPre()).map(k => k.slice(bdPre().length))); }
@@ -722,7 +735,7 @@ async function pagePic(notes){ if(isB()) return boardPic(notes); const p = await
   const cr = CROP.get(pageNo), top = cr && !cr.tpl ? Math.round(src.height * cr.t) : 0, hh = cr && !cr.tpl ? Math.round(src.height * (1 - cr.t - cr.b)) : src.height;
   const pg = document.createElement('canvas'); pg.width = src.width; pg.height = hh; const g0 = pg.getContext('2d'); g0.drawImage(src, 0, -top);
   if(!cr){ const lg = logoBottom(pg); if(lg){ const m = Math.round(pg.width * 0.01); g0.fillStyle = lg.c; g0.fillRect(lg.x - m, lg.y - m, lg.w + 2 * m, lg.h + 2 * m); } }
-  CoeInk.drawTo(g0, pg.width, inkKey(pageNo), { ts: tsFor(pg.width, pg.height) });
+  CoeInk.drawTo(g0, pg.width, inkKey(pageNo), { ts: ts3596(pg.width, pg.height) });
   /* design A (Misty 18 Nov 19:33, the same header on every homework picture: homework/hdr.js): logo · "Homework / 作业" · date · the book label; no footer */
   const bk = String(LABEL || $('bk').textContent || '').trim(), cf = FILES.find(x => x.id === FID), side = cf && isMain(cf) ? mainLabel(cf.name) : '', label = [bk, side, (UNIT != null && !(cf && isMain(cf))) ? 'Unit ' + UNIT : ''].filter(Boolean).join(' · ');   /* the whole book open → no unit (the side list's unit is not the page's unit) */
   const W = pg.width + 2 * Math.round(pg.width * 26 / 560), P = Math.round((W - pg.width) / 2);
@@ -757,6 +770,18 @@ function hwRec2726(){ try{ if(!BOOK || typeof pageNo !== 'number') return; const
   const k = 'coe.rd.hw.' + String(BOOK).toUpperCase(); let o = {}; try{ o = JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){} if(!o.at || Date.now() - o.at > 3 * 3600e3) o = {};
   const L = (o[kind] = o[kind] || []); if(p != null && !L.includes(p)) L.push(p); L.sort((a, b) => a - b); if(u != null && u < 200) o.u = u; o.at = Date.now(); localStorage.setItem(k, JSON.stringify(o)); where2729('hw', kind, p, u != null && u < 200 ? u : null, L); }catch(e){} }
 /* 2729 (Misty 22 Nov 19:56): also saved with the student in the app (only when the book was opened for a student's class), so a sub or any teacher sees where the class ended and the homework */
+/* 3596 (Misty 14 Dec, teachers: "if they have more students with that same book, it reads the previous student"): the page a book reopens on is kept
+   per student. Opened for a student's class (?code=ST-…) → that student's own page on this computer; none yet → the page where that student's last
+   class ended, from the record the reader saves with the student (any teacher, any computer); still none → the first page. Opened without a student
+   (the library) → the page this computer last showed, as before. */
+const STU3596 = /^ST-\d{4}-\d{3}$/i.test(String(Q.get('code') || '')) ? String(Q.get('code')).toUpperCase() : '';
+function pgKey3596(id){ return 'coe.reader.pg.' + id + (STU3596 ? '|' + STU3596 : ''); }
+async function where3596(id, n){ try{ if(!STU3596 || !BOOK || typeof TOKEN === 'undefined' || !TOKEN) return; const cf = FILES.find(x => x.id === id), nm = String((cf && cf.name) || TITLE || ''), kind = /work\s*book|\bWB\b/i.test(nm) ? 'wb' : /teacher|answer|\bTG\b/i.test(nm) ? '' : 'sb'; if(!kind) return;
+  const x = await fetch(SB + '/functions/v1/coe-hw', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'whereGet', token: TOKEN, code: STU3596 }) }).then(r => r.json());
+  const r = x && x.ok && (x.rows || []).find(r => r.what === 'end' && r.kind === kind && String(r.book).toUpperCase() === String(BOOK).toUpperCase() && r.page != null); if(!r || id !== FID || pageNo !== PG1) return;
+  let to = null; try{ const C = JSON.parse(localStorage.getItem('coe.rd.ocr.' + id) || '{}') || {}; for(const k in C) if(C[k] && C[k].p === r.page){ to = +k; break; } }catch(e){}
+  if(to == null && cf && cf.off != null) to = r.page + cf.off; if(to == null || to <= PG1 || to > n || id !== FID || pageNo !== PG1) return;
+  pageNo = to; await render(); }catch(e){} }
 let W2729 = {}; function where2729(what, kind, page, unit, pages){ try{ const code = String(Q.get('code') || ''); if(!/^ST-\d{4}-\d{3}$/.test(code) || !BOOK || typeof TOKEN === 'undefined' || !TOKEN || (page == null && unit == null)) return;
   const k = [what, kind].join('|'), v = JSON.stringify([page, unit, pages || null]); if(W2729[k] === v) return; W2729[k] = v;
   clearTimeout(W2729['t' + k]); W2729['t' + k] = setTimeout(() => { fetch(SB + '/functions/v1/coe-hw', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'where', token: TOKEN, code, book: BOOK, kind, what, page, unit, pages: pages || null }) }).catch(() => {}); }, what === 'hw' ? 500 : 8000); }catch(e){} }
