@@ -53825,7 +53825,7 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
       + (btn ? '<button type="button" class="btn sm ' + (x.lane === 'decide' || x.lane === 'now' ? 'teal' : 'ghost') + '" onclick="event.stopPropagation();dk3544go(\'' + E(x.k) + '\')">Open</button>' : '<span class="dk-chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span>') + '</div>'; }
   /* ---------- To do ---------- */
   var busy = 0;
-  function build(){ if(busy || !mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; if(!TDAT && typeof VIEW !== 'undefined' && VIEW === 'mtoday') TDAT = Date.now(); busy = 1;
+  function build(){ if(busy || !mgr()) return; var v = document.getElementById('v-mtoday'); if(!v) return; LB = Date.now(); if(!TDAT && typeof VIEW !== 'undefined' && VIEW === 'mtoday') TDAT = Date.now(); busy = 1;
     try{
       document.documentElement.classList.add('dk3544');   /* on the page, not on the screen: the app resets the screen's classes when it switches to it */
       /* the app keeps a saved copy of this screen and shows it at once on opening: our rows in that copy are old, so they are
@@ -53850,6 +53850,8 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
       /* any card not in the registry (a new one) goes to Routine as it is, so nothing is ever lost */
       [].slice.call(v.children).forEach(function(c){ if(c === h || c === tabs || c === clr || c === lead || /^dk3544-/.test(c.id) || !c.id || c.classList.contains('tdsum') || !c.querySelector('h2,h3') || !(c.innerText || '').trim() || (!BYK[c.id] && getComputedStyle(c).display === 'none')) return; if(!BYK[c.id]){   /* 3588: a list the screen hides on purpose (td-ref, 2053) is not a new row */ REG.push([c.id, 'routine', 'box', ((c.querySelector('h2,h3,b') || {}).textContent || 'More').trim().slice(0, 60), 'Celine']); BYK[c.id] = REG[REG.length - 1]; } });
       var L = window.coeDesk(), cnt = { decide: 0, now: 0, check: 0, routine: 0 }, nclr = { decide: 0, now: 0, check: 0, routine: 0 }, clear = [], q = FIND.toLowerCase();
+      /* 3604: every card's height is read in one go before anything is written, so the page is laid out once, not once per row */
+      var NAT = {}; L.forEach(function(x){ var it1 = document.getElementById('dki-' + x.k), b1 = it1 && it1.querySelector('.dk-b'), c1 = b1 && b1.firstElementChild; if(c1 && it1.classList.contains('open')) NAT[x.k] = c1.offsetHeight; });   /* a row opening now is measured after it opens */
       { var inL = {}; L.forEach(function(x){ inL[x.k] = 1; }); REG.forEach(function(r){ var it0 = document.getElementById('dki-' + r[0]); if(it0 && !inL[r[0]] && it0.style.display !== 'none') it0.style.display = 'none'; }); }   /* 3587: an item that is not in the list (a President's list on Celine's screen) has no row */
       L.forEach(function(x){ var it = document.getElementById('dki-' + x.k); if(!it) return; var lane = document.getElementById('dk3544-' + x.lane);
         /* a card that empties for a moment while it reloads is not 'all clear': the row keeps its look and space for 6 s */
@@ -53861,7 +53863,7 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
         var r = BYK[x.k], op = !x.clear && ((!x.seen && !x.wait) || Date.now() - T0 < 25000) && (isOpen(r) || (!!q && !x.wait));   /* 3587: while the screen loads (25 s) an open row keeps its place; after that a row whose card is still not on this screen closes: no empty open space */   /* an open item stays open (its space kept) while its card is still loading */ if(it.classList.contains('open') !== op) it.classList.toggle('open', op); var bd = it.querySelector('.dk-b'); if(bd && bd.inert !== !op) bd.inert = !op;
         var rh = rowHtml(x, false).replace('aria-expanded="true"', 'aria-expanded="' + op + '"'), rw = it.querySelector('.dk-rw'); if(rw.__h !== rh){ rw.__h = rh; rw.innerHTML = rh; }
         var disp = show ? '' : 'none'; if(it.style.display !== disp) it.style.display = disp;
-        if(bd){ var cd = bd.firstElementChild, nat = op && cd ? cd.offsetHeight : 0, now = Date.now();   /* a card that empties for a moment while it reloads keeps its space; a real change shows after 6 s */
+        if(bd){ var cd = bd.firstElementChild, nat = op && cd ? (x.k in NAT ? NAT[x.k] : cd.offsetHeight) : 0, now = Date.now();   /* a card that empties for a moment while it reloads keeps its space; a real change shows after 6 s */
           if(op && !it.__mh && MH[x.k]) it.__mh = MH[x.k];
           if(!op){ it.__mh = 0; it.__lo = 0; } else if(nat > 40){ if(nat !== it.__mh){ it.__mh = nat; MH[x.k] = nat; keepMH(); } it.__lo = 0; } else if(Date.now() - T0 > 25000 && (!cd || !/^\s*(checking|loading)/i.test(cd.textContent || ''))){ it.__mh = 0; }   /* 3587: no kept space for a card that is not there or not loading */   /* 3581: the space is kept only while the card is empty (reloading); a real change shows at once, no white space */
           var mh = op && it.__mh ? (it.__mh + 12) + 'px' : '';   /* + the bottom padding */ if(bd.style.minHeight !== mh) bd.style.minHeight = mh; } });
@@ -53941,7 +53943,12 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
   function watch(){ var v = document.getElementById('v-mtoday'); if(v && !mo){ mo = new MutationObserver(function(M){ if(busy || !mgr()) return; var hit = M.some(function(m){ return m.target === v || (m.target.closest && m.target.closest('.dk-b')) || [].some.call(m.addedNodes, function(n){ return n.id && BYK[n.id]; }); }); if(!hit) return;
         var hh = document.getElementById('dk3544h'); if((hh && !hh.__dk) || [].some.call(v.children, function(c){ return c.id && BYK[c.id]; })) build(); else { clearTimeout(q); q = setTimeout(build, 400); } });   /* the saved copy coming back, or a card landing loose: rebuilt before the screen is painted */ mo.observe(v, { childList: true, subtree: true }); }
     var h = document.getElementById('v-home'); if(h && !mo2){ mo2 = new MutationObserver(function(){ var o = document.getElementById('dk3544o'), top = h.querySelector('.ovc > .x-top'); if(top && (!o || o.parentNode !== top.parentNode)) paintO(); else empt(); }); mo2.observe(h, { childList: true, subtree: true }); } }
-  setInterval(function(){ try{ watch(); if(!mgr()) return; build(); }catch(e){} }, 3000);
+  /* 3604 (freeze reports 14 Dec: Celine's laptop stalled 2–58 s again and again on Today while she was not clicking): this check rebuilt the
+     whole To do every 3 s, reading every card's text and height, which makes the browser lay out the full page (17,000 parts) several
+     times each round. Changes already rebuild it at once (the watcher above), so the timed round is now only a safety net: every 20 s
+     while To do or Overview is on screen, every 2 min otherwise, and never while the app is in the background. */
+  var LB = 0; window.__dkLB = function(){ return LB; };
+  setInterval(function(){ try{ watch(); if(!mgr() || document.hidden) return; var on = typeof VIEW !== 'undefined' && (VIEW === 'mtoday' || VIEW === 'home'); if(Date.now() - LB < (on ? 20000 : 120000)) return; build(); }catch(e){} }, 3000);
   setTimeout(function(){ try{ watch(); if(mgr()) build(); }catch(e){} }, 800);
   /* 3581 (Misty 12 Dec 18:19-18:21, "in TO DO, these colors sometimes change … then there are white space … feels like a trial and error"):
      measured on the live screen, the cards stood loose on the screen in their older styles for the first 9-15 s after opening (the desk only
