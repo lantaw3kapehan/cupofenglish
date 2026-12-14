@@ -21,4 +21,6 @@ if(require.main !== module){ const f0 = module.exports; module.exports = functio
   /* 3605: the wrap-up comes at 2 minutes and takes over Next (Misty 14 Dec); the full click test is tools/qa/wrap_3604.py */
   { const sj = require('fs').readFileSync(require('path').join(require('path').dirname(file), 'ui/simple.js'), 'utf8');
     if(!/const WARN = 2;/.test(sj) || !/function nextWrap\(on\)/.test(sj) || /class="no">Later<\/button/.test(sj)){ console.error('Wrap up check: the 2-minute Wrap up on Next is gone, or Later is back'); bad = true; } else console.log('Wrap up check OK · 2 minutes · Next becomes Wrap up'); }
+  /* 3606: an open class row on Today always shows the card Today drew last (Dezza's "In · saving…" stayed 30 min) */
+  if(!/rank = c => \(c\.closest\('#tv2'\) \? -4 : 0\)/.test(s) || !/c\.dataset\.p1105 = 'in\|' \+ id/.test(s)){ console.error('Open row check: an open class row can show an old copy of its card again (In · saving… stuck)'); bad = true; } else console.log('Open row check OK · the newest card wins, saving marks clear when done');
   return bad; }; }

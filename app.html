@@ -7818,7 +7818,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3039;
+const COE_V = 3040;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -31834,9 +31834,15 @@ nav button.on:not(#z1101):not(#y1101){color:#00575F!important;font-weight:700!im
   var PEND = {}, FAIL = {};
   function chip(id, re){ var v = document.getElementById('v-today'); if(!v) return null; var el = v.querySelector('.cs93>span[onclick*="\'' + id + '\'"]'); var all = el ? [].slice.call(el.parentElement.children) : []; return all.find(function(s){ return re.test(s.textContent); }) || null; }
   function paint(){ try{ if(typeof D === 'undefined' || !D || D.mgr) return;
-    Object.keys(PEND).forEach(function(id){ var c = chip(id, /homework/i); if(c && !c.classList.contains('p1105')){ c.classList.add('p1105'); c.lastChild && (c.lastChild.textContent = 'Homework · saving…'); } });
+    Object.keys(PEND).forEach(function(id){ var c = chip(id, /homework/i); if(c && !c.classList.contains('p1105')){ c.classList.add('p1105'); c.dataset.p1105 = 'hw|' + id; if(c.lastChild){ c.__t1105 = c.lastChild.textContent; c.lastChild.textContent = 'Homework · saving…'; } } });
     Object.keys(FAIL).forEach(function(id){ if(D.hw && D.hw[id]){ delete FAIL[id]; return; } var c = chip(id, /homework/i); if(c && !c.classList.contains('f1105')){ c.classList.add('f1105'); c.title = 'Not saved · tap to try again'; if(c.lastChild) c.lastChild.textContent = 'Homework · not saved — tap to retry'; } });
-    var ci = D.classIns || {}; Object.keys(ci).forEach(function(id){ if(!ci[id] || !ci[id].pending) return; var c = chip(id, /\bIn\b/); if(c && !c.classList.contains('p1105')){ c.classList.add('p1105'); if(c.lastChild) c.lastChild.textContent = 'In · saving…'; } });
+    var ci = D.classIns || {}; Object.keys(ci).forEach(function(id){ if(!ci[id] || !ci[id].pending) return; var c = chip(id, /\bIn\b/); if(c && !c.classList.contains('p1105')){ c.classList.add('p1105'); c.dataset.p1105 = 'in|' + id; if(c.lastChild){ c.__t1105 = c.lastChild.textContent; c.lastChild.textContent = 'In · saving…'; } } });
+    /* 3606 (Teacher Dezza 14 Dec 21:02: "My time in for Monica was still saving even after teaching her"): the server saved it at 20:26 in 21 s,
+       but Today kept the row as it was (nothing else in it changed), so the "In · saving…" put on it stayed. A chip is now put back as soon as
+       its save is done, whether or not Today draws the row again. */
+    [].forEach.call(document.querySelectorAll('#v-today .cs93>span.p1105[data-p1105]'), function(c){ var k = c.dataset.p1105.split('|'), id = k.slice(1).join('|');
+      var busy = k[0] === 'in' ? !!(ci[id] && ci[id].pending) : !!PEND[id]; if(busy) return;
+      c.classList.remove('p1105'); delete c.dataset.p1105; if(c.lastChild && c.__t1105 != null) c.lastChild.textContent = c.__t1105; delete c.__t1105; });
   }catch(e){} }
   var _m = window.markHw;
   if(typeof _m === 'function') window.markHw = async function(id){ var had = !!(D && D.hw && D.hw[id]); delete FAIL[id];
@@ -47694,7 +47700,7 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
   const HOME = new Map(), OPEN = new Set(), HX3538 = {}; let SIG = '', FOCUS_OPEN = false;
   function home(card){ if(!HOME.has(card)) HOME.set(card, { p: card.parentNode, n: card.nextSibling }); }
   function sendHome(){ HOME.forEach((h, card) => { try{ if(h.p && h.p.isConnected && card.parentNode !== h.p){ if(h.n && h.n.parentNode === h.p) h.p.insertBefore(card, h.n); else h.p.appendChild(card); } }catch(e){} }); HOME.clear(); }
-  function cards(v){ const m = new Map(), rank = c => (c.closest('#tv2') ? 3 : 0) + (c.closest('.tcol-main') ? 2 : 0) + (c.closest('.nn1104') ? -1 : 0) + (c.querySelector('.cact') ? 1 : 0);   /* 2776: when a class has two cards (an old pinned copy), the live one in the list is used, so an opened row is never empty */
+  function cards(v){ const m = new Map(), rank = c => (c.closest('#tv2') ? -4 : 0) + (c.closest('.tcol-main') ? 2 : 0) + (c.closest('.nn1104') ? -1 : 0) + (c.querySelector('.cact') ? 1 : 0);   /* 2776: when a class has two cards (an old pinned copy), the live one in the list is used, so an opened row is never empty · 3606 (Teacher Dezza 14 Dec 21:02, "time in for Monica was still saving even after teaching her"): the copy already sitting in an open row lost to the fresh one Today drew, so the open row kept showing "In · saving…" from 20:25; the freshly drawn card now always wins and replaces it */
     v.querySelectorAll('.cls').forEach(c => { const id = idOf(c); if(!id) return; const o = m.get(id); if(!o || rank(c) > rank(o)) m.set(id, c); }); return m; }
   function steps(card){ const S = card ? [...card.querySelectorAll('.cs93 > span')] : []; if(S.length < 4) return null; return S.slice(0, 4).map(x => x.classList.contains('d') ? 'd' : x.classList.contains('n') ? 'n' : 'l'); }
   function info(c, card){ const bar = card && card.querySelector('.bar'), col = bar ? getComputedStyle(bar).backgroundColor : '#8C88A3';
@@ -47758,7 +47764,7 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
     if(box.__h3388 && box.firstChild) morph3388(box, h); else box.innerHTML = h; box.__h3388 = 1;
     /* the real class cards go where they are opened */
     if(focus && FOCUS_OPEN){ const card = C.get(focus.id), fx = box.querySelector('[data-fx]'); if(card && fx){ home(card); fx.appendChild(card); } }
-    box.querySelectorAll('tr.ex').forEach(tr => { const card = C.get(tr.dataset.ex); if(card){ home(card); const ph = tr.firstElementChild.querySelector('.hx3538'); if(ph) ph.remove(); if(card.parentNode !== tr.firstElementChild) tr.firstElementChild.appendChild(card); const hh = card.offsetHeight; if(hh) HX3538[tr.dataset.ex] = hh; } });
+    box.querySelectorAll('tr.ex').forEach(tr => { const card = C.get(tr.dataset.ex); if(card){ home(card); const ph = tr.firstElementChild.querySelector('.hx3538'); if(ph) ph.remove(); if(card.parentNode !== tr.firstElementChild) tr.firstElementChild.appendChild(card); [].forEach.call(tr.firstElementChild.querySelectorAll(':scope > .cls'), x => { if(x !== card) x.remove(); });   /* 3606: the old copy goes */ const hh = card.offsetHeight; if(hh) HX3538[tr.dataset.ex] = hh; } });
   }catch(e){ console.warn('2773', e); } }
   function morph3388(el, html){ const t = document.createElement('div'); t.innerHTML = html; sync(el, t);
     function same(a, b){ if(a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false; if(a.nodeType !== 1) return true; return a.getAttribute('data-id') === b.getAttribute('data-id') && a.getAttribute('data-ex') === b.getAttribute('data-ex'); }
