@@ -7786,7 +7786,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3032;
+const COE_V = 3033;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8794,7 +8794,7 @@ else if(!FX.touched && FX.plan && FX.plan.length === 1 && !FX.plan[0].skill && !
 function fxNotes(){
 const tags = (FX.data && FX.data.tags) || [], O = (FBF.obs || []).slice();
 return O.map(o => { const t = (o.eventId && tags.find(x => x.eventId && x.eventId === o.eventId)) || tags.find(x => x.date === o.date && (!o.teacher || x.teacher === o.teacher)) || {};   /* 3597: the tag of this very class first (two classes with the student on one day) */
-return Object.assign({}, o, { kind: t.kind || '', goal: t.goal || '' }); });
+return Object.assign({}, o, { kind: t.kind || '', goal: t.goal || '' }); }).reduce((A, n) => A.concat(window.qSplit3599 ? qSplit3599(n).map(x => x._k3599 ? Object.assign({}, x, { kind: x._k3599 }) : x) : [n]), []);   /* 3599: a quick note's Work on and Win lines count separately */
 }
 function fxPatterns(N){
 const out = [], cnt = {};
@@ -9483,7 +9483,12 @@ if(_ns) window.noteSheet = function(code, eventId, day){ _ns(code, eventId, day)
 const _sn = window.saveNote;
 if(_sn) window.saveNote = async function(code, eventId, day){
 try{ const h = $('nH'); if(h && !($('nNoH') && $('nNoH').checked) && !D.mgr){ const text = h.value.trim(), c = (D.schedule || []).find(x => x.id === eventId) || { code, day: day || D.today, student: '' };
-if(window._sn1483 === code + eventId) return; window._sn1483 = code + eventId; let w = null; try{ const L = await hist(code); await books1483(code, L, text); w = check(text, L, eventId || '', code); }finally{ window._sn1483 = ''; }
+if(window._sn1483 === code + eventId) return; window._sn1483 = code + eventId; let w = null;
+  /* 3599 (Misty 14 Dec, teachers: "when they click submit, save … it's stuck, and it takes time"): this check first fetched the homework history and an
+     old class day (up to about 4 s) before the note even closed, with no sign on the button. Now the button says Saving… at once, the check uses the history
+     already loaded when the note opened, and waits at most 0.6 s for anything missing. */
+  try{ const b0 = $('nGo'); if(b0){ b0.textContent = 'Saving…'; b0.classList.add('busy3599'); } }catch(e){}
+  try{ const wait = (pr, ms, v) => Promise.race([pr, new Promise(z => setTimeout(() => z(v), ms))]); const L = (HWH[code] && HWH[code].list) || await wait(hist(code), 600, []); await wait(books1483(code, L, text), 600); w = check(text, L, eventId || '', code); }finally{ window._sn1483 = ''; }
 if(w && OK_ONCE !== text){ OK_ONCE = text; warn('nH', w, () => window.saveNote(code, eventId, day)); return; }
 if(w) flag(c, text, w); } }catch(e){}
 return _sn(code, eventId, day);
@@ -26655,8 +26660,8 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
     writing: 'help {N} write two or three sentences about the day', vocabulary: 'review five word cards from class each day', grammar: 'say three full sentences together about the day' };
   let TAGS = {};   /* "date|teacher" → kind, from tFbPlus (the same data the Class notes panel uses) */
   const kindOf = n => (n.eventId && TAGS['ev|' + n.eventId]) || TAGS[n.date + '|' + (n.teacher || '')] || TAGS[n.date + '|'] || '';
-  const destOf = n => { const k = kindOf(n); if(/Work on/.test(k) && !/Win/.test(k)) return 'areas'; if(/Win/.test(k)) return 'strengths'; return NEED.test(n.obs || '') ? 'areas' : 'strengths'; };
-  function notes(){ const O = (typeof FBF !== 'undefined' && FBF && FBF.obs) || []; return O.filter(n => n && n.obs && !SKIP.test(String(n.obs))); }
+  const destOf = n => { if(n._k3599) return n._k3599 === 'Win' ? 'strengths' : 'areas'; const k = kindOf(n); if(/Work on/.test(k) && !/Win/.test(k)) return 'areas'; if(/Win/.test(k)) return 'strengths'; return NEED.test(n.obs || '') ? 'areas' : 'strengths'; };
+  function notes(){ const O = (typeof FBF !== 'undefined' && FBF && FBF.obs) || []; return [].concat(...O.filter(n => n && n.obs && !SKIP.test(String(n.obs))).map(n => window.qSplit3599 ? qSplit3599(n) : [n])); }
   function draft(){
     const N = notes(), name = String((FBF && FBF.student) || 'Your child').split(/\s+/)[0];
     const good = N.filter(n => destOf(n) === 'strengths'), need = N.filter(n => destOf(n) === 'areas'), gs = skillsOf(good), ns = skillsOf(need);
@@ -54302,11 +54307,186 @@ html.ov3564 .ovs3564{top:16px}
   window.draft3597 = facts;
   const ns = window.noteSheet; if(typeof ns !== 'function') return;
   window.noteSheet = function(code, eventId, day){ const r = ns.apply(this, arguments);
-    if(!off() && typeof D !== 'undefined' && D && !D.mgr) setTimeout(() => { try{ const o = document.getElementById('nO'); if(!o || o.value.trim() || document.activeElement === o || o.dataset.d3597) return;
+    if(!off() && !window.__q3599 && typeof D !== 'undefined' && D && !D.mgr) setTimeout(() => { try{ const o = document.getElementById('nO'); if(!o || o.value.trim() || document.activeElement === o || o.dataset.d3597) return;
         const F = facts(code, eventId, day); if(!F.length) return; o.dataset.d3597 = 1; o.value = F.join(' ') + ' '; o.dispatchEvent(new Event('input'));
         o.insertAdjacentHTML('afterend', '<div class="small mute" id="d3597" style="margin:4px 0 6px">Started for you from the class (pages, words looked up, stars). Add what you noticed. <a class="link" onclick="(function(){var o=document.getElementById(\'nO\');if(o){o.value=\'\';o.dispatchEvent(new Event(\'input\'));o.focus();}var d=document.getElementById(\'d3597\');if(d)d.remove();})()">Clear</a></div>'); }catch(e){} }, 350);
     return r; };
 })();
 </script>
+<style id="css3599">
+#sheetBody.q99 .nx-prog,#sheetBody.q99 #nxCount,#sheetBody.q99 #nKind,#sheetBody.q99 #nKind + .nx-sub,#sheetBody.q99 #nO,#sheetBody.q99 #nxs1 > .nx-help,#sheetBody.q99 #nxs1 > .gx-c,#sheetBody.q99 #nxs3{display:none!important}
+#sheetBody.q99 .nx-step{padding:12px 14px!important;margin-top:10px!important}
+#sheetBody.q99 .nx-h{display:none!important}
+.q99n{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;border:1px solid #DCD9E5;background:#fff;font:600 12.5px Inter,sans-serif;color:#B5531F;white-space:nowrap}
+.q99f{background:#F2FAF9;border:1px solid #CFE7EA;border-radius:14px;padding:10px 12px;margin-top:12px}
+.q99f .lb9{font-size:11px;font-weight:700;letter-spacing:.08em;color:#0E6F68;text-transform:uppercase;margin-bottom:6px}
+.q99f .ln{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-top:6px;border:1px solid #E6E4EE;border-radius:10px;background:#fff;font-size:13.5px;color:#2F2752}
+.q99f .ln button{margin-left:auto;border:0;background:transparent;color:#6B6782;font-size:17px;line-height:1;cursor:pointer;padding:0 4px}
+.q99w{border:1.5px solid #F3C9B6;background:#FDF6F2;border-radius:14px;padding:12px 14px}
+.q99w > label,.q99v > label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+.q99w > label{color:#B5531F}.q99v > label{color:#1E7A55;font-size:13px}
+.q99w textarea,.q99v input{width:100%;box-sizing:border-box;border:1px solid #CFCBDD;border-radius:10px;padding:9px 12px;font:14px/1.45 Inter,sans-serif;color:#2F2752;background:#fff}
+.q99w textarea.bad{outline:2px solid #D9734E;outline-offset:2px}
+.q99l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #F3C9B6;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}
+.q99l span{flex:1;min-width:200px}
+.q99b{height:34px;padding:0 12px;border-radius:999px;border:1px solid #DCD9E5;background:#fff;font:600 13px Inter,sans-serif;color:#2F2752;cursor:pointer;touch-action:manipulation}
+.q99b.same{color:#B5531F;border-color:#F3C9B6}.q99b.same.on{background:#D9734E;border-color:#D9734E;color:#fff}
+.q99b.better{color:#1E7A55;border-color:#BFE3CC}.q99b.better.on{background:#1E7A55;border-color:#1E7A55;color:#fff}
+.q99s{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.q99s button{height:30px;padding:0 10px;border-radius:999px;border:1px solid #F3C9B6;background:#fff;font:600 12.5px Inter,sans-serif;color:#B5531F;cursor:pointer}
+.q99v{margin-top:10px}
+.q99p{font-size:12.5px;color:#6B6782;margin-top:10px;line-height:1.5}.q99p b{color:#2F2752}
+.q99m{margin-top:10px;border-top:1px solid #EEEDF3;padding-top:8px}.q99m > summary{cursor:pointer;font-size:13px;font-weight:600;color:#0E6F68}
+.q99m[open] > summary{margin-bottom:8px}
+.q99later{height:46px;padding:0 18px;border-radius:999px;border:1px solid #D9D6E3;background:#fff;font:600 14px Inter,sans-serif;color:#2F2752;cursor:pointer;flex:none}
+#sheetBody.q99 .nx-bar .q99row{display:flex;gap:8px;align-items:center;margin-top:6px}#sheetBody.q99 .nx-bar .q99row #nGo{flex:1;margin-top:0!important}
+#nGo.busy3599{opacity:.75}
+.q99nx{font-size:12px;color:#6B6782;margin-top:4px;text-align:center}
+.f99r{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,.75fr) 120px;gap:12px;align-items:start;padding:12px 4px;border-top:1px solid #EEEDF3}
+.f99r.ok{background:#F3FAF6}.f99r.err{background:#FDF3F1}
+.f99r textarea,.f99r input{width:100%;box-sizing:border-box;border:1px solid #CFCBDD;border-radius:10px;padding:7px 10px;font:13.5px/1.4 Inter,sans-serif;color:#2F2752;background:#fff}
+.f99r .st{font-size:12px;margin-top:6px}
+@media(max-width:760px){.f99r{grid-template-columns:1fr}}
+</style>
+<script id="b3599">
+/* 3599 (Misty 14 Dec: "I still don't like this class notes, it has to be for quick back to back classes while maintaining what had happened during class",
+   "focus more on areas for improvement", "teacher can easily also edit … after all their classes", "ensure buttons would make teachers efficient … when they
+   click submit, save … it's stuck"). The class note becomes one quick screen:
+   · "From the class": what the app saw in that class on this computer (book pages, words looked up, stars), each line removable.
+   · "What to work on" first and required, with the student's last work-on in one tap ("Still the same" / "Better now") and short starters.
+   · "One win", one optional line. Win / Work on tags follow which box has text, so there is nothing else to tap.
+   · Where we ended and Homework stay; the next-class plan is written from the work-on and where they ended (change it under More options).
+   · Skills, goals, starters, homework history and the full plan wait under More options.
+   · Save closes at once and saves behind (as before); "Finish later" keeps the text. A saved note opens again to edit, the same day.
+   · Today's class notes: every class of the day on one screen, each row filled from its class; Save each or Save all.
+   The note is saved as lines: "Work on: …" / "Win: …" / "In class: …", and the monthly feedback reads each line into the right part.
+   Off switch: localStorage coe.quick3599 = 0. */
+(function(){ if(window.__b3599) return; window.__b3599 = 1;
+  const off = () => { try{ return localStorage.getItem('coe.quick3599') === '0'; }catch(e){ return false; } };
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tm = iso => { try{ return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Manila' }); }catch(e){ return ''; } };
+  const NEED = /\b(still|needs?|mix(?:es|ed)? up|difficult|struggl\w*|confus\w*|not yet|help with|forgets?|pauses?|unclear|wrong|mistakes?)\b/i;
+  /* a saved quick note → its parts */
+  function parts(obs){ const o = String(obs || ''), g = k => { const m = new RegExp('(?:^|\\n)' + k + ':\\s*([^\\n]*)', 'i').exec(o); return m ? m[1].trim() : ''; };
+    const w = g('Work on'), v = g('Win'), c = g('In class'); return (w || v) ? { w, v, c } : null; }
+  window.qParts3599 = parts;
+  /* the monthly feedback: a quick note gives a Work on part and a Win part */
+  window.qSplit3599 = n => { const P = n && parts(n.obs); if(!P) return [n]; const out = []; if(P.w) out.push(Object.assign({}, n, { obs: P.w, _k3599: 'Work on' })); if(P.v) out.push(Object.assign({}, n, { obs: P.v, _k3599: 'Win' })); return out.length ? out : [n]; };
+  function lastWork(s, ev, day){ const n = s && s.note; if(!n || !n.obs || (n.date === day && (!ev || !n.eventId || n.eventId === ev))) return null;
+    const P = parts(n.obs); if(P && P.w) return { t: P.w, d: n.date };
+    const S = (String(n.obs).match(/[^.!?\n]+[.!?]*/g) || []).map(x => x.trim()).filter(x => x.length > 6 && NEED.test(x)); return S.length ? { t: S[0].replace(/\s+/g, ' '), d: n.date } : null; }
+  function nextOf(ev, day){ const now = Date.now(); return (D.schedule || []).filter(x => x.day === day && !x.cancelled && x.id !== ev && +new Date(x.start) > now - 5 * 6e4).sort((a, b) => a.start.localeCompare(b.start))[0] || null; }
+  function facts(code, ev, day){ try{ return (window.draft3597 && draft3597(code, ev, day)) || []; }catch(e){ return []; } }
+  function plan(w, ended){ const a = String(w || '').trim().replace(/[.!?\s]+$/, ''), b = String(ended || '').trim(); return (a ? 'Start with the work-on: ' + a + '. ' : '') + (b ? 'Then continue from ' + b + '.' : ''); }
+  let Q = null;   /* the open quick note */
+  function build(code, ev, day){
+    const body = $('sheetBody'), o = $('nO'), s1 = $('nxs1'), e1 = $('nE'), h1 = $('nH'), n1 = $('nN'), go = $('nGo'); if(!body || !o || !s1 || !e1 || !h1 || !n1 || !go || body.classList.contains('q99')) return;
+    const dd = day || D.today, s = (D.students || []).find(x => x.code === code) || (D.moved || []).find(x => x.code === code) || { code };
+    const saved = parts(o.value), lw = lastWork(s, ev, dd), F = saved && saved.c ? [saved.c] : facts(code, ev, dd);
+    Q = { code, ev: ev || '', day: dd, facts: F.slice() }; body.classList.add('q99');
+    /* header: who is next */
+    const nx = nextOf(ev, dd), hd = body.querySelector('h1');
+    if(nx && hd && !$('q99next')){ const mins = Math.round((+new Date(nx.start) - Date.now()) / 6e4); hd.insertAdjacentHTML('afterend', '<div id="q99next" style="margin:6px 0 0"><span class="q99n">Next: ' + E(nx.student || nx.code) + ' at ' + tm(nx.start) + (mins > 0 && mins < 180 ? ' · in ' + mins + ' min' : '') + '</span></div>'); }
+    /* from the class */
+    const fb = document.createElement('div'); fb.className = 'q99f'; fb.id = 'q99f';
+    const paintF = () => { fb.innerHTML = Q.facts.length ? '<div class="lb9">From the class · filled in for you</div>' + Q.facts.map((t, i) => '<div class="ln"><span>' + E(t) + '</span><button type="button" aria-label="Remove this line" data-i="' + i + '">×</button></div>').join('') : ''; fb.hidden = !Q.facts.length; };
+    fb.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if(!b) return; Q.facts.splice(+b.dataset.i, 1); paintF(); });
+    paintF(); s1.parentNode.insertBefore(fb, s1);
+    /* what to work on · one win */
+    const w = document.createElement('div'); w.className = 'q99w';
+    const words = (() => { const L = F.join(' ').match(/Words looked up: ([^.]+)/); return L ? L[1] : ''; })();
+    w.innerHTML = '<label for="qW">↗ What to work on <span style="font-size:12px;font-weight:600">required</span></label>' +
+      (lw ? '<div class="q99l"><span>Last class (' + E(lw.d) + '): <b>' + E(lw.t) + '</b></span><button type="button" class="q99b same" id="q99same">Still the same</button><button type="button" class="q99b better" id="q99better">Better now</button></div>' : '') +
+      '<textarea id="qW" rows="2" placeholder="What should ' + E(String(s.name || 'the student').split(' ')[0]) + ' work on next? e.g. Still says &quot;more better&quot; (3 times in Part 2)."></textarea>' +
+      '<div class="q99s">' + [['Still says "__". ', 'Still says…'], ['Mixes up __ and __. ', 'Mixes up _ and _'], ['Got __ of __ right in ', 'Got _ of _ right'], ['Needed help with ', 'Needed help with…']].map(x => '<button type="button" data-t="' + E(x[0]) + '">' + E(x[1]) + '</button>').join('') +
+      (words ? '<button type="button" data-t="' + E('Needed help with the words: ' + words + '. ') + '">From the class: ' + E(words) + '</button>' : '') + '</div>';
+    s1.insertBefore(w, s1.firstChild);
+    const v = document.createElement('div'); v.className = 'q99v'; v.innerHTML = '<label for="qV">✓ One win <span style="font-weight:500;color:#6B6782">optional</span></label><input id="qV" placeholder="One thing that went well">'; w.after(v);
+    const qW = $('qW'), qV = $('qV');
+    if(saved){ qW.value = saved.w; qV.value = saved.v; } else if(o.value.trim()){ qW.value = o.value.trim(); }   /* an older note or a draft opens in the work-on box */
+    w.querySelector('.q99s').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if(b) gxIns('qW', b.dataset.t); });
+    const sm = $('q99same'), bt = $('q99better');
+    if(sm) sm.onclick = () => { if(!qW.value.includes(lw.t)) qW.value = (lw.t.replace(/[.!?\s]+$/, '') + '. ' + qW.value).trim() + ' '; sm.classList.add('on'); if(bt) bt.classList.remove('on'); qW.classList.remove('bad'); qW.focus(); qW.setSelectionRange(qW.value.length, qW.value.length); sync(); };
+    if(bt) bt.onclick = () => { if(!qV.value.trim()) qV.value = 'Better now: ' + lw.t.replace(/^(she|he|they)\s+/i, '').replace(/[.!?\s]+$/, ''); bt.classList.add('on'); if(sm) sm.classList.remove('on'); qW.focus(); sync(); };
+    /* where we ended + homework side by side (their own helpers stay with them) */
+    const s2 = $('nxs2'), s4 = $('nxs4');
+    if(s2 && s4){ const gd = document.createElement('div'); gd.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start'; s2.parentNode.insertBefore(gd, s2); gd.append(s2, s4); s2.style.margin = s4.style.margin = '10px 0 0';
+      [[s2, 'Where we ended'], [s4, 'Homework']].forEach(([st, t]) => { if(!st.querySelector('.q99t')) st.insertAdjacentHTML('afterbegin', '<div class="q99t" style="font-weight:700;font-size:13px;margin-bottom:6px">' + t + '</div>'); }); }
+    /* next class plan, written for her */
+    const pl = document.createElement('div'); pl.className = 'q99p'; pl.id = 'q99p'; (s4 || s1).closest('div').after(pl);
+    /* more options */
+    const more = document.createElement('details'); more.className = 'q99m'; more.innerHTML = '<summary>More options · skills, goals, starters, next-class plan, homework history</summary>';
+    pl.after(more);
+    ['.skc', '#nGoals', '#gxPlanC'].forEach(sel => { const x = body.querySelector(sel); if(x){ const nxt = x.nextElementSibling; more.appendChild(x); if(sel === '.skc' && nxt && nxt.classList.contains('nx-sub')) more.appendChild(nxt); } });
+    const s3 = $('nxs3'); if(s3){ s3.style.display = 'block'; s3.classList.add('q99s3'); more.appendChild(s3); }
+    const keepOut = () => { ['#hwLast', '#hwPrev'].forEach(sel => { const x = body.querySelector(sel); if(x && !more.contains(x)) more.appendChild(x); }); };
+    keepOut(); try{ const mo = new MutationObserver(keepOut); mo.observe(body, { childList: true, subtree: true }); Q.mo = mo; }catch(e){}
+    /* footer: Finish later + who is next */
+    const bar = $('nxBar'); if(bar && !bar.querySelector('.q99row')){ const r = document.createElement('div'); r.className = 'q99row'; go.parentNode.insertBefore(r, go); r.appendChild(go);
+      const lt = document.createElement('button'); lt.type = 'button'; lt.className = 'q99later'; lt.textContent = 'Finish later'; lt.onclick = later; r.appendChild(lt);
+      if(nx) bar.insertAdjacentHTML('beforeend', '<div class="q99nx">Saving never holds you up · next is ' + E(nx.student || nx.code) + ' at ' + tm(nx.start) + '</div>'); }
+    [qW, qV, e1].forEach(x => x.addEventListener('input', sync)); sync();
+    setTimeout(() => { try{ if(!qW.value.trim()) qW.focus(); }catch(e){} }, 200);
+  }
+  /* the hidden fields the save already uses follow the quick boxes */
+  function sync(){ if(!Q) return; const qW = $('qW'), qV = $('qV'), o = $('nO'), n1 = $('nN'), e1 = $('nE'); if(!qW || !o) return;
+    const W = qW.value.trim(), V = qV.value.trim();
+    o.value = (W ? 'Work on: ' + W : '') + (V ? (W ? '\n' : '') + 'Win: ' + V : '') + (Q.facts.length && (W || V) ? '\nIn class: ' + Q.facts.join(' ') : '');
+    const want = { 'Win': !!V, 'Work on': !!W }; document.querySelectorAll('#nKind button').forEach(b => { const k = /Win/.test(b.textContent) ? 'Win' : 'Work on'; if(b.classList.contains('on') !== want[k]) b.click(); });
+    if(n1 && (!n1.value.trim() || n1.dataset.q99 === n1.value)){ const p = plan(W, e1 && e1.value); n1.value = p; n1.dataset.q99 = p; }
+    const pl = $('q99p'); if(pl) pl.innerHTML = 'Next class plan: <b>' + E(n1 && n1.value.trim() ? n1.value.trim() : 'written from the work-on') + '</b> · <a class="link" onclick="(function(){var m=document.querySelector(\'.q99m\');if(m){m.open=true;var t=document.getElementById(\'nN\');if(t)t.focus();}})()">change</a>';
+    try{ o.dispatchEvent(new Event('input')); }catch(e){} }
+  function later(){ try{ sync(); const n = { obs: ($('nO') || {}).value || '', ended: ($('nE') || {}).value || '', next: ($('nN') || {}).value || '', homework: ($('nH') || {}).value || '', skills: [] }; if(Q && (n.obs || n.ended || n.homework)) noteDraft(Q.code, Q.day, Object.assign({ code: Q.code, eventId: Q.ev, date: Q.day }, n)); }catch(e){} try{ NKEEP = null; }catch(e){} closeSheet(); toast('Kept · finish it later from Today'); }
+  const ns = window.noteSheet;
+  if(typeof ns === 'function') window.noteSheet = function(code, eventId, day){ window.__q3599 = !off() && typeof D !== 'undefined' && D && !D.mgr; const r = ns.apply(this, arguments); Q = null;
+    if(window.__q3599) try{ build(code, eventId, day); }catch(e){ console.warn('q3599', e); } return r; };
+  const sv = window.saveNote;
+  if(typeof sv === 'function') window.saveNote = function(code, eventId, day){ try{ if(Q && $('qW')){ const qW = $('qW'); if(!qW.value.trim()){ qW.classList.add('bad'); qW.focus(); toast('Write one thing to work on'); return; } sync(); } }catch(e){}
+    try{ const b = $('nGo'); if(b){ b.textContent = 'Saving…'; b.classList.add('busy3599'); } }catch(e){} return sv.apply(this, arguments); };
+
+  /* Today's class notes · every class of the day on one screen */
+  function rowHtml(c){ const s = (D.students || []).find(x => x.code === c.code) || {}, n = s.note && s.note.date === D.today && (!s.note.eventId || s.note.eventId === c.id) ? s.note : null, P = n ? (parts(n.obs) || { w: n.obs, v: '' }) : null;
+    const dr = !n && noteDraft(c.code, D.today), dP = dr && parts(dr.obs), lw = lastWork(s, c.id, D.today), F = facts(c.code, c.id, D.today), pg = (F.find(x => /^Read /.test(x)) || '').replace(/^Read /, '').replace(/\.$/, '');
+    const w = P ? P.w : dP ? dP.w : '', v = P ? P.v : dP ? dP.v : '', en = n ? n.ended : (dr && dr.ended) || pg, hw = n ? n.homework : (dr && dr.homework) || '';
+    return '<div class="f99r' + (n && !n.pending ? ' ok' : '') + '" data-id="' + E(c.id) + '" data-code="' + E(c.code) + '"><div><b>' + tm(c.start) + ' · ' + E(c.student || c.code) + '</b><div class="small mute" style="margin-top:3px">' + E(c.book || '') + '</div>' +
+      '<input class="f99e" aria-label="Where we ended" placeholder="Where we ended" value="' + E(en) + '" style="margin-top:6px"><input class="f99h" aria-label="Homework" placeholder="Homework" value="' + E(hw) + '" style="margin-top:6px"></div>' +
+      '<div>' + (lw && !n ? '<div class="small" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><span class="mute">Last: ' + E(lw.t) + '</span><button type="button" class="q99b same f99s" style="height:28px">Still the same</button><button type="button" class="q99b better f99b" style="height:28px">Better now</button></div>' : '') +
+      '<textarea class="f99w" rows="2" aria-label="What to work on" placeholder="What to work on (required)">' + E(w) + '</textarea>' + (F.length ? '<div class="small mute" style="margin-top:4px">From the class: ' + E(F.join(' ')) + '</div>' : '') + '</div>' +
+      '<div><input class="f99v" aria-label="One win" placeholder="One win (optional)" value="' + E(v) + '"></div>' +
+      '<div style="text-align:right"><button type="button" class="btn ' + (n ? 'ghost' : 'teal') + ' sm f99go">' + (n ? 'Save changes' : 'Save') + '</button><div class="st">' + (n ? (n.pending ? 'Saving…' : 'Saved ' + E(n.at || '')) : '') + '</div></div></div>'; }
+  async function saveRow(r){ const id = r.dataset.id, code = r.dataset.code, c = (D.schedule || []).find(x => x.id === id) || {}, s = (D.students || []).find(x => x.code === code) || {};
+    const W = r.querySelector('.f99w').value.trim(), V = r.querySelector('.f99v').value.trim(), en = r.querySelector('.f99e').value.trim(), hw = r.querySelector('.f99h').value.trim(), st = r.querySelector('.st');
+    if(!W){ r.querySelector('.f99w').classList.add('bad'); r.querySelector('.f99w').focus(); st.textContent = 'Write one thing to work on'; return false; }
+    if(!hw && c.type !== 'Trial'){ r.querySelector('.f99h').focus(); st.textContent = 'Write the homework (or No homework)'; return false; }
+    const F = facts(code, id, D.today), obs = 'Work on: ' + W + (V ? '\nWin: ' + V : '') + (F.length ? '\nIn class: ' + F.join(' ') : '');
+    const n = { code, student: s.name || c.student || '', eventId: id, date: D.today, ended: en, obs, skills: [], next: plan(W, en), homework: hw || 'No homework (trial)' };
+    const prev = s.note; s.note = { by: (D.me || {}).name, date: n.date, ended: en, obs, skills: '', next: n.next, homework: n.homework, eventId: id, at: new Date().toTimeString().slice(0, 5), pending: true };
+    r.classList.remove('err'); r.classList.add('ok'); st.textContent = 'Saving…'; const b = r.querySelector('.f99go'); b.textContent = 'Save changes'; b.classList.remove('teal'); b.classList.add('ghost');
+    try{ let x; try{ x = await api('saveNote', TOKEN, n); if(!x || !x.ok) throw x; }catch(e1){ await new Promise(z => setTimeout(z, 2000)); x = await api('saveNote', TOKEN, n); }
+      if(!x || !x.ok) throw x; s.note = Object.assign({}, s.note, x.note || {}); delete s.note.pending; if(!s.note.obs) s.note.obs = obs; if(x.hw){ D.hw = D.hw || {}; D.hw[id] = x.hw; } try{ noteDraft(code, D.today, null); store('set', KEY_D, JSON.stringify(D)); }catch(e){}
+      st.textContent = 'Saved ' + (s.note.at || new Date().toTimeString().slice(0, 5));
+      const kind = [V ? 'Win' : '', 'Work on'].filter(Boolean), t = { code, date: D.today, eventId: id, kind, goal: '' }; try{ store('set', 'coe.nk:' + code + ':' + D.today, JSON.stringify({ kind, goal: '', ev: id })); }catch(e){}
+      api('tNoteTag', TOKEN, t).then(y => { if(!y || !y.ok) throw y; }).catch(() => { try{ let q = JSON.parse(store('get', 'coe.gq') || '[]'); q.push({ type: 'tag', x: t, at: Date.now() }); store('set', 'coe.gq', JSON.stringify(q.slice(-40))); }catch(e){} });
+      try{ render(); }catch(e){} return true;
+    }catch(e){ s.note = prev; r.classList.remove('ok'); r.classList.add('err'); st.textContent = 'Not saved · check the internet and press Save again'; return false; } }
+  window.finish3599 = function(){ if(typeof D === 'undefined' || !D || D.mgr) return; const L = (D.schedule || []).filter(c => c.day === D.today && !c.cancelled && c.code && +new Date(c.start) <= Date.now() + 10 * 6e4).sort((a, b) => a.start.localeCompare(b.start));
+    openSheet('<div class="row" style="align-items:baseline;gap:10px"><h1 class="grow" style="margin:0">Today\'s class notes</h1><button type="button" class="btn teal sm" id="f99all">Save all</button></div><div class="small mute" style="margin-top:4px">Each row is filled from its class. Saved rows stay here and can be changed until the end of the day.</div>' +
+      (L.length ? '<div id="f99list" style="margin-top:10px">' + L.map(rowHtml).join('') + '</div>' : '<div class="empty" style="margin-top:12px">No classes yet today.</div>'));
+    const box = $('f99list'); if(!box) return; try{ $('sheet').classList.add('wide3599'); }catch(e){}
+    box.addEventListener('click', e => { const r = e.target.closest('.f99r'); if(!r) return; const lw = () => { const s = (D.students || []).find(x => x.code === r.dataset.code) || {}; return lastWork(s, r.dataset.id, D.today); };
+      if(e.target.closest('.f99go')) saveRow(r);
+      else if(e.target.closest('.f99s')){ const l = lw(); if(l){ const t = r.querySelector('.f99w'); if(!t.value.includes(l.t)) t.value = (l.t.replace(/[.!?\s]+$/, '') + '. ' + t.value).trim() + ' '; t.focus(); } }
+      else if(e.target.closest('.f99b')){ const l = lw(); if(l){ const v = r.querySelector('.f99v'); if(!v.value.trim()) v.value = 'Better now: ' + l.t.replace(/[.!?\s]+$/, ''); r.querySelector('.f99w').focus(); } } });
+    $('f99all').onclick = async () => { for(const r of [...box.querySelectorAll('.f99r')]){ const W = r.querySelector('.f99w').value.trim(); if(!W) continue; if(r.classList.contains('ok') && r.dataset.dirty !== '1') continue; await saveRow(r); } };
+    box.addEventListener('input', e => { const r = e.target.closest('.f99r'); if(r){ r.dataset.dirty = '1'; const b = r.querySelector('.f99go'); if(b && r.classList.contains('ok')) b.textContent = 'Save changes'; } }); };
+  /* the way in: a button beside "To finish" on Today, and in the class card's note step */
+  if(!document.getElementById('css3599w')){ const st = document.createElement('style'); st.id = 'css3599w'; st.textContent = '#sheet.wide3599 .sheet-in,#sheet.wide3599 > div{max-width:1100px!important;width:min(1100px,96vw)!important}'; document.head.appendChild(st); }
+  const addBtn = () => { try{ if(off() || typeof D === 'undefined' || !D || D.mgr) return; const v = document.getElementById('v-today'); if(!v || v.querySelector('#f99btn')) return; const lb = [...v.querySelectorAll('#tv2 .lb')].find(x => /^To finish/i.test(x.textContent)); if(!lb) return;
+      lb.insertAdjacentHTML('beforeend', ' <button type="button" id="f99btn" class="btn ghost sm" style="margin-left:8px;text-transform:none;letter-spacing:0" onclick="finish3599()">Finish notes on one screen</button>'); }catch(e){} };
+  let qq = 0; const later2 = () => { if(qq) return; qq = requestAnimationFrame(() => { qq = 0; addBtn(); }); };
+  const start = () => { const v = document.getElementById('v-today'); if(!v){ setTimeout(start, 400); return; } try{ new MutationObserver(later2).observe(v, { childList: true, subtree: true }); }catch(e){} addBtn(); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+
 </body>
 </html>
