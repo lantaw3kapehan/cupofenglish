@@ -13,7 +13,7 @@ try:
       errs=[]
       br=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
       ctx=br.new_context(viewport={'width':w,'height':h}); ctx.route(re.compile('.*'),fk)
-      ctx.add_init_script("try{localStorage.setItem('coe.token','x'.repeat(40)); const D=new Date(Date.now()+8*3600e3).toISOString().slice(0,10); if(!sessionStorage.getItem('t3404')){ sessionStorage.setItem('t3404','1'); localStorage.removeItem('coe.ink.ann2688'); localStorage.setItem('coe.ann.d.'+D+'..abc', %s); }}catch(e){}" % json.dumps(json.dumps(OLD)))
+      ctx.add_init_script("try{localStorage.setItem('coe.token','x'.repeat(40)); localStorage.setItem('coe.calm','0'); const D=new Date(Date.now()+8*3600e3).toISOString().slice(0,10); if(!sessionStorage.getItem('t3404')){ sessionStorage.setItem('t3404','1'); localStorage.removeItem('coe.ink.ann2688'); localStorage.setItem('coe.ann.d.'+D+'..abc', %s); }}catch(e){}" % json.dumps(json.dumps(OLD)))
       pg=ctx.new_page(); pg.on('pageerror',lambda e: errs.append('ERR '+str(e)[:300]))
       pg.on('console', lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append('CON '+m.text[:300]))
       pg.goto('http://127.0.0.1:8765/reader/index.html?id=abc&t=Sample%20Book&b=sample'); pg.wait_for_timeout(3500)
@@ -75,7 +75,7 @@ try:
       pg.keyboard.press('b'); pg.wait_for_timeout(1000); ok(f'{w} B back to the book, page drawings still there', E("__rd3404.page()")==1 and len(K())==n1, (E("__rd3404.page()"),len(K())))
       pg.click('.ink-t [data-a="clear"]'); pg.wait_for_timeout(200); ok(f'{w} Clear empties this page', len(K())==0)
       pg.click('.ink-t [data-a="undo"]'); pg.wait_for_timeout(200); ok(f'{w} Undo brings the cleared page back', len(K())==n1)
-      wb=box()[2]; pg.click('.ink-t [data-a="fold"]'); pg.wait_for_timeout(900); ok(f'{w} folding the tools gives the page room, small button shows', E("getComputedStyle(document.querySelector('.ink-m')).display")=='flex' and box()[2]>=wb, (wb, box()[2]))
+      wb=box()[2]; pg.click('.ink-t [data-a="fold"]'); pg.wait_for_timeout(900); ok(f'{w} folding the tools never takes room from the page (3589: the tools float), small button shows', E("getComputedStyle(document.querySelector('.ink-m')).display")=='flex' and box()[2]>=wb-4, (wb, box()[2]))
       pg.click('.ink-m'); pg.wait_for_timeout(900); ok(f'{w} unfold: tools back beside the page', E("document.querySelector('.ink-t').getBoundingClientRect().right <= document.getElementById('pdf').getBoundingClientRect().left + 1"))
       pg.wait_for_timeout(700); pg.reload(); pg.wait_for_timeout(3500)
       ok(f'{w} after a reload the drawings are still there (no double from the old format)', len(E("CoeInk.get(__rd3404.inkKey(1))"))==n1, len(E("CoeInk.get(__rd3404.inkKey(1))")))

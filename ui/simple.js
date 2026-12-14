@@ -225,7 +225,7 @@
     if(left < -2){ if(CLK) CLK.remove(); CLK = null; return; }
     if(!CLK){ CLK = document.createElement('span'); CLK.className = 'cso cso-clk'; CLK.setAttribute('data-nocopy', ''); CLK.setAttribute('data-layout-ok', 'class clock chip'); CLK.title = 'Class time from the schedule · tap to wrap up'; CLK.setAttribute('role', 'button'); CLK.tabIndex = 0; CLK.style.cursor = 'pointer';
       CLK.onclick = () => { log('wrap:open'); wrapUp(); }; CLK.onkeydown = e => { if(e.key === 'Enter'){ log('wrap:open'); wrapUp(); } }; }   /* 3545: the clock opens Wrap up any time */
-    const WARN = 3;   /* 3545 (Misty 11 Dec): every class wraps up in the last 3 minutes, 25 or 50 minutes (was 5 for 50-minute classes) */
+    const WARN = 2;   /* 3604 (Misty 14 Dec 18:43 "make it 2 minutes only"): the wrap-up comes in the last 2 minutes (3545: was 3) */
     mount(CLK); CLK.classList.toggle('amber', left <= WARN);
     CLK.innerHTML = ring(f) + '<span>' + (left > 0 ? left + ' min left' : 'Time is up') + '</span><span class="w" style="font-weight:500;opacity:.8">· ends ' + fmtT(CN.end) + '</span>';
     const key = CN.code + '|' + CN.end; if(left <= WARN && left > 0 && noted !== key){ try{ if(sessionStorage.getItem('coe.wu5.' + key)) { noted = key; return; } sessionStorage.setItem('coe.wu5.' + key, '1'); }catch(e){} noted = key; note5(left); } }

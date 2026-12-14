@@ -177,6 +177,7 @@ async function help3473(fn: string, b: any, s: any, text: string) {
     return { ok: true, say: clean(o.say, 120), then: clean(o.then, 120), words, strategies };
   } catch (_e) { return { ok: false, error: "no answer" }; }
 }
+const TRC = new Map<string, { v: string; at: number }>();   // 3604: recent translations, per server copy
 Deno.serve(async (req: Request) => {
   const h = cors(req.headers.get("origin") || "");
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
@@ -244,13 +245,27 @@ Deno.serve(async (req: Request) => {
     return out({ ok: false, error: "no answer" });   // Misty 17 Nov: no Google for parent Chinese
   }
   const [sl, tl] = fn === "trEn" ? ["zh-CN", "en"] : ["en", "zh-CN"];
+  // 3604 (backlog: Google answered 429 "too many requests" on busy evenings, so Translate failed and the app fell back slowly): the same
+  // text asked again within 6 h is answered from memory, and when Google refuses or does not answer, Claude translates instead.
+  const ck = fn + "\u0001" + text, hit = TRC.get(ck); if (hit && Date.now() - hit.at < 6 * 36e5) return out(fn === "trEn" ? { ok: true, en: hit.v, by: "memo" } : { ok: true, zh: hit.v, by: "memo" });
+  const keep = (v: string) => { TRC.set(ck, { v, at: Date.now() }); if (TRC.size > 800) { const k0 = TRC.keys().next().value; if (k0 !== undefined) TRC.delete(k0); } };
+  const viaClaude = async (why: string) => { const KEY3 = Deno.env.get("ANTHROPIC_API_KEY") || ""; if (!KEY3) return out({ ok: false, error: "no answer", why });
+    try { const ac2 = new AbortController(), t2 = setTimeout(() => ac2.abort(), 9000);
+      const r2 = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac2.signal, headers: { "x-api-key": KEY3, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: Deno.env.get("COE_TR_MODEL") || "claude-haiku-5-5", max_tokens: 1200,
+          system: fn === "trEn" ? "Translate the user's Chinese text into natural English. Keep names, numbers and line breaks. Reply with the translation only." : "Translate the user's English text into natural Simplified Chinese. Keep people's names in English, keep numbers and line breaks. Reply with the translation only.",
+          messages: [{ role: "user", content: text }] }) }).finally(() => clearTimeout(t2));
+      const j2 = await r2.json(); const v = String((j2.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text || "").join("")).trim();
+      if (!r2.ok || !v) return out({ ok: false, error: "no answer", why });
+      keep(v); return out(fn === "trEn" ? { ok: true, en: v, by: "claude" } : { ok: true, zh: v, by: "claude" });
+    } catch (_e) { return out({ ok: false, error: "no answer", why }); } };
   try {
     const ac = new AbortController(), tid = setTimeout(() => ac.abort(), 6000);
     const u = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=" + sl + "&tl=" + tl + "&q=" + encodeURIComponent(lock(text));   // names locked, put back below
     const x = await fetch(u, { signal: ac.signal, headers: { "User-Agent": "Mozilla/5.0 (CupOfEnglish app)" } }).finally(() => clearTimeout(tid));
     const raw = await x.text(); let r: any = null; try { r = JSON.parse(raw); } catch (_e) { /* not JSON */ }
     const res = unlock((Array.isArray(r) && Array.isArray(r[0]) ? r[0] : []).map((p: any) => (Array.isArray(p) ? String(p[0] || "") : "")).join("").trim());
-    if (!res) return out({ ok: false, error: "no answer", why: x.status + " " + raw.slice(0, 120) });
-    return out(fn === "trEn" ? { ok: true, en: res } : { ok: true, zh: res });
-  } catch (e) { return out({ ok: false, error: "no answer", why: String((e as Error).message || e).slice(0, 160) }); }
+    if (!res) return await viaClaude(x.status + " " + raw.slice(0, 120));
+    keep(res); return out(fn === "trEn" ? { ok: true, en: res } : { ok: true, zh: res });
+  } catch (e) { return await viaClaude(String((e as Error).message || e).slice(0, 160)); }
 });

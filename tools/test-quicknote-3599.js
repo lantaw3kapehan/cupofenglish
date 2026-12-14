@@ -13,4 +13,9 @@ module.exports = function(file){
 if(require.main === module) process.exit(module.exports(process.argv[2] || 'app.html') ? 1 : 0);
 // 3602 · enrolment of a partner student on IELTS / adult uses the partner's program label (Michael, Dr. Spring, 14 Dec 2026)
 if(require.main !== module){ const f0 = module.exports; module.exports = function(file){ const s = require('fs').readFileSync(file, 'utf8'); let bad = f0(file);
-  if(!/window\.paProg3602 = function\(partner, course\)/.test(s) || !/const p2 = paProg3602\(f\.partner, f\.course\)/.test(s)){ console.error('Partner program label check: IELTS / adult enrolments can be priced as young learners again'); bad = true; } else console.log('Partner program label check OK'); return bad; }; }
+  if(!/window\.paProg3602 = function\(partner, course\)/.test(s) || !/const p2 = paProg3602\(f\.partner, f\.course\)/.test(s)){ console.error('Partner program label check: IELTS / adult enrolments can be priced as young learners again'); bad = true; } else console.log('Partner program label check OK');
+  /* 3604: renewals use the same rule, from the course the student's classes use */
+  if(!/RPS\.course = Object\.keys\(BK\)/.test(s) || !/paProg3602\(f\.partner, S\.course\)/.test(s)){ console.error('Partner program label check: IELTS / adult renewals can be priced as young learners again'); bad = true; } else console.log('Renewal partner label check OK');
+  /* 3604: the freeze fixes stay: no page-wide restyle on background redraws, To do's timed round is a safety net, the visits line stays in its row */
+  if(!/function quiet\(\)\{ if\(Date\.now\(\) - UA > 1500/.test(s) || !/\(on \? 20000 : 120000\)/.test(s) || !/c\.closest\('\.dk-b'\)\)\{ \/\* 3604/.test(s)){ console.error('Freeze check: a background redraw restyles the whole page again (Celine 14 Dec)'); bad = true; } else console.log('Freeze check OK · background redraws leave the page style alone');
+  return bad; }; }

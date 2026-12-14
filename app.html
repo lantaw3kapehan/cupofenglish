@@ -792,9 +792,9 @@ html:root:root{
     stats.rounds = Math.max(stats.rounds, rounds); }
   /* 3604 (freeze reports 14 Dec): switching this class on the whole page makes the browser restyle every part of it (17,000 on Today),
      twice. It runs on every background redraw too (every 4 s on Today), so it is now used only within 1.5 s of a click or key, when a
-     screen is being finished in front of the person; background redraws leave the page's style alone. */
+     screen is being finished in front of the person (and during the first 30 s after opening); background redraws leave the page's style alone. */
   var UA = 0; try{ ['pointerdown', 'keydown'].forEach(function(t){ document.addEventListener(t, function(){ UA = Date.now(); }, true); }); }catch(e){}
-  var qt = 0; function quiet(){ if(Date.now() - UA > 1500 && !(document.documentElement.classList.contains('n1111'))) return; var d = document.documentElement; if(!d.classList.contains('n1111')) d.classList.add('n1111'); if(qt) nCT(qt); qt = nST(function(){ qt = 0; d.classList.remove('n1111'); }, 350); }
+  var qt = 0; function quiet(){ if(Date.now() - UA > 1500 && performance.now() > 30000 && !(document.documentElement.classList.contains('n1111'))) return;   /* the first 30 s after opening count as being finished too */ var d = document.documentElement; if(!d.classList.contains('n1111')) d.classList.add('n1111'); if(qt) nCT(qt); qt = nST(function(){ qt = 0; d.classList.remove('n1111'); }, 350); }
   function plan(){ if(!sched){ sched = true; queueMicrotask(flush); } if(!reset){ reset = nST(function(){ reset = 0; rounds = 0; taskMs = 0; PER = new Map(); }, 0); } }
   window.setTimeout = function(fn, ms){
     var a = Array.prototype.slice.call(arguments, 2), d = +ms || 0;
@@ -7818,7 +7818,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3037;
+const COE_V = 3038;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8098,6 +8098,7 @@ RPS.info = r; RPS.cls = Array.isArray(cl) ? cl : [];
     return openSheet(`<h1>${esc(name)} · already renewed</h1><div class="card" style="margin-top:10px;background:#F1FAF9;border-color:#BFE6E3"><div style="font-size:20px"><b style="color:#00737B">${r.left} lessons</b> left now</div><div class="small" style="margin-top:4px">Paid ${esc(lbl)} · ${r.prev.pkg}${r.prev.free ? ' + ' + r.prev.free : ''} · ${esc(r.prev.invoice || 'SALES')} · ACTIVE row ${r.row}</div></div>` +
       `<button class="btn teal block" style="margin-top:14px" onclick="cnOpen('${esc(code)}')">Class notice</button><button class="btn ghost block" style="margin-top:8px" onclick="cxBalance(null,'${esc(code)}')">Renewal picture for the parent · 续费成功</button>` +
       `<button class="btn ghost block" style="margin-top:8px" onclick="renPaidSheet('${esc(code)}','${esc(String(name)).replace(/'/g, '')}','${esc(String(teacher || '')).replace(/'/g, '')}', true)">Record another payment (a new package)</button>`); } }
+try{ const BK = {}; (Array.isArray(cl) ? cl : []).filter(c => !c.cancelled).forEach(c => { const b = String(c.book || '').trim(); if(b) BK[b] = (BK[b] || 0) + 1; }); RPS.course = Object.keys(BK).sort((a, b) => BK[b] - BK[a])[0] || ''; }catch(e){}   /* 3604: the course the student's classes use, for the partner's program label */
 try{ const now = Date.now(), up = (Array.isArray(cl) ? cl : []).filter(c => !c.cancelled && new Date(c.start).getTime() > now).sort((a, b) => new Date(a.start) - new Date(b.start));
 if(up.length){ const fmt = d => new Date(d).toLocaleString('en-GB', { timeZone: 'Asia/Shanghai', weekday: 'short' }), hm = d => new Date(d).toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit' });
 const pat = {}; up.slice(0, 12).forEach(c => { const k = fmt(c.start) + ' ' + hm(c.start); pat[k] = (pat[k] || 0) + 1; });
@@ -8120,6 +8121,9 @@ const f = { code: S.code, teacher: S.teacher, pkg: +S.pkg || 0, free: +S.free ||
 const fl = $('rpF') && $('rpF').files[0];
 if(fl){ if(fl.size > 8e6){ if(b){ b.disabled = false; b.textContent = 'Save renewal'; } return toast('The invoice file is too big (8 MB max)'); }
 f.file = await invFile(fl); }
+/* 3604 (backlog after 3602): a renewal has no course box, so a partner's IELTS or adult student renewed under the partner's plain label
+   (young-learner prices in the partner portal). The course the student's classes use decides the program label, the same rule as Enrol. */
+try{ if(window.paProg3602 && S.course){ const p2 = paProg3602(f.partner, S.course); if(p2 && p2 !== f.partner){ f.partner = p2; toast('Partner set to ' + p2 + ' for the ' + S.course + ' course'); } } }catch(e){}
 try{ const r = await api('mgmtRenewPaid', TOKEN, f); if(!r || !r.saleRow) throw r;
 try{ REN[String(S.code).toUpperCase()] = r.status; localStorage.setItem('coe.ren', JSON.stringify(REN)); }catch(e){}
 RN_PIC = { code: String(S.code).toUpperCase(), pkg: r.pkg, free: r.free, tot: r.pkg + r.free, carry: r.left, paid: f.date, days: S.days || [], t: Date.now() };
@@ -11254,6 +11258,9 @@ toast(t.student + ' enrolled · trial and enquiry updated'); if(VIEW === 'trials
     try{ const r = await api('tMsgSend', TOKEN, txt, '', false); if(!r || !r.ok) throw r; try{ localStorage.setItem(planKey(), JSON.stringify({ sig: R.sig, at: Date.now() })); }catch(e){} toast('✓ Sent to management'); renderToday(); }
     catch(e){ if(b){ b.disabled = false; b.textContent = 'Send my plan to management'; } toast((e && (e.msg || e.message)) || 'Not sent · try again'); } };
   function paint(){ if(!D || D.mgr) return; const root = $('v-today'); if(!root) return; if(!MYV) myVisits();
+    /* 3604 (backlog: the Final warning box came late on a new device): the box needs the messages too, which were first fetched 3 s after
+       opening; on a device with nothing saved yet they are now fetched at once, together with the visits */
+    if(typeof TMSG !== 'undefined' && !TMSG && !window.__tm3604 && typeof loadTMsgs === 'function'){ window.__tm3604 = 1; try{ loadTMsgs(); }catch(e){} }
     let acked = {}; try{ acked = JSON.parse(store('get', 'coe.vack') || '{}'); }catch(e){}
     const R = ftCheck(MYV || [], (TMSG && TMSG.threads) || [], { acked, pcDone: window.PCDONE || {} }); R.sig = R.items.map(x => x.kind + x.text).join('|'); window._FT = R;
     const old = $('ftBox');   /* 3537 (Misty 17:57 "Today keeps moving"): the box is kept as it is when nothing in it changed, never taken out and put back */
@@ -53944,15 +53951,15 @@ html.dk3544 body #app #v-mtoday .dk-b .tdr > .tdb{flex:0 1 auto!important;margin
   document.addEventListener('click', function(e){ var r = e.target.closest && e.target.closest('#dk3544o .dk-row'); if(r && !e.target.closest('button')) dk3544go(r.getAttribute('data-dk')); });
   /* keep it in place: cards that any script adds or redraws go back into their item before the screen is painted */
   var mo = null, mo2 = null, q = 0;
-  function watch(){ var v = document.getElementById('v-mtoday'); if(v && !mo){ mo = new MutationObserver(function(M){ if(busy || !mgr()) return; var hit = M.some(function(m){ return m.target === v || (m.target.closest && m.target.closest('.dk-b')) || [].some.call(m.addedNodes, function(n){ return n.id && BYK[n.id]; }); }); if(!hit) return;
+  function watch(){ var v = document.getElementById('v-mtoday'); if(v && !mo){ mo = new MutationObserver(function(M){ if(busy || !mgr()) return; var hit = M.some(function(m){ return m.target === v || (m.target.closest && m.target.closest('.dk-b')) || [].some.call(m.addedNodes, function(n){ return n.id && BYK[n.id]; }); }); if(!hit) return; LC = Date.now();
         var hh = document.getElementById('dk3544h'); if((hh && !hh.__dk) || [].some.call(v.children, function(c){ return c.id && BYK[c.id]; })) build(); else { clearTimeout(q); q = setTimeout(build, 400); } });   /* the saved copy coming back, or a card landing loose: rebuilt before the screen is painted */ mo.observe(v, { childList: true, subtree: true }); }
     var h = document.getElementById('v-home'); if(h && !mo2){ mo2 = new MutationObserver(function(){ var o = document.getElementById('dk3544o'), top = h.querySelector('.ovc > .x-top'); if(top && (!o || o.parentNode !== top.parentNode)) paintO(); else empt(); }); mo2.observe(h, { childList: true, subtree: true }); } }
   /* 3604 (freeze reports 14 Dec: Celine's laptop stalled 2–58 s again and again on Today while she was not clicking): this check rebuilt the
      whole To do every 3 s, reading every card's text and height, which makes the browser lay out the full page (17,000 parts) several
      times each round. Changes already rebuild it at once (the watcher above), so the timed round is now only a safety net: every 20 s
      while To do or Overview is on screen, every 2 min otherwise, and never while the app is in the background. */
-  var LB = 0; window.__dkLB = function(){ return LB; };
-  setInterval(function(){ try{ watch(); if(!mgr() || document.hidden) return; var on = typeof VIEW !== 'undefined' && (VIEW === 'mtoday' || VIEW === 'home'); if(Date.now() - LB < (on ? 20000 : 120000)) return; build(); }catch(e){} }, 3000);
+  var LB = 0, LC = 0; window.__dkLB = function(){ return LB; };
+  setInterval(function(){ try{ watch(); if(!mgr() || document.hidden) return; var on = typeof VIEW !== 'undefined' && (VIEW === 'mtoday' || VIEW === 'home'); const fresh = Date.now() - T0 < 30000 || Date.now() - LC < 10000;   /* while the screen is settling (first 30 s, or 10 s after a card changed) the 3 s round still runs, so open rows keep their space */ if(!fresh && Date.now() - LB < (on ? 20000 : 120000)) return; build(); }catch(e){} }, 3000);
   setTimeout(function(){ try{ watch(); if(mgr()) build(); }catch(e){} }, 800);
   /* 3581 (Misty 12 Dec 18:19-18:21, "in TO DO, these colors sometimes change … then there are white space … feels like a trial and error"):
      measured on the live screen, the cards stood loose on the screen in their older styles for the first 9-15 s after opening (the desk only
@@ -54310,6 +54317,10 @@ html.ov3564 .ovs3564{top:16px}
   const start = () => { tidy(); const v = document.getElementById('v-today'); if(v) try{ new MutationObserver(later).observe(v, { childList: true, subtree: true }); }catch(e){} else setTimeout(start, 300); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+</script>
+<script id="b3604g">
+/* 3604 (audit 12 Dec): go('deadlines') is not a screen (Deadlines is 'mcal'), so code that used that name left a blank page. It now opens Deadlines. */
+(function(){ if(typeof go !== 'function' || go.__d3604) return; const _g = go; go = function(v){ if(v === 'deadlines') arguments[0] = 'mcal'; return _g.apply(this, arguments); }; go.__d3604 = 1; })();
 </script>
 <script id="b3593">
 /* 3593 (Misty 13 Dec "Celine's access is unresponsive again, and some teachers · fix it once and for all"): on Claude's test laptop every screen

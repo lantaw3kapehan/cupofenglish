@@ -10,7 +10,7 @@ def fk(route):
 def open_reader(pw,w,h,errs,q='?id=abc&t=Sample%20Book%20%C2%B7%20Level%201&b=sample'):
     br=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     ctx=br.new_context(viewport={'width':w,'height':h}); ctx.route(re.compile('.*'),fk)
-    ctx.add_init_script("try{localStorage.setItem('coe.token','x'.repeat(40))}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('coe.token','x'.repeat(40)); localStorage.setItem('coe.calm','0')}catch(e){}")
     pg=ctx.new_page(); pg.on('pageerror',lambda e: errs.append('ERR '+str(e)[:300]))
     pg.on('console', lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append('CON '+m.text[:300]))
     pg.goto('http://127.0.0.1:8765/reader/index.html'+q); return br,pg
