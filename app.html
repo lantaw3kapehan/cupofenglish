@@ -8694,7 +8694,10 @@ return c ? c.goals || [] : [];
 }
 window.gxKind = function(btn, k){
 const i = NK.indexOf(k); if(i > -1) NK.splice(i, 1); else NK.push(k);
-btn.classList.toggle('on', NK.indexOf(k) > -1); const w = $('nKind'); if(w) w.classList.remove('bad');
+btn.classList.toggle('on', NK.indexOf(k) > -1); btn.setAttribute('aria-pressed', NK.indexOf(k) > -1 ? 'true' : 'false'); const w = $('nKind'); if(w) w.classList.remove('bad');
+/* 3597 (Misty 14 Dec, teachers: "even they click WIN or WORK it's stuck, and the win goes to WORK ON"): the tap is kept at once for THIS class
+   (student, day and class), so closing and reopening the note, or a second class with the same student that day, shows exactly what was tapped */
+try{ const c = window.__nk3597; if(c) store('set', 'coe.nk2:' + c.code + ':' + c.day + ':' + (c.ev || ''), JSON.stringify(NK)); }catch(e){}
 try{ nReady(); }catch(e){}
 };
 window.gxGoal = function(btn, g){
@@ -8711,10 +8714,13 @@ window.noteSheet = function(code, eventId, day){
 _noteSheet(code, eventId, day);
 try{
 const dd = day || D.today; let saved = null; try{ saved = JSON.parse(store('get', kKey(code, dd)) || 'null'); }catch(e){}
-NK = saved && saved.kind ? saved.kind.slice() : []; NG = saved && saved.goal || '';
+if(saved && saved.ev && eventId && saved.ev !== eventId) saved = null;   /* 3597: the kind saved for the other class with this student today is not this one's */
+let tap = null; try{ tap = JSON.parse(store('get', 'coe.nk2:' + code + ':' + dd + ':' + (eventId || '')) || 'null'); }catch(e){}
+window.__nk3597 = { code, day: dd, ev: eventId || '' };
+NK = Array.isArray(tap) ? tap.slice() : saved && saved.kind ? saved.kind.slice() : []; NG = saved && saved.goal || '';
 const o = $('nO'); if(!o) return;
 o.placeholder = 'Say what happened, with an example or a number. e.g. Spoke for 1:40 on her weekend without stopping. Said "goed" and "eated" (4 of 6 past verbs wrong).';
-o.insertAdjacentHTML('afterend', `<div id="nKind" class="gx-k" tabindex="-1"><button type="button" class="${NK.indexOf('Win')>-1?'on':''}" onclick="gxKind(this,'Win')">✓ Win</button><button type="button" class="wk ${NK.indexOf('Work on')>-1?'on':''}" onclick="gxKind(this,'Work on')">↗ Work on</button></div>
+o.insertAdjacentHTML('afterend', `<div id="nKind" class="gx-k" tabindex="-1" role="group" aria-label="Win or Work on"><button type="button" aria-pressed="${NK.indexOf('Win')>-1}" class="${NK.indexOf('Win')>-1?'on':''}" onclick="gxKind(this,'Win')">✓ Win</button><button type="button" aria-pressed="${NK.indexOf('Work on')>-1}" class="wk ${NK.indexOf('Work on')>-1?'on':''}" onclick="gxKind(this,'Work on')">↗ Work on</button></div>
 <div class="small mute" style="margin-top:4px">Tap one or both · wins go to Strengths, work-ons go to Areas to improve in the monthly feedback.</div>`);
 const hint = [...document.querySelectorAll('#sheetBody .skc + .small')][0];
 if(hint) hint.insertAdjacentHTML('afterend', '<div id="nGoals"></div>');
@@ -8749,9 +8755,14 @@ const willSave = !nMiss();
 await _saveNote(code, eventId, day);
 if(!willSave) return;
 const s = (D.students||[]).find(x=>x.code===code) || (D.moved||[]).find(x=>x.code===code) || {};
-if(!s.note || s.note.pending || s.note.date !== dd || (s.note.obs && s.note.obs !== obs)) return;
-store('set', kKey(code, dd), JSON.stringify({ kind, goal }));
+/* 3597: the Win / Work on tag used to be dropped when the note was still on its way (weak internet) or the server tidied the text; the monthly feedback
+   then guessed from the words ("still needs…" → Areas to improve), so a Win could land under Work on. Now the tag always goes with the note: at once,
+   or queued until the note is in. */
+if(!s.note || s.note.date !== dd) return;
+store('set', kKey(code, dd), JSON.stringify({ kind, goal, ev: eventId || '' }));
+try{ store('del', 'coe.nk2:' + code + ':' + dd + ':' + (eventId || '')); }catch(e){}
 const t = { code, date: dd, eventId: eventId || '', kind, goal };
+if(s.note.pending){ gQueue('tag', t); setTimeout(gFlush, 60000); return; }
 try{ const r = await api('tNoteTag', TOKEN, t); if(!r || !r.ok) throw r; }catch(e){ gQueue('tag', t); }
 };
 
@@ -8782,7 +8793,7 @@ else if(!FX.touched && FX.plan && FX.plan.length === 1 && !FX.plan[0].skill && !
 }
 function fxNotes(){
 const tags = (FX.data && FX.data.tags) || [], O = (FBF.obs || []).slice();
-return O.map(o => { const t = tags.find(x => x.date === o.date && (!o.teacher || x.teacher === o.teacher)) || {};
+return O.map(o => { const t = (o.eventId && tags.find(x => x.eventId && x.eventId === o.eventId)) || tags.find(x => x.date === o.date && (!o.teacher || x.teacher === o.teacher)) || {};   /* 3597: the tag of this very class first (two classes with the student on one day) */
 return Object.assign({}, o, { kind: t.kind || '', goal: t.goal || '' }); });
 }
 function fxPatterns(N){
@@ -9132,7 +9143,7 @@ const CSS = '.nx-step{border:1.5px solid #E6EEF0;border-radius:16px;padding:14px
 '.nx-help{font-size:12px;color:#8A8798;margin:8px 0 0}' +
 '.nx-step .gx-c{margin:6px 0 0}.nx-step .gx-c button{font-size:12.5px;padding:4px 10px;background:#F7FAFA;border-color:#E3ECEC;color:#4A4860;font-weight:600}' +
 '.nx-step .gx-c button:hover{border-color:#2F6F77;color:#2F6F77}' +
-'.nx-step #nKind{margin-top:12px}.nx-step #nKind button{flex:1;padding:10px 14px;font-size:15px}' +
+'.nx-step #nKind{margin-top:12px;scroll-margin-bottom:110px}.nx-step #nKind button{flex:1;padding:10px 14px;font-size:15px;min-height:46px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#sheetBody{scroll-padding-bottom:110px}' +
 '.nx-step .skc{margin-top:10px}.nx-step .skc button{font-size:12.5px;padding:4px 10px}' +
 '.nx-sub{font-size:12px;color:#8A8798;margin-top:4px}' +
 '.nx-bar{position:sticky;bottom:0;z-index:3;background:#fff;margin:12px -4px 0;padding:10px 4px 12px;box-shadow:0 -10px 14px -12px rgba(45,42,74,.35)}.nx-bar #nGo{margin-top:6px!important}.nx-bar #nErr{margin-top:0!important}' +
@@ -26643,7 +26654,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
   const TIP = { reading: 'read one short page aloud together each day (5 minutes)', speaking: 'ask {N} to tell you about the day in English for two minutes', listening: 'play the lesson audio or a short English story for 10 minutes a day',
     writing: 'help {N} write two or three sentences about the day', vocabulary: 'review five word cards from class each day', grammar: 'say three full sentences together about the day' };
   let TAGS = {};   /* "date|teacher" → kind, from tFbPlus (the same data the Class notes panel uses) */
-  const kindOf = n => TAGS[n.date + '|' + (n.teacher || '')] || TAGS[n.date + '|'] || '';
+  const kindOf = n => (n.eventId && TAGS['ev|' + n.eventId]) || TAGS[n.date + '|' + (n.teacher || '')] || TAGS[n.date + '|'] || '';
   const destOf = n => { const k = kindOf(n); if(/Work on/.test(k) && !/Win/.test(k)) return 'areas'; if(/Win/.test(k)) return 'strengths'; return NEED.test(n.obs || '') ? 'areas' : 'strengths'; };
   function notes(){ const O = (typeof FBF !== 'undefined' && FBF && FBF.obs) || []; return O.filter(n => n && n.obs && !SKIP.test(String(n.obs))); }
   function draft(){
@@ -26670,7 +26681,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
     FBS._draft = D2; try{ fbSave(); }catch(e){}
     document.querySelectorAll('#sheetBody textarea.fbtx').forEach((ta, ti) => { if(ta.value !== (FBS.texts[ti] || '')) ta.value = FBS.texts[ti] || ''; });
     return any; }
-  async function loadTags(){ try{ const r = await api('tFbPlus', TOKEN, FBF.code); const T = {}; ((r && r.tags) || []).forEach(x => { T[x.date + '|' + (x.teacher || '')] = x.kind || ''; if(!T[x.date + '|']) T[x.date + '|'] = x.kind || ''; }); TAGS = T; }catch(e){} }
+  async function loadTags(){ try{ const r = await api('tFbPlus', TOKEN, FBF.code); const T = {}; ((r && r.tags) || []).forEach(x => { if(x.eventId) T['ev|' + x.eventId] = x.kind || ''; T[x.date + '|' + (x.teacher || '')] = x.kind || ''; if(!T[x.date + '|']) T[x.date + '|'] = x.kind || ''; }); TAGS = T; }catch(e){} }
   const _paint = window.fbPaint;
   window.fbPaint = function(){ const r = _paint.apply(this, arguments);
     try{ if(FBS && !FBS._seen768 && !FBF.fix){ FBS._seen768 = 1; const code = FBF.code, emptyEx = () => (FBS.texts || []).every((t, i) => !String(t || '').trim() || (FBF.form.texts[i] && FB_TXT(FBF.form.texts[i].title)[1] === 'next'));

@@ -12,4 +12,11 @@ module.exports = function(file){
   if(!bad.length) console.log('Teacher 3597 check OK · Check my English, Today only, class-note draft');
   return bad.length > 0;
 };
-if(require.main === module) process.exit(module.exports(process.argv[2] || 'app.html') ? 1 : 0);
+// 3597b · Win / Work on: kept per class at each tap, always saved with the note, matched by class in the feedback
+module.exports.winWork = function(file){ const s = require('fs').readFileSync(file, 'utf8'), bad = [];
+  if(!/store\('set', 'coe\.nk2:' \+ c\.code/.test(s)) bad.push('the tap is not kept for this class');
+  if(/if\(!s\.note \|\| s\.note\.pending \|\| s\.note\.date !== dd/.test(s)) bad.push('the tag is dropped again when the note is still on its way');
+  if(!/if\(s\.note\.pending\)\{ gQueue\('tag', t\);/.test(s)) bad.push('a tag for a note on its way is not queued');
+  if(!/o\.eventId && tags\.find\(x => x\.eventId && x\.eventId === o\.eventId\)/.test(s)) bad.push('feedback panel does not match the tag by class');
+  bad.forEach(b => console.error('Win / Work on check: ' + b)); if(!bad.length) console.log('Win / Work on check OK'); return bad.length > 0; };
+if(require.main === module){ const f = process.argv[2] || 'app.html', a = module.exports(f), b = module.exports.winWork(f); process.exit(a || b ? 1 : 0); }
