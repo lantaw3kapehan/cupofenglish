@@ -57,9 +57,11 @@
         const fresh = items.filter(it => !sent.k[k + '|' + it.kind + '|' + it.where]).slice(0, 20); if(!fresh.length) return;
         fresh.forEach(it => { sent.k[k + '|' + it.kind + '|' + it.where] = 1; }); try{ localStorage.setItem('coe.layout3408', JSON.stringify(sent)); }catch(e){}
         fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-layout', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true,
-          body: JSON.stringify({ token: tok, items: fresh.map(it => Object.assign({ page: location.pathname, screen: (location.hash || '').split('?')[0].slice(0, 40) }, it)), vw: innerWidth, vh: innerHeight, ua: navigator.userAgent, ver: String(window.COE_V || (typeof COE_V !== 'undefined' ? COE_V : '')) }) }).catch(() => {}); }catch(e){} };
+          body: JSON.stringify({ token: tok, items: fresh.map(it => Object.assign({ page: location.pathname, screen: (location.hash || '').split('?')[0].slice(0, 40) }, it)), vw: innerWidth, vh: innerHeight, ua: navigator.userAgent, ver: String(window.COE_V || (typeof COE_V !== 'undefined' ? COE_V : '') || pgv()) }) }).catch(() => {}); }catch(e){} };
     const soon = () => { if(T) return; T = setTimeout(() => { T = 0; (window.requestIdleCallback || setTimeout)(run, { timeout: 3000 }); }, 5000); };   /* a ticking clock must not keep putting it off */
     try{ new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); }catch(e){} addEventListener('hashchange', soon); addEventListener('resize', soon); soon(); }
+  /* 3626: class pages (Books, Speaking, Story Time…) have no app version → their reports carry the time the page file was served ("pg 12-15 19:20"), so an old cached page can be told apart */
+  function pgv(){ try{ const d = new Date(document.lastModified); if(isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return 'pg ' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }catch(e){ return ''; } }
   window.CoeLayout = { scan, watch };
   if(!/[?&]nolayoutwatch/.test(location.search)) (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', watch) : watch());
 })();
