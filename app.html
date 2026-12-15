@@ -6237,9 +6237,9 @@ finally{ delete BUSY[bk]; window.CFORCE = 0; }
 }
 const evList = src => src==='stu' ? ((STU && STU.cls) || []) : src==='tw' ? ((TW && TW.events) || []) : src==='sw' ? ((SW && SW.events) || []) : ((SC && SC.events) || []);
 /* 1947: who asked for this change */
-const CE_WHO = [['parent', 'Parent / student'], ['teacher', 'Teacher'], ['company', 'CupOfEnglish'], ['force', 'Force majeure']];
-function ceWhoHtml(k){ return '<label style="margin-top:12px">Who asked for this? <span class="mute small">(required · counts for Perfect Attendance)</span></label><div class="seg" id="eWho' + k + '" style="flex-wrap:wrap;margin-top:0">' + CE_WHO.map(w => '<button type="button" data-w="' + w[0] + '" onclick="ceWho(\'' + w[0] + '\')">' + w[1] + '</button>').join('') + '</div><div class="small mute" id="eWhoN' + k + '" style="margin-top:4px"></div>'; }
-window.ceWho = function(v){ window._ceWho = v; ['m', 'c'].forEach(k => { const b = document.getElementById('eWho' + k); if(b) b.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.w === v)); const n = document.getElementById('eWhoN' + k); if(n) n.textContent = v === 'teacher' ? 'Only when the teacher cancels the class herself. It counts against her: a Missed lesson to decide (penalty) and no Perfect Attendance incentive this month. If the teacher only told us and the parent chose to cancel or move the class, choose Parent.' : v === 'force' ? 'Only for events beyond everyone\'s control (typhoon, area-wide outage). Routine internet, power or equipment problems are the teacher\'s.' : v ? 'Does not affect the teacher\'s Perfect Attendance.' : ''; }); };
+const CE_WHO = [['parent', 'Parent / student'], ['teacher', 'Teacher'], ['company', 'CupOfEnglish'], ['opsfault', 'CupOfEnglish fault · Operations'], ['force', 'Force majeure']];   /* 3625 */
+function ceWhoHtml(k){ return '<label style="margin-top:12px">Who asked for this? <span class="mute small">(required · counts for Perfect Attendance)</span></label><div class="seg" id="eWho' + k + '" style="flex-wrap:wrap;margin-top:0">' + CE_WHO.filter(w => w[0] !== 'opsfault' || (typeof D !== 'undefined' && D && D.mgr)).map(w => '<button type="button" data-w="' + w[0] + '" onclick="ceWho(\'' + w[0] + '\')">' + w[1] + '</button>').join('') + '</div><div class="small mute" id="eWhoN' + k + '" style="margin-top:4px"></div>'; }
+window.ceWho = function(v){ window._ceWho = v; ['m', 'c'].forEach(k => { const b = document.getElementById('eWho' + k); if(b) b.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.w === v)); const n = document.getElementById('eWhoN' + k); if(n) n.textContent = v === 'opsfault' ? 'For a cancellation caused by Operations (for example no reminder 2 hours ahead). The student is not charged, the teacher gets this class at her rate as an extra pay line, and the same amount goes on the Operations payslip as a penalty.' : v === 'teacher' ? 'Only when the teacher cancels the class herself. It counts against her: a Missed lesson to decide (penalty) and no Perfect Attendance incentive this month. If the teacher only told us and the parent chose to cancel or move the class, choose Parent.' : v === 'force' ? 'Only for events beyond everyone\'s control (typhoon, area-wide outage). Routine internet, power or equipment problems are the teacher\'s.' : v ? 'Does not affect the teacher\'s Perfect Attendance.' : ''; }); };
 document.addEventListener('click', ev => { try{ const b = ev.target && ev.target.closest && ev.target.closest('#ceCx .skc button'); if(!b) return; const t = b.textContent || '';
   if(/^(Teacher unavailable|Internet problem|Power outage)/.test(t)) ceWho('teacher'); else if(/Parent|Student|School exam|Family trip|Holiday/.test(t)) ceWho('parent'); }catch(e){} }, true);
 async function classEdit(i, src){
@@ -6612,7 +6612,9 @@ if(action === 'move' && !e.cancelled && Date.now() > +new Date(e.end)){ const h 
 if(action !== 'restore') setTimeout(() => { try{ if(window.moLoad) moLoad(); }catch(x){} try{ if(window.coeStampCheck) coeStampCheck(); }catch(x){} }, 4000);   /* 1500: Monitor / To do drop the old class */
 const f = {action, start:e.start, date:$('eD').value, time:$('eH').value.trim(), mins:$('eM').value, teacher:$('eT').value, makeup: !!($('eMk') && $('eMk').checked), reason: (window.cxReason2154 ? cxReason2154() : (($('eR')||{}).value||'').trim()), forward: action==='move' ? !!($('eFw') && $('eFw').checked) : action==='cancel' && (!!($('eStop') && $('eStop').checked) || !!window._cxStop), force: action==='move' && ckForce()};
 if((action === 'move' || (action === 'cancel' && !e.cancelled)) && !window._ceWho) return toast('Choose who asked for this change');   /* 1947 */
-if(window._ceWho && action !== 'restore') f.by = window._ceWho;
+if(window._ceWho && action !== 'restore') f.by = window._ceWho === 'opsfault' ? 'company' : window._ceWho;
+if(window._ceWho === 'opsfault' && action !== 'restore'){ if(action !== 'cancel') return toast('CupOfEnglish fault · Operations is for a cancellation. For a move, choose CupOfEnglish.'); if(!/cupofenglish/i.test(f.reason)) f.reason = 'CupOfEnglish fault · Operations' + (f.reason ? ' · ' + f.reason : ''); }   /* 3625 */
+const ops3625 = window._ceWho === 'opsfault' && action === 'cancel' && !e.cancelled;
 if(action==='move' && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(f.time)) return toast('Choose a time');
 if(action==='cancel' && !e.cancelled && window._ceLate && (window._ceWho === 'parent' ? !/Parent told us in time/i.test(f.reason) : !/teacher|internet|power|outage|cupofenglish/i.test(f.reason))) return toast('Under ' + (window._ceLateH || 2) + ' hours: a parent cancellation counts as a completed class. Choose a teacher / CupOfEnglish reason.');
 window._cxStop = 0; if(action==='cancel' && e.cancelled && !f.reason) f.reason = cxSplit(e.why).r;
@@ -6625,6 +6627,7 @@ const paint = () => { if(src==='tw' && TW){ twPaint(); return; } if(src==='sw' &
 CLS_HOLD = code; window._seOpt = 1; paint(); window._seOpt = 0;
 const epk = svPill(null, '⏳ ' + (action==='cancel' ? 'Cancelling' : action==='restore' ? 'Restoring' : f.forward ? 'Moving this and the later classes of' : 'Moving') + ' <b>' + esc(before.student || before.title || 'the class') + '</b> in Google Calendar…', 'wait');
 try{ const r = await api('editClass', TOKEN, e.id, f); if(!r.ok) throw r; svPill(epk, '✓ <b>Saved</b>' + (r.note ? ' · ' + esc(r.note) : ''), 'ok'); try{ ding('msg'); }catch(y){}
+if(ops3625 && window.opsPay3625) opsPay3625(before, f);
 if(action === 'move'){ e.mv = { start: before.start, end: before.end }; setTimeout(() => cxMoveProof(before, e, r.fwd), 450); }   /* the same parent picture: old time → new time */
 Object.keys(SCC).forEach(k => { SCC[k]._t = 0; });   /* keep what's on screen, refetch quietly */ CLS_HOLD = null; if(src==='sw' && SW) delete CLSM[SW.code];
 if(src==='sw' && SW){ const swc = SW.code; try{ store('set','coe.cls.' + swc, JSON.stringify(SW.events)); }catch(y){} setTimeout(() => api('mgmtStuClasses', TOKEN, swc).then(x => { if(!Array.isArray(x)) return; CLSM[swc] = x; try{ store('set','coe.cls.' + swc, JSON.stringify(x)); }catch(y){} if(SW && SW.code === swc && swMine1676(swc)){ SW.events = x.slice(); swPaint(); } }).catch(() => {}), 1500); }   /* 1420 */
@@ -7825,7 +7828,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3058;
+const COE_V = 3059;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -41184,7 +41187,7 @@ window.pr2059 = function(){ try{ const P = (typeof D !== 'undefined' && D && !D.
     var iv = setInterval(function(){ left--; var s = $i('o91us'); if(s) s.textContent = left; if(left <= 0){ clearInterval(iv); var b = $i('o91undo'); if(b) b.remove(); } }, 1000);
     $i('o91ub').onclick = function(){ clearInterval(iv); var bar = $i('o91undo'); if(bar) bar.innerHTML = '<span>Undoing…</span>';
       var back = Object.assign({}, f, { action: a.action === 'cancel' ? 'restore' : 'cancel', reason: a.action === 'cancel' ? '' : (function(){ try{ return cxSplit(a.why).r || a.why; }catch(e){ return a.why; } })(), forward: false, force: false, makeup: false, __undo: 1 });
-      if(back.action === 'restore') delete back.by; else if(window._ceWho) back.by = window._ceWho;
+      if(back.action === 'restore') delete back.by; else if(window._ceWho) back.by = window._ceWho === 'opsfault' ? 'company' : window._ceWho;
       delete back.__undo;
       Promise.resolve(api0('editClass', tok(), a.id, back)).then(function(r){ if(!r || !r.ok) throw r; mutate(a.id, back.action === 'cancel', back.reason); var b = $i('o91undo'); if(b) b.remove(); try{ toast('✓ Undone. ' + E(a.who) + ' is ' + (back.action === 'cancel' ? 'cancelled' : 'back on') + ' again.'); }catch(e){} })
         .catch(function(r){ var b = $i('o91undo'); if(b) b.remove(); try{ toast(((r && r.msg) || 'Undo did not go through') + '. Open the class and change it there.'); }catch(e){} }); }; }
@@ -41578,7 +41581,7 @@ window.pr2059 = function(){ try{ const P = (typeof D !== 'undefined' && D && !D.
     return Promise.race([go2, new Promise(z => setTimeout(z, 4000))]); };
   window.cxReason2154 = function(){ const v = String((document.getElementById('eR') || {}).value || '').trim(); if(!v) return '';
     const one = v.replace(/\s*\n+\s*/g, ' ').replace(/\s{2,}/g, ' ');
-    const W = { parent: 'From the parent', teacher: 'From the teacher', company: 'From CupOfEnglish', force: 'Force majeure' }[window._ceWho || ''] || '';
+    const W = { parent: 'From the parent', teacher: 'From the teacher', company: 'From CupOfEnglish', opsfault: 'CupOfEnglish fault · Operations', force: 'Force majeure' }[window._ceWho || ''] || '';
     const has = /(^|[\s\-–—·(])(from\s+(the\s+)?(parent|teacher|student|cupofenglish|school|management)|force majeure)/i.test(v);   /* 2292 */
     let base = zh(v) && EN.src === v && EN.en ? one + ' · EN: ' + EN.en.replace(/\s*\n+\s*/g, ' ') : one;
     /* 3479 (Misty 9 Dec 18:31, Anna: the parent's message was pasted, then "Parent told us in time" tapped · the chip only lit up, so Cancel said no):
@@ -41588,7 +41591,7 @@ window.pr2059 = function(){ try{ const P = (typeof D !== 'undefined' && D && !D.
   window.cxWhoLine2292 = function(){ try{ const R = document.getElementById('eR'); if(!R) return; let n = document.getElementById('eRWho');
       if(!n){ n = document.createElement('div'); n.id = 'eRWho'; n.className = 'small'; n.style.cssText = 'margin-top:4px;color:#13636B;font-weight:600';
         const after = document.getElementById('eREn') || R; after.parentNode.insertBefore(n, after.nextSibling); }
-      const W = { parent: 'From the parent', teacher: 'From the teacher', company: 'From CupOfEnglish', force: 'Force majeure' }[window._ceWho || ''] || '';
+      const W = { parent: 'From the parent', teacher: 'From the teacher', company: 'From CupOfEnglish', opsfault: 'CupOfEnglish fault · Operations', force: 'Force majeure' }[window._ceWho || ''] || '';
       const v = String(R.value || '').trim(), has = /(^|[\s\-–—·(])(from\s+(the\s+)?(parent|teacher|student|cupofenglish|school|management)|force majeure)/i.test(v);
       n.textContent = W ? (has ? '' : 'Added for the teacher: · ' + W + ' (from "Who asked") — no need to type it') : ''; }catch(e){} };
   { const w0 = window.ceWho; if(typeof w0 === 'function') window.ceWho = function(){ const r = w0.apply(this, arguments); window.cxWhoLine2292(); return r; }; }
@@ -52876,7 +52879,7 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
 .sc3622{display:inline-flex;align-items:center;gap:6px;padding:1px 10px;border:1px solid #E3DFEA;border-radius:999px;background:#fff;color:#A8431F;font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap;line-height:1.6;vertical-align:middle}
 .sc3622::before{content:"";width:7px;height:7px;border-radius:50%;background:#D8613A}
 .sc3622 u{text-decoration:none;color:#0E6F68;margin-left:2px}
-.sc3622.sm{display:flex;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;padding:0 8px;margin:4px 0 0}
+.sc3622.sm{display:flex;width:max-content;max-width:100%;font-size:11.5px;line-height:18px;padding:0 8px;margin:4px 0 0;gap:5px}.sc3622::before{flex:none}
 #v-students .c504 .tg .sc3622{font-size:11.5px;padding:0 8px}
 #ny2773 .on3622{display:block;color:#A8431F;font-weight:600;font-size:12.5px;margin-top:4px}
 </style>
@@ -52909,9 +52912,9 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
     const have = Array.from(host.querySelectorAll(':scope > .sc3622')); if(have.map(x => x.dataset.k3622).join('|') === want) return;
     have.forEach(x => x.remove()); if(L.length) host.insertAdjacentHTML('beforeend', L.map(x => chip(code, x, sm)).join('')); }
   function tidy(){ if(typeof D === 'undefined' || !D || D.mgr) return; P = owed();
-    const byId = {}; (D.schedule || []).forEach(c => { if(c && c.id) byId[c.id] = c; });
+    const byId = {}; (D.schedule || []).forEach(c => { if(c && c.id && (c.day === D.today || !byId[c.id])) byId[c.id] = c; });   /* today's class wins when an id repeats on other days (Jane's 17:00 kept a chip after it ended) */
     document.querySelectorAll('#tv2 .fc[data-id]').forEach(fc => { const c = byId[fc.dataset.id]; if(!c || !c.code || c.cancelled) return; put(fc.querySelector('.top > div > div'), c.code, false, c.id); });
-    document.querySelectorAll('#tv2 tr[data-id] td.n').forEach(td => { const tr = td.closest('tr'), c = byId[tr.dataset.id]; if(!c || !c.code || c.cancelled || +new Date(c.end) < Date.now()){ td.querySelectorAll(':scope > .sc3622').forEach(x => x.remove()); return; } put(td, c.code, true, c.id); });   /* a class already taught shows no chip (the student and My students still do) */
+    document.querySelectorAll('#v-today tr[data-id] td.n').forEach(td => { const tr = td.closest('tr'), c = byId[tr.dataset.id]; if(!c || !c.code || c.cancelled || +new Date(c.end) < Date.now()){ td.querySelectorAll(':scope > .sc3622').forEach(x => x.remove()); return; } put(td, c.code, true, c.id); });   /* a class already taught shows no chip (the student and My students still do) */
     document.querySelectorAll('#v-students .c504').forEach(cd => { const m = /openStudent\('([^']+)'\)/.exec(cd.getAttribute('onclick') || ''); if(m) put(cd.querySelector('.tg'), m[1], true); });
     const ny = document.getElementById('ny2773'), it = ny && ny.querySelector('.it'), first = document.querySelector('#v-today .q1106 .qr'), code = first && first.dataset.s3622;
     if(it){ let o = ny.querySelector('.on3622'); const c = code && (D.schedule || []).filter(x => x && x.code === code && x.day === D.today && !x.cancelled && +new Date(x.end) > Date.now()).sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
@@ -52955,6 +52958,27 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
     catch(e){ if(b){ b.disabled = false; b.textContent = 'Send'; } toast('Not sent · ' + ((e && (e.error || e.note)) || 'try again')); } };
 })();
 </script>
+<script id="b3625">/* 3625 (Misty 15 Dec 19:59 "yes build it"): "CupOfEnglish fault · Operations" in Who asked. The class is cancelled as CupOfEnglish (not charged),
+   then two pay lines are added in the class's month: + the teacher's rate × units ("Compensation · student · day"), − the same on the Operations payslip.
+   Same steps Claude did by hand for Sheren on 15 Dec. */
+(function(){ const OPS = 'Celine';
+  const call = b => fetch(FAST_URL + '-payedit', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(x => x.json());
+  let U = 0; document.addEventListener('click', ev => { if(ev.target && ev.target.closest && ev.target.closest('#o91ub')) U = Date.now(); }, true);
+  window.opsPay3625 = async function(e, f){ try{ const t0 = Date.now(); await new Promise(r => setTimeout(r, 12000)); if(U >= t0) return toast('Undone · no pay lines added');   /* wait out the 10-second Undo */
+    const month = String(f.date || '').slice(0, 7), t = String(f.teacher || (e.teachers || [])[0] || '').replace(/^teacher\s+/i, '').trim(), units = Math.round((+f.mins || 50) / 50 * 2) / 2 || 1;
+    const who = String(e.student || String(e.title || '').split('-')[3] || 'the student').trim();
+    const day = (() => { try{ return new Date(f.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }catch(x){ return f.date; } })();
+    if(!/^\d{4}-\d{2}$/.test(month) || !t) return toast('Pay lines not added · add them in Payroll › ✎ correct');
+    const m = await call({ op: 'month', month }); const row = m && m.ok && (m.rows || []).find(x => String(x.teacher).toLowerCase() === t.toLowerCase()), rate = row && +row.rate;
+    if(!rate) return toast('Cancelled · add the pay lines by hand: no rate found for Teacher ' + t + ' in ' + month);
+    const amt = Math.round(rate * units * 100) / 100, why = 'Class ' + day + ' ' + (f.time || '') + ' with ' + who + ' cancelled · CupOfEnglish fault (Operations)';
+    const a = await call({ op: 'edit', month, teacher: row.teacher, field: 'extra', how: 'add', value: amt, label: 'Compensation · ' + who + ' ' + day, reason: why + ' · ' + units + ' unit' + (units === 1 ? '' : 's') + ' at your rate' });
+    const b = await call({ op: 'edit', month, teacher: OPS, field: 'less', how: 'add', value: amt, label: 'Operations penalty · ' + who + ' ' + day, reason: why + ' · Teacher ' + row.teacher + ' compensated ₱' + amt });
+    toast((a && a.ok ? '✓ Teacher ' + row.teacher + ' +₱' + amt : '✗ Teacher line not added') + ' · ' + (b && b.ok ? 'Operations −₱' + amt : '✗ Operations line not added') + ((a && a.ok && b && b.ok) ? '' : ' · add it in Payroll › ✎ correct'));
+  }catch(x){ toast('Cancelled · pay lines not added · add them in Payroll › ✎ correct'); } };
+})();
+</script>
+
 
 
 

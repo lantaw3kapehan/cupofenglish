@@ -17,3 +17,7 @@ const _o3622 = module.exports; module.exports = function(file){ let bad = _o3622
 const _o3623 = module.exports; module.exports = function(file){ let bad = _o3623(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /onclick="nt3623\('\$\{esc\(code\)\}'\)">Notify teacher<\/button>/.test(s) && /id="b3623"/.test(s) && /api\('mgmtMsgSend', TOKEN, to, text, C\.k !== 'note', null\)/.test(s) && /Monthly feedback\|Homework or class note\|Class video\|Note for the next class/.test(s);
   if(!ok){ bad++; console.error('BAD Notify teacher (3623) missing'); } else console.log('ok   Notify teacher: the button, the message and the teacher chip'); return bad; };
+// 3625 (Misty 15 Dec): "CupOfEnglish fault · Operations" cancels as CupOfEnglish and adds the two pay lines after the Undo window
+const _o3625 = module.exports; module.exports = function(file){ let bad = _o3625(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /\['opsfault', 'CupOfEnglish fault · Operations'\]/.test(s) && /f\.by = window\._ceWho === 'opsfault' \? 'company'/.test(s) && /if\(ops3625 && window\.opsPay3625\) opsPay3625\(before, f\);/.test(s) && /field: 'less', how: 'add', value: amt, label: 'Operations penalty · '/.test(s) && /setTimeout\(r, 12000\)/.test(s);
+  if(!ok){ bad++; console.error('BAD CupOfEnglish fault · Operations (3625) missing'); } else console.log('ok   CupOfEnglish fault · Operations: cancel as CupOfEnglish, teacher + and Operations − after Undo'); return bad; };
