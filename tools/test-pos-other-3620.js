@@ -13,3 +13,7 @@ const _o3620 = module.exports; module.exports = function(file){ let bad = _o3620
 const _o3622 = module.exports; module.exports = function(file){ let bad = _o3622(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /id="b3622"/.test(s) && /label: 'Progress check due · asked '/.test(s) && /#tv2 \.fc\[data-id\]/.test(s) && /#v-students \.c504/.test(s) && /qt3622\.textContent\.trim\(\) \+ \(qs3622/.test(s);
   if(!ok){ bad++; console.error('BAD student chips (3622) missing'); } else console.log('ok   student chips: progress check on the class card, the list and My students'); return bad; };
+// 3623 (Misty 15 Dec): Notify teacher on the management student card, read back on the teacher's student chips
+const _o3623 = module.exports; module.exports = function(file){ let bad = _o3623(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /onclick="nt3623\('\$\{esc\(code\)\}'\)">Notify teacher<\/button>/.test(s) && /id="b3623"/.test(s) && /api\('mgmtMsgSend', TOKEN, to, text, C\.k !== 'note', null\)/.test(s) && /Monthly feedback\|Homework or class note\|Class video\|Note for the next class/.test(s);
+  if(!ok){ bad++; console.error('BAD Notify teacher (3623) missing'); } else console.log('ok   Notify teacher: the button, the message and the teacher chip'); return bad; };
