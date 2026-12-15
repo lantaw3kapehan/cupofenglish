@@ -1,0 +1,11 @@
+// 3620 (Teacher Witty 15 Dec): a class note about another book (full name or short code) never gives the new book its unit/page
+module.exports = function(file){ const s = require('fs').readFileSync(file, 'utf8'); const i = s.indexOf('window.pos2836.other = function'); const j = s.indexOf('</script>', i);
+  const window = { pos2836: {} }; eval(s.slice(i, j)); const o = window.pos2836.other; let bad = 0;
+  [['Oxford Discover 2 · Unit 10 · SB p. 1 · WB p. 78','ReadingExplorerFoundations',true],['Oxford Discover 2 · Unit 10','OxfordDiscover2',false],['OD2 U10','OD2',false],['Oxford Discover 1 · Unit 3','OD2',true],['Reading Explorer Foundations · Unit 9','REF',false],['Reading Explorer Foundations · Unit 9','ReadingExplorer1',true],['Read aloud p.5','REF',false],['Unit 4 · p. 12','REF',false],['Oxford Discover Futures 1 · U2','OD1',true],['Pathways 2 · Unit 1','PW2',false]]
+  .forEach(([a, b, e]) => { if(o(a, b) !== e){ bad++; console.error('BAD other book', a, '|', b); } });
+  if(!bad) console.log('ok   another book\'s note never sets the unit (10 cases)'); return bad; };
+// 3621 (Teacher Pam 15 Dec): automatic "wrong video removed" messages never count in the Final warning
+const _o3620 = module.exports; module.exports = function(file){ let bad = _o3620(file); const s = require('fs').readFileSync(file, 'utf8');
+  const i = s.indexOf('const vid3621 = '); const j = s.indexOf('\n', i); let f = null; try{ f = eval(s.slice(i + 'const vid3621 = '.length, j).replace(/;\s*$/, '')); }catch(e){}
+  const ok = f && f({ root: { id: 'AUTO-VIDRM-PAM-3b0b57ac' } }) && f({ root: { body: 'Hello, Teacher Pam. The video you uploaded for David on Mon 07 Dec, 22:00 was the wrong file' } }) && !f({ root: { id: 'M1', body: 'Please send the progress check' } }) && /filter\(t => !mid3612\(t\) && !vid3621\(t\)\)/.test(s);
+  if(!ok){ bad++; console.error('BAD Final warning still counts the automatic wrong-video message'); } else console.log('ok   automatic wrong-video messages stay out of the Final warning'); return bad; };
