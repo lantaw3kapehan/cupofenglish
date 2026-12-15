@@ -3438,14 +3438,15 @@ function rank1764(){ try{ const k = window.MYPAY1763 && MYPAY1763.rank; if(!k ||
   try{ const h = $('hRank'); if(h) h.innerHTML = esc(D.me.rank || '');   /* 2054 */ }catch(e){}   /* 1772 */ }catch(e){} }
 function renderPay(){ try{ if(window.MYPAY1763 && typeof D !== 'undefined' && D && !D.mgr){ D.pay = MYPAY1763.pay; rank1764(); } }catch(e){}   /* 1763 */
 const me = D.me||{}, pay = D.pay||[], adj = D.adj||[];
-const est = nowPayOf(me) + (me.monthBonus||0) - (me.monthDeduct||0);
+const r3617 = window.dbRow3617 ? dbRow3617() : null;   /* 3617: the database month row (same as office payroll, includes Sunday classes) when it is there */
+const est = r3617 ? +r3617.net || 0 : nowPayOf(me) + (me.monthBonus||0) - (me.monthDeduct||0);
 const units = (me.nowReg||0)+(me.nowTrial||0)+(me.nowSub||0);
 const month = new Date().toLocaleDateString('en-US',{month:'long'});
-let h = `<div class="lead"><h1>Pay</h1><div class="mute small">${month} so far · each class you finish is added within a few minutes · estimate, final after Ops review${window.MYPAY1763 && MYPAY1763.at ? ' · updated ' + new Date(MYPAY1763.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''}</div></div>${payChkHtml()}${myReadyHtml()}
+let h = `<div class="lead"><h1>Pay</h1><div class="mute small">${month} so far · final after Ops review${window.MYPAY1763 && MYPAY1763.at ? ' · updated ' + new Date(MYPAY1763.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''}</div></div>${payChkHtml()}${myReadyHtml()}
 <div class="card" style="margin-top:14px"><div class="mute small">Estimated ${month}</div><div style="font-size:30px;font-weight:700" class="num">${peso(est)}</div>
 <div class="stats" style="margin-top:12px"><div class="stat"><b class="num">${units}</b><span>units</span></div>
-<div class="stat"><b class="num plus">+${peso(me.monthBonus)}</b>${window.bon2331 ? bon2331(adj) : '<span>bonus</span>'}</div>
-<div class="stat"><b class="num minus">−${peso(me.monthDeduct)}</b><span>deductions</span></div></div>
+<div class="stat"><b class="num plus">+${peso(r3617 ? +r3617.bonus || 0 : me.monthBonus)}</b>${window.bon2331 ? bon2331(adj) : '<span>bonus</span>'}</div>
+<div class="stat"><b class="num minus">−${peso(r3617 ? (+r3617.deduct || 0) + (+r3617.gov || 0) : me.monthDeduct)}</b><span>deductions</span></div></div>
 <div class="small mute" style="margin-top:8px">Regular ${me.nowReg||0} · Trial ${me.nowTrial||0} · Sub ${me.nowSub||0} · ${peso(me.rate)}/unit</div></div>`;
 if(me.rank){
 h += `<h2>Rank</h2><div class="card"><div class="row"><b class="grow">${esc(me.rank)}</b><span class="num">${peso(me.rate)}/unit</span></div>
@@ -20717,7 +20718,7 @@ section.sec .gr-kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!imp
   function pace(card, so, L){ if(!card || card.querySelector('.pc70')) return; const d = now.getDate(), p = Math.round(so / Math.max(1, d) * dim / 10) * 10;
     const prev = L.map(x => ({ x, k: ym(x) })).filter(o => o.k && o.k < k0).sort((a, b) => b.k.localeCompare(a.k))[0], pv = prev ? num(prev.x.net) : 0;
     card.insertAdjacentHTML('beforeend', '<div class="pc70"><div class="bar"><i style="width:' + (d / dim * 100) + '%"></i></div><div class="t"><span>day <b>' + d + '</b> of ' + dim + '</span><span>on pace for about <b>' + peso(p) + '</b>' + (pv ? ' · ' + esc(String(prev.x.month || '').split(' ')[0]) + ' ' + peso(pv) + ' <span class="' + (p >= pv ? 'up' : 'dn') + '">' + (p >= pv ? '▲' : '▼') + '</span>' : '') + '</span></div></div>'); }
-  function teacher(){ const v = document.getElementById('v-pay'); if(!v || !D || !D.me) return; const card = [...v.querySelectorAll('.card')].find(c => /^\s*Estimated/.test(c.textContent)) || v.querySelector('.card');   /* 512: the pace bar belongs to the estimate */ const me = D.me, so = nowPayOf(me) + (me.monthBonus || 0) - (me.monthDeduct || 0);
+  function teacher(){ const v = document.getElementById('v-pay'); if(!v || !D || !D.me) return; const card = [...v.querySelectorAll('.card')].find(c => /^\s*Estimated/.test(c.textContent)) || v.querySelector('.card');   /* 512: the pace bar belongs to the estimate */ const me = D.me, r3617 = window.dbRow3617 ? dbRow3617() : null, so = r3617 ? +r3617.net || 0 : nowPayOf(me) + (me.monthBonus || 0) - (me.monthDeduct || 0);   /* 3617 */
     pace(card, so, D.pay || []); if(!v.querySelector('.pm70')){ const h = [...v.querySelectorAll('h2')].find(x => /^History/.test(x.textContent.trim())); const c = chart(D.pay || [], 't'); if(h && c) h.insertAdjacentHTML('beforebegin', c); } }
   function mine(){ const v = document.getElementById('v-mypay'); if(!v || typeof MYP === 'undefined' || !MYP || !MYP.pay) return; const cur = MYP.pay.find(x => x.m === MYP.month), card = [...v.querySelectorAll('.card')].find(c => /so far/.test(c.textContent)) || null;   /* 2179 */
     if(cur && card){ const d0 = Math.max(1, now.getDate()), tgt = (num(cur.base) + num(cur.lessonPay)) / d0 * dim + num(cur.bonus) - num(cur.deduct) - (MYP.govEmployer ? 0 : num(cur.gov)); pace(card, tgt * d0 / dim, MYP.pay.filter(x => x !== cur)); }   /* 2179: earned per day, contributions once */ if(!v.querySelector('.pm70')){ const h = [...v.querySelectorAll('h2')].find(x => /^History/.test(x.textContent.trim())); const c = chart(MYP.pay, 'm'); if(h && c) h.insertAdjacentHTML('beforebegin', c); } }
@@ -25837,7 +25838,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
       + '<h3>' + e(cls) + ' · recorded by the system</h3>' + lxFacts(r) + lxProof(r)
       + '<p class="lxn-r">' + lxIco.rule + '<span>' + e(rule) + '</span></p>' + lxOutcome(r, d) + lxReply(x, true) + act + '</article>'; }
   function lxRow(r){ const d = lxDec(r), late = lxLateMin(r);
-    const st = !d ? '<b class="lt-p">Pending · −₱' + ltAmt(r.kind) + ' unless excused by ' + e(lxDue(r).s) + '</b>' : d.cond === 'Waived' ? '<b class="lt-w">Waived</b>' : '<b class="lt-d">' + e(d.cond) + (d.amount ? ' · −₱' + e(d.amount) : '') + '</b>';
+    const st = !d ? '<b class="lt-p">Pending · −₱' + ltAmt(r.kind) + ' unless excused by ' + e(lxDue(r).s) + '</b>' : d.cond === 'Waived' ? '<b class="lt-w">Waived</b>' : /excused/i.test(d.cond || '') && !/unexcused/i.test(d.cond || '') ? '<b class="lt-w">Excused · no deduction</b>' :   /* 3617: an excused late takes nothing off */ '<b class="lt-d">' + e(d.cond) + (d.amount ? ' · −₱' + e(d.amount) : '') + '</b>';
     return '<span class="lt-it"><span class="grow"><b>' + e(r.kind === 'Late' ? 'Late time-in' : 'Late to class') + '</b>' + (late != null ? ' · ' + late + ' min' : '') + '<small>' + e(lxDay(r.at)) + ' · ' + e(lxHM(r.at)) + (r.first ? ' · class ' + e(lxHM(r.first)) : '') + '</small></span>' + st + '</span>'; }
   window.lxOpen1670 = function(ek){ const k = decodeURIComponent(ek), r = ((LT && LT.rows) || []).find(x => lxKey(x) === k); if(!r) return;
     if(lxDec(r)) return toast('This late has already been decided.'); if(((LT && LT.ex) || {})[k]) return toast('Already submitted · waiting for management');
@@ -52784,6 +52785,47 @@ body.role-t #v-students .sl2793:not(:has(.R > :not(.fbold):not(.lb2793))){grid-t
       if(!d && c) c.remove(); }
   }catch(e){} }
   setInterval(tick, 1000); tick(); })();</script>
+<style id="s3617">/* 3617 (Misty 15 Dec 12:11 "Push the pay screen fix · build all of it now"): teacher Pay · one December figure, the details folded */
+body:not(.is-mgr) #v-pay .card:not(.o3617)>table.pt2821,body:not(.is-mgr) #v-pay .card:not(.o3617) .unit1998{display:none!important}
+body:not(.is-mgr) #v-pay .card .unit1998{margin:10px 0 0!important}
+body:not(.is-mgr):not(.lt3617o) #v-pay #txLate>div.small.mute:last-child,body:not(.is-mgr):not(.pa3617o) #v-pay #pa1946>div.small.mute:last-child{display:none!important}
+body:not(.is-mgr) #v-pay table:not(.pt2821):not(.o3617) tr.x3617{display:none!important}
+body:not(.is-mgr) #v-pay table:not(.pt2821)+div.small.mute:not(.m3617),body:not(.is-mgr) #v-pay .m3617+div.small.mute{display:none!important}
+body:not(.is-mgr) #v-pay .a3617{color:var(--coe-teal-700,#0E6F68);font-weight:600;font-size:12.5px;text-decoration:none;cursor:pointer;white-space:nowrap}
+body:not(.is-mgr) #v-pay h2 .a3617{margin-left:10px;font-size:12px}
+body:not(.is-mgr) #v-pay .m3617{margin-top:8px}
+</style>
+<script id="b3617">(function(){ if(window.__3617) return; window.__3617 = 1;
+  const ym = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+  window.dbRow3617 = function(){ try{ return ((typeof D !== 'undefined' && D && D.pay) || []).find(p => p && p.m === ym() && p.src === 'database') || null; }catch(e){ return null; } };
+  const link = (txt, fn) => { const a = document.createElement('a'); a.className = 'a3617'; a.href = 'javascript:void 0'; a.textContent = txt; a.onclick = fn; return a; };
+  const tg = c => { document.body.classList.toggle(c); };
+  function tidy(){ const v = document.getElementById('v-pay'); if(!v || typeof D === 'undefined' || !D || D.mgr || !v.childElementCount) return;
+    /* the same box twice (a redraw while the two-column layout was rebuilt): keep the first */
+    ['#mb2378', '#pa1946', '#txLate', '.at516', '.unit1998'].forEach(q => { const L = v.querySelectorAll(q); for(let i = 1; i < L.length; i++) L[i].remove(); });
+    const est = [...v.querySelectorAll('.card')].filter(c => /^\s*Estimated /.test(c.textContent || ''));
+    if(est.length > 1){ const keep = est.find(c => c.querySelector('.pt2821')) || est[0]; est.forEach(c => { if(c !== keep) c.remove(); }); }
+    const card = [...v.querySelectorAll('.card')].find(c => /^\s*Estimated /.test(c.textContent || ''));
+    if(card){ const r = window.dbRow3617(), big = card.querySelector(':scope>.num, :scope>div[style*="font-size:30px"]');
+      if(r && big && typeof peso === 'function' && big.textContent.trim() !== peso(+r.net || 0)) big.textContent = peso(+r.net || 0);
+      if(card.querySelector('.pt2821') && !card.querySelector(':scope>.a3617') && big){ const a = link('See breakdown ›', () => { card.classList.toggle('o3617'); a.textContent = card.classList.contains('o3617') ? 'Hide breakdown' : 'See breakdown ›'; }); big.after(a); }
+      const u = v.querySelector('.unit1998'); if(u && u.parentNode !== card){ const t = card.querySelector('.pt2821'); if(t) t.after(u); } }
+    const lt = v.querySelector('#txLate>h2'); if(lt && !lt.querySelector('.a3617')) lt.appendChild(link('How it works', () => tg('lt3617o')));
+    const pa = v.querySelector('#pa1946>h2'); if(pa && !pa.querySelector('.a3617')) pa.appendChild(link('The rule', () => tg('pa3617o')));
+    const tb = [...v.querySelectorAll('table')].find(t => !t.classList.contains('pt2821') && /Month/.test((t.querySelector('tr') || {}).textContent || ''));
+    if(tb){ const rows = [...tb.querySelectorAll('tr')].filter(x => x.querySelector('td') && x.style.display !== 'none'), seen = {};
+      rows.forEach((x, i) => { const want = i >= 6; if(x.classList.contains('x3617') !== want) x.classList.toggle('x3617', want); });
+      rows.forEach(x => { const td = x.querySelector('td'); const k = td.textContent.replace(/ · slip \d$/, ''); seen[k] = (seen[k] || 0) + 1; });
+      const n = {}; rows.forEach(x => { const td = x.querySelector('td'); const k = td.textContent.replace(/ · slip \d$/, ''); if(seen[k] > 1){ n[k] = (n[k] || 0) + 1; const t = k + ' · slip ' + n[k]; if(td.textContent !== t) td.textContent = t; } });
+      let m = tb.nextElementSibling && tb.nextElementSibling.classList.contains('m3617') ? tb.nextElementSibling : null;
+      if(rows.length > 6 && !m){ m = document.createElement('div'); m.className = 'm3617'; m.appendChild(link('Show all ' + rows.length + ' months ›', () => { tb.classList.toggle('o3617'); m.firstChild.textContent = tb.classList.contains('o3617') ? 'Show fewer' : 'Show all ' + rows.length + ' months ›'; })); tb.after(m); } } }
+  let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; try{ tidy(); }catch(e){} }); };
+  const r0 = window.renderPay; if(typeof r0 === 'function'){ const w = function(){ const r = r0.apply(this, arguments); try{ tidy(); }catch(e){} return r; }; window.renderPay = w; try{ renderPay = w; }catch(e){} }
+  function hook(){ const v = document.getElementById('v-pay'); if(!v || v.__o3617) return; v.__o3617 = 1; new MutationObserver(later).observe(v, { childList: true, subtree: true }); later(); }
+  let t = 0; const iv = setInterval(() => { hook(); if(++t > 40) clearInterval(iv); }, 500); hook();
+})();
+</script>
+
 <style id="s3614">/* 3614 (Misty 15 Dec 11:26): the teacher's rank (Newly Qualified, Master Teacher …) is on the score card at the foot of the menu, since the top bar no longer shows it */
 /* 3615 (Misty 11:26 screenshot "· Teacher Trainer"): with the rank words hidden, the first badge in the header has no dot before it */
 body.role-t header #hRank>:first-child::before{display:none!important}body.role-t header #hRank>#txTrn:first-child{margin-left:0!important}
