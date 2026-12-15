@@ -9,3 +9,7 @@ const _o3620 = module.exports; module.exports = function(file){ let bad = _o3620
   const i = s.indexOf('const vid3621 = '); const j = s.indexOf('\n', i); let f = null; try{ f = eval(s.slice(i + 'const vid3621 = '.length, j).replace(/;\s*$/, '')); }catch(e){}
   const ok = f && f({ root: { id: 'AUTO-VIDRM-PAM-3b0b57ac' } }) && f({ root: { body: 'Hello, Teacher Pam. The video you uploaded for David on Mon 07 Dec, 22:00 was the wrong file' } }) && !f({ root: { id: 'M1', body: 'Please send the progress check' } }) && /filter\(t => !mid3612\(t\) && !vid3621\(t\)\)/.test(s);
   if(!ok){ bad++; console.error('BAD Final warning still counts the automatic wrong-video message'); } else console.log('ok   automatic wrong-video messages stay out of the Final warning'); return bad; };
+// 3622 (Misty 15 Dec): a progress check management asked for shows on the student (class card, Rest of today, My students), and Needs you keeps a separator
+const _o3622 = module.exports; module.exports = function(file){ let bad = _o3622(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /id="b3622"/.test(s) && /label: 'Progress check due · asked '/.test(s) && /#tv2 \.fc\[data-id\]/.test(s) && /#v-students \.c504/.test(s) && /qt3622\.textContent\.trim\(\) \+ \(qs3622/.test(s);
+  if(!ok){ bad++; console.error('BAD student chips (3622) missing'); } else console.log('ok   student chips: progress check on the class card, the list and My students'); return bad; };
