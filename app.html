@@ -4359,6 +4359,7 @@ ${!D.mgr && code ? `<button class="btn sm" onclick="noteSheet('${esc(code)}','',
 ${D.mgr ? `<button class="btn sm teal" onclick="printProfile()">Print / Save PDF</button>` : ''}
 ${D.mgr && code ? `<button class="btn sm teal" onclick="cxBalance(null,'${esc(code)}')">Lessons left · picture to send</button>` : ''}
 ${D.mgr && code ? `<button class="btn sm teal x1101-sec" onclick="cnOpen('${esc(code)}')">Class notice</button>` : ''}
+${D.mgr && code ? `<button class="btn sm" onclick="nt3623('${esc(code)}')">Notify teacher</button>` : ''}
 ${code ? (setTimeout(() => { try{ lvPre1879(code); }catch(e){} }, 400), `<button class="btn ghost sm" onpointerdown="lvPre1879('${esc(code)}')" onclick="lvOpen1878('${esc(code)}')">▶ Lessons &amp; videos</button>`) : ''}${D.mgr ? `<button class="btn ghost sm" onclick="tabSheet('INDPKG','Lesson summary','${esc(code)}')">Lesson summary</button><button class="btn ghost sm" onclick="agrOpen({code:'${esc(code)}'})">Agreement</button><button class="btn ghost sm" onclick="portalMsg('${esc(code)}')">复制学员专区消息 Copy portal message</button>` : ''}
 ${last?`<button class="btn ghost sm" onclick="docSheet('PRREP','Progress report','${esc(last.pr)}')">Progress report</button>`:''}</div>`;
 h += cjHtml(STU);
@@ -7824,7 +7825,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3056;
+const COE_V = 3057;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52889,32 +52890,72 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
     try{ const seen = {}; ((typeof TMSG !== 'undefined' && TMSG && TMSG.threads) || []).forEach(t => { const m = String((t && t.root && t.root.text) || '').match(/progress check\s*\((ST-\d{4}-\d{3})\)/i); if(!m) return; const code = m[1].toUpperCase(); if(seen[code]) return; seen[code] = 1;
         if(window.PCDONE && PCDONE[code]) return; const st = stus().find(s => s.code === code), lc = st && st.lastCheck; if(lc && String(lc).slice(0, 10) >= String(t.root.at || '').slice(0, 10)) return;
         add(code, { k: 'pc', label: 'Progress check due · asked ' + dm(t.root.at), short: 'Progress check', go: 'Fill in', act: () => pcForm(code) }); }); }catch(e){}
+    try{ const RE = /^📌\s*(.+?)\s*\((ST-\d{4}-\d{3})\)\s*·\s*(Monthly feedback|Homework or class note|Class video|Note for the next class)/;   /* 3623: Notify teacher from the management student card */
+      ((typeof TMSG !== 'undefined' && TMSG && TMSG.threads) || []).forEach(t => { const r = t && t.root; if(!r || r.role !== 'mgmt') return; const m = RE.exec(String(r.text || '')); if(!m) return; const code = m[2].toUpperCase(), kind = m[3];
+        const answered = !!r.ack || (t.replies || []).some(x => x.role !== 'mgmt'), from = r.from && r.from !== 'CupOfEnglish' ? r.from : 'management', act = () => tMsgOpen(r.id);
+        if(kind === 'Note for the next class'){ if(r.ack) return; const c = (D.schedule || []).filter(x => x && x.code === code && !x.cancelled && +new Date(x.end) > +new Date(r.at)).sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
+          if(!c || +new Date(c.end) < Date.now()) return; add(code, { k: 'nt', cid: c.id, label: 'Note from ' + from + ' for this class', short: 'Note for ' + hm(c.start), go: 'Read', act }); return; }
+        if(answered) return; if(kind === 'Monthly feedback'){ try{ const x = ((typeof FB !== 'undefined' && FB && FB.students) || []).find(y => y.code === code); if(x && x.done) return; }catch(e){} }
+        add(code, { k: 'nt', label: kind + ' · asked ' + dm(r.at), short: kind, go: 'Open', act }); }); }catch(e){}
     try{ const L = stus(); document.querySelectorAll('#v-today .q1106 .qr').forEach(r => { const kind = ((r.querySelector('.qk .chip') || {}).textContent || '').trim(), qt = ((r.querySelector('.qt') || {}).textContent || '').trim(), qs = ((r.querySelector('.qs') || {}).textContent || '').trim();
         let code = ((qt + ' ' + qs).match(/ST-\d{4}-\d{3}/i) || [])[0]; code = code ? code.toUpperCase() : '';
         if(!code){ const nm = (qt.match(/^([A-Za-z][A-Za-z .'-]{0,30}?)(?=\s*(?:[\u3400-\u9fff]|·|$))/) || [])[1]; if(nm){ const M = L.filter(s => String(s.name || s.student || '').trim().toLowerCase() === nm.trim().toLowerCase()); if(M.length === 1) code = M[0].code; } }
-        if(!code) return; if(/progress check/i.test(kind + ' ' + qt + ' ' + qs) && (P[code] || []).some(x => x.k === 'pc')){ r.dataset.s3622 = code; return; }
+        if(!code || /📌/.test(qt + ' ' + qs)) return; if(/progress check/i.test(kind + ' ' + qt + ' ' + qs) && (P[code] || []).some(x => x.k === 'pc')){ r.dataset.s3622 = code; return; }
         r.dataset.s3622 = code; add(code, { k: 'row', label: (kind || 'Needs you') + ' due', short: kind || 'Needs you', go: 'Open', act: () => r.click() }); }); }catch(e){}
     return P; }
   function chip(code, x, sm){ return '<span class="sc3622' + (sm ? ' sm' : '') + '" role="button" tabindex="0" data-c3622="' + E(code) + '" data-k3622="' + E(x.label) + '">' + E(sm ? x.short || x.label : x.label) + (sm ? '' : ' <u>' + E(x.go) + '</u>') + '</span>'; }
   let P = {}; const sig = el => Array.from(el.querySelectorAll(':scope > .sc3622')).map(x => x.dataset.k3622).join('|');
-  function put(host, code, sm){ if(!host) return; const L = P[code] || [], want = L.map(x => x.label).join('|');
+  function put(host, code, sm, cid){ if(!host) return; const L = (P[code] || []).filter(x => !x.cid || !cid || x.cid === cid), want = L.map(x => x.label).join('|');
     const have = Array.from(host.querySelectorAll(':scope > .sc3622')); if(have.map(x => x.dataset.k3622).join('|') === want) return;
     have.forEach(x => x.remove()); if(L.length) host.insertAdjacentHTML('beforeend', L.map(x => chip(code, x, sm)).join('')); }
   function tidy(){ if(typeof D === 'undefined' || !D || D.mgr) return; P = owed();
     const byId = {}; (D.schedule || []).forEach(c => { if(c && c.id) byId[c.id] = c; });
-    document.querySelectorAll('#tv2 .fc[data-id]').forEach(fc => { const c = byId[fc.dataset.id]; if(!c || !c.code || c.cancelled) return; put(fc.querySelector('.top > div > div'), c.code, false); });
-    document.querySelectorAll('#tv2 tr[data-id] td.n').forEach(td => { const tr = td.closest('tr'), c = byId[tr.dataset.id]; if(!c || !c.code || c.cancelled) return; put(td, c.code, true); });
+    document.querySelectorAll('#tv2 .fc[data-id]').forEach(fc => { const c = byId[fc.dataset.id]; if(!c || !c.code || c.cancelled) return; put(fc.querySelector('.top > div > div'), c.code, false, c.id); });
+    document.querySelectorAll('#tv2 tr[data-id] td.n').forEach(td => { const tr = td.closest('tr'), c = byId[tr.dataset.id]; if(!c || !c.code || c.cancelled) return; put(td, c.code, true, c.id); });
     document.querySelectorAll('#v-students .c504').forEach(cd => { const m = /openStudent\('([^']+)'\)/.exec(cd.getAttribute('onclick') || ''); if(m) put(cd.querySelector('.tg'), m[1], true); });
     const ny = document.getElementById('ny2773'), it = ny && ny.querySelector('.it'), first = document.querySelector('#v-today .q1106 .qr'), code = first && first.dataset.s3622;
     if(it){ let o = ny.querySelector('.on3622'); const c = code && (D.schedule || []).filter(x => x && x.code === code && x.day === D.today && !x.cancelled && +new Date(x.end) > Date.now()).sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
       const t = c ? 'On ' + (c.student || 'the student') + '\'s ' + (+new Date(c.start) <= Date.now() ? 'class now' : hm(c.start) + ' class') : ''; if(t){ if(!o){ o = document.createElement('div'); o.className = 'on3622'; it.appendChild(o); } if(o.parentNode !== it.parentNode || o.previousElementSibling !== it) it.after(o); if(o.textContent !== t) o.textContent = t; } else if(o) o.remove(); } }
-  document.addEventListener('click', e => { const ch = e.target.closest && e.target.closest('.sc3622'); if(!ch) return; e.stopPropagation(); e.preventDefault(); const L = P[ch.dataset.c3622] || [], x = L.find(y => y.label === ch.dataset.k3622) || L[0]; if(x) try{ x.act(); }catch(er){ console.warn(er); } }, true);
+  document.addEventListener('click', e => { const ch = e.target.closest && e.target.closest('.sc3622'); if(!ch) return; e.stopPropagation(); e.preventDefault(); const L = P[ch.dataset.c3622] || [], x = L.find(y => y.label === ch.dataset.k3622 || y.short === ch.dataset.k3622) || L[0]; if(x) try{ x.act(); }catch(er){ console.warn(er); } }, true);
   document.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sc3622')){ e.preventDefault(); e.target.click(); } }, true);
   let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; try{ tidy(); }catch(e){} }); };
   function hook(){ ['v-today', 'v-students'].forEach(id => { const v = document.getElementById(id); if(!v || v.__o3622) return; v.__o3622 = 1; new MutationObserver(later).observe(v, { childList: true, subtree: true }); }); later(); }
   let n = 0; const iv = setInterval(() => { hook(); if(++n > 40) clearInterval(iv); }, 500); hook(); setInterval(later, 60000);
 })();
 </script>
+<script id="b3623">/* 3623 (Misty 15 Dec 19:11 "in Management, we should have a choice for student if we wanted to notify teacher"): Notify teacher on the management
+   student card. It is sent as a normal message (Notices, seen / reply as before) with a first line "📌 Name (ST-…) · kind", so the teacher sees it as a
+   chip on that student (Today class card, Rest of today, My students). Progress check uses the existing progress-check rule; a note for the next class
+   shows on that class only and needs no reply. */
+(function(){ if(window.nt3623) return;
+  const K = [['pc', 'Progress check'], ['fb', 'Monthly feedback'], ['hw', 'Homework or class note'], ['vid', 'Class video'], ['note', 'Note for the next class']];
+  let C = null;
+  const txt = (k, nm, code, hi) => k === 'pc' ? hi + ' Could you please do ' + nm + '\'s progress check (' + code + ') this week? Thank you!'
+    : k === 'fb' ? hi + ' Please send ' + nm + '\'s monthly feedback in the app. Thank you!'
+    : k === 'hw' ? hi + ' Please check ' + nm + '\'s homework and class note in the app and add what is missing. Thank you!'
+    : k === 'vid' ? hi + ' Please upload ' + nm + '\'s class video in the app. Thank you!' : '';
+  function teachers(){ const s = (STU && STU.s) || {}, T = (typeof MSG !== 'undefined' && MSG && MSG.teachers) || []; return (s.teachers || []).map(t => { const n = String(t).replace(/^teacher\s+/i, '').trim(); return T.find(x => String(x).toLowerCase() === n.toLowerCase()) || n; }).filter((x, i, a) => x && a.indexOf(x) === i); }
+  function hi(L){ return 'Hi, Teacher ' + (L.length > 1 ? L.slice(0, -1).join(', Teacher ') + ' and Teacher ' + L[L.length - 1] : L[0] || '') + '!'; }
+  window.nt3623 = function(code){ if(!D || !D.mgr || !STU || STU.code !== code) return; const s = STU.s || {}, nm = String(s.name || code).trim(), L = teachers();
+    C = { code, nm, L, k: 'pc' };
+    if(!L.length) return toast('This student has no teacher yet');
+    const h = '<h1>Notify teacher</h1><div class="mute small">' + esc(nm) + (s.cn ? ' ' + esc(s.cn) : '') + ' · ' + esc(code) + ' · it shows on this student in the teacher\'s app and in Notices</div>'
+      + '<div style="margin-top:12px" id="nt3623to">' + L.map(t => '<label class="check" style="margin:4px 0"><input type="checkbox" value="' + esc(t) + '" checked><div><b>Teacher ' + esc(t) + '</b></div></label>').join('') + '</div>'
+      + '<div style="margin-top:12px;display:grid;gap:6px" id="nt3623k">' + K.map(([k, l]) => '<label class="check" style="margin:0"><input type="radio" name="nt3623k" value="' + k + '"' + (k === 'pc' ? ' checked' : '') + ' onchange="nt3623k(this.value)"><div><b>' + esc(l) + '</b></div></label>').join('') + '</div>'
+      + '<label style="display:block;margin-top:12px" id="nt3623l">Message · you can change the words</label><textarea id="nt3623t" class="in-t" rows="5" style="width:100%;margin-top:4px"></textarea>'
+      + '<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" onclick="openStudent(\'' + esc(code) + '\')">Back</button><span class="grow"></span><button class="btn teal" id="nt3623s" onclick="nt3623send()">Send</button></div>';
+    openSheet(h); nt3623k('pc'); };
+  window.nt3623k = function(k){ if(!C) return; C.k = k; const t = $('nt3623t'), l = $('nt3623l'); if(!t) return; const L = [...document.querySelectorAll('#nt3623to input:checked')].map(i => i.value);
+    t.value = txt(k, C.nm, C.code, hi(L.length ? L : C.L)); t.placeholder = k === 'note' ? 'e.g. Jane\'s mother asked to focus on speaking today.' : ''; if(l) l.textContent = k === 'note' ? 'Note for the next class · shows on that class only' : 'Message · you can change the words'; };
+  window.nt3623send = async function(){ if(!C) return; const to = [...document.querySelectorAll('#nt3623to input:checked')].map(i => i.value), body = (($('nt3623t') || {}).value || '').trim();
+    if(!to.length) return toast('Choose the teacher'); if(!body) return toast(C.k === 'note' ? 'Write the note' : 'Write the message');
+    const kind = (K.find(x => x[0] === C.k) || K[0])[1], text = '📌 ' + C.nm + ' (' + C.code + ') · ' + kind + '\n\n' + body + (C.k === 'pc' && !/progress check\s*\(ST-/i.test(body) ? '\n\n(' + C.nm + '\'s progress check (' + C.code + '))' : '');
+    const b = $('nt3623s'); if(b){ b.disabled = true; b.textContent = 'Sending…'; }
+    try{ const r = await api('mgmtMsgSend', TOKEN, to, text, C.k !== 'note', null); if(!r || !r.ok) throw r; toast('✓ Sent to Teacher ' + to.join(', Teacher ')); try{ if(typeof loadMsgs === 'function') loadMsgs(true); }catch(e){} openStudent(C.code); }
+    catch(e){ if(b){ b.disabled = false; b.textContent = 'Send'; } toast('Not sent · ' + ((e && (e.error || e.note)) || 'try again')); } };
+})();
+</script>
+
 
 
 
