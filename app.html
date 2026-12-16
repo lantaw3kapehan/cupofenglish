@@ -7829,7 +7829,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3066;
+const COE_V = 3067;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -36892,7 +36892,10 @@ window.selfShot1497 = function(b64){ return new Promise(function(z){ if(!b64) re
       let S; try{ S = lsRows(code); } finally { window.LS_PICK = old; } if(!S) return null;
       const { C, r, G } = S, o = G.owner || r, M = (G.members && G.members.length ? G.members : [o]);
       /* the package = the owner row + every row of this code without ENROLLED (as the database counts it); a family package (other codes) is "shared" */
-      const mine = AT.rows.filter(x => up(x[C.code]) === up(code) && (x === o || x[C.enrolled] === '' || x[C.enrolled] == null));
+      /* 3632 (Grace ST-2024-050): with more than one package, a row without ENROLLED belongs to the one package that started the same day (as coe_pkg_calc) */
+      const own3632 = x => x[C.enrolled] !== '' && x[C.enrolled] != null, st3632 = x => String(x[C.start] || '').slice(0, 10), owners3632 = AT.rows.filter(x => up(x[C.code]) === up(code) && own3632(x));
+      const elsewhere3632 = x => { if(owners3632.length < 2) return false; const same = owners3632.filter(y => st3632(y) === st3632(x)); return same.length === 1 && same[0] !== o; };
+      const mine = AT.rows.filter(x => up(x[C.code]) === up(code) && (x === o || ((x[C.enrolled] === '' || x[C.enrolled] == null) && !elsewhere3632(x))));
       const shared = M.some(x => up(x[C.code]) !== up(code)) || (C.shared != null && AT.rows.some(x => up(x[C.shared]) === up(code) && up(x[C.code]) !== up(code))) || (C.shared != null && !!String(o[C.shared] || '').trim());
       return { C, o, shared, carryAll: Math.round(mine.reduce((a, x) => a + (+x[C.carry] || 0), 0) * 10) / 10, rows: mine.map(x => ({ owner: x === o, carry: x[C.carry], transfer: C.transfer != null ? x[C.transfer] : 0, incentive: C.incentive != null ? x[C.incentive] : 0,
         enrolled: x[C.enrolled], finished: x[C.finished], available: x === o ? (x[C.available] === '' ? '' : +x[C.available] + (G.extra || 0)) : '' })) }; }catch(e){ return null; } }

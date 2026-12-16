@@ -42,3 +42,7 @@ const _o3631b = module.exports; module.exports = function(file){ let bad = _o363
 // 3631c: quick reasons save as written (the app title-cases button labels; the reason comes from data-r)
 const _o3631c = module.exports; module.exports = function(file){ let bad = _o3631c(file); const s = require('fs').readFileSync(file, 'utf8');
   if(!/onclick="gift3631w\(this\.dataset\.r,1\)"/.test(s)){ bad++; console.error('BAD Gift lessons quick reasons take the title-cased label (3631c)'); } else console.log('ok   Gift lessons quick reasons save in sentence case'); return bad; };
+// 3632 (Grace ST-2024-050): the Lesson Summary check counts a helper row (Dezza on IELTS) only on the package that started the same day
+const _o3632 = module.exports; module.exports = function(file){ let bad = _o3632(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /const elsewhere3632 = x => \{ if\(owners3632\.length < 2\) return false;/.test(s) && /\(x\[C\.enrolled\] === '' \|\| x\[C\.enrolled\] == null\) && !elsewhere3632\(x\)/.test(s);
+  if(!ok){ bad++; console.error('BAD Lesson Summary check counts another package\'s teacher again (3632)'); } else console.log('ok   Lesson Summary check: a second teacher counts only on its own package'); return bad; };
