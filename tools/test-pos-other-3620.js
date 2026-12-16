@@ -25,3 +25,7 @@ const _o3625 = module.exports; module.exports = function(file){ let bad = _o3625
 const _o3627 = module.exports; module.exports = function(file){ let bad = _o3627(file); const fs = require('fs'), s = fs.readFileSync(file, 'utf8'), r = fs.readFileSync(require('path').join(require('path').dirname(file), 'reader/index.html'), 'utf8');
   const ok = /window\.open\('reader\/\?' \+ q\.toString\(\), '_blank', 'noopener'\)/.test(s) && /window\.open\(u, '_blank', 'noopener'\)/.test(s) && !/window\.open\('reader\/\?' \+ q\.toString\(\), 'coeReader'\)/.test(s) && /id="r3627"/.test(r) && /d.key === key/.test(r);
   if(!ok){ bad++; console.error('BAD book reader opens connected to the app again (3627)'); } else console.log('ok   book reader and board open on their own thread; one reader tab'); return bad; };
+// 3629: a saved class note closes that student's book tabs (after the class), drawings saved
+const _o3629 = module.exports; module.exports = function(file){ let bad = _o3629(file); const fs = require('fs'), s = fs.readFileSync(file, 'utf8'), r = fs.readFileSync(require('path').join(require('path').dirname(file), 'reader/index.html'), 'utf8');
+  const ok = /id="b3629"/.test(s) && /fn === 'saveNote' && r && r\.ok\) done\(arguments\[2\]\)/.test(s) && /d\.noteSaved && who/.test(r);
+  if(!ok){ bad++; console.error('BAD saved note no longer closes the book tabs (3629)'); } else console.log('ok   a saved class note closes that student\'s book tabs after the class'); return bad; };
