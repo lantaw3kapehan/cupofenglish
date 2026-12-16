@@ -39,3 +39,6 @@ const _o3631 = module.exports; module.exports = function(file){ let bad = _o3631
 const _o3631b = module.exports; module.exports = function(file){ let bad = _o3631b(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = (s.match(/R\.split\(gAdd3631\(R\.fromRows\(k\.rows\), code, k\)/g) || []).length === 2 && /globalThis\.gAdd3631 = function\(s, code, k\)/.test(s);
   if(!ok){ bad++; console.error('BAD Lesson Summary check no longer counts gift lessons (3631b)'); } else console.log('ok   Lesson Summary check counts gift lessons'); return bad; };
+// 3631c: quick reasons save as written (the app title-cases button labels; the reason comes from data-r)
+const _o3631c = module.exports; module.exports = function(file){ let bad = _o3631c(file); const s = require('fs').readFileSync(file, 'utf8');
+  if(!/onclick="gift3631w\(this\.dataset\.r,1\)"/.test(s)){ bad++; console.error('BAD Gift lessons quick reasons take the title-cased label (3631c)'); } else console.log('ok   Gift lessons quick reasons save in sentence case'); return bad; };
