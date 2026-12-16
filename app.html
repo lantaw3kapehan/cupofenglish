@@ -7829,7 +7829,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3067;
+const COE_V = 3068;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -52808,7 +52808,29 @@ body.role-t #v-students .sl2793:not(:has(.R > :not(.fbold):not(.lb2793))){grid-t
         sg.appendChild(c); }
       if(!d && c) c.remove(); }
   }catch(e){} }
-  setInterval(tick, 1000); tick(); })();</script>
+  setInterval(tick, 1000); tick();
+  /* 3634 (Misty 16 Dec "moving screen"): the Colours button (Schedule) and "No longer with you" (Students) were added by the 1-second timer, so they
+     appeared up to a second after the screen and pushed it down (Schedule list 39 px, Students filters onto a second line). Now they are added as the
+     screen is drawn (before it is painted); the timer stays for anything else. */
+  var q3634 = 0, seen3634 = {}; function soon(){ if(q3634) return; q3634 = 1; Promise.resolve().then(function(){ q3634 = 0; tick(); }); }
+  function hook3634(){ ['v-tsched', 'v-students'].forEach(function(id){ var el = document.getElementById(id); if(el && !seen3634[id]){ seen3634[id] = 1; new MutationObserver(soon).observe(el, { childList: true, subtree: true }); } }); }
+  hook3634(); var n3634 = 0, iv3634 = setInterval(function(){ hook3634(); if(++n3634 > 60) clearInterval(iv3634); }, 1000);
+  var g3634 = window.go; if(typeof g3634 === 'function') window.go = function(){ var r = g3634.apply(this, arguments); try{ tick(); }catch(e){} return r; };
+})();</script>
+<script id="b3634">/* 3634 (Misty 16 Dec, Julia check): a full Pay redraw could leave the right column twice (Pay history, its table, Bonuses & deductions).
+   Any section heading that appears a second time in the same column is removed with everything under it, before the screen is painted. */
+(function(){ if(window.__b3634) return; window.__b3634 = 1;
+  function dedupe(v){ [v].concat([].slice.call(v.querySelectorAll(':scope>.p1110>div'))).forEach(function(col){ var seen = {}, drop = false;
+      [].slice.call(col.children).forEach(function(x){ if(x.tagName === 'H2'){ var k = x.textContent.replace(/\s+/g, ' ').trim(); drop = !!seen[k]; seen[k] = 1; }
+        else if(x.classList && x.classList.contains('p1110')) drop = false;
+        if(drop) x.remove(); }); });
+    var ids = {}; [].slice.call(v.querySelectorAll('[id]')).forEach(function(x){ if(ids[x.id]) x.remove(); else ids[x.id] = 1; }); }
+  var q = 0, on = false;
+  function run(){ q = 0; var v = document.getElementById('v-pay'); if(!v || (typeof D !== 'undefined' && D && D.mgr)) return; try{ dedupe(v); }catch(e){} }
+  function hook(){ var v = document.getElementById('v-pay'); if(!v || on) return; on = true; new MutationObserver(function(){ if(!q){ q = 1; Promise.resolve().then(run); } }).observe(v, { childList: true, subtree: true }); run(); }
+  hook(); var t = 0, iv = setInterval(function(){ hook(); if(++t > 60) clearInterval(iv); }, 1000);
+  window.payDedupe3634 = run;
+})();</script>
 <style id="s3617">/* 3617 (Misty 15 Dec 12:11 "Push the pay screen fix · build all of it now"): teacher Pay · one December figure, the details folded */
 body:not(.is-mgr) #v-pay .card:not(.o3617)>table.pt2821,body:not(.is-mgr) #v-pay .card:not(.o3617) .unit1998{display:none!important}
 body:not(.is-mgr) #v-pay .card .unit1998{margin:10px 0 0!important}

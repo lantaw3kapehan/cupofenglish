@@ -46,3 +46,7 @@ const _o3631c = module.exports; module.exports = function(file){ let bad = _o363
 const _o3632 = module.exports; module.exports = function(file){ let bad = _o3632(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /const elsewhere3632 = x => \{ if\(owners3632\.length < 2\) return false;/.test(s) && /\(x\[C\.enrolled\] === '' \|\| x\[C\.enrolled\] == null\) && !elsewhere3632\(x\)/.test(s);
   if(!ok){ bad++; console.error('BAD Lesson Summary check counts another package\'s teacher again (3632)'); } else console.log('ok   Lesson Summary check: a second teacher counts only on its own package'); return bad; };
+// 3634 (Julia check 16 Dec): Colours / "No longer with you" are added as the screen draws (not by the 1-second timer); Pay never shows a section twice
+const _o3634 = module.exports; module.exports = function(file){ let bad = _o3634(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /new MutationObserver\(soon\)\.observe\(el, \{ childList: true, subtree: true \}\)/.test(s) && /\['v-tsched', 'v-students'\]\.forEach/.test(s) && /id="b3634"/.test(s) && /window\.payDedupe3634 = run/.test(s);
+  if(!ok){ bad++; console.error('BAD moving-screen fixes (3634) missing'); } else console.log('ok   Schedule and Students draw their extra buttons at once; Pay shows each section once'); return bad; };
