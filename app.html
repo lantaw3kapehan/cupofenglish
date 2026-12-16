@@ -7829,7 +7829,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3064;
+const COE_V = 3065;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -36837,6 +36837,8 @@ window.selfShot1497 = function(b64){ return new Promise(function(z){ if(!b64) re
     return { carry: n1(carry), add: n1(add), new: n1(nw), used: n1(used), now: now == null ? null : n1(now) }; }
   /* carried + new (+ other) − used = now, exactly. chk = the database check row: only the gifts / returned lessons / adjustments it
      names (chk.unk, not in the ACTIVE columns the app reads) may explain a difference — never an unexplained one */
+  /* 3631: complimentary lessons (Gift lessons) on the current package are part of "new + other" in the check */
+  globalThis.gAdd3631 = function(s, code, k){ try{ const g = s && globalThis.gift3631 ? globalThis.gift3631.sum(code, k && k.o && k.C && k.C.start != null ? k.o[k.C.start] : '').n : 0; if(g){ s.add = n1(s.add + g); s.gift = g; } }catch(e){} return s; };
   function split(s, chk){ const o = Object.assign({ other: 0 }, s); if(o.now == null) return Object.assign(o, { ok: false, why: 'Lessons now unknown (核对中)' });
     let diff = n1(o.carry + o.add + o.new - o.used - o.now);
     if(Math.abs(diff) > 0.001 && chk && chk.ok && +chk.unk && Math.abs(n1(+chk.unk + diff)) < 0.001 && chk.now != null && Math.abs(n1(chk.now) - o.now) < 0.001){ o.other = n1(-diff); diff = 0; }
@@ -36911,7 +36913,7 @@ window.selfShot1497 = function(b64){ return new Promise(function(z){ if(!b64) re
   cxDraw = async function(){ const P = CXP; if(!P || P.kind !== 'bal' || !D || !D.mgr) return _cxd.apply(this, arguments);
     const code = up((P.e || {}).code), multi = !!(P.bal && P.bal.members); let d = null; try{ d = await R.doc(); }catch(e){} if(CXP !== P) return;
     P.__rn = null; const Q0 = !multi && typeof _rnFor === 'function' ? _rnFor(P) : null, row = d && d.rows ? d.rows[code] : null, k = multi ? null : pkgOf(code);
-    const sp = k && !k.shared ? R.split(R.fromRows(k.rows), (window.chk2523 || (x => x))(code, row || (d && d.unk ? d.unk[code] : null))) : null;   /* d.unk: returned / gift lessons of every package (database) */
+    const sp = k && !k.shared ? R.split(gAdd3631(R.fromRows(k.rows), code, k), (window.chk2523 || (x => x))(code, row || (d && d.unk ? d.unk[code] : null))) : null;   /* d.unk: returned / gift lessons of every package (database) */
     const oldRow = !!(Q0 && P.bal && (x => !/^\d{4}-\d{2}-\d{2}$/.test(x) || x < Q0.paid)(String(P.bal.deadline || '').slice(0, 10)));
     const G = R.guard({ split: sp, doc: d, row, renew: !!Q0, oldRow, needDoc: !!Q0, tot: Q0 ? Q0.tot : null });
     if(!G.ok){ hold(P, G.why); return; }
@@ -36923,7 +36925,7 @@ window.selfShot1497 = function(b64){ return new Promise(function(z){ if(!b64) re
   const _ls = window.lsHtml; if(typeof _ls === 'function') window.lsHtml = function(code){ let h; const k0 = D && D.mgr ? pkgOf(code) : null, d0 = R.last(), rw0 = d0 && d0.rows ? d0.rows[up(code)] : null, sw = k0 && rw0 && rw0.validRule && k0.C.deadline != null ? k0.o[k0.C.deadline] : undefined;   /* 1543: the same valid-until as the pictures */
     if(sw !== undefined) k0.o[k0.C.deadline] = rw0.validRule; try{ h = _ls.apply(this, arguments); } finally { if(sw !== undefined) k0.o[k0.C.deadline] = sw; }
     try{ if(!D || !D.mgr || !h) return h; const k = pkgOf(code); if(!k || k.shared) return h; const d = R.last(), row = d && d.rows ? d.rows[up(code)] : null;
-      const G = R.guard({ split: R.split(R.fromRows(k.rows), (window.chk2523 || (x => x))(code, row || (d && d.unk ? d.unk[up(code)] : null))), doc: d, row }); if(!d) R.doc();
+      const G = R.guard({ split: R.split(gAdd3631(R.fromRows(k.rows), code, k), (window.chk2523 || (x => x))(code, row || (d && d.unk ? d.unk[up(code)] : null))), doc: d, row }); if(!d) R.doc();
       if(G.ok) return h;
       return '<div class="mini" style="background:#FFF5F2;border:1px solid #E9B8AC;margin:10px 0"><b style="color:#9A3B22">Numbers don’t agree yet · checking (核对中)</b><div class="small" style="margin-top:4px">' + G.why.map(esc).join('<br>') + '</div><div class="small mute" style="margin-top:6px">The Lesson Summary shows again as soon as they agree.</div></div>'; }catch(e){ return h; } };
   /* renewal form: never record a stale CARRY OVER */

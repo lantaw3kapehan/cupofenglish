@@ -35,3 +35,7 @@ const _o3631 = module.exports; module.exports = function(file){ let bad = _o3631
     && /\(gf \? ' \+ ' \+ gf \+ ' complimentary' : ''\)/.test(s) && /\+ \$\{gf\} complimentary · 赠送/.test(s) && /\(gf \? ' \+ ' \+ gf \+ ' complimentary' : ''\) \+ ' = ' \+ tt/.test(s);
   let sumOk = false; try{ const i = s.indexOf('id="b3631"'); sumOk = /fn\.sum = function\(code, start\)/.test(s.slice(i, i + 6000)); }catch(e){}
   if(!ok || !sumOk){ bad++; console.error('BAD Gift lessons (3631) missing or not on the Lesson Summary / Lessons Left'); } else console.log('ok   Gift lessons: the button, the save, and the complimentary line on both pictures'); return bad; };
+// 3631b: the Lesson Summary's "numbers agree" check counts the complimentary lessons (Gaby 16 Dec: 4.5 + 33 − 13.5 ≠ 25)
+const _o3631b = module.exports; module.exports = function(file){ let bad = _o3631b(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = (s.match(/R\.split\(gAdd3631\(R\.fromRows\(k\.rows\), code, k\)/g) || []).length === 2 && /globalThis\.gAdd3631 = function\(s, code, k\)/.test(s);
+  if(!ok){ bad++; console.error('BAD Lesson Summary check no longer counts gift lessons (3631b)'); } else console.log('ok   Lesson Summary check counts gift lessons'); return bad; };
