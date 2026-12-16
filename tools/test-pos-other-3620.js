@@ -50,3 +50,7 @@ const _o3632 = module.exports; module.exports = function(file){ let bad = _o3632
 const _o3634 = module.exports; module.exports = function(file){ let bad = _o3634(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /new MutationObserver\(soon\)\.observe\(el, \{ childList: true, subtree: true \}\)/.test(s) && /\['v-tsched', 'v-students'\]\.forEach/.test(s) && /id="b3634"/.test(s) && /window\.payDedupe3634 = run/.test(s);
   if(!ok){ bad++; console.error('BAD moving-screen fixes (3634) missing'); } else console.log('ok   Schedule and Students draw their extra buttons at once; Pay shows each section once'); return bad; };
+// 3634b: Growth banners go under the score card from the start (no 118 px jump)
+const _o3634b = module.exports; module.exports = function(file){ let bad = _o3634b(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /\(v\.querySelector\(':scope > #txGrow'\) \|\| v\.querySelector\(':scope > #kxCard'\) \|\| lead\)\.insertAdjacentHTML\('afterend', cheer\('cg3365g'/.test(s) && /let at = \(card\.parentNode\.querySelector\(':scope > #txGrow'\) \|\| card\);/.test(s);
+  if(!ok){ bad++; console.error('BAD Growth banners jump again (3634b)'); } else console.log('ok   Growth banners drawn under the score card'); return bad; };
