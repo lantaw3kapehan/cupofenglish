@@ -58,3 +58,13 @@ const _o3634b = module.exports; module.exports = function(file){ let bad = _o363
 const _o3634c = module.exports; module.exports = function(file){ let bad = _o3634c(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /function order\(v\)\{ var w = v\.querySelector\(':scope>\.p1110'\)/.test(s) && /try\{ dedupe\(v\); \}catch\(e\)\{\} try\{ order\(v\); \}catch\(e\)\{\}/.test(s);
   if(!ok){ bad++; console.error('BAD Pay boxes move after opening again (3634c)'); } else console.log('ok   Pay boxes drawn in their final place'); return bad; };
+// 3635 (freezes, 16 Dec): no style rule may pair :has() with an "any element except" target (each one made every small change restyle the whole page, ~19 ms on a fast laptop)
+const _o3635 = module.exports; module.exports = function(file){ let bad = _o3635(file); const s = require('fs').readFileSync(file, 'utf8');
+  const rules = (s.match(/[^{}<>]*:has\([^{}]*\{/g) || []).map(x => x.replace(/\{$/, '')).flatMap(x => x.split(','));
+  const worst = rules.filter(sel => /:has\(/.test(sel) && /(>|\s)\s*\*?(:not\([^)]*\))+\s*$/.test(sel.trim()));
+  const ok = !worst.length && /id="b3635"/.test(s) && s.indexOf('.cls.x:has(.cxo){') < 0 && s.indexOf('.cls.x:has(.cxo)>') < 0 && s.indexOf('div:first-child:has(> h3){') < 0 && s.indexOf('div:first-child:has(> h3) >') < 0 && /if\(gap < 2000 \|\| document\.hidden \|\| !document\.hasFocus\(\) \|\| away3635 >= prev - 50\) return;/.test(s) && /'long-animation-frame'/.test(s);
+  if(!ok){ bad++; console.error('BAD freeze fixes (3635) missing or a costly style rule is back: ' + worst.slice(0, 3).join(' | ')); } else console.log('ok   no whole-page restyle rules; the freeze report ignores time in other windows and names the busy code'); return bad; };
+// 3635b: Notices · no counters or banner on top (Needs you says it); chat pictures keep their space
+const _o3635b = module.exports; module.exports = function(file){ let bad = _o3635b(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = s.indexOf("tile('reply', nW, 'to acknowledge'") < 0 && /return dropLine\(v, 'cl3370n'\);   \/\* 3635/.test(s) && /\['saved', '★ Saved', nS\]/.test(s) && /#v-chat \.ch-bub img:is\(\[alt="Picture"\],\[alt="Time-in picture"\]\)\{[^}]*aspect-ratio:4\/3/.test(s);
+  if(!ok){ bad++; console.error('BAD Notices tidy or chat picture space (3635b) missing'); } else console.log('ok   Notices: Needs you only; chat pictures keep their space'); return bad; };
