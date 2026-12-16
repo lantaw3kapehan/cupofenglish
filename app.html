@@ -4360,6 +4360,7 @@ ${D.mgr ? `<button class="btn sm teal" onclick="printProfile()">Print / Save PDF
 ${D.mgr && code ? `<button class="btn sm teal" onclick="cxBalance(null,'${esc(code)}')">Lessons left · picture to send</button>` : ''}
 ${D.mgr && code ? `<button class="btn sm teal x1101-sec" onclick="cnOpen('${esc(code)}')">Class notice</button>` : ''}
 ${D.mgr && code ? `<button class="btn sm" onclick="nt3623('${esc(code)}')">Notify teacher</button>` : ''}
+${D.mgr && code ? `<button class="btn sm" onclick="gift3631('${esc(code)}')">Gift lessons</button>` : ''}
 ${code ? (setTimeout(() => { try{ lvPre1879(code); }catch(e){} }, 400), `<button class="btn ghost sm" onpointerdown="lvPre1879('${esc(code)}')" onclick="lvOpen1878('${esc(code)}')">▶ Lessons &amp; videos</button>`) : ''}${D.mgr ? `<button class="btn ghost sm" onclick="tabSheet('INDPKG','Lesson summary','${esc(code)}')">Lesson summary</button><button class="btn ghost sm" onclick="agrOpen({code:'${esc(code)}'})">Agreement</button><button class="btn ghost sm" onclick="portalMsg('${esc(code)}')">复制学员专区消息 Copy portal message</button>` : ''}
 ${last?`<button class="btn ghost sm" onclick="docSheet('PRREP','Progress report','${esc(last.pr)}')">Progress report</button>`:''}</div>`;
 h += cjHtml(STU);
@@ -6419,8 +6420,8 @@ const mv = P.kind === 'move', cl = P.kind === 'class', bl = P.kind === 'bal', dE
 const dur = ev => Math.round((new Date(ev.end) - new Date(ev.start)) / 6e4), tl = ev => tm(ev.start) + ' – ' + tm(ev.end) + ' · ' + dur(ev) + ' min';   /* class length: 25 / 50 min */
 const pD = v => { if(!v) return null; const d = new Date(/^\d{4}-\d\d-\d\d$/.test(String(v)) ? v + 'T00:00:00' : v); return isNaN(d) ? null : d; };
 const rows = bl ? (() => { const b = P.bal, n = v => v === '' || v == null ? '—' : String(v), dl = pD(b.deadline), now = new Date();
-const cy = +b.carry || 0, tt = Math.round(((+b.enrolled || 0) + cy) * 10) / 10, pc = tt ? Math.round((+b.finished || 0) / tt * 100) : 0;
-const out = [['Package', '课时包', [cy ? n(b.enrolled) + ' + ' + n(b.carry) + ' carried over = ' + tt + ' lessons' : n(b.enrolled) + ' lessons'], [cy ? n(b.enrolled) + ' 课时 + 结转 ' + n(b.carry) + ' = ' + tt + ' 课时' : n(b.enrolled) + ' 课时']], ['Completed', '已上课时', [n(b.finished) + ' of ' + tt + ' lessons · ' + pc + '%'], [n(b.finished) + ' / ' + tt + ' 课时 · ' + pc + '%']]];
+const cy = +b.carry || 0, gf = (() => { try{ return window.gift3631 ? gift3631.sum(e.code, b.start || '').n : 0; }catch(x){ return 0; } })(), tt = Math.round(((+b.enrolled || 0) + cy + gf) * 10) / 10, pc = tt ? Math.round((+b.finished || 0) / tt * 100) : 0;   /* 3631: + complimentary */
+const out = [['Package', '课时包', [cy || gf ? n(b.enrolled) + (cy ? ' + ' + n(b.carry) + ' carried over' : '') + (gf ? ' + ' + gf + ' complimentary' : '') + ' = ' + tt + ' lessons' : n(b.enrolled) + ' lessons'], [cy || gf ? n(b.enrolled) + ' 课时' + (cy ? ' + 结转 ' + n(b.carry) : '') + (gf ? ' + 赠送 ' + gf : '') + ' = ' + tt + ' 课时' : n(b.enrolled) + ' 课时']], ['Completed', '已上课时', [n(b.finished) + ' of ' + tt + ' lessons · ' + pc + '%'], [n(b.finished) + ' / ' + tt + ' 课时 · ' + pc + '%']]];
 if(b.byTeacher) out.push(['Used with each teacher', '各老师已上课时', b.byTeacher.map(x => tName(x.teacher) + ': ' + n(x.finished) + ' lessons'), b.byTeacher.map(x => tZh(x.teacher) + '：' + n(x.finished) + ' 课时')]);
 if(b.members && b.members.length > 1) out.push(['Shared package · used by each child', '共享课时包 · 各自已上', b.members.map(x => x.name + ' (' + x.code + '): ' + n(x.finished) + ' lessons'), b.members.map(x => (x.cn || x.name) + '：' + n(x.finished) + ' 课时')]);
 if(!b.byTeacher) out.push([/,/.test(e.teacher || '') ? 'Teachers' : 'Teacher', '老师', [String(e.teacher || '').split(/\s*,\s*/).filter(Boolean).map(tName).join(' · ')], [String(e.teacher || '').split(/\s*,\s*/).filter(Boolean).map(tZh).join(' · ')]]);
@@ -7828,7 +7829,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3063;
+const COE_V = 3064;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -8433,6 +8434,7 @@ const months = (AT.months || []).map(() => 0); rows0.forEach(x => (x[C.months] |
 const done = n1(rows0.reduce((a, x) => a + (+x[C.finished] || 0), 0)), enrolled = +o[C.enrolled] || 0, carry = (x => x == null ? (+o[C.carry] || 0) : x)(window.coeRenewPkg && (coeRenewPkg(code) || {}).carryAll), incRaw = C.incentive != null ? (rows0.concat([o]).map(x => x[C.incentive]).filter(v => v !== '' && v != null).sort((a, b) => (+b || 0) - (+a || 0))[0] ?? o[C.incentive]) : '', inc = +incRaw || 0,   /* 1727: any row of the package */ incTx = !inc && incRaw !== '' && incRaw != null && !/^\s*0*(\.0+)?\s*$/.test(String(incRaw)) ? String(incRaw) : '';   /* 2130: not "0" */   /* 14 Oct: ACTIVE › I incentive */
 const left = o[C.available] === '' ? n1(enrolled + carry + inc - done) : n1(+o[C.available] + (G.extra || 0))   /* 3099: the referral incentive counts when the sheet row has no total */, over = left < 0 ? n1(-left) : 0, total = over ? n1(done - over) : n1(done + left), pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;   /* over: more lessons taken than the package has (Damon 33 of 31) */
 const name = String(o[C.name] || ''), cn = String(o[C.cn] || '') || cxCnOf(o[C.code]);
+const { n: gf, why: gfWhy } = (() => { try{ return window.gift3631 ? gift3631.sum(code, o[C.start]) : { n: 0, why: '' }; }catch(e){ return { n: 0, why: '' }; } })();   /* 3631: complimentary lessons, own line */
 const MZ = ['一','二','三','四','五','六','七','八','九','十','十一','十二'], ML = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const start = String(o[C.start] || '').slice(0, 7), mm = (AT.months || []).map((lab, i) => { const d = new Date('1 ' + lab.replace(/(\w+) (\d+)$/, '$1 20$2')); return { i, d, ym: isNaN(d) ? '' : d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) }; });
 { const tdy = n1(rows0.reduce((a, x) => a + ((C.today != null && +x[C.today]) || 0), 0)), d0 = new Date(), cym = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2), cm = mm.find(x => x.ym === cym); if(tdy && cm) months[cm.i] = n1((months[cm.i] || 0) + tdy); }   /* 14 Oct pm: today's ended classes in this month's row too */
@@ -8445,8 +8447,8 @@ return `<table class="sd" data-w="760" style="width:100%;border-collapse:collaps
 <div style="text-align:right;font-size:12px;margin-top:6px">As of ${fD(now)}<br>截至 ${zD(now)}<br><b>${('0' + now.getHours()).slice(-2)}:${('0' + now.getMinutes()).slice(-2)}</b> 生成时间</div>
 <div style="border-top:1px solid #3FA7A8;margin-top:8px;padding-top:6px;${H};font-size:13px">Student Lesson Record<div style="font-weight:400;font-size:12px">学生课时记录</div></div>
 <table style="width:100%;border-collapse:collapse;margin-top:6px;border-top:1px solid #3FA7A8"><tr style="${L}"><td style="padding:6px 0">STUDENT 学生</td><td>STUDENT CODE 学生编号</td><td>${T.length > 1 ? 'TEACHERS' : 'TEACHER'} 教师</td><td>LESSONS ENROLLED 报名课时</td></tr>
-<tr><td style="padding-bottom:8px"><div style="${H};font-size:24px">${esc(name)}</div><div style="font-size:16px">${esc(cn)}</div></td><td style="${H};font-size:14px">${esc(o[C.code])}</td><td style="${H};font-size:14px">${T.map(esc).join('<br>')}${C.course != null && ((C.book != null && o[C.book]) || o[C.course]) && typeof pkCourse === 'function' ? '<div style="font-weight:400;font-size:12px;color:#00737B">' + esc(pkCourse((C.book != null && o[C.book]) || o[C.course])) + '</div>' : ''}</td><td style="${H};font-size:26px">${enrolled}${carry ? `<div style="font-size:12px;font-weight:400">+ ${carry} carried over · 结转</div>` : ''}${inc ? `<div style="font-size:12px;font-weight:400;color:#1E7A55">+ ${inc} free · incentive 奖励赠送</div>` : incTx ? `<div style="font-size:12px;font-weight:400;color:#1E7A55">Incentive 奖励: ${esc(incTx)}</div>` : ''}</td></tr></table>
-<table style="width:100%;border-collapse:collapse;border-top:1px solid #3FA7A8"><tr><td style="padding:8px 0;width:33%"><div style="${H};font-size:34px">${total}</div><div style="font-size:11px">${(rt => { const cp = rt, ro = 0; return `Current package total${carry || inc || rt ? ' (' + enrolled + (carry ? ' + ' + carry + ' carried' : '') + (inc ? ' + ' + inc + ' free' : '') + (cp ? ' + ' + cp + ' compensation' : '') + (ro ? ' + ' + ro + ' returned' : '') + ')' : ''}<br>当前课程包总课时${inc ? '（含赠送 ' + inc + ' 课时）' : ''}${cp ? '（含补偿 ' + cp + ' 课时）' : ''}${ro ? '（含退回 ' + ro + ' 课时）' : ''}`; })((() => { try{ return window.retTot1974 ? retTot1974(G, C, code) : 0; }catch(e){ return 0; } })())}</div>${(() => { try{ return window.retLine1972 ? retLine1972(G, C, code, st) : ''; }catch(e){ return ''; } })()}</td>
+<tr><td style="padding-bottom:8px"><div style="${H};font-size:24px">${esc(name)}</div><div style="font-size:16px">${esc(cn)}</div></td><td style="${H};font-size:14px">${esc(o[C.code])}</td><td style="${H};font-size:14px">${T.map(esc).join('<br>')}${C.course != null && ((C.book != null && o[C.book]) || o[C.course]) && typeof pkCourse === 'function' ? '<div style="font-weight:400;font-size:12px;color:#00737B">' + esc(pkCourse((C.book != null && o[C.book]) || o[C.course])) + '</div>' : ''}</td><td style="${H};font-size:26px">${enrolled}${carry ? `<div style="font-size:12px;font-weight:400">+ ${carry} carried over · 结转</div>` : ''}${gf ? `<div style="font-size:12px;font-weight:400;color:#1E7A55">+ ${gf} complimentary · 赠送</div>` + (gfWhy ? `<div style="font-size:11px;font-weight:400;color:#6F6B85">${esc(gfWhy)}</div>` : '') : ''}${inc ? `<div style="font-size:12px;font-weight:400;color:#1E7A55">+ ${inc} free · incentive 奖励赠送</div>` : incTx ? `<div style="font-size:12px;font-weight:400;color:#1E7A55">Incentive 奖励: ${esc(incTx)}</div>` : ''}</td></tr></table>
+<table style="width:100%;border-collapse:collapse;border-top:1px solid #3FA7A8"><tr><td style="padding:8px 0;width:33%"><div style="${H};font-size:34px">${total}</div><div style="font-size:11px">${(rt => { const cp = rt, ro = 0; return `Current package total${carry || inc || rt || gf ? ' (' + enrolled + (carry ? ' + ' + carry + ' carried' : '') + (inc ? ' + ' + inc + ' free' : '') + (gf ? ' + ' + gf + ' complimentary' : '') + (cp ? ' + ' + cp + ' compensation' : '') + (ro ? ' + ' + ro + ' returned' : '') + ')' : ''}<br>当前课程包总课时${inc || gf ? '（含赠送 ' + n1(inc + gf) + ' 课时）' : ''}${cp ? '（含补偿 ' + cp + ' 课时）' : ''}${ro ? '（含退回 ' + ro + ' 课时）' : ''}`; })((() => { try{ return window.retTot1974 ? retTot1974(G, C, code) : 0; }catch(e){ return 0; } })())}</div>${(() => { try{ return window.retLine1972 ? retLine1972(G, C, code, st) : ''; }catch(e){ return ''; } })()}</td>
 <td style="width:33%"><div style="${L}">Lessons Completed 已完成课时</div><div style="font-weight:700;font-size:34px;color:#3FA7A8">${done}</div><div style="font-size:11px">${pct}% of package completed<br>已完成 ${pct}%</div></td>
 <td>${over ? `<div style="${L}">Over the package 超出课时</div><div style="font-weight:700;font-size:34px;color:#E0533D">+${over}</div><div style="font-size:11px">${over} lesson${over === 1 ? '' : 's'} taken beyond the package<br>已超出课程包 ${over} 课时</div>` : `<div style="${L}">Lessons Remaining 剩余课时</div><div style="font-weight:700;font-size:34px;color:#E0533D">${left}</div><div style="font-size:11px">Remaining in current package<br>当前课程包剩余课时</div>`}</td></tr></table>
 <div style="border-top:1px solid #3FA7A8;padding-top:8px;${H};font-size:13px">CURRENT PACKAGE PROGRESS <span style="font-weight:400">当前课程包进度</span></div>
@@ -54870,5 +54872,53 @@ html.ov3564 .ovs3564{top:16px}
 })();
 </script>
 
+<script id="b3631">/* 3631 (Misty 16 Dec 11:45 "Build it now"): Gift lessons on the management student card (More actions › Manage).
+   Complimentary lessons go on the student's current package (coe_packages.gift, edge function coe-gift): lessons left go up, the end date stays,
+   no sale and no renewal. Each gift is kept with its reason (docs sys:gifts) and shows as its own line on the Lesson Summary and the
+   Lessons Left picture: "+ 1 complimentary · 赠送". */
+(function(){ if(window.gift3631) return;
+  const URL_ = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-gift', n1 = x => Math.round(x * 10) / 10, up = x => String(x || '').trim().toUpperCase();
+  let G = null, at = 0; try{ G = JSON.parse(localStorage.getItem('coe.gift3631') || 'null'); }catch(e){}
+  function load(force){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || (!force && Date.now() - at < 120000)) return Promise.resolve(); at = Date.now();
+    return fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['sys:gifts'] }) }).then(x => x.json())
+      .then(r => { const d = r && r.ok && r.docs && r.docs['sys:gifts'] && r.docs['sys:gifts'].data; if(d && d.by){ G = d.by; try{ localStorage.setItem('coe.gift3631', JSON.stringify(G)); }catch(e){} } }).catch(() => {}); }catch(e){ return Promise.resolve(); } }
+  setTimeout(load, 4500); setInterval(load, 180000); window.addEventListener('focus', () => load());
+  const sday = v => { const t = String(v || ''); const m = /^(\d{4}-\d{2}-\d{2})/.exec(t); if(m) return m[1]; const d = new Date(t); return isNaN(d) ? '' : d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  /* gifts on the current package: given on or after the package start */
+  function list(code, start){ const L = (G && G[up(code)]) || [], from = sday(start); return L.filter(x => !from || String(x.d || '') >= from); }
+  const fn = function(code){ return open(code); };
+  fn.sum = function(code, start){ const L = list(code, start); return { n: n1(L.reduce((a, x) => a + (+x.n || 0), 0)), why: L.map(x => x.why).filter(Boolean).join(' · ') }; };
+  fn.load = load; window.gift3631 = fn;
+  let C = null;
+  const call = b => fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(x => x.json());
+  const fD = d => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  function draw(){ if(!C) return; const L = (G && G[C.code]) || [], left = C.left, nl = left == null ? null : n1(left + C.n);
+    const h = '<h1>Gift lessons</h1><div class="mute small">' + esc(C.nm) + (C.cn ? ' ' + esc(C.cn) : '') + ' · ' + esc(C.code) + ' · complimentary lessons on the current package · no payment, the end date stays the same</div>'
+      + '<label style="display:block;margin-top:14px">How many lessons</label><div class="seg" id="g3631n" style="margin-top:6px">' + [0.5, 1, 2, 3].map(v => '<button type="button" class="' + (v === C.n ? 'on' : '') + '" onclick="gift3631n(' + v + ')">' + v + '</button>').join('') + '</div>'
+      + '<label style="display:block;margin-top:14px" for="g3631w">Reason · shows on the Lesson Summary</label><input id="g3631w" class="in-t" maxlength="140" style="width:100%;margin-top:4px" placeholder="e.g. Thank you for 3 years with us" value="' + esc(C.why) + '" oninput="gift3631w(this.value)">'
+      + '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">' + C.chips.map(t => '<button type="button" class="chip" style="cursor:pointer;background:#fff;border:1px solid #E3E1EC;color:#00737B" onclick="gift3631w(this.textContent,1)">' + esc(t) + '</button>').join('') + '</div>'
+      + '<div class="mini" style="margin-top:14px"><b>' + (nl == null ? '+' + C.n + ' lesson' + (C.n === 1 ? '' : 's') : 'Lessons left ' + n1(left) + ' → ' + nl) + '</b><div class="small">The Lesson Summary and the Lessons Left picture show it as “+ ' + C.n + ' complimentary · 赠送”.</div></div>'
+      + (L.length ? '<h2 style="margin-top:18px">Given before</h2>' + L.map(x => '<div class="row" style="gap:10px;padding:8px 0;border-top:1px solid #EEEDF3;align-items:center"><b class="num" style="width:44px">+' + n1(+x.n || 0) + '</b><div class="grow"><div>' + esc(x.why || 'Complimentary') + '</div><div class="small mute">' + esc([x.by, fD(x.at || x.d)].filter(Boolean).join(' · ')) + '</div></div>'
+          + (x.at ? '<button type="button" class="btn ghost sm" onclick="gift3631undo(\'' + esc(x.at) + '\')">Remove</button>' : '') + '</div>').join('') : '')
+      + '<div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" onclick="openStudent(\'' + esc(C.code) + '\')">Back</button><span class="grow"></span><button class="btn teal" id="g3631s" onclick="gift3631save()">Add ' + C.n + ' complimentary lesson' + (C.n === 1 ? '' : 's') + '</button></div>';
+    openSheet(h); }
+  function open(code){ if(!(typeof D !== 'undefined' && D && D.mgr)) return; code = up(code); const s = (typeof STU !== 'undefined' && STU && up(STU.code) === code && STU.s) || {};
+    let yrs = 0; try{ const m = /With us (\d+) year/i.exec(($('sheetBody') || {}).textContent || ''); if(m) yrs = +m[1]; }catch(e){}
+    C = { code, nm: String(s.name || code).trim(), cn: s.cn || '', left: s.left == null || s.left === '' || isNaN(+s.left) ? null : +s.left, n: 1, why: '',
+      chips: [yrs ? 'Thank you for ' + yrs + ' year' + (yrs === 1 ? '' : 's') + ' with us' : 'Thank you for being with us', 'Birthday gift', 'Thank you for your patience'] };
+    draw(); load(true).then(() => { if(C && C.code === code && $('g3631s')) draw(); }); }
+  window.gift3631n = function(v){ if(!C) return; C.why = (($('g3631w') || {}).value || C.why); C.n = v; draw(); };
+  window.gift3631w = function(v, set){ if(!C) return; C.why = String(v || ''); if(set){ const i = $('g3631w'); if(i) i.value = C.why; } };
+  async function after(msg){ try{ AT = null; MS = null; }catch(e){} try{ STU && STU.code === C.code && STU.s && (STU.s.left = null); }catch(e){} await load(true); toast(msg); try{ openStudent(C.code); }catch(e){} }
+  window.gift3631save = async function(){ if(!C) return; const why = ((($('g3631w') || {}).value) || C.why).trim(); if(!why) return toast('Add the reason');
+    const b = $('g3631s'); if(b){ b.disabled = true; b.textContent = 'Saving…'; }
+    try{ const r = await call({ op: 'give', code: C.code, n: C.n, why }); if(!r || !r.ok) throw r;
+      await after('✓ ' + C.n + ' complimentary lesson' + (C.n === 1 ? '' : 's') + ' added' + (r.avail != null ? ' · ' + n1(+r.avail) + ' left' : '')); }
+    catch(e){ if(b){ b.disabled = false; b.textContent = 'Add ' + C.n + ' complimentary lesson' + (C.n === 1 ? '' : 's'); } toast('Not saved · ' + ((e && e.error) || 'try again')); } };
+  window.gift3631undo = async function(t){ if(!C || !confirm('Remove this gift? The lessons come off the package.')) return;
+    try{ const r = await call({ op: 'undo', code: C.code, at: t }); if(!r || !r.ok) throw r; await after('Gift removed' + (r.avail != null ? ' · ' + n1(+r.avail) + ' left' : '')); }
+    catch(e){ toast('Not removed · ' + ((e && e.error) || 'try again')); } };
+})();
+</script>
 </body>
 </html>

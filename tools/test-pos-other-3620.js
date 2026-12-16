@@ -29,3 +29,9 @@ const _o3627 = module.exports; module.exports = function(file){ let bad = _o3627
 const _o3629 = module.exports; module.exports = function(file){ let bad = _o3629(file); const fs = require('fs'), s = fs.readFileSync(file, 'utf8'), r = fs.readFileSync(require('path').join(require('path').dirname(file), 'reader/index.html'), 'utf8');
   const ok = /id="b3629"/.test(s) && /fn === 'saveNote' && r && r\.ok\) done\(arguments\[2\]\)/.test(s) && /d\.noteSaved && who/.test(r);
   if(!ok){ bad++; console.error('BAD saved note no longer closes the book tabs (3629)'); } else console.log('ok   a saved class note closes that student\'s book tabs after the class'); return bad; };
+// 3631 (Misty 16 Dec): Gift lessons on the management student card, shown as its own line on the Lesson Summary and the Lessons Left picture
+const _o3631 = module.exports; module.exports = function(file){ let bad = _o3631(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /onclick="gift3631\('\$\{esc\(code\)\}'\)">Gift lessons<\/button>/.test(s) && /id="b3631"/.test(s) && /functions\/v1\/coe-gift/.test(s)
+    && /\(gf \? ' \+ ' \+ gf \+ ' complimentary' : ''\)/.test(s) && /\+ \$\{gf\} complimentary · 赠送/.test(s) && /\(gf \? ' \+ ' \+ gf \+ ' complimentary' : ''\) \+ ' = ' \+ tt/.test(s);
+  let sumOk = false; try{ const i = s.indexOf('id="b3631"'); sumOk = /fn\.sum = function\(code, start\)/.test(s.slice(i, i + 6000)); }catch(e){}
+  if(!ok || !sumOk){ bad++; console.error('BAD Gift lessons (3631) missing or not on the Lesson Summary / Lessons Left'); } else console.log('ok   Gift lessons: the button, the save, and the complimentary line on both pictures'); return bad; };
