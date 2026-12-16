@@ -110,7 +110,7 @@
       if(dn && Date.now() - dn.t < 1800000){ S.deny = (S.deny || 0) + 1; return withSig(Promise.resolve(make(dn)), o.signal); }
       var e = C[k], now = Date.now();
       if(e && now - e.t < ttlFor(m[1])){ S.hit++; return withSig(Promise.resolve(make(e)), o.signal); }
-      if(FLY[k]){ S.share++; return withSig(FLY[k].then(make), o.signal); }
+      if(FLY[k] && Date.now() - (FLY[k].t0 || 0) < 20000){ S.share++; return withSig(FLY[k].then(make), o.signal); }   /* 3636: a read still waiting after 20 s is not shared (it may never answer); a new one is sent */
       S.miss++;
       var gen = S.clear, o2 = {}; for(var p in o) if(p !== 'signal') o2[p] = o[p];
       var f = of.call(this, u, o2).then(function(r){
@@ -119,7 +119,7 @@
           var good = r.status === 200 && t.length < 400000; if(good){ try{ var j = JSON.parse(t); if(!j || j.ok === false || j.error) good = false; }catch(y){ good = false; } }
           if(good && gen === S.clear){ if(N > 300) clear(); if(!C[k]) N++; C[k] = x; }
           return x; }); });
-      FLY[k] = f; var dl = function(){ if(FLY[k] === f) delete FLY[k]; }; f.then(dl, dl);
+      f.t0 = Date.now(); FLY[k] = f; var dl = function(){ if(FLY[k] === f) delete FLY[k]; }; f.then(dl, dl);
       return withSig(f.then(make), o.signal);
     }catch(err){ return of.apply(this, arguments); }
   };
@@ -7829,7 +7829,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3073;
+const COE_V = 3074;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -47380,10 +47380,14 @@ window.bk2556 = function(t){ try{ const code = String(t.code || '').toUpperCase(
 </script>
 <script id="b2644">
 (function(){ if(window.__2644) return; window.__2644 = 1;
-  let busy = 0;
+  let busy = 0, busyAt = 0;
   async function sync(){ try{
+    if(busy && Date.now() - busyAt > 20000) busy = 0;   /* 3636: never stuck */
     if(busy || document.hidden || typeof D === 'undefined' || !D || !D.mgr || typeof TOKEN === 'undefined' || !TOKEN || typeof MO === 'undefined' || !MO) return; busy = 1;
-    const r = await fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'overview', token: TOKEN }) }).then(x => x.json());
+    /* 3636 (Misty 16 Dec 17:35, Kat waived but still showing 20+ min): a request that never answered (laptop asleep, Wi-Fi change) kept this check
+       "busy" for the rest of the day, so Lates to decide never refreshed again. Each check now gives up after 12 s and the next one runs as usual. */
+    busyAt = Date.now(); const ac = new AbortController(), tm = setTimeout(() => { try{ ac.abort(); }catch(e){} }, 12000);
+    const r = await fetch(FAST_URL + '-mgmt', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'overview', token: TOKEN }), signal: ac.signal }).then(x => x.json()).finally(() => clearTimeout(tm));
     if(!(r && r.ok && r.data && Array.isArray(r.data.late))) return;
     let L = r.data.late; try{ if(window.dec2538) L = L.filter(x => !dec2538.has(dec2538.late(x.row))); }catch(e){}
     const sig = a => JSON.stringify((a || []).map(x => x.row).sort());

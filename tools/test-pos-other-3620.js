@@ -68,3 +68,7 @@ const _o3635 = module.exports; module.exports = function(file){ let bad = _o3635
 const _o3635b = module.exports; module.exports = function(file){ let bad = _o3635b(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = s.indexOf("tile('reply', nW, 'to acknowledge'") < 0 && /return dropLine\(v, 'cl3370n'\);   \/\* 3635/.test(s) && /\['saved', '★ Saved', nS\]/.test(s) && /#v-chat \.ch-bub img:is\(\[alt="Picture"\],\[alt="Time-in picture"\]\)\{[^}]*aspect-ratio:4\/3/.test(s);
   if(!ok){ bad++; console.error('BAD Notices tidy or chat picture space (3635b) missing'); } else console.log('ok   Notices: Needs you only; chat pictures keep their space'); return bad; };
+// 3636 (Kat waived, still showing): the Lates refresh can never get stuck, and the short memory never shares a read that has waited 20 s
+const _o3636 = module.exports; module.exports = function(file){ let bad = _o3636(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /if\(busy && Date\.now\(\) - busyAt > 20000\) busy = 0;/.test(s) && /op: 'overview', token: TOKEN \}\), signal: ac\.signal \}\)/.test(s) && /if\(FLY\[k\] && Date\.now\(\) - \(FLY\[k\]\.t0 \|\| 0\) < 20000\)/.test(s) && /f\.t0 = Date\.now\(\); FLY\[k\] = f;/.test(s);
+  if(!ok){ bad++; console.error('BAD Lates refresh can get stuck again (3636)'); } else console.log('ok   Lates refresh never stuck; a hung read is not shared'); return bad; };
