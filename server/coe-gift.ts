@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-gift v1 (3631, 16 Dec 2026): complimentary (gift) lessons on a student's current package.
+// CupOfEnglish · coe-gift v2 (3631, 16 Dec 2026): complimentary (gift) lessons on a student's current package.
 // Management only. POST { token, op: 'give', code, n, why } · { token, op: 'undo', code, at } · { token, op: 'list', code }
 // The lessons go in coe_packages.gift (already counted in coe_pkg_calc.avail; the end date does not change).
 // Every gift is kept in docs 'sys:gifts' (scope mgmt) so the Lesson Summary and Lessons Left pictures can show it as its own line.
@@ -44,11 +44,10 @@ Deno.serve(async (req: Request) => {
     const n = r1(Number(b.n) || 0), why = String(b.why || "").replace(/\s+/g, " ").trim().slice(0, 140);
     if (!(n >= 0.5 && n <= 10) || Math.round(n * 2) !== n * 2) return out({ ok: false, error: "Choose 0.5 to 10 lessons." }, 400);
     if (!why) return out({ ok: false, error: "Add the reason." }, 400);
-    const after = r1(before + n);
-    const { error } = await db.from("coe_packages").update({ gift: after, updated_at: new Date().toISOString() }).eq("id", pk.id);
-    if (error) return out({ ok: false, error: error.message }, 500);
     const at = new Date().toISOString(), by = String(s.name || "Management");
-    await db.from("coe_pkg_log").insert({ pkg: pk.id, code, what: "gift", detail: { n, why, by, before, after } });
+    const { data: gs, error } = await db.rpc("coe_gift_set", { p_pkg: pk.id, p_delta: n, p_why: why, p_by: by, p_what: "gift" });   // v2: the server cannot write coe_packages itself
+    if (error) return out({ ok: false, error: error.message }, 500);
+    const after = Number((gs || {}).after) || r1(before + n);
     const d = await docGet(); (d.by[code] = d.by[code] || []).push({ n, why, by, at, pkg: pk.id, d: at.slice(0, 10) }); await docPut(d);
     const L = await left(pk.id);
     return out({ ok: true, n, why, at, gift: after, avail: L.avail ?? null, deadline: L.deadline ?? null });
@@ -58,10 +57,9 @@ Deno.serve(async (req: Request) => {
     const d = await docGet(), list: any[] = d.by[code] || [], i = list.findIndex((x: any) => x.at === String(b.at || ""));
     if (i < 0) return out({ ok: false, error: "That gift is not on record." }, 404);
     const g = list[i]; if (g.pkg && g.pkg !== pk.id) return out({ ok: false, error: "That gift belongs to an earlier package." }, 400);
-    const after = r1(Math.max(0, before - (Number(g.n) || 0)));
-    const { error } = await db.from("coe_packages").update({ gift: after || null, updated_at: new Date().toISOString() }).eq("id", pk.id);
+    const { data: gs, error } = await db.rpc("coe_gift_set", { p_pkg: pk.id, p_delta: -(Number(g.n) || 0), p_why: g.why, p_by: String(s.name || ""), p_what: "gift removed" });
     if (error) return out({ ok: false, error: error.message }, 500);
-    await db.from("coe_pkg_log").insert({ pkg: pk.id, code, what: "gift removed", detail: { n: g.n, why: g.why, by: String(s.name || ""), before, after } });
+    const after = Number((gs || {}).after) || 0;
     list.splice(i, 1); if (list.length) d.by[code] = list; else delete d.by[code]; await docPut(d);
     const L = await left(pk.id);
     return out({ ok: true, gift: after, avail: L.avail ?? null });
