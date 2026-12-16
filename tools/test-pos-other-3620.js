@@ -54,3 +54,7 @@ const _o3634 = module.exports; module.exports = function(file){ let bad = _o3634
 const _o3634b = module.exports; module.exports = function(file){ let bad = _o3634b(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /\(v\.querySelector\(':scope > #txGrow'\) \|\| v\.querySelector\(':scope > #kxCard'\) \|\| lead\)\.insertAdjacentHTML\('afterend', cheer\('cg3365g'/.test(s) && /let at = \(card\.parentNode\.querySelector\(':scope > #txGrow'\) \|\| card\);/.test(s);
   if(!ok){ bad++; console.error('BAD Growth banners jump again (3634b)'); } else console.log('ok   Growth banners drawn under the score card'); return bad; };
+// 3634c: Pay boxes go straight to their final place (Total earned right; estimate, My bonuses, Perfect Attendance, Punctuality on the left)
+const _o3634c = module.exports; module.exports = function(file){ let bad = _o3634c(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /function order\(v\)\{ var w = v\.querySelector\(':scope>\.p1110'\)/.test(s) && /try\{ dedupe\(v\); \}catch\(e\)\{\} try\{ order\(v\); \}catch\(e\)\{\}/.test(s);
+  if(!ok){ bad++; console.error('BAD Pay boxes move after opening again (3634c)'); } else console.log('ok   Pay boxes drawn in their final place'); return bad; };
