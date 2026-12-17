@@ -101,3 +101,8 @@ const _o3641 = module.exports; module.exports = function(file){ let bad = _o3641
 const _o3641b = module.exports; module.exports = function(file){ let bad = _o3641b(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /\(!D\.mgr \|\| listIn\(\) \|\| Date\.now\(\) - t0 > 8000\)/.test(s) && /if\(D\.mgr && !listIn\(\)\)\{ const t1 = Date\.now\(\), again = /.test(s);
   if(!ok){ bad++; console.error('BAD a student opened from its address can draw half-empty again (3641)'); } else console.log('ok   student opened from its address waits for the list'); return bad; };
+// 3641c: a management student page drawn before its list row arrived is drawn again when the row arrives
+const _o3641c = module.exports; module.exports = function(file){ let bad = _o3641c(file); const s = require('fs').readFileSync(file, 'utf8');
+  const i = s.indexOf('<script id="b3641">'), c = i > 0 ? s.slice(i, s.indexOf('</script>', i)) : '';
+  const ok = /STU\.s = x; stuRender\(\);/.test(c) && /D\.mgr && !row\(\)/.test(c);
+  if(!ok){ bad++; console.error('BAD a student page opened early can stay half-empty again (3641c)'); } else console.log('ok   student page opened early fills in when the list arrives'); return bad; };
