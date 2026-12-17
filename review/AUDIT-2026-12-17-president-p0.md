@@ -84,5 +84,18 @@ Boundaries kept: no production deploy, no database writes, no messages sent. The
   - Nothing is changed from Overview; units change only through Renew, which shows a preview first.
 - **3642b:** real Overview items carry only the invoice file name (live item: PaymentConfirmation1792_Michael). "Review payment" now finds it as #1792 in its month.
 
+## Released 17 Dec (Misty: "Release now")
+- **Chat server:** coe-chat v27 was deployed at 14:50 (Supabase version 31). Its source is server/coe-chat.ts @ b6704d0, recorded in server/coe-chat-v27/.
+  - Calls after the deploy answer 200.
+  - The private thread `mm:celine+cupofenglish` was created in the live database by the first management chat open.
+- **App:** build 3085 is on main (812780f, then version.txt in 1002a9c). app.min.html and appm.html were rebuilt.
+  - The full tools/check.js passed. One earlier run failed the Overview side-column check once on timing, and it passed 3 of 3 when run alone.
+  - Teachers pick up 3085 on their next open; there is no forced refresh.
+- **Not checked from here:** the live site itself, because this session cannot reach app.cupofenglishatph.com.
+- **Rollback:**
+  - App: `git revert 1002a9c 812780f 5218960 b6704d0 72b306e 58bbb38` on main.
+  - Chat server: redeploy v26 (import @ f0888282).
+  - Database: `grant execute on function public.coe_pkg_restore_now_trg() to public`.
+
 ## Rollback
 Each change is its own commit; `git revert <commit>` undoes it. No database or server change was made.
