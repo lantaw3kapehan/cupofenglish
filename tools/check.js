@@ -13,6 +13,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (wk) { console.error('Weekly class check failed · an "I\'m in" shows on another day · see above'); process.exit(1); }
     if (require('./test-reason-who.js')(file)) { console.error('Reason check failed · see above'); process.exit(1); }   // 3565
     if (require('./test-pos-other-3620.js')(file)) { console.error('Other-book check failed · see above'); process.exit(1); }   // 3620
+    if (require('./test-chat-find-3643.js')(file)) { console.error('Team Chat person search check failed · see above'); process.exit(1); }   // 3643
     if (await require('./test-net-strip.js')()) { console.error('Connection strip check failed · see above'); process.exit(1); }   // 3566
     if (await require('./test-ink-stays.js')()) { console.error('Drawings-stay check failed · see above'); process.exit(1); }   // 3567
     if (await require('./test-box-forget.js')(file)) { console.error('Box memory check failed · see above'); process.exit(1); }   // 3569
