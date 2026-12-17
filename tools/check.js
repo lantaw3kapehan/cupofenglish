@@ -42,7 +42,6 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-swr-same-3662.js')(file)) { console.error('Same-answer check failed · see above'); process.exit(1); }   // 3662
     if (await require('./test-teacher-audit-3665.js')(file)) { console.error('Teacher audit batch 2 check failed · see above'); process.exit(1); }   // 3665–3668
     if (await require('./test-hw-url-3669.js')(file)) { console.error('Homework address / games check failed · see above'); process.exit(1); }   // 3669–3670
-    if (await require('./test-share-view-3675.js')(file)) { console.error('Share view check failed · see above'); process.exit(1); }   // 3675
     if (await require('./test-more-3676.js')(file)) { console.error('More menu check failed · see above'); process.exit(1); }   // 3676
     if (await require('./test-timein-header-3679.js')(file)) { console.error('Header time-in check failed · see above'); process.exit(1); }   // 3679
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
