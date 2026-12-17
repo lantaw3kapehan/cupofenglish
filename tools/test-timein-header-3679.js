@@ -11,7 +11,7 @@ module.exports = async function(file){
       await p.goto('file://' + path.resolve(file)); await p.waitForTimeout(1200);
       out[m] = await p.evaluate(async (m) => { const W = ms => new Promise(r => setTimeout(r, ms)), today = (typeof ymdLocal === 'function') ? ymdLocal(new Date()) : new Date().toISOString().slice(0, 10);
         const st = new Date(Date.now() + m * 6e4); D = { mgr: false, me: { name: 'Sampleteacher' }, today, schedule: [{ id: 'c1', day: today, start: st.toISOString(), end: new Date(+st + 25 * 6e4).toISOString(), student: 'Ann', code: 'ST-2099-001' }], students: [] };
-        try{ render(); }catch(e){} await W(2600); const b = document.getElementById('tinNag'); return b ? { t: b.textContent.trim(), red: /180, 68, 47|B4442F/i.test(b.style.background) } : null; }, m);
+        try{ render(); }catch(e){} await W(1500); try{ window.tinNag && tinNag(); }catch(e){} await W(200); const b = document.getElementById('tinNag'); return b ? { t: b.textContent.trim(), red: /180, 68, 47|B4442F/i.test(b.style.background) } : null; }, m);
       await p.close();
     }
     if(!out[45] || !/^Time in opens \d\d:\d\d$/.test(out[45].t)){ bad++; console.error('Header time-in 45 min before: ' + JSON.stringify(out[45])); }
