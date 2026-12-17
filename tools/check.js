@@ -35,6 +35,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-timein-3651.js')(file)) { console.error('Time-in window check failed · see above'); process.exit(1); }   // 3651
     if (await require('./test-students-filters-3652.js')(file)) { console.error('My students filter check failed · see above'); process.exit(1); }   // 3652
     if (await require('./test-teacher-msgs-3653.js')(file)) { console.error('Teacher messages check failed · see above'); process.exit(1); }   // 3653–3654
+    if (await require('./test-ask-ops-3656.js')(file)) { console.error('Ask Operations check failed · see above'); process.exit(1); }   // 3656
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
