@@ -14,15 +14,20 @@ module.exports = async function(file){
     const r = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), out = {};
       D = { mgr: false, me: { name: 'Testteacher' }, today: ymdLocal(new Date()), students: [], schedule: [] }; try{ render(); }catch(e){} await W(2500);
       tMsgNew(); await W(200); out.opts = [...document.querySelectorAll('#tmTo button')].map(b => b.textContent); out.send0 = ($('tmRB') || {}).textContent; out.note0 = ($('tmToN') || {}).textContent;
-      tmTo(document.querySelector('#tmTo button[data-p="1"]')); out.send1 = ($('tmRB') || {}).textContent; out.note1 = ($('tmToN') || {}).textContent; try{ closeSheet(); }catch(e){}
+      tmTo(document.querySelector('#tmTo button[data-p="1"]')); out.send1 = ($('tmRB') || {}).textContent; out.note1 = ($('tmToN') || {}).textContent;
+      tmTo(document.querySelector('#tmTo button[data-p="ops"]')); out.send2 = ($('tmRB') || {}).textContent; out.note2 = ($('tmToN') || {}).textContent;
+      /* what Send passes: '' / true / 'ops' (3655) */ const sent = []; const a0 = window.api; window.api = function(fn){ if(fn === 'tMsgSend'){ sent.push(arguments[4]); return Promise.resolve({ ok: true, note: 'x' }); } return a0.apply(this, arguments); }; try{ api = window.api; }catch(e){}
+      for(const k of ['', '1', 'ops']){ tMsgNew(); await W(100); $('tmR').value = 'Test ' + k; tmTo(document.querySelector('#tmTo button[data-p="' + k + '"]')); await tMsgSend(''); await W(100); } out.sent = sent; window.api = a0; try{ api = a0; closeSheet(); }catch(e){}
       const now = new Date().toISOString(), m = (id, need, seen) => ({ root: { id, role: 'mgmt', text: 'Notice ' + id, need, ack: '', seen: seen ? now : '', at: now }, replies: [], lastAt: now });
       TMSG = { unread: 3, threads: [m('A', true, false), m('B', false, false), m('C', true, true), m('D', false, true)] };
       try{ go('tinbox'); renderTInbox(); tInboxBadge(); }catch(e){ out.err = String(e); } await W(300);
       out.nd = ((document.querySelector('#v-tinbox .g508.nd') || {}).textContent || '').replace(/\s+/g, ' ').trim();
       const d = document.getElementById('dTMsg'); out.badge = d ? d.title : null;
       return out; });
-    if(JSON.stringify(r.opts) !== JSON.stringify(['Operations + Management', 'Management only']) || r.send0 !== 'Send to Operations + Management' || r.send1 !== 'Send to Management only' || !/not Operations/.test(r.note1 || '')){ bad++; console.error('Teacher message recipients: ' + JSON.stringify(r)); }
+    if(JSON.stringify(r.opts) !== JSON.stringify(['Operations + Management', 'Management only', 'Operations only']) || r.send2 !== 'Send to Operations only' || !/not management/.test(r.note2 || '') || JSON.stringify(r.sent) !== JSON.stringify([false, true, 'ops']) || r.send0 !== 'Send to Operations + Management' || r.send1 !== 'Send to Management only' || !/not Operations/.test(r.note1 || '')){ bad++; console.error('Teacher message recipients: ' + JSON.stringify(r)); }
     if(!/^Needs you · 3 conversations · 2 unread messages · 2 awaiting your acknowledgement$/.test(r.nd || '')){ bad++; console.error('Notices Needs you line: ' + r.nd + (r.err ? ' · ' + r.err : '')); }
+    const sv = require('fs').readFileSync(require('path').join(path.dirname(path.resolve(file)), 'server/coe.ts'), 'utf8'), so = require('fs').readFileSync(require('path').join(path.dirname(path.resolve(file)), 'server/coe-ops.ts'), 'utf8');
+    if(!/t\.root\.to === "Operations" && pres\)/.test(sv) || !/\.filter\(\(x: any\) => x\.to !== "Operations"\)/.test(so)){ bad++; console.error('Operations only: the server lists do not leave it out for the President'); }
     if(r.badge !== '3 unread messages'){ bad++; console.error('Notices menu badge title: ' + r.badge); }
   } finally { await browser.close(); }
   if(!bad) console.log('ok   teacher messages: recipients named before Send; Needs you counts by kind; badge says "unread messages"');

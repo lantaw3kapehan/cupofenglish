@@ -1,0 +1,7 @@
+-- 3655 (17 Dec 2026, Misty: teachers may message Operations without management seeing it) · APPLIED as migration p3655_operations_only_messages
+-- 1. writes_msgs: a teacher's new message: 'ops' → to "Operations", true → "President" (Management only), otherwise "Management"
+-- 2. coe_teacher_waiting: each waiting item carries 'to' (who the conversation was for)
+-- 3. coe_ops_queue: the Ops Desk never lists a "Management only" (President) message
+-- The old definitions are kept in archive.fn_backup_3655 (fn, def). Rollback: execute each def from that table.
+--   do $$ declare r record; begin for r in select def from archive.fn_backup_3655 loop execute r.def; end loop; end $$;
+-- Checked 17 Dec in a rolled-back transaction: false → Management, true → President, 'ops' → Operations; nothing left behind.

@@ -954,7 +954,7 @@ async function calc(db: any, fn: string, args: any[], base?: any, ctx?: any) {
       return { data: { threads: T, unread: T.reduce((a: number, t: any) => a + [t.root].concat(t.replies).filter((r: any) => r.role === "mgmt" && !r.seen).length, 0) }, at: Date.now(), full: true }; }
     if (!ctx || ctx.mode !== "mgmt" || !base || !Array.isArray(base.teachers)) return null;
     const me = String(ctx.name || ""), pres = /president/i.test(String(ctx.role || ""));
-    const T = msgThreads(R, "").filter((t: any) => !(t.root.role === "teacher" && t.root.to === "President" && !pres));
+    const T = msgThreads(R, "").filter((t: any) => !(t.root.role === "teacher" && t.root.to === "President" && !pres) && !(t.root.role === "teacher" && t.root.to === "Operations" && pres));   // 3655: "Operations only" stays out of the President's list
     const nf = (r: any) => !r.seen && (r.role !== "mgmt" || String(r.to).toLowerCase() === me.toLowerCase());
     const unread = T.reduce((a: number, t: any) => a + [t.root].concat(t.replies).filter(nf).length, 0);
     let leave: any[] = base.leave || [];
