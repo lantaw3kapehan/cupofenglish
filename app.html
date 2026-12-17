@@ -7842,7 +7842,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3080;
+const COE_V = 3081;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -18023,7 +18023,13 @@ section.sec{border-color:var(--line)}
   /* this tab's own screen: an address with a screen wins over the last screen used in another tab */
   try{ const h = (location.hash || '').slice(1);
     if(/^student=/.test(h)){ const code = decodeURIComponent(h.slice(8)); const t0 = Date.now();
-      const tryOpen = () => { if(typeof D !== 'undefined' && D && typeof openStudent === 'function' && $('app') && !$('app').classList.contains('hide')){ try{ if(D.mgr) go('astudents'); }catch(e){} openStudent(code); } else if(Date.now() - t0 < 15000) setTimeout(tryOpen, 300); };
+      /* 3641 (17 Dec): a student opened from its address in a new tab drew before the students list had loaded and never filled in (no teacher,
+         book, lessons left, Course Books, weekly classes). Management now waits for the list (up to 8 s); if it is later than that, the page
+         opens and is drawn again once the list arrives, if it is still on screen. */
+      const listIn = () => typeof MS !== 'undefined' && !!MS;
+      const tryOpen = () => { if(typeof D !== 'undefined' && D && typeof openStudent === 'function' && $('app') && !$('app').classList.contains('hide') && (!D.mgr || listIn() || Date.now() - t0 > 8000)){ try{ if(D.mgr) go('astudents'); }catch(e){} openStudent(code);
+          if(D.mgr && !listIn()){ const t1 = Date.now(), again = () => { if(listIn()){ const b = $('sheetBody'), sh = $('sheet'); if(sh && sh.classList.contains('on') && b && (b.innerText || '').indexOf(code) > -1) openStudent(code); } else if(Date.now() - t1 < 30000) setTimeout(again, 500); }; setTimeout(again, 500); } }
+        else if(Date.now() - t0 < 15000) setTimeout(tryOpen, 300); };
       setTimeout(tryOpen, 400); } }catch(e){}
   const so = window.openStudent; if(so) window.openStudent = function(code){ const r = so.apply(this, arguments); try{ if(history.replaceState && history.state && history.state.sh) history.replaceState(history.state, '', '#student=' + encodeURIComponent(code)); }catch(e){} return r; };
 })();

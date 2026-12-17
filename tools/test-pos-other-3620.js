@@ -97,3 +97,7 @@ const _o3641 = module.exports; module.exports = function(file){ let bad = _o3641
   const i = s.indexOf('<style id="css3641">'), c = i > 0 ? s.slice(i, s.indexOf('</style>', i)) : '';
   const ok = /\.nm2956\{background:none!important;color:#2B2253!important;font-family:Inter/.test(c) && /\.ov72 \.nd89\{display:none!important\}/.test(c) && /\.gl78\{display:none!important\}/.test(c) && /\.lv78, body\.is-mgr #sheetBody \.shero h1 \.tn78\{display:none!important\}/.test(c) && i > s.indexOf('<style id="css3075">');
   if(!ok){ bad++; console.error('BAD management student page lost its minimal header (3641)'); } else console.log('ok   management student page: minimal header, app font, no repeats'); return bad; };
+// 3641b: a student opened from its address waits for the students list (management) or redraws when it arrives
+const _o3641b = module.exports; module.exports = function(file){ let bad = _o3641b(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /\(!D\.mgr \|\| listIn\(\) \|\| Date\.now\(\) - t0 > 8000\)/.test(s) && /if\(D\.mgr && !listIn\(\)\)\{ const t1 = Date\.now\(\), again = /.test(s);
+  if(!ok){ bad++; console.error('BAD a student opened from its address can draw half-empty again (3641)'); } else console.log('ok   student opened from its address waits for the list'); return bad; };
