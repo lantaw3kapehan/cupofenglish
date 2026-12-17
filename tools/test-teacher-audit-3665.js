@@ -13,6 +13,8 @@ module.exports = async function(file){
   need(/#v-today \.b2\{min-height:36px\}/, 'T07 Today buttons under 36 px');
   need(/aria-label="' \+ e\(\(need \? 'Read and sign ' : 'Read '\) \+ d\.title/, 'T24 Read does not name its document');
   need(/China time 北京时间 \(UTC\+8, the same clock as Philippine time\)/, 'T13 My open times does not explain the time zone');
+  need(/Needs you · ' \+ cnt \+ \(cnt === 1 \? ' task' : ' tasks'\) \+ ' to do/, 'T05 Today Needs you has no unit');
+  need(/'Class sound on this device · ' \+/, 'T09 the class sound line does not name the device and next alert');
   need(/h\.className = 'yr3674'/, 'T18 Pay history is not grouped by year');
   need(/✓ with a time means done · late and missing are written out/, 'T19 Activity log still says "only green is done"');
   need(/'Top rank reached\.', open0 \? 'Your rank comes from your teaching\. Trainings unlock books and courses/, 'T22 Trainings still says every rank reached above an open training');
