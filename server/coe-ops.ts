@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-ops v42 (17 Dec · 3655: the President's view of Operations leaves out teachers' "Operations only" messages) · v41 (8 Dec · 3454 engineok referral: add referral free lessons) · v40 (8 Dec · 3452 engineok: resolve with a choice, link a payment, snooze) · v39 (8 Dec · 3451 engineok) · v34 (29 Nov · 3193 watch text up to 1500) · v33 (29 Nov · 3187 ok bk:) · v32 (27 Nov · 3115 learnmo) · v31 (27 Nov · 3100 closed/other decisions) · v30 (27 Nov · 3099 covers ok) · v28 (21 Nov · 2640 pkgfirst) · v27 (21 Nov · 2638 decnotes, decreply) · v26 (21 Nov · 2637 presmark, marks in presdec) · v25 (21 Nov · 2630 presdec) · v24 (21 Nov · 2609 clsbylist, clsby) · v23 (21 Nov · 2588 validity review: valrev, valset) · v20 (20 Nov · 2524 log kind "sent") · v19 (20 Nov · 2522 lessonfix: "left" flag; a correction closes open reports about the student) · v14 (19 Nov · 2456 lessonfix: management's lesson count for one month) · v13 (19 Nov · 2453 resolve {lid}: President solves a problem from her log) · v12 (18 Nov · 2377 System reminders on the President card) · v11 (18 Nov · 2375 teachers waiting, 2376 weekly summary in deskday) · v10 (18 Nov · 2360 chain of command: report types, answer, myreports, seenans, eod) · v9 (18 Nov · 2344 op me: her own Overview) · v8 (18 Nov · 2341 Ops Desk: desk, log, done, report, deskday, resolve, watch) · v7 (13 Nov · op finov: Operations' Finance overview, counts only, coe_ops_finov) · v6 (13 Nov · ok also takes tfu: / tagain: · trial follow-up gaps) · v5 (13 Nov · ok also takes risk: · students at risk, "Called ✓") · v4 (13 Nov · "Done today" on renewals and "It's the LAN cable" on pictures were refused: ok now takes renew: and shot:) · v3 (2099 · op invemail: a parent email that came late, on the payment confirmation and the student) · v2 (2093 · precheck also returns the booked classes { first, last, n, lessons }; no "no package" flag on a first enrolment) · v1 (11 Nov 2026, 2091 · Misty: Operations "always makes mistakes with details … I want her to be productive").
+// CupOfEnglish · coe-ops v44 (17 Dec · 3661: a month correction is refused when two packages run in that month) · v43 (17 Dec · 3656: report states ack / in progress / reopen, linked student, open decisions in the end-of-shift summary) · v42 (17 Dec · 3655: the President's view of Operations leaves out teachers' "Operations only" messages) · v41 (8 Dec · 3454 engineok referral: add referral free lessons) · v40 (8 Dec · 3452 engineok: resolve with a choice, link a payment, snooze) · v39 (8 Dec · 3451 engineok) · v34 (29 Nov · 3193 watch text up to 1500) · v33 (29 Nov · 3187 ok bk:) · v32 (27 Nov · 3115 learnmo) · v31 (27 Nov · 3100 closed/other decisions) · v30 (27 Nov · 3099 covers ok) · v28 (21 Nov · 2640 pkgfirst) · v27 (21 Nov · 2638 decnotes, decreply) · v26 (21 Nov · 2637 presmark, marks in presdec) · v25 (21 Nov · 2630 presdec) · v24 (21 Nov · 2609 clsbylist, clsby) · v23 (21 Nov · 2588 validity review: valrev, valset) · v20 (20 Nov · 2524 log kind "sent") · v19 (20 Nov · 2522 lessonfix: "left" flag; a correction closes open reports about the student) · v14 (19 Nov · 2456 lessonfix: management's lesson count for one month) · v13 (19 Nov · 2453 resolve {lid}: President solves a problem from her log) · v12 (18 Nov · 2377 System reminders on the President card) · v11 (18 Nov · 2375 teachers waiting, 2376 weekly summary in deskday) · v10 (18 Nov · 2360 chain of command: report types, answer, myreports, seenans, eod) · v9 (18 Nov · 2344 op me: her own Overview) · v8 (18 Nov · 2341 Ops Desk: desk, log, done, report, deskday, resolve, watch) · v7 (13 Nov · op finov: Operations' Finance overview, counts only, coe_ops_finov) · v6 (13 Nov · ok also takes tfu: / tagain: · trial follow-up gaps) · v5 (13 Nov · ok also takes risk: · students at risk, "Called ✓") · v4 (13 Nov · "Done today" on renewals and "It's the LAN cable" on pictures were refused: ok now takes renew: and shot:) · v3 (2099 · op invemail: a parent email that came late, on the payment confirmation and the student) · v2 (2093 · precheck also returns the booked classes { first, last, n, lessons }; no "no package" flag on a first enrolment) · v1 (11 Nov 2026, 2091 · Misty: Operations "always makes mistakes with details … I want her to be productive").
 // Management only (Operations and President). Teachers get "Management only".
 // POST { token, op: "check" }                        → { ok, items: [{ kind, ref, text, go }], at }   the daily database check (coe_ops_check)
 // POST { token, op: "ok", ref }                      → { ok }   "It's correct": this item never comes back (coe_ops_ok)
@@ -18,12 +18,17 @@ async function thread(who: string, days: number, openOnly: boolean, withSystem =
   const since = new Date(Date.now() - days * 864e5).toISOString();
   const { data: R } = await (withSystem ? db.from("coe_ops_log").select("id,at,title,note,data,who").or("who.ilike." + who + ",who.eq.System") : db.from("coe_ops_log").select("id,at,title,note,data,who").ilike("who", who)).eq("kind", "report").gte("at", since).order("at", { ascending: false }).limit(40);
   const ids = (R || []).map((x: any) => "rep:" + x.id); if (!ids.length) return [];
-  const { data: A } = await db.from("coe_ops_log").select("id,at,kind,ref,note,data,by_name").in("ref", ids).in("kind", ["answered", "resolved", "seenans"]).order("at");
+  const { data: A } = await db.from("coe_ops_log").select("id,at,kind,ref,note,data,by_name").in("ref", ids).in("kind", ["answered", "resolved", "seenans", "ack", "progress", "reopen"]).order("at");   // v43 (3656): + states
   const by: Record<string, any[]> = {}; (A || []).forEach((x: any) => { (by[x.ref] = by[x.ref] || []).push(x); });
-  const rows = await Promise.all((R || []).map(async (x: any) => { const L = by["rep:" + x.id] || [], ans = L.filter((y: any) => y.kind === "answered"), res = L.find((y: any) => y.kind === "resolved"), seen = L.filter((y: any) => y.kind === "seenans").pop();
+  const rows = await Promise.all((R || []).map(async (x: any) => { const L = by["rep:" + x.id] || [], ans = L.filter((y: any) => y.kind === "answered"), seen = L.filter((y: any) => y.kind === "seenans").pop();
+    /* v43 (3656, President audit P0-01): one state per report from its own history · waiting → acknowledged → in progress → resolved, and reopen */
+    const ev = L.filter((y: any) => /^(answered|resolved|ack|progress|reopen)$/.test(y.kind)), lastEv = ev[ev.length - 1];
+    const state = !lastEv ? "waiting" : ({ resolved: "resolved", reopen: "reopened", progress: "progress", ack: "ack", answered: "answered" } as any)[lastEv.kind];
+    const res = state === "resolved" ? lastEv : null, rec = (String(x.title || "") + " " + String(x.note || "")).match(/ST-\d{4}-\d{3}/i);
     const last = ans[ans.length - 1]; let img = null; if (x.data && x.data.img) { const { data: su } = await db.storage.from("ops").createSignedUrl(x.data.img, 3600); img = su && su.signedUrl; }
     return { id: x.id, at: x.at, where: (x.who === "System" ? "System · " : "") + x.title, what: x.note, who: x.data && x.data.who, img, type: (x.data && x.data.type) || "problem", urgent: !!(x.data && x.data.urgent),
       answers: ans.map((y: any) => ({ at: y.at, text: y.note, decision: y.data && y.data.decision, by: y.by_name })), resolved: res ? { at: res.at, note: res.note } : null,
+      state, stateAt: lastEv ? lastEv.at : x.at, stateBy: lastEv ? lastEv.by_name || null : null, rec: rec ? rec[0].toUpperCase() : null,
       unread: !!last && (!seen || seen.at < last.at) }; }));
   const rank = (x: any) => (x.urgent ? 0 : 2) + ({ decision: 0, concern: 1, problem: 2, fyi: 3 } as any)[x.type];
   return (openOnly ? rows.filter((x) => !x.resolved) : rows).sort((a: any, b: any) => openOnly ? rank(a) - rank(b) || String(b.at).localeCompare(String(a.at)) : String(b.at).localeCompare(String(a.at)));
@@ -254,6 +259,11 @@ Deno.serve(async (req: Request) => {
     const code = str(b.code, 20).toUpperCase(), ym = str(b.ym, 7); if (!/^ST-\d{4}-\d{3}$/.test(code) || !/^\d{4}-\d{2}$/.test(ym)) return out({ ok: false, error: "bad student or month" }, 400);
     const v = b.v === null || b.v === "" ? null : Number(b.v); if (v !== null && (!isFinite(v) || v < 0 || v > 60 || Math.round(v * 2) !== v * 2)) return out({ ok: false, error: "Use halves only, e.g. 1.5" }, 400);
     const was = Number(b.was), note = str(b.note, 300); if (v !== null && note.length < 4) return out({ ok: false, error: "Write why (e.g. only count from 15 Mar)." }, 400);
+    if (v !== null) {   // v44 (3661, 17 Dec · Grace ST-2024-050): one number per student and month cannot be right when two packages run in that month
+      const { data: PK } = await db.from("coe_packages").select("buy,enrolled").eq("code", code).is("removed_at", null);
+      const S = Array.from(new Set(((PK || []) as any[]).filter((x) => Number(x.enrolled) > 0 && x.buy).map((x) => String(x.buy).slice(0, 7)))).sort();
+      if (S.length > 1 && ym >= S[S.length - 1]) return out({ ok: false, error: "This student has two packages in this month. Tell Management the right count for each package." }, 400);
+    }
     const { data: d0 } = await db.from("docs").select("data").eq("key", "sys:lessonfix").maybeSingle(); const D = (d0 && d0.data) || { fix: {}, log: [] }; D.fix = D.fix || {}; D.log = D.log || [];
     MEMO.delete("fm"); const k = code + "|" + ym, at = new Date().toISOString();
     if (v === null) delete D.fix[k]; else D.fix[k] = { v, was: isFinite(was) ? was : (D.fix[k] && D.fix[k].was), note, by: me, at, ...(b.left ? { left: true } : {}) };   // v19 (2522): left = these lessons were never counted, so Lessons left goes down too
@@ -285,8 +295,10 @@ Deno.serve(async (req: Request) => {
     const left = str(b.left, 2000), need = str(b.need, 2000), notes = str(b.notes, 2000);
     const [D, Q] = await Promise.all([db.rpc("coe_ops_day", { p_who: me }), db.rpc("coe_ops_queue")]);
     const q = (Q.data || []) as any[], d: any = D.data || {};
+    const mine = await thread(me, 14, true);   // v43 (3656): unresolved reports and decisions, from the same records (no second report)
     const summary = { done: d.done || 0, found: d.found || 0, fixed: d.fixed || 0, saves: d.saves || 0, idle: d.idle || 0, timein: d.timein || null,
-      open: q.length, urgent: q.filter((x: any) => x.tier <= 2).map((x: any) => x.title).slice(0, 8) };
+      open: q.length, urgent: q.filter((x: any) => x.tier <= 2).map((x: any) => x.title).slice(0, 8),
+      waiting: mine.map((x: any) => ({ id: x.id, type: x.type, where: x.where, state: x.state, owner: x.state === "answered" ? "Operations" : "Management", last: x.stateAt, urgent: x.urgent })).slice(0, 12) };
     const { data, error } = await db.from("coe_ops_log").insert({ who: me, kind: "eod", ref: "eod", title: "End of shift", note: [left && "Left for tomorrow: " + left, need && "Needs Management: " + need, notes && "Notes: " + notes].filter(Boolean).join("\n") || null,
       data: { summary, left, need, notes } }).select("id").single();
     if (error) return out({ ok: false, error: "not saved" }, 500);
@@ -295,6 +307,18 @@ Deno.serve(async (req: Request) => {
   if (op === "myreports" || op === "seenans") {   // Operations: her reports and Management's answers
     if (op === "seenans") { const id = Number(b.id) || 0; if (id) await db.from("coe_ops_log").insert({ who: me, kind: "seenans", ref: "rep:" + id }); return out({ ok: true }); }
     return out({ ok: true, reports: await thread(me, 14, false) });
+  }
+  if (op === "rstate") {   // v43 (3656): the President acknowledges a report or marks it in progress; Operations reopens her own closed report
+    const id = Number(b.id) || 0, st = str(b.st, 12); if (!id || !/^(ack|progress|reopen)$/.test(st)) return out({ ok: false, error: "bad request" }, 400);
+    const { data: R } = await db.from("coe_ops_log").select("id,who,kind").eq("id", id).maybeSingle(); if (!R || R.kind !== "report") return out({ ok: false, error: "Not found" }, 404);
+    if (st === "reopen" ? String(R.who).toLowerCase() !== me.toLowerCase() && !pres : !pres) return out({ ok: false, error: st === "reopen" ? "Only the person who sent it can reopen it." : "Management only" }, 403);
+    const { data: L0 } = await db.from("coe_ops_log").select("kind").eq("ref", "rep:" + id).in("kind", ["answered", "resolved", "ack", "progress", "reopen"]).order("at", { ascending: false }).limit(1);
+    const cur = L0 && L0[0] ? L0[0].kind : "";
+    if (cur === st) return out({ ok: true, same: true });   // a double tap adds nothing
+    if (st === "reopen" && cur !== "resolved") return out({ ok: false, error: "It is still open." }, 409);
+    const { error } = await db.from("coe_ops_log").insert({ who: R.who, kind: st, ref: "rep:" + id, note: str(b.note, 500) || null, by_name: me });
+    if (error) return out({ ok: false, error: "Not saved. Try again." }, 500);
+    return out({ ok: true });
   }
   if (op === "answer") {   // the President answers a report: reply · approve / decline · resolve
     if (!pres) return out({ ok: false, error: "Management only" }, 403);

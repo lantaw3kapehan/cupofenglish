@@ -2161,7 +2161,7 @@ async function watchChk(){ try{ if(!D || !D.mgr || !TOKEN) return; const r = awa
   const t = x => { try{ return new Date(x).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }catch(e){ return ''; } };
   const msg = (w.problems || []).map(p => esc(p.what) + (p.since ? ' since ' + t(p.since) : '')).join(' · ');
   if(!el){ el = document.createElement('div'); el.id = 'watchBar'; el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:9999;background:#E9655D;color:#fff;padding:8px 14px;border-radius:12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:92vw'; document.body.appendChild(el); }
-  el.innerHTML = '⚠ ' + msg + ' · new classes and sheet changes may not show yet · tell Claude <span style="cursor:pointer;margin-left:8px;opacity:.8" onclick="this.parentNode.remove()">✕</span>'; }catch(e){} }
+  el.innerHTML = '⚠ ' + msg.replace(/waiting for Google/g, 'not finished') + ' · the saved work may not show yet · tell Claude <span style="cursor:pointer;margin-left:8px;opacity:.8" onclick="this.parentNode.remove()">✕</span>'; }catch(e){} }
 setTimeout(watchChk, 8000); setInterval(() => { if(!document.hidden) watchChk(); }, 300000);
 async function fastWrite(fn, args){ const rid = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   for(let a = 0; a < 2; a++){ try{ const ac = window.AbortController ? new AbortController() : null, tid = ac ? setTimeout(() => ac.abort(), fn === 'timeIn' || fn === 'classIn' || (args[1] && args[1].file) ? 20000 : 6000) : 0;   /* the screen proof needs longer */
@@ -2457,7 +2457,7 @@ $('pw2').value = ''; TOKEN = r.token; store('set', KEY_T, TOKEN); hide('login');
 }
 function logout(silent){
 if(!silent && TOKEN) api('signOut', TOKEN).catch(()=>{});
-store('del', KEY_T); store('del', KEY_D); store('del','coe.mo'); window._pf = 0; Object.keys(MEM).forEach(k => store('del', k));    
+store('del', KEY_T); store('del', KEY_D); store('del','coe.mo'); window._pf = 0; try{ window.purge3658 && purge3658(); }catch(e){} Object.keys(MEM).forEach(k => store('del', k));    
 TOKEN = null; D = null; MO = null; MS = null; TD = TT = AT = SC = MN = AC = DB = PL = null; MYP = null; NAVKEY = '';
 hide('app'); show('login'); show('lg1'); hide('lg2');
 try{ document.querySelectorAll('[id^="v-"]').forEach(v => { v.innerHTML = ''; }); const sb = document.getElementById('sheetBody'); if(sb) sb.innerHTML = ''; const sh = document.getElementById('sheet'); if(sh) sh.classList.remove('on'); }catch(e){}   /* 2000: no drawn screen survives a sign-out */
@@ -7207,8 +7207,9 @@ const go = () => call().then(r => { if(r && r.ok){ r._at = Date.now(); try{ stor
 if(c && c.ok){ if(!warm || Date.now() - (c._at||0) > 6*3600e3) go().catch(()=>{}); return c; }
 return go(); }
 async function swr(k, call, set, paint){                       // stale-while-revalidate
-const old = kept(k); if(old){ set(old); paint(); homeSoon(); }
-try{ const v = await call(); set(v); keep(k, v); paint(); homeSoon(); return v; }catch(e){ if(!old) throw e; }
+const old = kept(k); let os = null; if(old){ try{ os = JSON.stringify(old); }catch(e){} set(old); paint(); homeSoon(); }
+/* 3662 (Operations check 17 Dec: Notices & requests drew its 90 lines two more times 15 s after opening, with nothing new): the fresh answer is drawn only when it differs */
+try{ const v = await call(); let same = false; try{ same = os !== null && JSON.stringify(v) === os; }catch(e){} set(v); keep(k, v); if(!same) paint(); homeSoon(); return v; }catch(e){ if(!old) throw e; }
 }
 function prefetchMgmt(){
 if(window._pf) return; window._pf = 1;
@@ -8678,6 +8679,26 @@ if(window.__fast3563){ const go = () => { boot3563(); BIG_READY.then(() => { try
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else setTimeout(go, 0); }
 Promise.race([BIG_READY, new Promise(r => setTimeout(r, 1500))]).then(() => { if(BOOTED3563) return; try{ const c = TOKEN && document.readyState === 'loading' && store('get', KEY_D); if(c && window.__curtain1320) window.__curtain1320();   /* 1840: management too */ }catch(e){} boot3563(); });
 </script>
+<script id="b3658">
+/* 3658 (Operations check 17 Dec): saved screen copies never cross accounts. Sign-out clears them, and when a different account opens on
+   this device (no sign-out in between, or an older copy), the copies of the last account are cleared before the first screen is drawn.
+   What is cleared: copies of screens and cards (box memory, card slots, Package numbers, For your decision). Device settings stay. */
+(function(){
+  var RX = /^coe\.(box3455\.|slot\.|ec3447$|pk3646$|fy2630$|b2378$)/;
+  window.purge3658 = function(){ var n = 0; try{ Object.keys(localStorage).forEach(function(k){ if(RX.test(k)){ localStorage.removeItem(k); n++; } }); }catch(e){} return n; };
+  var who = function(){ try{ return (typeof D !== 'undefined' && D && D.me) ? String(D.me.name || '').trim().toLowerCase() + (D.mgr ? (D.pres ? '.p' : '.m') : '.t') : ''; }catch(e){ return ''; } };
+  var check = function(){ var w = who(); if(!w) return; var was = ''; try{ was = localStorage.getItem('coe.acct3658') || ''; }catch(e){}
+    if(was === w) return;
+    /* first run after this update: nobody is recorded yet, so only the old unscoped screen copies go (they cannot be told apart);
+       Overview figures are rebuilt from the server on this load anyway. A real change of account clears every copy. */
+    if(was) purge3658(); else { try{ Object.keys(localStorage).forEach(function(k){ if(/^coe\.box3455\.v-/.test(k) || /^coe\.box3455\.[^.]+$/.test(k)) localStorage.removeItem(k); }); }catch(e){} }
+    try{ localStorage.setItem('coe.acct3658', w); }catch(e){} };
+  window.acctCheck3658 = check;
+  /* checked before box copies are put back (3455 fill) and at every screen change */
+  document.addEventListener('DOMContentLoaded', function(){ var g0 = window.go; if(typeof g0 === 'function' && !g0.__3658){ var g1 = function(){ try{ check(); }catch(e){} return g0.apply(this, arguments); }; g1.__3658 = 1; window.go = g1; } });
+})();
+</script>
+
 
 <script>
 (function(){
@@ -11318,7 +11339,7 @@ toast(t.student + ' enrolled · trial and enquiry updated'); if(VIEW === 'trials
   let FTM = null, FTM_BUSY = 0;
   async function ftLoad(){ if(FTM_BUSY || !MSG) return; let c = null; try{ c = JSON.parse(localStorage.getItem('coe.ftm') || 'null'); }catch(e){} if(c && Date.now() - c.at < 30 * 6e4){ FTM = c.v; return; }
     FTM_BUSY = 1; const out = {}; try{ for(const t of (MSG.teachers || [])){ try{ const r = await api('mgmtTeacherVisits', TOKEN, t); if(r && r.ok) out[t] = r.visits || []; }catch(e){} await new Promise(z => setTimeout(z, 250)); }
-      FTM = out; try{ localStorage.setItem('coe.ftm', JSON.stringify({ at: Date.now(), v: out })); }catch(e){} if(VIEW === 'msgs') renderMsgs(); } finally{ FTM_BUSY = 0; } }
+      let same3662 = false; try{ same3662 = JSON.stringify(FTM) === JSON.stringify(out); }catch(e){} FTM = out; try{ localStorage.setItem('coe.ftm', JSON.stringify({ at: Date.now(), v: out })); }catch(e){} if(VIEW === 'msgs' && !same3662) renderMsgs(); } finally{ FTM_BUSY = 0; } }
   window.ftMemo = function(name){ const R = (window._FTM || {})[name]; if(!R) return; msgNew([name]);
     setTimeout(() => { const m = $('mnM'); if(m){ m.checked = true; if(window.memoToggle) memoToggle(); }
       setTimeout(() => { const s = $('mnS'); if(s && !s.value) s.value = 'Notice on Non-Compliance with Management Feedback'; const T = $('mnT'); if(T) T.value = 'This memorandum is issued because the following feedback from management has not been acted on:\n\n' + R.items.map((x, i) => (i + 1) + '. ' + x.text).join('\n') + '\n\nPlease act on each item and reply in the app with what you have changed. Further non-compliance will be formally documented.\n\nFor strict compliance.'; }, 700); }, 50); };
@@ -44531,21 +44552,22 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
     var h = '<div class="c2360" id="my2360"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3>Management</h3><span class="small mute">' + (un.length ? un.length + ' new answer' + (un.length > 1 ? 's' : '') : 'your reports and their answers') + '</span></div>';
     if(eodDue) h += '<div class="r2360 new2360" style="margin-top:10px"><b>End of shift in ' + Math.max(0, mins) + ' min</b> · send your end-of-shift report before you clock out.<div class="bb"><button class="btn teal sm" onclick="eod2360()">Write end-of-shift report</button></div></div>';
     un.forEach(function(x){ var a = x.answers[x.answers.length - 1];
-      h += '<div class="r2360 new2360" style="margin-top:10px">' + chip(x.type, x.urgent) + ' <b>' + E(x.where) + '</b>' + cm3101(/^System · /.test(x.where) ? 'System' : ((D.me && D.me.name) || 'Operations'), x.at, x.what, { pres: false, tag: 'your report' }) +   /* 3101: who wrote what, at a glance */
+      h += '<div class="r2360 new2360" style="margin-top:10px">' + chip(x.type, x.urgent) + ' <b>' + E(x.where) + '</b>' + (window.st3656 ? st3656(x, 0) : '') + cm3101(/^System · /.test(x.where) ? 'System' : ((D.me && D.me.name) || 'Operations'), x.at, x.what, { pres: false, tag: 'your report' }) +   /* 3101: who wrote what, at a glance */
         x.answers.map(function(a2){ return cm3101(a2.by || 'Misty', a2.at, a2.text || '', { pres: true, tag: a2.decision === 'approved' ? 'Approved' : a2.decision === 'declined' ? 'Declined' : 'answered' }); }).join('') +
         '<div class="bb"><button class="btn teal sm" onclick="seen2360(' + (+x.id) + ')">Got it</button></div></div>'; });
-    if(open.length) h += '<div class="small" style="margin-top:10px;color:#4B5563"><b>Waiting for Management · ' + open.length + '</b> · ' + open.slice(0, 4).map(function(x){ return E((TY[x.type] || TY.problem)[0]) + ': ' + E(String(x.what).slice(0, 60)); }).join(' · ') + '</div>';
+    if(open.length) h += '<div class="small" style="margin-top:10px;color:#4B5563"><b>Waiting for Management · ' + open.length + '</b> · ' + open.slice(0, 4).map(function(x){ return E((TY[x.type] || TY.problem)[0]) + ': ' + E(String(x.what).slice(0, 60)) + (x.state && x.state !== 'waiting' && window.st3656 ? ' ' + st3656(x, 0) : ''); }).join(' · ') + '</div>';
     /* 3101 (Misty 27 Nov 19:14 "check Celine's screen side by side … they communicate through the app now"): her reports and the President's answers
        stay readable as a conversation (last 14 days), not only while unread */
     var seenR = R.filter(function(x){ return !x.unread && x.answers.length; }).sort(function(a, b){ return (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0); });   /* 3193 (Celine walk-through): still-open answers first, closed ones after; the fold no longer opens by itself (all already read) */
-    if(seenR.length) h += '<details class="r2360" style="margin-top:10px"><summary style="cursor:pointer"><b>Conversation with the President</b> <span class="small mute">' + seenR.length + ' · last 14 days · ' + seenR.filter(function(x){ return x.resolved; }).length + ' closed · all read</span></summary>'
-      + seenR.map(function(x){ return '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #EFEDF4">' + chip(x.type, x.urgent) + ' <b>' + E(x.where) + '</b>' + cm3101(/^System · /.test(x.where) ? 'System' : ((D.me && D.me.name) || 'Operations'), x.at, x.what, { pres: false, tag: 'your report' })
-        + x.answers.map(function(a2){ return cm3101(a2.by || 'Misty', a2.at, a2.text || '', { pres: true, tag: a2.decision === 'approved' ? 'Approved' : a2.decision === 'declined' ? 'Declined' : 'answered' }); }).join('') + (x.resolved ? '<div class="small mute" style="margin-left:40px">Closed ' + E(when(x.resolved.at)) + '</div>' : '') + '</div>'; }).join('') + '</details>';
+    if(seenR.length) h += '<details class="r2360" style="margin-top:10px"><summary style="cursor:pointer"><b>Conversation with Management</b> <span class="small mute">' + seenR.length + ' · last 14 days · ' + seenR.filter(function(x){ return x.resolved; }).length + ' closed · all read</span></summary>'
+      + seenR.map(function(x){ return '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #EFEDF4">' + chip(x.type, x.urgent) + ' <b>' + E(x.where) + '</b>' + (window.st3656 ? st3656(x, 0) : '') + cm3101(/^System · /.test(x.where) ? 'System' : ((D.me && D.me.name) || 'Operations'), x.at, x.what, { pres: false, tag: 'your report' })
+        + x.answers.map(function(a2){ return cm3101(a2.by || 'Misty', a2.at, a2.text || '', { pres: true, tag: a2.decision === 'approved' ? 'Approved' : a2.decision === 'declined' ? 'Declined' : 'answered' }); }).join('') + (x.resolved ? '<div class="small mute" style="margin-left:40px">Closed ' + E(when(x.resolved.at)) + ' <button class="btn ghost sm" onclick="rst3656(' + (+x.id) + ',\'reopen\')">Reopen</button></div>' : '') + '</div>'; }).join('') + '</details>';   /* 3656: Reopen */
     if(!un.length && !eodDue && !open.length && !seenR.length) return '<div class="c2360" id="my2360" hidden></div>'; h += '<div class="bb" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" onclick="od2341Report()">Report to Management</button>' + (se ? '<button class="btn ghost sm" onclick="eod2360()">' + (eodSent() ? 'End-of-shift report sent ✓ · send again' : 'End-of-shift report') + '</button>' : '') + '</div>';
     return h + '</div>'; }
   function mpaint(){ if(!ops() || !MR) return; var H = mhtml();
     [['om2344', '.tiles']].forEach(function(p){ var host = document.getElementById(p[0]); if(!host) return; var o = host.querySelector('#my2360');
       if(o){ if(o.outerHTML !== H) o.outerHTML = H; return; } var after = p[1] ? host.querySelector(p[1]) : host.firstElementChild; if(after) after.insertAdjacentHTML('afterend', H); else host.insertAdjacentHTML('afterbegin', H); }); }
+  window.mload2360 = function(f){ mload(!!f); };   /* 3656: reload her reports after a Reopen */
   window.seen2360 = function(id){ (MR || []).forEach(function(x){ if(x.id === id) x.unread = false; }); mpaint(); call({ op: 'seenans', id: id }).catch(function(){}); };
   window.eod2360 = function(){ var o = document.getElementById('eod2360'); if(o) o.remove();
     document.body.insertAdjacentHTML('beforeend', '<div id="eod2360" role="dialog" aria-modal="true" aria-label="End-of-shift report" style="position:fixed;inset:0;background:rgba(20,18,40,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:18px;max-width:560px;width:100%;padding:20px 22px;max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px;color:#2B2253">End-of-shift report</h2><button class="btn ghost sm" onclick="document.getElementById(\'eod2360\').remove()">Close</button></div><div class="small mute" style="margin-top:4px">Your numbers for today and what is still open are added by the app. Write only what Management needs to know.</div>' +
@@ -44578,11 +44600,11 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
       if(P.length) h += '<div class="p2452"><b>Problems ' + E(who) + ' found today · waiting for your answer · ' + P.length + '</b>' + P.map(function(l){ return '<div class="pr"><span class="t">' + E(l.at) + '</span><span><span class="lb">' + (l.kind === 'still' ? 'Not cleared yet' : 'Problem found') + '</span>' + E(l.title || '') + (l.note ? '<div class="small mute" style="margin-top:2px">' + E(l.note) + '</div>' : '') + '</span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' + (window.open3200 && open3200(l.title) ? '<button class="btn ghost sm" onclick="open3200(' + E(JSON.stringify(String(l.title || ''))).replace(/'/g, '&#39;') + ', 1)">Open</button>' : '') + '<button class="btn teal sm" onclick="psol2453(' + (+l.id) + ',this)">Solved</button></span></div>'; }).join('') + '</div>';
       var S2467 = LG.filter(function(l){ return l.kind === 'resolved' && /^log:/.test(l.ref || ''); }); if(S2467.length) h += '<div class="p2452" style="border-top:0;padding-top:4px"><b style="font-size:13.5px;color:#1E6F5C">Solved today · ' + S2467.length + '</b>' + S2467.map(function(l){ return '<div class="pr" style="grid-template-columns:48px 1fr"><span class="t">' + E(l.at) + '</span><span class="small mute">' + E(l.title || '') + ' · she sees it on her desk</span></div>'; }).join('') + '</div>'; })();
     R.forEach(function(x){ var last = x.answers[x.answers.length - 1];
-      h += '<div class="r2360">' + chip(x.type, x.urgent) + ' <b>' + E(x.where) + '</b>' + (x.who ? ' <span class="small mute">· affects ' + E(x.who) + '</span>' : '') + cm3101(/^System · /.test(x.where) ? 'System' : who, x.at, x.what, { pres: false, tag: (TY[x.type] || TY.problem)[0] }) + (x.img ? '<a class="link small" href="' + E(x.img) + '" target="_blank" rel="noopener">Screenshot</a>' : '') +   /* 3101 */
+      h += '<div class="r2360">' + chip(x.type, x.urgent) + ' <b>' + E(x.where) + '</b>' + (window.st3656 ? st3656(x, 1) : '') + (x.who ? ' <span class="small mute">· affects ' + E(x.who) + '</span>' : '') + (x.rec && window.rec3656 ? rec3656(x.rec) : '') + cm3101(/^System · /.test(x.where) ? 'System' : who, x.at, x.what, { pres: false, tag: (TY[x.type] || TY.problem)[0] }) + (x.img ? '<a class="link small" href="' + E(x.img) + '" target="_blank" rel="noopener">Screenshot</a>' : '') +   /* 3101 */
         x.answers.map(function(a){ return cm3101(a.by || 'Misty', a.at, a.text || '', { pres: true, tag: a.decision === 'approved' ? 'Approved' : a.decision === 'declined' ? 'Declined' : 'answered' }); }).join('') +
         '<textarea id="pa2360-' + x.id + '" placeholder="Your answer to ' + E(who) + ' (she sees it on her Overview)"></textarea><div class="bb">' +
         (x.type === 'decision' ? '<button class="btn teal sm" onclick="pans2360(' + x.id + ',\'approved\')">Approve</button><button class="btn sm" style="background:#C2412D;color:#fff" onclick="pans2360(' + x.id + ',\'declined\')">Decline</button>' : '') +
-        '<button class="btn ghost sm" onclick="pans2360(' + x.id + ',\'\')">Reply</button><button class="btn ghost sm" onclick="pans2360(' + x.id + ',\'\',1)">' + (last ? 'Close' : 'Resolved') + '</button></div></div>'; });
+        (window.btn3656 ? btn3656(x) : '') + '<button class="btn ghost sm" onclick="pans2360(' + x.id + ',\'\')">Reply</button><button class="btn ghost sm" onclick="pans2360(' + x.id + ',\'\',1)">' + (last ? 'Close' : 'Resolved') + '</button></div></div>'; });
     /* 2375: teachers waiting for an answer (Operations answers; Management sees them and can answer directly) */
     var TW = PD.waiting || []; if(TW.length) h += '<div class="r2360"><b>Teachers waiting for an answer · ' + TW.length + '</b> <span class="small mute">Operations answers these · you can answer any of them too</span>' + TW.slice(0, 6).map(function(t){ var m = +t.mins || 0, ago = m >= 1440 ? Math.floor(m / 1440) + ' d' : m >= 60 ? Math.floor(m / 60) + ' h' : m + ' min';
       return '<div class="ans" style="cursor:pointer" onclick="go(\'msgs\')"><b>Teacher ' + E(t.teacher) + '</b> · <span class="mute small">' + ago + ' ago</span><div>' + E(String(t.text || '').slice(0, 180)) + '</div></div>'; }).join('') + '<div class="bb"><button class="btn ghost sm" onclick="go(\'msgs\')">Open Notices & requests</button></div></div>';
@@ -44591,7 +44613,7 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
       h += '<div class="r2360"><b>Her week</b><table class="wk2474"><tr><th></th><th>done</th><th>found</th><th>fixed</th><th>late</th></tr>' + r2(WK.this, 'This week') + r2(WK.last, 'Last week') + '</table></div>';
       var row = function(w, lab){ if(!w) return ''; return '<tr><td style="padding:4px 8px 4px 0"><b>' + lab + '</b></td><td>' + w.days + ' days</td><td>' + w.done + ' done</td><td>' + w.found + ' found</td><td>' + w.fixed + ' fixed</td><td>' + w.saves + ' saves</td><td>' + (w.late ? '<b style="color:#C2412D">' + w.late + ' late</b>' : '0 late') + '</td><td>idle ' + Math.round(w.idle / 60 * 10) / 10 + ' h</td><td>' + w.reports + ' reports</td><td>' + w.eod + ' end-of-shift</td></tr>'; };
       h += '<details class="r2360"' + (new Date().getDay() === 1 ? ' open' : '') + '><summary style="cursor:pointer"><b>More about her week</b> <span class="small mute">days, saves, idle time, reports, end-of-shift</span></summary><div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;margin-top:6px;white-space:nowrap">' + row(WK.this, 'This week') + row(WK.last, 'Last week') + '</table></div></details>'; }
-    if(ev){ var sm = ev.summary || {}; h += '<details class="r2360"' + (Date.now() - Date.parse(ev.at) < 18 * 36e5 ? ' open' : '') + '><summary style="cursor:pointer"><b>End-of-shift report</b> <span class="small mute">' + E(when(ev.at)) + '</span></summary><div class="small" style="margin-top:6px">' + (sm.timein ? 'Timed in ' + E(sm.timein) + ' · ' : '') + (sm.done || 0) + ' done · ' + (sm.found || 0) + ' found · ' + (sm.fixed || 0) + ' fixed · ' + (sm.saves || 0) + ' saves · idle ' + (sm.idle || 0) + ' min · ' + (sm.open || 0) + ' still open in her queue' + ((sm.urgent || []).length ? '<div style="margin-top:4px"><b>Urgent still open:</b> ' + sm.urgent.map(E).join(' · ') + '</div>' : '') + '</div>' +
+    if(ev){ var sm = ev.summary || {}; h += '<details class="r2360"' + (Date.now() - Date.parse(ev.at) < 18 * 36e5 ? ' open' : '') + '><summary style="cursor:pointer"><b>End-of-shift report</b> <span class="small mute">' + E(when(ev.at)) + '</span></summary><div class="small" style="margin-top:6px">' + (sm.timein ? 'Timed in ' + E(sm.timein) + ' · ' : '') + (sm.done || 0) + ' done · ' + (sm.found || 0) + ' found · ' + (sm.fixed || 0) + ' fixed · ' + (sm.saves || 0) + ' saves · idle ' + (sm.idle || 0) + ' min · ' + (sm.open || 0) + ' still open in her queue' + ((sm.urgent || []).length ? '<div style="margin-top:4px"><b>Urgent still open:</b> ' + sm.urgent.map(E).join(' · ') + '</div>' : '') + ((sm.waiting || []).length ? '<div style="margin-top:4px"><b>Reports still open:</b> ' + sm.waiting.map(function(w){ return E(w.where) + (window.st3656 ? st3656(w, 1) : '') + ' <span class="mute">· next: ' + E(w.owner === 'Management' ? 'you' : 'Operations') + (w.last ? ' · last update ' + E(when(w.last)) : '') + '</span>'; }).join('<br>') + '</div>' : '') + '</div>' +   /* 3656: from the same reports, no second list */
       (ev.need ? cm3101(who, ev.at, ev.need, { pres: false, tag: 'Needs you' }) : '') + (ev.left ? cm3101(who, ev.at, ev.left, { pres: false, tag: 'Left for tomorrow' }) : '') + (ev.notes ? cm3101(who, ev.at, ev.notes, { pres: false, tag: 'Notes' }) : '') + '</details>'; }
     h += '<details class="r2360"><summary style="cursor:pointer"><b>Repeated mistakes</b> <span class="small mute">' + (PD.watch || []).length + ' · she sees these on her desk</span></summary>' + (PD.watch || []).map(function(w){ return '<div class="li"><div class="grow small">' + E(w.text) + (w.times > 1 ? ' · ' + w.times + ' times' : '') + '</div><button class="btn ghost sm" onclick="pd2341Del(' + (+w.id) + ');setTimeout(function(){pl2360(1)},800)">Remove</button></div>'; }).join('') +
       '<div class="row" style="gap:8px;margin-top:6px;display:flex"><input id="pd2341i" class="grow" placeholder="A mistake she repeats, e.g. Check the Chinese name before sending the picture" style="flex:1;height:40px;border:1px solid #CFCBDD;border-radius:10px;padding:0 10px"><button class="btn sm" onclick="pd2341Add();setTimeout(function(){pl2360(1)},800)">Add</button></div></details>';
@@ -46026,8 +46048,14 @@ body.role-t.tw #v-today:not(.hide)>[hidden],body.role-t.tw #v-today:not(.hide)>i
     var st = String(r[C.start] || '').slice(0, 7), F = (AT.fixes || []).filter(function(f){ return f.code === U; });
     window.sv2527 = (function(){ var SV = {}; try{ if(!/SHARED LESSON SUMMARY/.test(sb.textContent)) sb.querySelectorAll('tr').forEach(function(tr){ var c = tr.cells; if(!c || c.length < 2) return; var m = c[0].textContent.trim().match(new RegExp('^(' + ML.join('|') + ')[\\s\\S]*?(\\d{4})')); if(!m) return; var v = parseFloat(c[1].textContent); if(!isNaN(v)) SV[m[2] + '-' + ('0' + (ML.indexOf(m[1]) + 1)).slice(-2)] = v; }); }catch(e){} return SV; })();
     var opts = (AT.months || []).map(function(lab, i){ return { ym: ymOf(lab), v: +M[i] || 0 }; }).filter(function(x){ return x.ym && (!st || x.ym >= st); }).reverse();
+    /* 3661 (17 Dec, Grace ST-2024-050: Celine's IELTS corrections also moved the YLE package): a correction is one number for the whole
+       student and month, so for a student with two packages it is only offered before the second package starts */
+    var PK = []; RR.forEach(function(x){ var e = +x[C.enrolled] || 0, s0 = String(x[C.start] || '').slice(0, 10); if(e > 0 && s0 && !PK.some(function(y){ return y.s === s0; })) PK.push({ s: s0, t: String(x[C.teacher] || ''), e: e }); });
+    PK.sort(function(a, b){ return a.s < b.s ? -1 : 1; }); var two = PK.length > 1 ? PK[PK.length - 1].s.slice(0, 7) : '';
+    if(two) opts = opts.filter(function(x){ return x.ym < two; });
+    var twoTxt = two ? '<div class="small" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF6F2;color:#8A3A1E">This student has ' + PK.length + ' packages (' + PK.map(function(y){ return E(y.t) + ' · ' + E(y.e) + ' lessons · from ' + E(y.s); }).join('; ') + '). A month here is one number for both, so months from ' + E(nice(two)) + ' cannot be corrected here. Report the right count per package to Management.</div>' : '';
     var h = '<div id="lf2456" class="noprint" style="margin-top:14px;border:1px solid #ECEAF2;border-radius:14px;padding:12px 14px;background:#fff"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="color:#2B2253">Correct a month</b><span class="small mute">management only · not on the parent picture · done and remaining change with it</span></div>'
-      + (F.length ? F.map(function(f){ return '<div class="small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:10px;background:#F7F6FA"><b>' + E(nice(f.ym)) + ': ' + E(f.v) + '</b><span class="mute">was ' + E(f.was) + ' · ' + E(f.by) + (f.at ? ' · ' + E(String(f.at).slice(0, 10)) : '') + '</span><span style="flex:1;min-width:140px">' + E(f.note) + '</span><button class="btn ghost sm" onclick="lf2456(\'' + E(U) + '\',\'' + E(f.ym) + '\',null)">Undo</button></div>'; }).join('') : '')
+      + twoTxt + (F.length ? F.map(function(f){ return '<div class="small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:10px;background:#F7F6FA"><b>' + E(nice(f.ym)) + ': ' + E(f.v) + '</b><span class="mute">was ' + E(f.was) + ' · ' + E(f.by) + (f.at ? ' · ' + E(String(f.at).slice(0, 10)) : '') + '</span><span style="flex:1;min-width:140px">' + E(f.note) + '</span><button class="btn ghost sm" onclick="lf2456(\'' + E(U) + '\',\'' + E(f.ym) + '\',null)">Undo</button></div>'; }).join('') : '')
       + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><select id="lfM" style="min-height:36px;border-radius:10px;border:1px solid #DDD9E8;padding:0 10px">' + opts.map(function(x){ var sv = (window.sv2527 || {})[x.ym], off = sv != null && Math.abs(sv - x.v) > 0.05 ? Math.round((x.v - sv) * 10) / 10 : 0; return '<option value="' + x.ym + '" data-v="' + x.v + '" data-off="' + off + '">' + E(nice(x.ym)) + ' · now ' + (off ? sv + ' in the summary (whole month ' + x.v + ')' : x.v) + '</option>'; }).join('') + '</select>'
       + '<input id="lfV" type="number" min="0" max="60" step="0.5" placeholder="Right count" style="width:120px;min-height:36px;border-radius:10px;border:1px solid #DDD9E8;padding:0 10px">'
       + '<input id="lfN" type="text" maxlength="300" placeholder="Why (e.g. only count from 21 Mar, after the renewal payment)" style="flex:1;min-width:220px;min-height:36px;border-radius:10px;border:1px solid #DDD9E8;padding:0 10px">'
@@ -47023,9 +47051,9 @@ body.pres2630 #app #v-mtoday > :is(#o91fix,.o91fix){order:5!important}body.pres2
 window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var n = String(name || '').trim(), pres = o.pres != null ? o.pres : /^(cupofenglish|misty|president|the president)$/i.test(n) || /president/i.test(n);
   var me = typeof D !== 'undefined' && D && D.me && String(D.me.name || '').trim().toLowerCase(), mine = (pres && typeof D !== 'undefined' && D && D.pres) || (!pres && me && n.toLowerCase() === me);
-  var who = pres ? 'Misty' : (n || 'Operations'), role = pres ? 'President' : 'Operations';
+  var vp = typeof D !== 'undefined' && D && D.pres, who = pres ? (vp ? 'Misty' : 'Management') : (n || 'Operations'), role = pres ? (vp ? 'President' : '') : 'Operations';   /* 3656: Operations sees "Management", never the President's name or title (Misty's rule) */
   var t = ''; try{ if(at){ var d = new Date(at); if(!isNaN(d)) t = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }); } }catch(e){}
-  return '<div class="cm3101 ' + (pres ? 'cmP' : 'cmO') + (mine ? ' cmMe' : '') + '"><span class="cma">' + E(who.charAt(0).toUpperCase()) + '</span><div class="cmb"><div class="cmh"><b>' + E(who) + '</b><span class="cmr">' + role + '</span>' + (mine ? '<span class="cmy">You</span>' : '') + (t ? '<span class="cmt">' + E(t) + '</span>' : '') + (o.tag ? '<span class="cmk">' + E(o.tag) + '</span>' : '') + '</div>'
+  return '<div class="cm3101 ' + (pres ? 'cmP' : 'cmO') + (mine ? ' cmMe' : '') + '"><span class="cma">' + E(who.charAt(0).toUpperCase()) + '</span><div class="cmb"><div class="cmh"><b>' + E(who) + '</b>' + (role ? '<span class="cmr">' + role + '</span>' : '') + (mine ? '<span class="cmy">You</span>' : '') + (t ? '<span class="cmt">' + E(t) + '</span>' : '') + (o.tag ? '<span class="cmk">' + E(o.tag) + '</span>' : '') + '</div>'
     + (text ? '<div class="cmx">' + E(text) + '</div>' : '') + '</div></div>'; };
 </script>
 <style id="css3101">
@@ -52983,23 +53011,36 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
 #v-students .c504 .tg .sc3622{font-size:11.5px;padding:0 8px}
 #ny2773 .on3622{display:block;color:#A8431F;font-weight:600;font-size:12.5px;margin-top:4px}
 </style>
+<style id="css3662">
+/* 3662 (Operations check 17 Dec, Celine's To do): an opened line already shows its own heading and summary, so the line's summary is not written twice */
+#v-mtoday .dk-it.open > .dk-rw .dk-s{display:none}
+</style>
+<style id="css3659">
+#tv2 .fc .nt3659{margin-top:10px}
+#tv2 .fc .nt3659 .r{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:#FFF6F2;border:1px solid #F1C9B9;border-left:4px solid #E4846B;border-radius:10px;padding:8px 12px;margin-top:6px}
+#tv2 .fc .nt3659 b{color:#A8431F;font-size:13px;font-weight:700}
+#tv2 .fc .nt3659 span{color:#2B2540;font-size:15px;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+#tv2 .fc .nt3659 .nb::before{display:none!important}
+#tv2 .fc .nt3659 .nb{background:none!important;border:0!important;border:0;color:#2F7A73;font-weight:700;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+</style>
 <script id="b3622">(function(){ if(window.__3622) return; window.__3622 = 1;
   const E = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dm = d => { try{ return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Manila' }); }catch(e){ return ''; } };
   const hm = d => { try{ return new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Manila' }); }catch(e){ return ''; } };
+  const PD = x => { const t = String(x || ''); return new Date(/^\d{4}-\d\d-\d\d \d/.test(t) ? t.replace(' ', 'T') : t); };   /* 3659: Safari reads "2026-12-17 16:55" as no date, so a note never found its class on iPhones */
   const stus = () => (D.students || []).concat(D.special || [], D.moved || []);
   /* what each student's teacher still owes: progress checks management asked for (same rule as the To do list), then any Needs you line that names one student */
   function owed(){ const P = {}; const add = (code, x) => { (P[code] = P[code] || []).push(x); };
     try{ const seen = {}; ((typeof TMSG !== 'undefined' && TMSG && TMSG.threads) || []).forEach(t => { const m = String((t && t.root && t.root.text) || '').match(/progress check\s*\((ST-\d{4}-\d{3})\)/i); if(!m) return; const code = m[1].toUpperCase(); if(seen[code]) return; seen[code] = 1;
         if(window.PCDONE && PCDONE[code]) return; const st = stus().find(s => s.code === code), lc = st && st.lastCheck; if(lc && String(lc).slice(0, 10) >= String(t.root.at || '').slice(0, 10)) return;
-        add(code, { k: 'pc', label: 'Progress check due · asked ' + dm(t.root.at), short: 'Check due', go: 'Fill in', act: () => pcForm(code) }); }); }catch(e){}
+        add(code, { k: 'pc', label: 'Progress check due · asked ' + dm(PD(t.root.at)), short: 'Check due', go: 'Fill in', act: () => pcForm(code) }); }); }catch(e){}
     try{ const RE = /^📌\s*(.+?)\s*\((ST-\d{4}-\d{3})\)\s*·\s*(Monthly feedback|Homework or class note|Class video|Note for the next class)/;   /* 3623: Notify teacher from the management student card */
       ((typeof TMSG !== 'undefined' && TMSG && TMSG.threads) || []).forEach(t => { const r = t && t.root; if(!r || r.role !== 'mgmt') return; const m = RE.exec(String(r.text || '')); if(!m) return; const code = m[2].toUpperCase(), kind = m[3];
         const answered = !!r.ack || (t.replies || []).some(x => x.role !== 'mgmt'), from = r.from && r.from !== 'CupOfEnglish' ? r.from : 'management', act = () => tMsgOpen(r.id);
-        if(kind === 'Note for the next class'){ if(r.ack) return; const c = (D.schedule || []).filter(x => x && x.code === code && !x.cancelled && +new Date(x.end) > +new Date(r.at)).sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
-          if(!c || +new Date(c.end) < Date.now()) return; add(code, { k: 'nt', cid: c.id, label: 'Note from ' + from + ' for this class', short: 'Note', go: 'Read', act }); return; }
+        if(kind === 'Note for the next class'){ if(r.ack) return; const c = (D.schedule || []).filter(x => x && x.code === code && !x.cancelled && +new Date(x.end) > +PD(r.at)).sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
+          if(!c || +new Date(c.end) < Date.now()) return; const msg = String(r.text || '').replace(/^[^\n]*\n?/, '').replace(/\s+/g, ' ').trim(); add(code, { k: 'nt', cid: c.id, note: 1, msg, from, label: 'Note from ' + from + ' for this class', short: 'Note', go: 'Read', act }); return; }
         if(answered) return; if(kind === 'Monthly feedback'){ try{ const x = ((typeof FB !== 'undefined' && FB && FB.students) || []).find(y => y.code === code); if(x && x.done) return; }catch(e){} }
-        add(code, { k: 'nt', label: kind + ' · asked ' + dm(r.at), short: { 'Monthly feedback': 'Feedback due', 'Homework or class note': 'Homework due', 'Class video': 'Video due' }[kind] || kind, go: 'Open', act }); }); }catch(e){}
+        add(code, { k: 'nt', label: kind + ' · asked ' + dm(PD(r.at)), short: { 'Monthly feedback': 'Feedback due', 'Homework or class note': 'Homework due', 'Class video': 'Video due' }[kind] || kind, go: 'Open', act }); }); }catch(e){}
     try{ const L = stus(); document.querySelectorAll('#v-today .q1106 .qr').forEach(r => { const kind = ((r.querySelector('.qk .chip') || {}).textContent || '').trim(), qt = ((r.querySelector('.qt') || {}).textContent || '').trim(), qs = ((r.querySelector('.qs') || {}).textContent || '').trim();
         let code = ((qt + ' ' + qs).match(/ST-\d{4}-\d{3}/i) || [])[0]; code = code ? code.toUpperCase() : '';
         if(!code){ const nm = (qt.match(/^([A-Za-z][A-Za-z .'-]{0,30}?)(?=\s*(?:[\u3400-\u9fff]|·|$))/) || [])[1]; if(nm){ const M = L.filter(s => String(s.name || s.student || '').trim().toLowerCase() === nm.trim().toLowerCase()); if(M.length === 1) code = M[0].code; } }
@@ -53013,7 +53054,15 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
     have.forEach(x => x.remove()); if(L.length) host.insertAdjacentHTML('beforeend', L.map(x => chip(code, x, sm)).join('')); }
   function tidy(){ if(typeof D === 'undefined' || !D || D.mgr) return; P = owed();
     const byId = {}; (D.schedule || []).forEach(c => { if(c && c.id && (c.day === D.today || !byId[c.id])) byId[c.id] = c; });   /* today's class wins when an id repeats on other days (Jane's 17:00 kept a chip after it ended) */
-    document.querySelectorAll('#tv2 .fc[data-id]').forEach(fc => { const c = byId[fc.dataset.id]; if(!c || !c.code || c.cancelled) return; put(fc.querySelector('.top > div > div'), c.code, false, c.id); });
+    document.querySelectorAll('#tv2 .fc[data-id]').forEach(fc => { const c = byId[fc.dataset.id]; const top = fc.querySelector('.top > div'); let ln = fc.querySelector('.nt3659');
+      if(!c || !c.code || c.cancelled){ if(ln) ln.remove(); return; }
+      /* 3659 (Misty 17 Dec 16:57 "show alongside the student's name… they don't open Needs you"): the note itself sits on the class card */
+      const N = (P[c.code] || []).filter(x => x.note && (!x.cid || x.cid === c.id)), keep = P[c.code]; P[c.code] = (keep || []).filter(x => !x.note); put(fc.querySelector('.top > div > div'), c.code, false, c.id); P[c.code] = keep;
+      const want = N.map(x => x.from + '|' + x.msg).join('||');
+      if(!N.length){ if(ln) ln.remove(); return; } if(ln && ln.dataset.k === want) return; if(ln) ln.remove();
+      ln = document.createElement('div'); ln.className = 'nt3659'; ln.dataset.k = want;
+      ln.innerHTML = N.map((x, k) => '<div class="r"><b>📌 Note from ' + E(x.from) + ' for this class</b><span>' + E(x.msg || '') + '</span><button type="button" class="sc3622 nb" data-c3622="' + E(c.code) + '" data-k3622="' + E(x.label) + '">Got it · reply</button></div>').join('');
+      const row = top && top.firstElementChild; if(row) row.after(ln); });
     document.querySelectorAll('#v-today tr[data-id] td.n').forEach(td => { const tr = td.closest('tr'), c = byId[tr.dataset.id]; if(!c || !c.code || c.cancelled || +new Date(c.end) < Date.now()){ td.querySelectorAll(':scope > .sc3622').forEach(x => x.remove()); return; } put(td, c.code, true, c.id); });   /* a class already taught shows no chip (the student and My students still do) */
     document.querySelectorAll('#v-students .c504').forEach(cd => { const m = /openStudent\('([^']+)'\)/.exec(cd.getAttribute('onclick') || ''); if(m) put(cd.querySelector('.tg'), m[1], true); });
     const ny = document.getElementById('ny2773'), it = ny && ny.querySelector('.it'), first = document.querySelector('#v-today .q1106 .qr'), code = first && first.dataset.s3622;
@@ -53754,8 +53803,8 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   /* 3646 (Misty 17 Dec: "yes" to one case that lists all its reasons): a payment flagged by the hourly engine and by Package Check is one case;
      Package Check rows that the engine did not flag are added as their own case, so Overview and Package Check agree. Nothing here changes data. */
   const nv = v => String(v || '').replace(/\.pdf$/i, '').trim().toLowerCase();
-  const pl3646 = v => { const m = String(v || '').replace(/\.pdf$/i, '').match(/^(?:PaymentConfirmation|Invoice)?\s*#?(\d+)[_\s-]*(.*)$/i); return m ? 'Payment #' + m[1] + (m[2] ? ' · ' + m[2].replace(/_/g, ' ').trim() : '') : String(v || '').replace(/\.pdf$/i, ''); };   /* readable label, file name kept in the title */
-  const pkcWhy = p => 'Package Check: paid ' + DT(p.paid) + (p.invoice ? ' (' + pl3646(p.invoice) + ')' : '') + ', but the package start is still ' + DT(p.start) + '. ' + p.pre + ' lesson' + (+p.pre === 1 ? '' : 's') + ' from before the payment may still count' + (p.available !== '' && p.available != null ? '; ' + p.available + ' left now' : '') + '.';
+  const pl3646 = v => { const m = String(v || '').replace(/\.pdf$/i, '').match(/^(?:PaymentConfirmation|Invoice)?\s*#?(\d+)[_\s-]*(.*)$/i); if(m) return 'Payment #' + m[1] + (m[2] ? ' · ' + m[2].replace(/_/g, ' ').trim() : ''); const w = String(v || '').replace(/\.pdf$/i, '').match(/^(Invoice|PaymentConfirmation|Receipt)[_\s-]+(.+)$/i); return w ? (/^invoice/i.test(w[1]) ? 'Invoice' : 'Payment') + ' · ' + w[2].replace(/_/g, ' ').trim() : String(v || '').replace(/\.pdf$/i, ''); };   /* 3657: "Invoice_Alisa" → "Invoice · Alisa" */   /* readable label, file name kept in the title */
+  const pkcWhy = p => 'Package Check' + (p.name || p.teacher ? ' (' + [p.name, p.teacher ? 'Teacher ' + p.teacher : ''].filter(Boolean).join(' · ') + ')' : '') + ': paid ' + DT(p.paid) + (p.invoice ? ' (' + pl3646(p.invoice) + ')' : '') + ', but the package start is still ' + DT(p.start) + '. ' + p.pre + ' lesson' + (+p.pre === 1 ? '' : 's') + ' from before the payment may still count' + (p.available !== '' && p.available != null ? '; ' + p.available + ' left now' : '') + '.';
   function merge(){ L = L.filter(x => !x.syn); const used = {};
     L.forEach(x => { x.also = P.filter(p => (nv(p.invoice) && nv(p.invoice) === nv(x.code)) || (/^ST-/.test(x.code) && String(p.code).toUpperCase() === String(x.code).toUpperCase())); x.also.forEach(p => used[p.row] = 1); });
     P.filter(p => !used[p.row]).forEach(p => L.push({ k: 'pkc:' + p.row + ':' + nv(p.invoice), syn: 1, kind: 'renewed_by_hand', code: p.code, name: p.name, teacher: p.teacher, inv: p.invoice, why: pkcWhy(p), also: [] })); }
@@ -53862,6 +53911,51 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
 <script id="b3652">
 /* 3652 (teacher audit 17 Dec, T03): the Students badge ("N reports to write") opens My students showing exactly those students */
 document.addEventListener('click', function(e){ try{ if(e.target && e.target.closest && e.target.closest('#navIn .n1112') && typeof setFilter === 'function') setTimeout(function(){ try{ setFilter('due'); }catch(x){} }, 0); }catch(x){} }, true);
+</script>
+<script id="b3656">
+/* 3656 (President audit 17 Dec, P0-01 "Ask Operations / Request decision"; Misty: "go ahead"). Builds on the existing chain of command (2360):
+   · every Operations report has one state from its own history: Waiting · Acknowledged · In progress · Answered · Resolved · Reopened.
+     The President acknowledges or marks In progress; Operations reopens her own closed report. A read mark never closes anything.
+   · on a student page: the President has "Ask Operations" (the private chat opens with the student linked and a short question to edit; nothing
+     is sent until Send); Operations has "Request decision" (the report form opens as a Decision about this student) and "Message Management".
+   Staff-facing words never say "President" (Misty's rule); Operations sees "Management". */
+(function(){
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const isPres = () => typeof D !== 'undefined' && D && D.mgr && D.pres, isMgr = () => typeof D !== 'undefined' && D && D.mgr;
+  const OPS = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops';
+  const LBL = { waiting: ['Waiting for Management', 'Waiting for you'], ack: ['Acknowledged', 'Acknowledged'], progress: ['In progress', 'In progress'], answered: ['Answered', 'Answered'], resolved: ['Resolved', 'Resolved'], reopened: ['Reopened', 'Reopened'] };
+  const COL = { waiting: '#8A4B00', ack: '#00616A', progress: '#4B3D8F', answered: '#1E6E4C', resolved: '#1E6E4C', reopened: '#B42318' };
+  window.st3656 = function(x, pres){ const st = x && x.state; if(!st || !LBL[st]) return ''; return ' <span class="st3656" style="display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid #E2E0EA;border-radius:999px;background:#fff;color:' + COL[st] + ';font-size:12px;font-weight:600">' + E(LBL[st][pres ? 1 : 0]) + '</span>'; };
+  window.rec3656 = code => ' <button class="btn ghost sm" onclick="openStudent(\'' + E(code) + '\')">Open ' + E(code) + '</button>';   /* the student page checks access itself */
+  window.btn3656 = function(x){ const st = x.state || 'waiting'; let h = '';
+    if(st === 'waiting' || st === 'reopened' || st === 'answered') h += '<button class="btn ghost sm" onclick="rst3656(' + (+x.id) + ',\'ack\')">Acknowledge</button>';
+    if(st !== 'progress') h += '<button class="btn ghost sm" onclick="rst3656(' + (+x.id) + ',\'progress\')">In progress</button>';
+    return h; };
+  let busy = {};
+  window.rst3656 = async function(id, st){ const k = id + st; if(busy[k]) return; busy[k] = 1;   /* a double tap sends once */
+    try{ const r = await fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'rstate', id, st }) }).then(x => x.json());
+      if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved. Try again.');
+      try{ toast(st === 'reopen' ? 'Reopened · Management sees it again' : st === 'ack' ? 'Acknowledged · Operations sees it' : 'Marked In progress · Operations sees it'); }catch(e){}
+      try{ if(window.pl2360) pl2360(1); }catch(e){} try{ if(window.mload2360) mload2360(1); }catch(e){} 
+    }catch(e){ try{ toast(String(e.message || e)); }catch(x){} } finally{ setTimeout(() => { delete busy[k]; }, 1500); } };
+  /* ── record actions on the management student page ── */
+  const stuName = () => { try{ return (typeof STU !== 'undefined' && STU && (STU.name || (STU.s && STU.s.name))) || ''; }catch(e){ return ''; } };
+  const stuCode = () => { try{ return (typeof STU !== 'undefined' && STU && STU.code) || ''; }catch(e){ return ''; } };
+  const link = code => (location.origin && /^https?:/.test(location.origin) ? location.origin : 'https://app.cupofenglishatph.com') + '/#student=' + encodeURIComponent(code);
+  window.ask3656 = function(code, name){ const pv = (window.chat1400 && chat1400.pv) ? chat1400.pv() : []; if(!pv.length){ try{ toast('Operations contact unavailable · the private chat is not set up for this account'); }catch(e){} return; }
+    const draft = 'About ' + (name ? name + ' ' : '') + '(' + code + '): \n' + link(code);
+    if(window.pv3645open) pv3645open(pv[0].id); let n = 0;
+    (function w(){ const tx = document.getElementById('chTx'); if(tx && document.querySelector('#v-chat .ch')){ if(!tx.value.trim()){ tx.value = draft; try{ tx.focus(); tx.setSelectionRange(draft.indexOf('\n'), draft.indexOf('\n')); }catch(e){} tx.dispatchEvent(new Event('input', { bubbles: true })); } return; } if(++n < 60) setTimeout(w, 150); })(); };
+  window.dec3656 = function(code, name){ if(typeof od2341Report !== 'function'){ try{ toast('The report form is not available here'); }catch(e){} return; }
+    od2341Report((name ? name + ' ' : '') + '(' + code + ')', ''); setTimeout(() => { const b = document.querySelector('#ty2360 [data-t="decision"]'); if(b) b.click(); const t = document.getElementById('op2341t'); if(t){ t.placeholder = 'What needs deciding about ' + (name || code) + ', and what you suggest.'; t.focus(); } }, 50); };
+  function add(){ try{ if(!isMgr()) return; const sb = document.getElementById('sheetBody'), code = stuCode(); if(!sb || !code || !/^ST-/.test(code) || !document.getElementById('sheet').classList.contains('on')) return;
+      if(sb.querySelector('#ra3656')) return; const nt = sb.querySelector('button[onclick^="nt3623"]'); if(!nt) return;   /* the student page's action row (Notify teacher) */
+      const nm = stuName(), a = E(JSON.stringify(code)).replace(/'/g, '&#39;'), b = E(JSON.stringify(nm)).replace(/'/g, '&#39;');
+      const h = isPres() ? '<button id="ra3656" class="' + nt.className + '" onclick="ask3656(' + a + ',' + b + ')">Ask Operations</button>'
+        : '<span id="ra3656" style="display:contents"><button class="' + nt.className + '" onclick="dec3656(' + a + ',' + b + ')">Request decision</button><button class="' + nt.className + '" onclick="ask3656(' + a + ',' + b + ')">Message Management</button></span>';
+      nt.insertAdjacentHTML('afterend', h); }catch(e){} }
+  new MutationObserver(() => { if(document.getElementById('sheet') && document.getElementById('sheet').classList.contains('on')) add(); }).observe(document.getElementById('sheet') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
 </script>
 <script id="b3645">
 /* 3645 (Misty 17 Dec): one tap from home to the private President–Operations chat. Overview gets "Message <name>" on the From Operations card
@@ -54089,12 +54183,15 @@ document.addEventListener('click', function(e){ try{ if(e.target && e.target.clo
      on every redraw never reached its 20 s limit, so a box its own code had dropped stayed on screen, not clickable. The 20 s now count from
      the FIRST time the copy was shown; after that it is forgotten (screen and device), until its own code draws it again. */
   var FIRST = {};
-  function forget(vid, id){ delete FIRST[id]; MEM[vid] = (MEM[vid] || []).filter(function(x){ return x.id !== id; }); try{ localStorage.setItem(memKey(vid), JSON.stringify(MEM[vid])); }catch(e){} }
+  function forget(vid, id){ delete FIRST[id]; MEM[memKey(vid)] = (MEM[memKey(vid)] || []).filter(function(x){ return x.id !== id; }); try{ localStorage.setItem(memKey(vid), JSON.stringify(MEM[memKey(vid)])); }catch(e){} }
   function live(e){ e.removeAttribute('data-c3455'); e.inert = false; e.__h3455 = 0; delete FIRST[e.id]; HOLD = HOLD.filter(function(o){ return o.el !== e; }); }
   /* a shown copy is confirmed when its own code looks it up to update it (it may then write nothing, because the copy already says the same) */
   var gEBI = Document.prototype.getElementById;
   Document.prototype.getElementById = function(id){ var e = gEBI.call(this, id); if(e && e.__h3455 && !IN && !QUIET) live(e); return e; };
-  var memKey = function(id){ return 'coe.box3455.' + id; };
+  /* 3658 (Operations check 17 Dec: Celine's Overview showed the President's "From Operations" card and a second "From Teachers" for a few
+     seconds): remembered boxes belong to one account, so another account on the same device never sees them */
+  var acct3658 = function(){ try{ return (typeof D !== 'undefined' && D && D.me) ? String(D.me.name || '').trim().toLowerCase() + (D.mgr ? (D.pres ? '.p' : '.m') : '.t') : ''; }catch(e){ return ''; } };
+  var memKey = function(id){ return 'coe.box3455.' + acct3658() + '.' + id; };
   function boxes(v){ var out = []; v.querySelectorAll('[id]').forEach(function(e){ if(!BOXID.test(e.id) || e.hasAttribute('data-c3455')) return;
       var p = e.parentElement; if(!p || (p !== v && !p.id)) return; for(var q = p; q && q !== v; q = q.parentElement){ if(q.id && BOXID.test(q.id) && q !== p) return; }
       if(e.getBoundingClientRect().height < 8) return; var A = [], B = [], q;
@@ -54103,12 +54200,12 @@ document.addEventListener('click', function(e){ try{ if(e.target && e.target.clo
       out.push({ id: e.id, p: p === v ? '' : p.id, a: A, b: B, h: e.outerHTML.length < 60000 ? e.outerHTML : '' }); });
     return out; }
   function remember(vid){ QUIET++; try{ remember0(vid); } finally { QUIET--; } }
-  function remember0(vid){ var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
-    (MEM[vid] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; }) && !(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000)) L.push(x); });
-    MEM[vid] = L; try{ localStorage.setItem(memKey(vid), JSON.stringify(L)); }catch(e){} }
+  function remember0(vid){ if(!acct3658()) return; var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
+    (MEM[memKey(vid)] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; }) && !(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000)) L.push(x); });
+    MEM[memKey(vid)] = L; try{ localStorage.setItem(memKey(vid), JSON.stringify(L)); }catch(e){} }
   function fill(vid){ QUIET++; try{ fill0(vid); } finally { QUIET--; } }
-  function fill0(vid){ var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[vid];
-    if(!L){ try{ L = MEM[vid] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[vid] = []; } }
+  function fill0(vid){ if(!acct3658()) return; try{ window.acctCheck3658 && acctCheck3658(); }catch(e){} var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[memKey(vid)];
+    if(!L){ try{ L = MEM[memKey(vid)] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[memKey(vid)] = []; } }
     L.slice().forEach(function(x){ if(document.getElementById(x.id)) return; if(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000){ forget(vid, x.id); return; } var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
       var near = function(L){ L = Array.isArray(L) ? L : (L ? [L] : []); for(var i = 0; i < L.length; i++){ var n = document.getElementById(L[i]); if(n && n.parentElement === par) return n; } return null; };
       var a = near(x.a), b = near(x.b), T = document.createElement('template'); T.innerHTML = x.h;
