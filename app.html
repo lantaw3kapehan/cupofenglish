@@ -32495,7 +32495,7 @@ function kx1112(me, t, m, g){ var E = function(v){ return String(v == null ? '' 
     if(k && k.hasAttribute('title')) k.removeAttribute('title'); if(k){ var lab = 'Teacher Excellence · ' + (k.innerText || '').replace(/\s+/g, ' ').replace(/›/g, '').trim() + ' · open Growth'; if(k.getAttribute('aria-label') !== lab) k.setAttribute('aria-label', lab); }
     var d = document.getElementById('dStu'), b = d && d.closest('button');
     if(b){ var n = (d.textContent || '').trim(), tt = d.getAttribute('title') || '', h = b.querySelector('.n1112'), nl = b.querySelector('.nl');
-      if(n && +n > 0 && getComputedStyle(d).display !== 'none'){ var txt = n + ' to do'; if(!h && nl){ h = document.createElement('span'); h.className = 'n1112'; nl.appendChild(h); } if(h && h.textContent !== txt) h.textContent = txt;
+      if(n && +n > 0 && getComputedStyle(d).display !== 'none'){ var txt = n + ' report' + (+n === 1 ? '' : 's') + ' to write';   /* 3652: says what it counts (monthly feedback due + trial reports) */ if(!h && nl){ h = document.createElement('span'); h.className = 'n1112'; nl.appendChild(h); } if(h && h.textContent !== txt) h.textContent = txt;
         var al = 'Students · ' + (tt || txt); if(b.getAttribute('aria-label') !== al) b.setAttribute('aria-label', al); }
       else if(h){ h.remove(); b.removeAttribute('aria-label'); } }
   }catch(e){} }
@@ -48017,13 +48017,24 @@ body.role-t #v-students .sl2793 .R #ie1855{margin-top:18px}
   function rows(g){ g.querySelectorAll('.c504').forEach(c => { const n = c.querySelector('.nm'), cd = c.querySelector('.tg .cd'); if(n && cd) n.appendChild(cd); const tg = c.querySelector('.tg'), ln = c.querySelector('.md > .ln'), nx = c.querySelector('.md > .nx507'); if(tg){ if(ln) tg.appendChild(ln); if(nx) tg.appendChild(nx); } }); }
   function filt(el, g){ const cs = [...g.querySelectorAll('.c504')]; const ok = c => F === 'today' ? !!c.querySelector('.nx507.t') : F === 'nonote' ? /No class note yet/i.test(c.textContent) : true;
     cs.forEach(c => { if(ok(c)) c.style.removeProperty('display'); else c.style.setProperty('display', 'none', 'important'); });   /* 3360: 'important', or the row layout's display:flex!important kept them showing */ const sg = el.querySelector('.seg'); if(!sg) return;
-    const nT = cs.filter(c => c.querySelector('.nx507.t')).length, nN = cs.filter(c => /No class note yet/i.test(c.textContent)).length;
+    /* 3652 (teacher audit 17 Dec, T03: "Ending soon" turned All 29 into All 2 and Class later today 9 into 1): the counts come from the whole
+       roster with the same rules the rows use (no "ended" on the last note; the next class still to come is today), not from the rows on screen */
+    const R3652 = (typeof D !== 'undefined' && D && D.students) || [], now3652 = Date.now(), t3652 = typeof ymdLocal === 'function' ? ymdLocal(new Date()) : '', NX3652 = {};
+    (D.schedule || []).filter(c => c.code && !c.cancelled && new Date(c.end).getTime() > now3652).sort((a, b) => String(a.start).localeCompare(String(b.start))).forEach(c => { if(!NX3652[c.code]) NX3652[c.code] = c; });
+    const nT = R3652.filter(x => NX3652[x.code] && typeof ymdLocal === 'function' && ymdLocal(new Date(NX3652[x.code].start)) === t3652).length, nN = R3652.filter(x => !(x.note && x.note.ended)).length;
+    const shown3652 = cs.filter(c => c.style.display !== 'none').length;
     sg.querySelectorAll('.f2793').forEach(b => b.remove()); const all = sg.querySelector('button');
-    if(all && /^All/.test(all.textContent)){ all.textContent = 'All · ' + cs.length; if(F !== 'all') all.classList.remove('on'); }
-    const mk = (k, t, n) => { if(!n && F !== k) return; const b = document.createElement('button'); b.className = 'f2793' + (F === k ? ' on' : ''); b.textContent = t + ' · ' + n; b.onclick = e => { e.stopPropagation(); F = F === k ? 'all' : k; if(F !== 'all' && typeof STU_FILTER !== 'undefined' && STU_FILTER !== 'all'){ try{ setFilter('all'); }catch(x){} } else filt(el, g); }; sg.insertBefore(b, all ? all.nextSibling : null); };
+    if(all && /^All/.test(all.textContent)){ all.textContent = 'All · ' + R3652.length; if(F !== 'all') all.classList.remove('on'); }
+    const mk = (k, t, n) => {   /* 3652: a filter with 0 stays visible */ const b = document.createElement('button'); b.className = 'f2793' + (F === k ? ' on' : ''); b.textContent = t + ' · ' + n; b.onclick = e => { e.stopPropagation(); F = F === k ? 'all' : k; if(F !== 'all' && typeof STU_FILTER !== 'undefined' && STU_FILTER !== 'all'){ try{ setFilter('all'); }catch(x){} } else filt(el, g); }; sg.insertBefore(b, all ? all.nextSibling : null); };
     mk('nonote', 'No class note yet', nN); mk('today', 'Class later today', nT);   /* 3357 (Misty 5 Dec 14:09): counts the classes still to come today */
+    { /* 3652: "Showing 2 of 29" on its own line, and a plain empty message with a way back to All */
+      const narrowed = shown3652 < R3652.length, why = STU_FILTER === 'due' ? ' · reports to write' : STU_FILTER === 'low' ? ' · ending soon' : STU_FILTER === 'fb' ? ' · feedback to do' : F === 'nonote' ? ' · no class note yet' : F === 'today' ? ' · class later today' : '';
+      let sh = el.querySelector('.sh3652'); if(!sh){ sh = document.createElement('div'); sh.className = 'sh3652 small mute'; sh.setAttribute('role', 'status'); sh.style.cssText = 'margin:6px 2px 0'; sg.insertAdjacentElement('afterend', sh); }
+      const html = narrowed ? 'Showing ' + shown3652 + ' of ' + R3652.length + why + (shown3652 ? '' : '. No students match. ') + ' <a class="link" href="javascript:void 0" onclick="var q=document.getElementById(\'sq\');if(q)q.value=\'\';this.closest(\'#v-students\').querySelector(\'.seg button\').click()">Show all</a>' : '';
+      if(sh.innerHTML !== html) sh.innerHTML = html; sh.hidden = !narrowed; }
     sg.querySelectorAll('button:not(.f2793)').forEach(b => { if(!/^All/.test(b.textContent) && !b.dataset.w2793){ b.dataset.w2793 = 1; b.addEventListener('click', () => { F = 'all'; }, true); } if(/^All/.test(b.textContent) && !b.dataset.w2793){ b.dataset.w2793 = 1; b.addEventListener('click', () => { F = 'all'; filt(el, g); }, true); } }); }
-  function lay(){ if(typeof D === 'undefined' || !D || D.mgr) return; const el = document.getElementById('v-students'); if(!el) return; const g0 = el.querySelector('.gr504'); if(!g0) return;
+  function lay(){ if(typeof D === 'undefined' || !D || D.mgr) return; const el = document.getElementById('v-students'); if(!el) return;
+    const g0 = el.querySelector('.gr504'); if(!g0){ if(el.querySelector(':scope > .empty')) filt(el, document.createElement('div')); return; }   /* 3652: no result still shows every filter with its count and "Showing 0 of 29" */
     const fo = document.activeElement && document.activeElement.id === 'sq' ? document.activeElement : null, ss = fo ? fo.selectionStart : 0;
     let w = el.querySelector(':scope > .sl2793');
     if(!w){ w = document.createElement('div'); w.className = 'sl2793'; const L = document.createElement('div'), R = document.createElement('div'); L.className = 'L'; R.className = 'R'; w.append(L, R);
@@ -53847,6 +53858,10 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   window.ti3651 = { win, state, chatLink, openChat, tick };
   setInterval(() => { if(!document.hidden) tick(); }, 5000); document.addEventListener('visibilitychange', tick);
 })();
+</script>
+<script id="b3652">
+/* 3652 (teacher audit 17 Dec, T03): the Students badge ("N reports to write") opens My students showing exactly those students */
+document.addEventListener('click', function(e){ try{ if(e.target && e.target.closest && e.target.closest('#navIn .n1112') && typeof setFilter === 'function') setTimeout(function(){ try{ setFilter('due'); }catch(x){} }, 0); }catch(x){} }, true);
 </script>
 <script id="b3645">
 /* 3645 (Misty 17 Dec): one tap from home to the private President–Operations chat. Overview gets "Message <name>" on the From Operations card
