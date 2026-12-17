@@ -92,3 +92,8 @@ const _o3640 = module.exports; module.exports = function(file){ let bad = _o3640
   const i = s.indexOf('<script id="b3640">'), last = s.lastIndexOf('window.go = ');
   const ok = i > 0 && last > i && /!D\.mgr/.test(s.slice(i, i + 3000)) && /if\(el && !el\.firstChild\) el\.appendChild\(f\)/.test(s.slice(i, i + 3000)) && !/window\.go = /.test(s.slice(s.indexOf('</script>', i)));
   if(!ok){ bad++; console.error('BAD hidden management screens no longer set aside, or another screen switch was added after it (3640)'); } else console.log('ok   hidden management screens set aside after 2 minutes, back on open'); return bad; };
+// 3641: management student page minimal — name in Inter, no repeated stickers/milestone/New Student banner/milestone chips
+const _o3641 = module.exports; module.exports = function(file){ let bad = _o3641(file); const s = require('fs').readFileSync(file, 'utf8');
+  const i = s.indexOf('<style id="css3641">'), c = i > 0 ? s.slice(i, s.indexOf('</style>', i)) : '';
+  const ok = /\.nm2956\{background:none!important;color:#2B2253!important;font-family:Inter/.test(c) && /\.ov72 \.nd89\{display:none!important\}/.test(c) && /\.gl78\{display:none!important\}/.test(c) && /\.lv78, body\.is-mgr #sheetBody \.shero h1 \.tn78\{display:none!important\}/.test(c) && i > s.indexOf('<style id="css3075">');
+  if(!ok){ bad++; console.error('BAD management student page lost its minimal header (3641)'); } else console.log('ok   management student page: minimal header, app font, no repeats'); return bad; };
