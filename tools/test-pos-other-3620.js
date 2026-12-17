@@ -87,3 +87,8 @@ const _o3639 = module.exports; module.exports = function(file){ let bad = _o3639
 // 3639b: page-watcher loop reports name the real watcher (not the shared wrapper)
 const _o3639b = module.exports; module.exports = function(file){ let bad = _o3639b(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /w\.toString = function\(\)\{ return String\(cb\); \};/.test(s); if(!ok){ bad++; console.error('BAD loop reports lost the watcher name (3639)'); } else console.log('ok   loop reports name the real watcher'); return bad; };
+// 3640: management screens hidden 2 minutes are set aside off the page and come back on open (management only)
+const _o3640 = module.exports; module.exports = function(file){ let bad = _o3640(file); const s = require('fs').readFileSync(file, 'utf8');
+  const i = s.indexOf('<script id="b3640">'), last = s.lastIndexOf('window.go = ');
+  const ok = i > 0 && last > i && /!D\.mgr/.test(s.slice(i, i + 3000)) && /if\(el && !el\.firstChild\) el\.appendChild\(f\)/.test(s.slice(i, i + 3000)) && !/window\.go = /.test(s.slice(s.indexOf('</script>', i)));
+  if(!ok){ bad++; console.error('BAD hidden management screens no longer set aside, or another screen switch was added after it (3640)'); } else console.log('ok   hidden management screens set aside after 2 minutes, back on open'); return bad; };
