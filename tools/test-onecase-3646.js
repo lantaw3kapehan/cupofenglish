@@ -29,7 +29,7 @@ module.exports = async function(file){
     else {
       const t = r.card || '';
       if(!/Package numbers to check \(2\)/.test(t)){ bad++; console.error('One case: expected 2 cases (one merged, one from Package Check) · ' + t.slice(0, 200)); }
-      if(!/Also: Package Check: paid 20 Nov \(Payment #9001 · Sample Family\)/.test(t) || !/One payment, 2 reasons/.test(t) || !/Units are never changed from here/.test(t)){ bad++; console.error('One case: the shared payment does not list both reasons · ' + t.slice(0, 600)); }
+      if(!/Also: Package Check \(Sample Kid · Teacher Kat\): paid 20 Nov \(Payment #9001 · Sample Family\)/.test(t) || !/One payment, 2 reasons/.test(t) || !/Units are never changed from here/.test(t)){ bad++; console.error('One case: the shared payment does not list both reasons · ' + t.slice(0, 600)); }
       if(!/Other Kid/.test(t)){ bad++; console.error('One case: the Package Check-only row is not on Overview'); }
       if(!/matches no student package/.test(r.ov || '')){ bad++; console.error('One case: Package Check cannot see the Overview reason (ov3646) · ' + r.ov); }
       const s = r.sales || {}; if(s.VIEW !== 'expenses' || s.q !== '#9001' || !/Nov/.test(s.month || '') || s.n !== 1){ bad++; console.error('One case: Review payment on a real-shaped item → ' + JSON.stringify(s)); }
