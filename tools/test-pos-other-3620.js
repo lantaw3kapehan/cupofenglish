@@ -80,3 +80,7 @@ const _o3637 = module.exports; module.exports = function(file){ let bad = _o3637
 const _o3638 = module.exports; module.exports = function(file){ let bad = _o3638(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = !/var out = new Uint8Array\(n\)/.test(s) && (s.match(/await bkLock3638\(\)/g) || []).length === 2 && (s.match(/bkUnlock3638\(\); \}/g) || []).length === 2 && /window\.bkLock3638 = window\.bkLock3638/.test(s);
   if(!ok){ bad++; console.error('BAD book/video pre-downloads hold whole files in memory again (3638)'); } else console.log('ok   book/video pre-downloads: pieces as Blobs, one at a time'); return bad; };
+// 3639: a page last seen in the background and then closed is not reported as frozen
+const _o3639 = module.exports; module.exports = function(file){ let bad = _o3639(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /bg: document\.hidden \? 1 : 0/.test(s) && /!\(p\.bg && !\(p\.lag > 1500\)\)/.test(s) && /if\(document\.hidden\) hbSave\(false\); \}\);   \/\* 3639/.test(s);
+  if(!ok){ bad++; console.error('BAD background tabs counted as frozen again (3639)'); } else console.log('ok   background tabs not counted as frozen'); return bad; };
