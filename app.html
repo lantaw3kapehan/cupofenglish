@@ -2630,11 +2630,12 @@ if(ti){
 const chip = ti.status==='On time'?'green':ti.status==='Late'?'red':'teal';
 h += `<h2>Time-in</h2><div class="tin done"><div class="grow"><div class="big num">${esc(ti.time)}</div>
 <div class="lab">${ti.mins!==''&&ti.mins!=null?`${Math.abs(ti.mins)} min ${ti.mins>=0?'before':'after'} first class`:'Recorded'}</div>${ti.speed ? `<div style="margin-top:6px">${netBadge(ti.speed, { at: ti.time, kind: 'timein', mine: 1 })}</div>` : ''}</div>
-<span class="chip ${chip}">${esc(ti.status)}</span></div>`;
+<span class="chip ${chip}">${esc(ti.status)}</span></div>${window.ti3651 ? ti3651.chatLink() : ''}`;
 } else {
+const tw3651 = first && !D.shift && window.ti3651 ? ti3651.win(first.start) : null;   /* 3651: opening, due and first class shown apart; the button says Opens HH:MM until it opens */
 h += `<h2>Time-in</h2><div class="tin"><div class="grow"><div class="lab">${first?`First class ${tm(first.start)}${first.student?' · '+esc(first.student):''}`:'No class on your calendar today'}</div>
-<div class="small mute">Time in here · then send your time-in picture to Team Chat › Time-in</div></div>
-<button class="btn teal" onclick="timeInSheet()">Time in</button></div>`;
+${tw3651 ? `<div class="small ti3651w">Opens ${tw3651.op} · Due ${tw3651.due} · First class ${tw3651.cls}</div>` : ''}<div class="small mute">Time in here · then send your time-in picture to Team Chat › Time-in</div></div>
+${tw3651 && ti3651.state(tw3651.opMs, tw3651.dueMs) === 'early' ? `<button class="btn ghost" data-st3651="early" data-op3651="${tw3651.opMs}" data-due3651="${tw3651.dueMs}" data-opl3651="${tw3651.op}" aria-label="Time-in opens at ${tw3651.op}. Tap for details." onclick="timeInSheet()">Opens ${tw3651.op}</button>` : `<button class="btn teal" ${tw3651 ? `data-op3651="${tw3651.opMs}" data-due3651="${tw3651.dueMs}" data-opl3651="${tw3651.op}"` : ''} onclick="timeInSheet()">Time in</button>`}</div>`;
 }
 
 const todo = [];
@@ -53824,6 +53825,27 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   let q = 0; const soon = () => { if(!q) q = setTimeout(() => { q = 0; paint(); }, 50); };
   const hook = () => { const n = nav(); if(n && !n._o3650){ n._o3650 = 1; new MutationObserver(ms => { if(ms.some(x => [...x.addedNodes, ...x.removedNodes].some(y => !(y.dataset && /^t3650/.test(y.dataset.v || '')) && !(y.parentNode && y.parentNode.classList && y.parentNode.classList.contains('b3650'))))) soon(); }).observe(n, { childList: true }); } paint(); };
   setInterval(() => { if(!document.hidden) hook(); }, 2000); window.addEventListener('hashchange', soon); setTimeout(hook, 0);
+})();
+</script>
+<script id="b3651">
+/* 3651 (teacher audit 17 Dec, T02: Today showed an enabled "Time in" before 15:20 while the header said it opens at 15:20): one window for
+   the whole Today card, from the existing rule (opens 40 minutes before the first class, on time until 30 minutes before; the rule itself is
+   not changed). Before it opens the button reads "Opens 15:20" in the quiet style and tapping it only explains (timeInSheet already refuses
+   early); from 15:20 it is the usual "Time in". After the server records the time-in, Today shows "Open Time-in chat". */
+(function(){
+  const p2 = n => ('0' + n).slice(-2), hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const win = function(startIso){ const st = new Date(startIso); if(isNaN(st)) return null; const op = new Date(+st - 40 * 6e4), due = new Date(+st - 30 * 6e4);
+    return { op: hm(op), due: hm(due), cls: hm(st), opMs: +op, dueMs: +due }; };
+  const state = function(opMs, dueMs, now){ now = now == null ? Date.now() : now; return now < opMs ? 'early' : now < dueMs ? 'open' : 'due'; };
+  const chatLink = function(){ try{ if(!(window.chatOn1400 && chatOn1400())) return ''; }catch(e){ return ''; } return '<div style="margin:6px 0 0"><button type="button" class="btn ghost sm" onclick="ti3651.openChat()">Open Time-in chat</button></div>'; };
+  const openChat = function(){ try{ go('chat'); }catch(e){} let n = 0; (function w(){ try{ if(window.chat1400 && document.querySelector('#v-chat .ch')){ chat1400.open('timein'); return; } }catch(e){} if(++n < 60) setTimeout(w, 150); })(); };
+  function tick(){ try{ document.querySelectorAll('button[data-op3651]').forEach(b => { const op = +b.dataset.op3651, due = +b.dataset.due3651, st = state(op, due);
+      const txt = st === 'early' ? 'Opens ' + b.dataset.opl3651 : 'Time in', mins = Math.ceil((op - Date.now()) / 6e4);
+      if(b.textContent !== txt) b.textContent = txt; b.classList.toggle('teal', st !== 'early'); b.classList.toggle('ghost', st === 'early');
+      const al = st === 'early' ? 'Time-in opens at ' + b.dataset.opl3651 + ', in ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. Tap for details.' : st === 'due' ? 'Time in. The on-time window has passed.' : 'Time in';
+      if(b.getAttribute('aria-label') !== al) b.setAttribute('aria-label', al); b.dataset.st3651 = st; }); }catch(e){} }
+  window.ti3651 = { win, state, chatLink, openChat, tick };
+  setInterval(() => { if(!document.hidden) tick(); }, 5000); document.addEventListener('visibilitychange', tick);
 })();
 </script>
 <script id="b3645">
