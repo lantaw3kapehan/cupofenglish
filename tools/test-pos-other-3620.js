@@ -72,3 +72,7 @@ const _o3635b = module.exports; module.exports = function(file){ let bad = _o363
 const _o3636 = module.exports; module.exports = function(file){ let bad = _o3636(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /if\(busy && Date\.now\(\) - busyAt > 20000\) busy = 0;/.test(s) && /op: 'overview', token: TOKEN \}\), signal: ac\.signal \}\)/.test(s) && /if\(FLY\[k\] && Date\.now\(\) - \(FLY\[k\]\.t0 \|\| 0\) < 20000\)/.test(s) && /f\.t0 = Date\.now\(\); FLY\[k\] = f;/.test(s);
   if(!ok){ bad++; console.error('BAD Lates refresh can get stuck again (3636)'); } else console.log('ok   Lates refresh never stuck; a hung read is not shared'); return bad; };
+// 3637 (Julia 7.7 s to load saved copies): every saved copy is dated when used, removed after 14 days unused, all together kept under 20 M characters; daily size report
+const _o3637 = module.exports; module.exports = function(file){ let bad = _o3637(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = /function lruTouch\(k\)\{ if\(!BIGK\.test\(k\)\) return;/.test(s) && /if\(op==='get'\)\{ if\(k in MEM\)\{ lruTouch\(k\); return MEM\[k\]; \} return null; \}/.test(s) && /if\(tot > 20e6\)/.test(s) && /else if\(now - lru\[k\] > 14\)\{ del\.push\(k\); delete lru\[k\]; \}/.test(s) && /fn: \('store:'/.test(s);
+  if(!ok){ bad++; console.error('BAD saved copies can pile up again (3637)'); } else console.log('ok   saved copies: dated, 14-day limit, 20 M cap, daily size report'); return bad; };
