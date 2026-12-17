@@ -121,10 +121,13 @@ Deno.serve(async (req: Request) => {
     // v18: named groups (chat_groups.members) — only the people chosen, plus management
     const CUST: Record<string, string[]> = {}; (await groupRows()).forEach((g: any) => { if (Array.isArray(g.members)) CUST[g.id] = g.members.map(String); });
     const inGroup = (n: string, gid: string) => isMg(n) || (CUST[gid] ? CUST[gid].some((x) => lc(x) === lc(n)) : !(Array.isArray(gx[gid]) ? gx[gid] : []).some((x) => lc(String(x)) === lc(n)));
-    const members = (gid: string) => gid.startsWith("dm:") ? [...mg, ...pilot.filter((p) => "dm:" + lc(p) === gid), ...staffL.filter((p) => "dm:" + lc(p) === gid)]
+    // 3645 (Misty 17 Dec, audit P0-01: "yes"): a private thread between two management accounts, mm:<a>+<b> (sorted, lower case); only those two see it
+    const mmId = (a: string, b: string) => "mm:" + [lc(a), lc(b)].sort().join("+");
+    const mmPair = (gid: string) => gid.startsWith("mm:") ? gid.slice(3).split("+") : [];
+    const members = (gid: string) => gid.startsWith("mm:") ? mg.filter((n) => mmPair(gid).includes(lc(n))) : gid.startsWith("dm:") ? [...mg, ...pilot.filter((p) => "dm:" + lc(p) === gid), ...staffL.filter((p) => "dm:" + lc(p) === gid)]
       : CUST[gid] ? [...new Set([...mg, ...everyone.filter((n) => !isMg(n) && inGroup(n, gid))])]
       : gid === "staff" ? [...mg, ...staffL] : [...mg, ...pilot].filter((n) => inGroup(n, gid));   // teacher groups: management + teachers only
-    const canSee = (gid: string) => gid.startsWith("dm:") ? (mgmt || gid === "dm:" + lc(me)) : (mgmt || (CUST[gid] ? inGroup(me, gid) : gid === "staff" ? meKind === "staff" : meKind === "teacher" && inGroup(me, gid)));
+    const canSee = (gid: string) => gid.startsWith("mm:") ? (mgmt && mmPair(gid).length === 2 && mmPair(gid).includes(lc(me)) && mmPair(gid).every((k) => mg.some((x) => lc(x) === k))) : gid.startsWith("dm:") ? (mgmt || gid === "dm:" + lc(me)) : (mgmt || (CUST[gid] ? inGroup(me, gid) : gid === "staff" ? meKind === "staff" : meKind === "teacher" && inGroup(me, gid)));
     const need = () => { if (!mgmt) throw new Error("Management only"); };
     const lbl = (n: string) => { const r = SRo.rows[lc(n)]; return (r && r.role !== "teacher" && !SRo.tsess.has(lc(n)) ? "" : "Teacher ") + n; };
     const msg = async (id: number) => { const { data } = await db.from("chat_messages").select("*").eq("id", id).maybeSingle(); if (!data || !canSee(data.gid)) throw new Error("Not found"); return data; };
@@ -153,6 +156,7 @@ Deno.serve(async (req: Request) => {
         groupRows(),
         db.from("chat_reads").select("mid,chat_messages!inner(gid,mentions,needs_reply,hidden,author_mgmt)").eq("name", me).is("seen_at", null).eq("chat_messages.hidden", false).limit(1000)]);
       const L = (G || []).filter((g: any) => g.kind === "group").map((g: any) => ({ id: g.id, name: g.name, kind: g.kind, sort: g.sort }));
+      if (mgmt) mg.filter((n) => lc(n) !== lc(me)).forEach((n) => L.push({ id: mmId(me, n), name: n, kind: "direct", sort: 90, private: true } as any));   // 3645
       if (mgmt) { pilot.forEach((p) => L.push({ id: "dm:" + lc(p), name: "Teacher " + p, kind: "direct", sort: 100 })); staffL.forEach((p) => L.push({ id: "dm:" + lc(p), name: p, kind: "direct", sort: 101 })); }
       else L.push({ id: "dm:" + lc(me), name: "Management", kind: "direct", sort: 100 });
       const ids = L.map((g: any) => g.id);
@@ -163,7 +167,7 @@ Deno.serve(async (req: Request) => {
       const V = L.filter((g: any) => canSee(g.id));
       /* 2031 (9 Nov, Misty: "someone who sent a message should always be at the top, like in common chats"): time of the last message per chat */
       const last: any = {}; try { const { data: LA } = await db.rpc("coe_chat_last", { p_ids: V.map((g: any) => g.id) }); (LA || []).forEach((x: any) => { if (x.last_at) last[x.gid] = x.last_at; }); } catch (_e) { /* the list still shows, in its usual order */ }
-      return V.map((g: any) => ({ id: g.id, name: g.name, kind: g.kind, unread: un[g.id] || 0, tagged: at[g.id] || 0, fromMg: fm[g.id] || 0, last: last[g.id] || null, ...(CUST[g.id] ? { custom: true, people: CUST[g.id] } : {}) }));
+      return V.map((g: any) => ({ id: g.id, name: g.name, kind: g.kind, ...(g.private ? { private: true } : {}), unread: un[g.id] || 0, tagged: at[g.id] || 0, fromMg: fm[g.id] || 0, last: last[g.id] || null, ...(CUST[g.id] ? { custom: true, people: CUST[g.id] } : {}) }));
     }
     async function push(to: string[], title: string, body: string, tag: string, soft = false) {
       let T = [...new Set(to.filter((n) => n && lc(n) !== lc(me)))]; if (!T.length) return;
@@ -227,7 +231,7 @@ Deno.serve(async (req: Request) => {
     // v23 (2014, 9 Nov, Misty: "for the group of ALL TEACHERS, allow me to edit its group name"): management renames any group
     if (a === "grename") {
       need(); const gid = str(b.gid, 60), name = str(b.name, 60); if (name.length < 2) throw new Error("Name the group");
-      if (gid.startsWith("dm:")) throw new Error("Direct chats keep the person's name");
+      if (gid.startsWith("dm:") || gid.startsWith("mm:")) throw new Error("Direct chats keep the person's name");
       const { data: G0 } = await db.from("chat_groups").select("id,name,kind,archived_at").eq("id", gid).maybeSingle(); if (!G0 || G0.kind !== "group" || G0.archived_at) throw new Error("Pick a group");
       if (lc(name) === lc(G0.name)) return out({ ok: true, gid, name });
       if ((await groupRows()).some((g: any) => g.id !== gid && lc(g.name) === lc(name))) throw new Error("There is already a group with that name");
@@ -384,12 +388,13 @@ Deno.serve(async (req: Request) => {
       if (fk) { (row as any).kind = fk; (row as any).meta = fm; }
       const m = await insertMsg(row);
       await markReplied(gid, parent);
-      const gname = gid.startsWith("dm:") ? (mgmt ? "Management" : (meKind === "teacher" ? "Teacher " : "") + me) : ((await db.from("chat_groups").select("name").eq("id", gid).maybeSingle()).data?.name || "Team Chat");
+      const pv = gid.startsWith("mm:");   // 3645: private thread · the lock-screen alert never shows the words
+      const gname = pv ? "Private" : gid.startsWith("dm:") ? (mgmt ? "Management" : (meKind === "teacher" ? "Teacher " : "") + me) : ((await db.from("chat_groups").select("name").eq("id", gid).maybeSingle()).data?.name || "Team Chat");
       const others = (tiT ? mg : mem).filter((n) => lc(n) !== lc(me));   // 1495: Time-in alerts go to management only (soft)
-      const loud: string[] = tiT ? [] : men.includes("all") || gid === "ann" || nr || cf || gid.startsWith("dm:") ? others : men;
+      const loud: string[] = tiT ? [] : men.includes("all") || gid === "ann" || nr || cf || gid.startsWith("dm:") || pv ? others : men;
       const what = body || (fk === "video" ? "Sent a video" : fk === "file" ? "Sent a file: " + fm.file.name : b.voice ? "Voice message" : imgP.length > 1 ? "Sent " + imgP.length + " pictures" : "Sent a picture");
-      await push(loud, dn(me) + " · " + gname, (men.length ? "Tagged you: " : "") + what, "chat-at-" + m.id);   // chat-at-*: urgent (sw.js keeps it on screen)
-      await push(others.filter((n) => !loud.some((x) => lc(x) === lc(n))), dn(me) + " · " + gname, what, "chat-" + m.id + "|" + gid, true);
+      await push(loud, dn(me) + " · " + gname, pv ? "New private message" : (men.length ? "Tagged you: " : "") + what, "chat-at-" + m.id);   // chat-at-*: urgent (sw.js keeps it on screen)
+      await push(others.filter((n) => !loud.some((x) => lc(x) === lc(n))), dn(me) + " · " + gname, pv ? "New private message" : what, "chat-" + m.id + "|" + gid, true);
       // 2008: a teacher posting in a group chat while her own class runs gets a reminder (the database notes it in coe_class_chat)
       let cls: any = null;
       if (!mgmt && !gid.startsWith("dm:") && gid !== "timein" && row.kind !== "quick") {
