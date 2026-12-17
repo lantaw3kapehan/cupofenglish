@@ -13,6 +13,9 @@ module.exports = async function(file){
   need(/#v-today \.b2\{min-height:36px\}/, 'T07 Today buttons under 36 px');
   need(/aria-label="' \+ e\(\(need \? 'Read and sign ' : 'Read '\) \+ d\.title/, 'T24 Read does not name its document');
   need(/China time 北京时间 \(UTC\+8, the same clock as Philippine time\)/, 'T13 My open times does not explain the time zone');
+  need(/h\.className = 'yr3674'/, 'T18 Pay history is not grouped by year');
+  need(/✓ with a time means done · late and missing are written out/, 'T19 Activity log still says "only green is done"');
+  need(/'Top rank reached\.', open0 \? 'Your rank comes from your teaching\. Trainings unlock books and courses/, 'T22 Trainings still says every rank reached above an open training');
   let chromium; try{ ({ chromium } = require('playwright')); }catch(e){ if(!bad) console.log('ok   teacher audit batch 2 (source only)'); return bad > 0; }
   const b = await chromium.launch();
   try{ const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());

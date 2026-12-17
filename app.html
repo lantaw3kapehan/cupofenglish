@@ -45232,7 +45232,7 @@ body.is-mgr #app #v-mtoday > *::before{box-shadow:none}
       c.ev = keep; }); live.forEach(o => o.ev.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0)); }catch(e){} }
   function paint(){ if(!S) return; const r = S.r, mine = typeof D !== 'undefined' && D && !D.mgr;   /* 2901: a teacher sees her own day */
     if(r && !r.__rg3203){ r.__rg3203 = 1; regroup(r); }
-    let h = '<div class="ah95">' + (S.el ? '' : '<h1 style="padding-right:48px">' + (mine ? 'My activity history' : 'Activity history') + '</h1>') + '<div class="small mute">' + (mine ? '' : E(typeof tName === 'function' ? tName(S.name) : S.name) + ' · ') + 'Class by class · server times (Philippine time) · the chips show In · Homework · Note · Video after each step' + (mine ? ' · only green is done' : '') + '</div>'
+    let h = '<div class="ah95">' + (S.el ? '' : '<h1 style="padding-right:48px">' + (mine ? 'My activity history' : 'Activity history') + '</h1>') + '<div class="small mute">' + (mine ? '' : E(typeof tName === 'function' ? tName(S.name) : S.name) + ' · ') + 'Class by class · server times (Philippine time) · each class shows In · Homework · Note · Video · ✓ with a time means done · late and missing are written out' + '</div>'
       + '<div class="row" style="gap:8px;align-items:center;margin:12px 0"><button class="btn sm ghost" onclick="ah2895.day(-1)">‹</button><b class="grow" style="text-align:center">' + E(dayLab(S.day)) + '</b><button class="btn sm ghost" onclick="ah2895.day(1)"' + (S.day >= PHd() ? ' disabled' : '') + '>›</button></div>'
       + '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ' + (S.miss ? 'ghost' : 'teal') + '" onclick="ah2895.miss(false)">All classes</button><button class="btn sm ' + (S.miss ? 'teal' : 'ghost') + '" onclick="ah2895.miss(true)">Missing or late only</button>' + (S.el ? '' : '<button class="btn sm ghost" onclick="actLog(\'' + E(S.name) + '\',\'' + S.day + '\')">Every save (log)</button>') + '</div>';
     if(S.err) h += '<div class="empty">' + E(S.err) + '</div>';
@@ -52968,6 +52968,12 @@ body:not(.is-mgr) #v-pay .m3617{margin-top:8px}
       rows.forEach((x, i) => { const want = i >= 6; if(x.classList.contains('x3617') !== want) x.classList.toggle('x3617', want); });
       rows.forEach(x => { const td = x.querySelector('td'); const k = td.textContent.replace(/ · slip \d$/, ''); seen[k] = (seen[k] || 0) + 1; });
       const n = {}; rows.forEach(x => { const td = x.querySelector('td'); const k = td.textContent.replace(/ · slip \d$/, ''); if(seen[k] > 1){ n[k] = (n[k] || 0) + 1; const t = k + ' · slip ' + n[k]; if(td.textContent !== t) td.textContent = t; } });
+      /* 3674 (teacher audit T18): the pay history is grouped by year (a year line above each year's first month); added once, so it never loops */
+      let py = ''; rows.forEach(x => { const y = ((x.querySelector('td') || {}).textContent || '').match(/\b(20\d\d)\b/); const yr = y ? y[1] : ''; if(!yr || yr === py) return; py = yr;
+        const pr = x.previousElementSibling; let h = pr && pr.classList.contains('yr3674') ? pr : null;
+        if(!h){ h = document.createElement('tr'); h.className = 'yr3674'; h.innerHTML = '<th colspan="4" scope="rowgroup">' + yr + '</th>'; x.before(h); }
+        else if(h.textContent !== yr) h.firstChild.textContent = yr;
+        if(h.classList.contains('x3617') !== x.classList.contains('x3617')) h.classList.toggle('x3617', x.classList.contains('x3617')); });
       let m = tb.nextElementSibling && tb.nextElementSibling.classList.contains('m3617') ? tb.nextElementSibling : null;
       if(rows.length > 6 && !m){ m = document.createElement('div'); m.className = 'm3617'; m.appendChild(link('Show all ' + rows.length + ' months ›', () => { tb.classList.toggle('o3617'); m.firstChild.textContent = tb.classList.contains('o3617') ? 'Show fewer' : 'Show all ' + rows.length + ' months ›'; })); tb.after(m); } } }
   let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; try{ tidy(); }catch(e){} }); };
@@ -53016,6 +53022,9 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
 .sc3622.sm{display:flex;width:max-content;max-width:100%;font-size:11.5px;line-height:18px;padding:0 8px;margin:4px 0 0;gap:5px}.sc3622::before{flex:none}
 #v-students .c504 .tg .sc3622{font-size:11.5px;padding:0 8px}
 #ny2773 .on3622{display:block;color:#A8431F;font-weight:600;font-size:12.5px;margin-top:4px}
+</style>
+<style id="css3674">
+#v-pay tr.yr3674 th{text-align:left;font-size:13px;font-weight:700;color:#2F2752;padding:12px 4px 4px;border:0;background:none}
 </style>
 <style id="css3667">
 /* 3667 (teacher audit T07 and the shared visual spec: 8 controls on Today under 36 px): bigger touch areas, same look */
@@ -53459,7 +53468,9 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   const dropLine = (v, id) => { const o = v.querySelector('#' + id); if(o) o.remove(); };
   const n1 = x => (Math.round(x * 10) / 10).toLocaleString('en-US');
   function trainLine(v){ try{ const c = typeof GR !== 'undefined' && GR && GR.career; if(!c || !c.rank) return dropLine(v, 'cl3368t');
-      if(!c.next) return putLine(v, 'cl3368t', 'happy', 'Top of the ladder.', 'Every rank reached. Thank you for setting the standard.');
+      if(!c.next){   /* 3673 (teacher audit T22, Kat: "Every rank reached" above "Next up · Final Demo"): rank and trainings are told apart */
+        const nb0 = v.querySelector('.h6-r .ck.n b'), open0 = nb0 ? nb0.textContent.trim() : '';
+        return putLine(v, 'cl3368t', 'happy', 'Top rank reached.', open0 ? 'Your rank comes from your teaching. Trainings unlock books and courses · still open: ' + open0 + '.' : 'Every rank reached and every training done. Thank you for setting the standard.'); }
       const life = +c.lifetime || 0, units = +c.next.units || 0, ul = Math.max(0, Math.round((units - life) * 10) / 10), pct = Math.min(100, Math.round(life / Math.max(1, units) * 100));
       const h4 = (v.querySelector('.h6-r h4') || {}).textContent || '', mm = h4.match(/(\d+) of (\d+) trainings? done/), tl = mm ? Math.max(0, +mm[2] - +mm[1]) : 0;
       const nb = v.querySelector('.h6-r .ck.n b'), nt = nb ? nb.textContent.trim() : '';
