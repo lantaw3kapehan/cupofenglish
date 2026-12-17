@@ -53004,23 +53004,32 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
 #v-students .c504 .tg .sc3622{font-size:11.5px;padding:0 8px}
 #ny2773 .on3622{display:block;color:#A8431F;font-weight:600;font-size:12.5px;margin-top:4px}
 </style>
+<style id="css3659">
+#tv2 .fc .nt3659{margin-top:10px}
+#tv2 .fc .nt3659 .r{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:#FFF6F2;border:1px solid #F1C9B9;border-left:4px solid #E4846B;border-radius:10px;padding:8px 12px;margin-top:6px}
+#tv2 .fc .nt3659 b{color:#A8431F;font-size:13px;font-weight:700}
+#tv2 .fc .nt3659 span{color:#2B2540;font-size:15px;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+#tv2 .fc .nt3659 .nb::before{display:none!important}
+#tv2 .fc .nt3659 .nb{background:none!important;border:0!important;border:0;color:#2F7A73;font-weight:700;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+</style>
 <script id="b3622">(function(){ if(window.__3622) return; window.__3622 = 1;
   const E = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dm = d => { try{ return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Manila' }); }catch(e){ return ''; } };
   const hm = d => { try{ return new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Manila' }); }catch(e){ return ''; } };
+  const PD = x => { const t = String(x || ''); return new Date(/^\d{4}-\d\d-\d\d \d/.test(t) ? t.replace(' ', 'T') : t); };   /* 3659: Safari reads "2026-12-17 16:55" as no date, so a note never found its class on iPhones */
   const stus = () => (D.students || []).concat(D.special || [], D.moved || []);
   /* what each student's teacher still owes: progress checks management asked for (same rule as the To do list), then any Needs you line that names one student */
   function owed(){ const P = {}; const add = (code, x) => { (P[code] = P[code] || []).push(x); };
     try{ const seen = {}; ((typeof TMSG !== 'undefined' && TMSG && TMSG.threads) || []).forEach(t => { const m = String((t && t.root && t.root.text) || '').match(/progress check\s*\((ST-\d{4}-\d{3})\)/i); if(!m) return; const code = m[1].toUpperCase(); if(seen[code]) return; seen[code] = 1;
         if(window.PCDONE && PCDONE[code]) return; const st = stus().find(s => s.code === code), lc = st && st.lastCheck; if(lc && String(lc).slice(0, 10) >= String(t.root.at || '').slice(0, 10)) return;
-        add(code, { k: 'pc', label: 'Progress check due · asked ' + dm(t.root.at), short: 'Check due', go: 'Fill in', act: () => pcForm(code) }); }); }catch(e){}
+        add(code, { k: 'pc', label: 'Progress check due · asked ' + dm(PD(t.root.at)), short: 'Check due', go: 'Fill in', act: () => pcForm(code) }); }); }catch(e){}
     try{ const RE = /^📌\s*(.+?)\s*\((ST-\d{4}-\d{3})\)\s*·\s*(Monthly feedback|Homework or class note|Class video|Note for the next class)/;   /* 3623: Notify teacher from the management student card */
       ((typeof TMSG !== 'undefined' && TMSG && TMSG.threads) || []).forEach(t => { const r = t && t.root; if(!r || r.role !== 'mgmt') return; const m = RE.exec(String(r.text || '')); if(!m) return; const code = m[2].toUpperCase(), kind = m[3];
         const answered = !!r.ack || (t.replies || []).some(x => x.role !== 'mgmt'), from = r.from && r.from !== 'CupOfEnglish' ? r.from : 'management', act = () => tMsgOpen(r.id);
-        if(kind === 'Note for the next class'){ if(r.ack) return; const c = (D.schedule || []).filter(x => x && x.code === code && !x.cancelled && +new Date(x.end) > +new Date(r.at)).sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
-          if(!c || +new Date(c.end) < Date.now()) return; add(code, { k: 'nt', cid: c.id, label: 'Note from ' + from + ' for this class', short: 'Note', go: 'Read', act }); return; }
+        if(kind === 'Note for the next class'){ if(r.ack) return; const c = (D.schedule || []).filter(x => x && x.code === code && !x.cancelled && +new Date(x.end) > +PD(r.at)).sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
+          if(!c || +new Date(c.end) < Date.now()) return; const msg = String(r.text || '').replace(/^[^\n]*\n?/, '').replace(/\s+/g, ' ').trim(); add(code, { k: 'nt', cid: c.id, note: 1, msg, from, label: 'Note from ' + from + ' for this class', short: 'Note', go: 'Read', act }); return; }
         if(answered) return; if(kind === 'Monthly feedback'){ try{ const x = ((typeof FB !== 'undefined' && FB && FB.students) || []).find(y => y.code === code); if(x && x.done) return; }catch(e){} }
-        add(code, { k: 'nt', label: kind + ' · asked ' + dm(r.at), short: { 'Monthly feedback': 'Feedback due', 'Homework or class note': 'Homework due', 'Class video': 'Video due' }[kind] || kind, go: 'Open', act }); }); }catch(e){}
+        add(code, { k: 'nt', label: kind + ' · asked ' + dm(PD(r.at)), short: { 'Monthly feedback': 'Feedback due', 'Homework or class note': 'Homework due', 'Class video': 'Video due' }[kind] || kind, go: 'Open', act }); }); }catch(e){}
     try{ const L = stus(); document.querySelectorAll('#v-today .q1106 .qr').forEach(r => { const kind = ((r.querySelector('.qk .chip') || {}).textContent || '').trim(), qt = ((r.querySelector('.qt') || {}).textContent || '').trim(), qs = ((r.querySelector('.qs') || {}).textContent || '').trim();
         let code = ((qt + ' ' + qs).match(/ST-\d{4}-\d{3}/i) || [])[0]; code = code ? code.toUpperCase() : '';
         if(!code){ const nm = (qt.match(/^([A-Za-z][A-Za-z .'-]{0,30}?)(?=\s*(?:[\u3400-\u9fff]|·|$))/) || [])[1]; if(nm){ const M = L.filter(s => String(s.name || s.student || '').trim().toLowerCase() === nm.trim().toLowerCase()); if(M.length === 1) code = M[0].code; } }
@@ -53034,7 +53043,15 @@ body:not(.is-mgr) #ah2901 .blk.nd3618 :is(.sm95,details.st95){display:none!impor
     have.forEach(x => x.remove()); if(L.length) host.insertAdjacentHTML('beforeend', L.map(x => chip(code, x, sm)).join('')); }
   function tidy(){ if(typeof D === 'undefined' || !D || D.mgr) return; P = owed();
     const byId = {}; (D.schedule || []).forEach(c => { if(c && c.id && (c.day === D.today || !byId[c.id])) byId[c.id] = c; });   /* today's class wins when an id repeats on other days (Jane's 17:00 kept a chip after it ended) */
-    document.querySelectorAll('#tv2 .fc[data-id]').forEach(fc => { const c = byId[fc.dataset.id]; if(!c || !c.code || c.cancelled) return; put(fc.querySelector('.top > div > div'), c.code, false, c.id); });
+    document.querySelectorAll('#tv2 .fc[data-id]').forEach(fc => { const c = byId[fc.dataset.id]; const top = fc.querySelector('.top > div'); let ln = fc.querySelector('.nt3659');
+      if(!c || !c.code || c.cancelled){ if(ln) ln.remove(); return; }
+      /* 3659 (Misty 17 Dec 16:57 "show alongside the student's name… they don't open Needs you"): the note itself sits on the class card */
+      const N = (P[c.code] || []).filter(x => x.note && (!x.cid || x.cid === c.id)), keep = P[c.code]; P[c.code] = (keep || []).filter(x => !x.note); put(fc.querySelector('.top > div > div'), c.code, false, c.id); P[c.code] = keep;
+      const want = N.map(x => x.from + '|' + x.msg).join('||');
+      if(!N.length){ if(ln) ln.remove(); return; } if(ln && ln.dataset.k === want) return; if(ln) ln.remove();
+      ln = document.createElement('div'); ln.className = 'nt3659'; ln.dataset.k = want;
+      ln.innerHTML = N.map((x, k) => '<div class="r"><b>📌 Note from ' + E(x.from) + ' for this class</b><span>' + E(x.msg || '') + '</span><button type="button" class="sc3622 nb" data-c3622="' + E(c.code) + '" data-k3622="' + E(x.label) + '">Got it · reply</button></div>').join('');
+      const row = top && top.firstElementChild; if(row) row.after(ln); });
     document.querySelectorAll('#v-today tr[data-id] td.n').forEach(td => { const tr = td.closest('tr'), c = byId[tr.dataset.id]; if(!c || !c.code || c.cancelled || +new Date(c.end) < Date.now()){ td.querySelectorAll(':scope > .sc3622').forEach(x => x.remove()); return; } put(td, c.code, true, c.id); });   /* a class already taught shows no chip (the student and My students still do) */
     document.querySelectorAll('#v-students .c504').forEach(cd => { const m = /openStudent\('([^']+)'\)/.exec(cd.getAttribute('onclick') || ''); if(m) put(cd.querySelector('.tg'), m[1], true); });
     const ny = document.getElementById('ny2773'), it = ny && ny.querySelector('.it'), first = document.querySelector('#v-today .q1106 .qr'), code = first && first.dataset.s3622;
