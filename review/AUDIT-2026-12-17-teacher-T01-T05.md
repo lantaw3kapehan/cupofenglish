@@ -28,3 +28,18 @@ Nothing was changed in the database, attendance, messages, access, contracts or 
 
 ## Rollback
 `git revert` the commit for each item; nothing else changed.
+
+## Released 17 Dec 16:20 (Misty 15:49: "okay go ahead"; T10 = 2–3 min; Operations only = yes)
+- **App 3086** on main (a5fc5d5) includes T01–T05, 3655 "Operations only" and T10. Teachers pick it up on their next open; there is no forced refresh.
+- **T10:** Talk of the Day now says "first 2–3 minutes" (the free-talk limit) on Today, the Talk page and the Talk library. The Guides pictures were not changed.
+- **3655 · Operations only:**
+  - The teacher's new message has a third choice, "Operations only", and its Send button reads "Send to Operations only".
+  - Database (migration p3655): writes_msgs maps 'ops' to Operations, true to President, and anything else to Management. coe_teacher_waiting now says who each conversation was for. coe_ops_queue never lists "Management only" messages; before this, Celine's Ops Desk could show their first 140 characters.
+  - The old definitions are saved in archive.fn_backup_3655.
+  - It was checked live in a rolled-back transaction, and no test rows were left.
+  - coe v77 keeps "Operations only" out of the President's Notices. coe-ops v42 keeps it out of the President's view of Operations. Calls after the deploys answer 200.
+- **Rollback:**
+  - App: `git revert a5fc5d5`, plus the teacher commits if needed.
+  - Server: redeploy coe v76 (8455f510) and coe-ops v41 (d8db39d1).
+  - Database: run each definition in archive.fn_backup_3655.
+- **Note:** Monitor still logs that a teacher sent a message (the "Message" activity), without the text.
