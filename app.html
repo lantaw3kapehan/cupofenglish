@@ -2459,7 +2459,7 @@ function logout(silent){
 if(!silent && TOKEN) api('signOut', TOKEN).catch(()=>{});
 store('del', KEY_T); store('del', KEY_D); store('del','coe.mo'); window._pf = 0; try{ window.purge3658 && purge3658(); }catch(e){} Object.keys(MEM).forEach(k => store('del', k));    
 TOKEN = null; D = null; MO = null; MS = null; TD = TT = AT = SC = MN = AC = DB = PL = null; MYP = null; NAVKEY = '';
-hide('app'); show('login'); show('lg1'); hide('lg2');
+hide('app'); show('login'); show('lg1'); hide('lg2'); if(!silent){ try{ setTimeout(function(){ location.reload(); }, 60); }catch(e){} }   /* 3664 (teacher audit T06, clear the previous account's data): a sign-out starts the page afresh, so nothing the last account opened stays in memory for the next one */
 try{ document.querySelectorAll('[id^="v-"]').forEach(v => { v.innerHTML = ''; }); const sb = document.getElementById('sheetBody'); if(sb) sb.innerHTML = ''; const sh = document.getElementById('sheet'); if(sh) sh.classList.remove('on'); }catch(e){}   /* 2000: no drawn screen survives a sign-out */
 ['PCK', 'PCKM', 'RDY', 'RP', 'LV', 'MSG', 'TRL', 'REN', 'TFU', 'PF', 'GR', 'HL', 'MYR', 'STU', 'RPT'].forEach(n => { try{ window.eval(n + ' = null'); }catch(e){} });
 try{ VIEW = ''; history.replaceState(null, '', location.pathname); }catch(e){}
@@ -7207,9 +7207,12 @@ const go = () => call().then(r => { if(r && r.ok){ r._at = Date.now(); try{ stor
 if(c && c.ok){ if(!warm || Date.now() - (c._at||0) > 6*3600e3) go().catch(()=>{}); return c; }
 return go(); }
 async function swr(k, call, set, paint){                       // stale-while-revalidate
-const old = kept(k); let os = null; if(old){ try{ os = JSON.stringify(old); }catch(e){} set(old); paint(); homeSoon(); }
+const L3663 = window.__swrLast3663 || (window.__swrLast3663 = {});
+const old = kept(k); let os = null, shown = L3663[k]; if(old){ try{ os = JSON.stringify(old); }catch(e){}
+  /* 3663 (after release 3087, Notices still drew twice on opening): the saved copy is not drawn again when it is what this page already drew from */
+  if(os === null || shown !== os){ set(old); paint(); homeSoon(); shown = os; } }
 /* 3662 (Operations check 17 Dec: Notices & requests drew its 90 lines two more times 15 s after opening, with nothing new): the fresh answer is drawn only when it differs */
-try{ const v = await call(); let same = false; try{ same = os !== null && JSON.stringify(v) === os; }catch(e){} set(v); keep(k, v); if(!same) paint(); homeSoon(); return v; }catch(e){ if(!old) throw e; }
+try{ const v = await call(); let vs = null; try{ vs = JSON.stringify(v); }catch(e){} const same = vs !== null && shown != null && vs === shown; set(v); keep(k, v); if(vs !== null) L3663[k] = vs; if(!same) paint(); homeSoon(); return v; }catch(e){ if(!old) throw e; }
 }
 function prefetchMgmt(){
 if(window._pf) return; window._pf = 1;
@@ -8684,7 +8687,7 @@ Promise.race([BIG_READY, new Promise(r => setTimeout(r, 1500))]).then(() => { if
    this device (no sign-out in between, or an older copy), the copies of the last account are cleared before the first screen is drawn.
    What is cleared: copies of screens and cards (box memory, card slots, Package numbers, For your decision). Device settings stay. */
 (function(){
-  var RX = /^coe\.(box3455\.|slot\.|ec3447$|pk3646$|fy2630$|b2378$)/;
+  var RX = /^coe\.(box3455\.|slot\.|ec3447$|pk3646$|fy2630$|b2378$|m\.|stu\.|cls\.|ftm$|mon\.|today\.cls$)/;   /* 3664 (teacher audit T06, clear the previous account's data): + saved screen data (coe.m.*), student and class pages, Notices teacher activity, Monitor */
   window.purge3658 = function(){ var n = 0; try{ Object.keys(localStorage).forEach(function(k){ if(RX.test(k)){ localStorage.removeItem(k); n++; } }); }catch(e){} return n; };
   var who = function(){ try{ return (typeof D !== 'undefined' && D && D.me) ? String(D.me.name || '').trim().toLowerCase() + (D.mgr ? (D.pres ? '.p' : '.m') : '.t') : ''; }catch(e){ return ''; } };
   var check = function(){ var w = who(); if(!w) return; var was = ''; try{ was = localStorage.getItem('coe.acct3658') || ''; }catch(e){}
@@ -21768,8 +21771,9 @@ if(typeof VIEW !== 'undefined' && VIEW === 'money') try{ renderMoney(); }catch(e
 (function(){
   // 1 · swr: no second paint when nothing changed
   try{ const S0 = window.swr; if(typeof S0 === 'function') window.swr = swr = async function(k, call, set, paint){
-    const old = kept(k); let oj = null; if(old){ set(old); paint(); homeSoon(); try{ oj = JSON.stringify(old); }catch(e){} }
-    try{ const v = await call(); set(v); keep(k, v); let same = false; try{ same = oj != null && JSON.stringify(v) === oj; }catch(e){} if(!same){ paint(); homeSoon(); } return v; }
+    /* 3663 (after release 3087, Notices still drew its 90 lines twice on opening): the saved copy is not drawn again when this page already drew from exactly it */
+    const L = window.__swrLast3663 || (window.__swrLast3663 = {}); const old = kept(k); let oj = null, shown = L[k]; if(old){ try{ oj = JSON.stringify(old); }catch(e){} if(oj == null || oj !== shown){ set(old); paint(); homeSoon(); shown = oj; } }
+    try{ const v = await call(); set(v); keep(k, v); let vj = null; try{ vj = JSON.stringify(v); }catch(e){} const same = vj != null && shown != null && vj === shown; if(vj != null) L[k] = vj; if(!same){ paint(); homeSoon(); } return v; }
     catch(e){ if(!old) throw e; } }; }catch(e){ console.warn('swr97', e); }
 
   // 2 · teacher Today
