@@ -7842,7 +7842,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3075;
+const COE_V = 3076;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -47248,6 +47248,9 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
    when there is one) → saved in Cache Storage "coe-books-pre", the same place and key the reader reads first (2549).
    Only outside class time (3 minutes before a class until it ends counts as class time), one file at a time, files up to 50 MB,
    not on slow or data-saver connections. A save pauses when a class starts. Nothing shows on screen. */
+/* 3638: one book or video download at a time across the app (each waits for the one before) */
+window.bkLock3638 = window.bkLock3638 || (function(){ var q = Promise.resolve(), rel = null; window.bkUnlock3638 = function(){ var r = rel; rel = null; if(r) r(); };
+  return function(){ var prev = q, mine; q = new Promise(function(r){ mine = r; }); return prev.then(function(){ rel = mine; }); }; })();
 (function(){ if(window.__p2552) return; window.__p2552 = 1;
   var SB = 'https://rlxkiahqjsabopmuhern.supabase.co', KC = 'coe-books-pre', KMAX = 50 * 1048576, KALL = 1200 * 1048576, RUN = 0, DONE = {};
   var norm = function(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
@@ -47268,10 +47271,13 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
   async function waitFree(){ while(!free() || rdBusy()) await sleep(rdBusy() ? 15e3 : 60e3); }
   function idx(){ try{ return JSON.parse(localStorage.getItem('coe.bk.pre') || '[]'); }catch(e){ return []; } }
   async function save(url, src, n){ var c = await caches.open(KC); if(await c.match(url)) return 'had';
-    var out = new Uint8Array(n), pos = 0, step = 262144;
-    while(pos < n){ await waitFree(); var e = Math.min(n, pos + step), r = await fetch(src, { cache: 'no-store', headers: { Range: 'bytes=' + pos + '-' + (e - 1) } });
-      if(r.status !== 206 && !(r.ok && pos === 0 && e === n)) return 'no'; out.set(new Uint8Array(await r.arrayBuffer()).subarray(0, e - pos), pos); pos = e; await sleep(500); }
-    await c.put(url, new Response(out, { headers: { 'Content-Type': 'application/pdf', 'Content-Length': String(n) } }));
+    /* 3638 (Misty 17 Dec: Teacher Julia's and Teacher Cy's app at 300–570 MB, everyone else about 30 MB): the whole book (up to 120 MB) was held in
+       the page's memory while it downloaded, and kept there through every class while the download paused. The pieces are now kept as files the
+       browser may keep on disk (Blob), and only one book or video downloads at a time (bkLock3638). */
+    var parts = [], pos = 0, step = 262144; await bkLock3638();
+    try{ while(pos < n){ await waitFree(); var e = Math.min(n, pos + step), r = await fetch(src, { cache: 'no-store', headers: { Range: 'bytes=' + pos + '-' + (e - 1) } });
+      if(r.status !== 206 && !(r.ok && pos === 0 && e === n)) return 'no'; var bl = await r.blob(); if(bl.size > e - pos) bl = bl.slice(0, e - pos); parts.push(bl); pos = e; await sleep(500); }
+    await c.put(url, new Response(new Blob(parts, { type: 'application/pdf' }), { headers: { 'Content-Type': 'application/pdf', 'Content-Length': String(n) } })); } finally { parts = null; bkUnlock3638(); }
     var L = idx().filter(function(x){ return x.u !== url; }); L.unshift({ u: url, n: n, at: Date.now() }); var tot = 0, keep = [];
     for(var i = 0; i < L.length; i++){ if(tot + L[i].n <= KALL){ keep.push(L[i]); tot += L[i].n; } else { try{ await c.delete(L[i].u); }catch(e){} } }
     try{ localStorage.setItem('coe.bk.pre', JSON.stringify(keep.slice(0, 200))); }catch(e){} return 'saved'; }
@@ -47316,10 +47322,10 @@ window.cm3101 = function(name, at, text, o){ o = o || {}; var E = function(s){ r
   function idx(){ try{ return JSON.parse(localStorage.getItem('coe.bk.pre') || '[]'); }catch(e){ return []; } }
   async function save(url, type){ var c = await caches.open(KC); if(await c.match(url)) return;
     var h = await fetch(url, { method: 'HEAD', cache: 'no-store' }); var n = +(h.headers.get('content-length') || 0); if(!h.ok || !n || n > KMAX) return;
-    var out = new Uint8Array(n), pos = 0, step = 262144;
-    while(pos < n){ await waitFree(); var e = Math.min(n, pos + step), r = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=' + pos + '-' + (e - 1) } });
-      if(r.status !== 206 && !(r.ok && pos === 0 && e === n)) return; out.set(new Uint8Array(await r.arrayBuffer()).subarray(0, e - pos), pos); pos = e; await sleep(500); }
-    await c.put(url, new Response(out, { headers: { 'Content-Type': h.headers.get('content-type') || type, 'Content-Length': String(n) } }));
+    var parts = [], pos = 0, step = 262144, ct = h.headers.get('content-type') || type; await bkLock3638();   /* 3638: pieces as Blobs, one download at a time */
+    try{ while(pos < n){ await waitFree(); var e = Math.min(n, pos + step), r = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=' + pos + '-' + (e - 1) } });
+      if(r.status !== 206 && !(r.ok && pos === 0 && e === n)) return; var bl = await r.blob(); if(bl.size > e - pos) bl = bl.slice(0, e - pos); parts.push(bl); pos = e; await sleep(500); }
+    await c.put(url, new Response(new Blob(parts, { type: ct }), { headers: { 'Content-Type': ct, 'Content-Length': String(n) } })); } finally { parts = null; bkUnlock3638(); }
     var L = idx().filter(function(x){ return x.u !== url; }); L.unshift({ u: url, n: n, at: Date.now() }); var tot = 0, keep = [];
     for(var i = 0; i < L.length; i++){ if(tot + L[i].n <= KALL){ keep.push(L[i]); tot += L[i].n; } else { try{ await c.delete(L[i].u); }catch(e){} } }
     try{ localStorage.setItem('coe.bk.pre', JSON.stringify(keep.slice(0, 300))); }catch(e){}

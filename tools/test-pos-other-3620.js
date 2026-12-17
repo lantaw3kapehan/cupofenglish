@@ -76,3 +76,7 @@ const _o3636 = module.exports; module.exports = function(file){ let bad = _o3636
 const _o3637 = module.exports; module.exports = function(file){ let bad = _o3637(file); const s = require('fs').readFileSync(file, 'utf8');
   const ok = /function lruTouch\(k\)\{ if\(!BIGK\.test\(k\)\) return;/.test(s) && /if\(op==='get'\)\{ if\(k in MEM\)\{ lruTouch\(k\); return MEM\[k\]; \} return null; \}/.test(s) && /if\(tot > 20e6\)/.test(s) && /else if\(now - lru\[k\] > 14\)\{ del\.push\(k\); delete lru\[k\]; \}/.test(s) && /fn: \('store:'/.test(s);
   if(!ok){ bad++; console.error('BAD saved copies can pile up again (3637)'); } else console.log('ok   saved copies: dated, 14-day limit, 20 M cap, daily size report'); return bad; };
+// 3638: book/video pre-downloads keep their pieces as Blobs (not one big Uint8Array in memory) and run one at a time
+const _o3638 = module.exports; module.exports = function(file){ let bad = _o3638(file); const s = require('fs').readFileSync(file, 'utf8');
+  const ok = !/var out = new Uint8Array\(n\)/.test(s) && (s.match(/await bkLock3638\(\)/g) || []).length === 2 && (s.match(/bkUnlock3638\(\); \}/g) || []).length === 2 && /window\.bkLock3638 = window\.bkLock3638/.test(s);
+  if(!ok){ bad++; console.error('BAD book/video pre-downloads hold whole files in memory again (3638)'); } else console.log('ok   book/video pre-downloads: pieces as Blobs, one at a time'); return bad; };
