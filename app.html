@@ -2457,7 +2457,7 @@ $('pw2').value = ''; TOKEN = r.token; store('set', KEY_T, TOKEN); hide('login');
 }
 function logout(silent){
 if(!silent && TOKEN) api('signOut', TOKEN).catch(()=>{});
-store('del', KEY_T); store('del', KEY_D); store('del','coe.mo'); window._pf = 0; Object.keys(MEM).forEach(k => store('del', k));    
+store('del', KEY_T); store('del', KEY_D); store('del','coe.mo'); window._pf = 0; try{ window.purge3658 && purge3658(); }catch(e){} Object.keys(MEM).forEach(k => store('del', k));    
 TOKEN = null; D = null; MO = null; MS = null; TD = TT = AT = SC = MN = AC = DB = PL = null; MYP = null; NAVKEY = '';
 hide('app'); show('login'); show('lg1'); hide('lg2');
 try{ document.querySelectorAll('[id^="v-"]').forEach(v => { v.innerHTML = ''; }); const sb = document.getElementById('sheetBody'); if(sb) sb.innerHTML = ''; const sh = document.getElementById('sheet'); if(sh) sh.classList.remove('on'); }catch(e){}   /* 2000: no drawn screen survives a sign-out */
@@ -8678,6 +8678,26 @@ if(window.__fast3563){ const go = () => { boot3563(); BIG_READY.then(() => { try
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else setTimeout(go, 0); }
 Promise.race([BIG_READY, new Promise(r => setTimeout(r, 1500))]).then(() => { if(BOOTED3563) return; try{ const c = TOKEN && document.readyState === 'loading' && store('get', KEY_D); if(c && window.__curtain1320) window.__curtain1320();   /* 1840: management too */ }catch(e){} boot3563(); });
 </script>
+<script id="b3658">
+/* 3658 (Operations check 17 Dec): saved screen copies never cross accounts. Sign-out clears them, and when a different account opens on
+   this device (no sign-out in between, or an older copy), the copies of the last account are cleared before the first screen is drawn.
+   What is cleared: copies of screens and cards (box memory, card slots, Package numbers, For your decision). Device settings stay. */
+(function(){
+  var RX = /^coe\.(box3455\.|slot\.|ec3447$|pk3646$|fy2630$|b2378$)/;
+  window.purge3658 = function(){ var n = 0; try{ Object.keys(localStorage).forEach(function(k){ if(RX.test(k)){ localStorage.removeItem(k); n++; } }); }catch(e){} return n; };
+  var who = function(){ try{ return (typeof D !== 'undefined' && D && D.me) ? String(D.me.name || '').trim().toLowerCase() + (D.mgr ? (D.pres ? '.p' : '.m') : '.t') : ''; }catch(e){ return ''; } };
+  var check = function(){ var w = who(); if(!w) return; var was = ''; try{ was = localStorage.getItem('coe.acct3658') || ''; }catch(e){}
+    if(was === w) return;
+    /* first run after this update: nobody is recorded yet, so only the old unscoped screen copies go (they cannot be told apart);
+       Overview figures are rebuilt from the server on this load anyway. A real change of account clears every copy. */
+    if(was) purge3658(); else { try{ Object.keys(localStorage).forEach(function(k){ if(/^coe\.box3455\.v-/.test(k) || /^coe\.box3455\.[^.]+$/.test(k)) localStorage.removeItem(k); }); }catch(e){} }
+    try{ localStorage.setItem('coe.acct3658', w); }catch(e){} };
+  window.acctCheck3658 = check;
+  /* checked before box copies are put back (3455 fill) and at every screen change */
+  document.addEventListener('DOMContentLoaded', function(){ var g0 = window.go; if(typeof g0 === 'function' && !g0.__3658){ var g1 = function(){ try{ check(); }catch(e){} return g0.apply(this, arguments); }; g1.__3658 = 1; window.go = g1; } });
+})();
+</script>
+
 
 <script>
 (function(){
@@ -54135,12 +54155,15 @@ document.addEventListener('click', function(e){ try{ if(e.target && e.target.clo
      on every redraw never reached its 20 s limit, so a box its own code had dropped stayed on screen, not clickable. The 20 s now count from
      the FIRST time the copy was shown; after that it is forgotten (screen and device), until its own code draws it again. */
   var FIRST = {};
-  function forget(vid, id){ delete FIRST[id]; MEM[vid] = (MEM[vid] || []).filter(function(x){ return x.id !== id; }); try{ localStorage.setItem(memKey(vid), JSON.stringify(MEM[vid])); }catch(e){} }
+  function forget(vid, id){ delete FIRST[id]; MEM[memKey(vid)] = (MEM[memKey(vid)] || []).filter(function(x){ return x.id !== id; }); try{ localStorage.setItem(memKey(vid), JSON.stringify(MEM[memKey(vid)])); }catch(e){} }
   function live(e){ e.removeAttribute('data-c3455'); e.inert = false; e.__h3455 = 0; delete FIRST[e.id]; HOLD = HOLD.filter(function(o){ return o.el !== e; }); }
   /* a shown copy is confirmed when its own code looks it up to update it (it may then write nothing, because the copy already says the same) */
   var gEBI = Document.prototype.getElementById;
   Document.prototype.getElementById = function(id){ var e = gEBI.call(this, id); if(e && e.__h3455 && !IN && !QUIET) live(e); return e; };
-  var memKey = function(id){ return 'coe.box3455.' + id; };
+  /* 3658 (Operations check 17 Dec: Celine's Overview showed the President's "From Operations" card and a second "From Teachers" for a few
+     seconds): remembered boxes belong to one account, so another account on the same device never sees them */
+  var acct3658 = function(){ try{ return (typeof D !== 'undefined' && D && D.me) ? String(D.me.name || '').trim().toLowerCase() + (D.mgr ? (D.pres ? '.p' : '.m') : '.t') : ''; }catch(e){ return ''; } };
+  var memKey = function(id){ return 'coe.box3455.' + acct3658() + '.' + id; };
   function boxes(v){ var out = []; v.querySelectorAll('[id]').forEach(function(e){ if(!BOXID.test(e.id) || e.hasAttribute('data-c3455')) return;
       var p = e.parentElement; if(!p || (p !== v && !p.id)) return; for(var q = p; q && q !== v; q = q.parentElement){ if(q.id && BOXID.test(q.id) && q !== p) return; }
       if(e.getBoundingClientRect().height < 8) return; var A = [], B = [], q;
@@ -54149,12 +54172,12 @@ document.addEventListener('click', function(e){ try{ if(e.target && e.target.clo
       out.push({ id: e.id, p: p === v ? '' : p.id, a: A, b: B, h: e.outerHTML.length < 60000 ? e.outerHTML : '' }); });
     return out; }
   function remember(vid){ QUIET++; try{ remember0(vid); } finally { QUIET--; } }
-  function remember0(vid){ var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
-    (MEM[vid] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; }) && !(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000)) L.push(x); });
-    MEM[vid] = L; try{ localStorage.setItem(memKey(vid), JSON.stringify(L)); }catch(e){} }
+  function remember0(vid){ if(!acct3658()) return; var v = document.getElementById(vid); if(!v || !shown(v) || !v.firstChild) return; var L = boxes(v).filter(function(x){ return x.h; });
+    (MEM[memKey(vid)] || []).forEach(function(x){ if(HOLD.some(function(o){ return o.id === x.id; }) && !L.some(function(y){ return y.id === x.id; }) && !(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000)) L.push(x); });
+    MEM[memKey(vid)] = L; try{ localStorage.setItem(memKey(vid), JSON.stringify(L)); }catch(e){} }
   function fill(vid){ QUIET++; try{ fill0(vid); } finally { QUIET--; } }
-  function fill0(vid){ var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[vid];
-    if(!L){ try{ L = MEM[vid] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[vid] = []; } }
+  function fill0(vid){ if(!acct3658()) return; try{ window.acctCheck3658 && acctCheck3658(); }catch(e){} var v = document.getElementById(vid); if(!v || !v.firstChild) return; var L = MEM[memKey(vid)];
+    if(!L){ try{ L = MEM[memKey(vid)] = JSON.parse(localStorage.getItem(memKey(vid)) || '[]'); }catch(e){ L = MEM[memKey(vid)] = []; } }
     L.slice().forEach(function(x){ if(document.getElementById(x.id)) return; if(FIRST[x.id] && Date.now() - FIRST[x.id] > 20000){ forget(vid, x.id); return; } var par = x.p ? document.getElementById(x.p) : v; if(!par || !v.contains(par)) return;
       var near = function(L){ L = Array.isArray(L) ? L : (L ? [L] : []); for(var i = 0; i < L.length; i++){ var n = document.getElementById(L[i]); if(n && n.parentElement === par) return n; } return null; };
       var a = near(x.a), b = near(x.b), T = document.createElement('template'); T.innerHTML = x.h;

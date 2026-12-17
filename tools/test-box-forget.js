@@ -11,12 +11,12 @@ module.exports = async function(file){
   let chromium; try{ ({ chromium } = require('playwright')); }catch(e){ console.log('Box memory check (source only) OK'); return false; }
   const br = await chromium.launch(); let failed = false;
   try{ const p = await br.newPage(); await p.route('http://t3569.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<div id="v-home"><div id="top1">top</div></div>' })); await p.goto('http://t3569.test/');
-    const r = await p.evaluate(async (code) => { const IN = 0, shown = () => true; let now = 1e12; const realNow = Date.now; Date.now = () => now;
+    const r = await p.evaluate(async (code) => { const IN = 0, shown = () => true; window.D = { me: { name: 'Test' }, mgr: true, pres: true }; let now = 1e12; const realNow = Date.now; Date.now = () => now;
       eval(code + '; window.__r = remember; window.__f = fill; window.__F = () => FIRST; window.__M = () => MEM;');
       const v = document.getElementById('v-home'); const box = document.createElement('section'); box.id = 'lates3569'; box.textContent = 'Lates to Decide · 1'; box.style.height = '40px'; v.appendChild(box);
       __r('v-home'); box.remove();                       // its own code dropped it (decided)
       const seen = []; for(let t = 0; t <= 40; t += 4){ now = 1e12 + t * 1000; v.innerHTML = '<div id="top1">top</div>'; __f('v-home'); seen.push(!!document.querySelector('[id=lates3569]')); __r('v-home'); } window.__dbg = JSON.stringify(__F()) + ' ' + JSON.stringify(__M()).slice(0,200);
-      Date.now = realNow; return { dbg: window.__dbg, seen, kept: (localStorage.getItem('coe.box3455.v-home') || '').indexOf('lates3569') > -1 }; }, code);
+      Date.now = realNow; return { dbg: window.__dbg, seen, kept: (localStorage.getItem('coe.box3455.test.p.v-home') || '').indexOf('lates3569') > -1 }; }, code);
     const firstOn = r.seen[0], lastOn = r.seen[r.seen.length - 1];
     const bad = !firstOn || lastOn || r.kept; if(bad) failed = true;
     console.log((bad ? 'FAIL ' : 'ok   ') + 'Box memory · a dropped box shows its last copy at once, then goes after 20 s although the screen is redrawn every 4 s (' + r.seen.map(x => x ? '■' : '·').join('') + ')' + (r.kept ? ' · STILL REMEMBERED on the device' : ' · forgotten on the device'));
