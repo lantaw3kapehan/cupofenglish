@@ -55,6 +55,7 @@
       + (m === 'kit' ? '<span class="ct" data-ct></span><button type="button" class="ic" data-a="back" title="Back (← key)" aria-label="Back">‹</button><button type="button" class="pr" data-a="next" title="Next (→ key)"><span data-nx>Next ›</span></button>'
                      : '<button type="button" class="pr" data-a="done" title="Done: back to the topic">Done ✓</button>');
     document.body.appendChild(bar); built = m;
+    try{ if(window.COEBAR) COEBAR.wire(bar); }catch(e){}   /* 3684 (layout check 18 Dec, id 200): fold to icons when the window is too narrow, like every other class bar */
     bar.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if(!b) return; const a = b.dataset.a; e.preventDefault();
       if(a === 'close' || a === 'done') return press('#bX');
       if(a === 'tr') return press(tr); if(a === 'lk') return press(lk);
