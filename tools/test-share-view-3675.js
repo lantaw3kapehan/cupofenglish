@@ -11,16 +11,17 @@ module.exports = async function(file){
     const r = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), today = (typeof ymdLocal === 'function') ? ymdLocal(new Date()) : new Date().toISOString().slice(0, 10);
       const mk = (m, nm, code, meet) => { const st = new Date(Date.now() + m * 6e4); return { id: 'c' + m, day: today, start: st.toISOString(), end: new Date(+st + 25 * 6e4).toISOString(), student: nm, code, meet }; };
       D = { mgr: false, me: { name: 'Sampleteacher' }, today, schedule: [mk(30, 'Ann', 'ST-2099-001', '40006631353'), mk(90, 'Ben', 'ST-2099-002', '555')], students: [] };
+      const fake = id => { const d = document.createElement('div'); d.id = id; d.textContent = 'PRIVATE ' + id; document.getElementById('v-today').prepend(d); };
       try{ render(); }catch(e){} await W(2500); try{ go('today'); renderToday(); }catch(e){} await W(3500);
       const vis = sel => [...document.querySelectorAll(sel)].some(e => e.getClientRects().length && getComputedStyle(e).display !== 'none');
       const txt = () => [...document.querySelectorAll('#v-today *')].filter(e => e.offsetParent && e.children.length === 0).map(e => e.textContent).join(' ');
       const btn = document.getElementById('ss3675'), before = { btn: !!btn && !btn.hidden, meet: /40006631353/.test(txt()), ben: /\bBen\b/.test(txt()) };
-      ss3675(true); await W(200); const during = { meet: /40006631353/.test(txt()), ben: /\bBen\b/.test(txt()), ann: /\bAnn\b/.test(txt()), pay: vis('[data-v="pay"]'), exit: vis('#ss3675x') };
+      ['ftBox', 'pc2157', 'setupCard'].forEach(id => { if(!document.getElementById(id)) fake(id); }); ss3675(true); await W(200); const priv = ['ftBox', 'pc2157', 'setupCard'].filter(id => { const e = document.getElementById(id); return e && e.getClientRects().length; }); const during = { meet: /40006631353/.test(txt()), ben: /\bBen\b/.test(txt()), ann: /\bAnn\b/.test(txt()), pay: vis('[data-v="pay"]'), exit: vis('#ss3675x'), priv };
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await W(200); const after = { on: document.body.classList.contains('ss3675'), meet: /40006631353/.test(txt()) };
       D = Object.assign({}, D, { mgr: true }); await W(3500); const mgr = { btn: !!btn && !btn.hidden };
       return { before, during, after, mgr }; });
     if(!r.before.btn || !r.before.meet || !r.before.ben){ bad++; console.error('Share view: setup not as expected · ' + JSON.stringify(r.before)); }
-    if(r.during.meet || r.during.ben || !r.during.ann || r.during.pay || !r.during.exit){ bad++; console.error('Share view: while sharing · ' + JSON.stringify(r.during)); }
+    if(r.during.meet || r.during.ben || !r.during.ann || r.during.pay || !r.during.exit || r.during.priv.length){ bad++; console.error('Share view: while sharing · ' + JSON.stringify(r.during)); }
     if(r.after.on || !r.after.meet){ bad++; console.error('Share view: Escape did not end it · ' + JSON.stringify(r.after)); }
     if(r.mgr.btn){ bad++; console.error('Share view: the button shows for management'); }
   } finally { await b.close(); }
