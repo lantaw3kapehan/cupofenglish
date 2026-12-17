@@ -53699,8 +53699,8 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   const PH = n => '₱' + Math.round(+n || 0).toLocaleString('en-US');
   const B = (lbl, js, main) => '<button class="btn sm ' + (main ? 'teal' : 'ghost') + '" onclick="' + js + '">' + lbl + '</button>';
   const CH = {   /* kind → choices: [label, action] */
-    package_no_payment: x => [ (x.x && x.x.cands && x.x.cands.length ? ['Paid under another name › pick payment', 'link'] : null), ['Free or transfer package', 'res:free'], ['Payment still coming · remind in 3 days', 'res:snooze'], ['Finance › Sales', 'go:sales'] ].filter(Boolean),
-    payment_no_package: x => [ (x.x && x.x.cands && x.x.cands.length ? ['It’s this student’s › pick', 'link'] : null), ['Packages', 'go:pkg'], ['Finance › Sales', 'go:sales'] ].filter(Boolean),
+    package_no_payment: x => [ (x.x && x.x.cands && x.x.cands.length ? ['Paid under another name › pick payment', 'link'] : null), ['Free or transfer package', 'res:free'], ['Payment still coming · remind in 3 days', 'res:snooze'], ['Review payment', 'go:sales'] ].filter(Boolean),
+    payment_no_package: x => [ (x.x && x.x.cands && x.x.cands.length ? ['It’s this student’s › pick', 'link'] : null), ['Compare packages', 'go:pkg'], ['Review payment', 'go:sales'] ].filter(Boolean),
     payment_price: x => [ ['Special price is correct', 'note:special'], ['Open Sales to fix', 'go:sales'] ],
     class_not_counted: x => [ ['Free or trial class', 'res:trial'], ['Add a package', 'go:pkg'], ['Open student', 'go:stu'] ],
     left_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], done_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ],
@@ -53710,8 +53710,8 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
     if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved'); }
   window.ec3452 = async function(i, a){ const x = L[i]; if(!x) return; try{
       if(a === 'go:stu' && /^ST-/.test(x.code)) return openStudent(x.code);
-      if(a === 'go:pkg'){ location.hash = '#active-students'; return; }
-      if(a === 'go:sales'){ location.hash = '#payroll'; return; }
+      if(a === 'go:pkg'){ if(/^ST-/.test(x.code)) return openStudent(x.code); return window.dl3642 ? dl3642.pkg(x) : go('astudents'); }   /* 3642: was #active-students (the plain Students list) */
+      if(a === 'go:sales') return window.dl3642 ? dl3642.sales(x) : go('expenses');   /* 3642: was #payroll (Payroll, never Sales) */
       if(a === 'link' || a.startsWith('note:')){ open = open === x.k + a ? '' : x.k + a; draw(); return; }
       if(a.startsWith('res:')){ await send(x, Object.assign({ res: a.slice(4) }, a === 'res:referral' ? { pkg: x.x && x.x.pkg, add: x.x && x.x.add } : {})); done(i, a === 'res:snooze' ? 'Hidden for 3 days' : 'Resolved'); } }catch(e){ toast(String(e.message || e)); } };
   window.ec3452pick = function(i, v){ pick[i] = v; };
@@ -53749,6 +53749,38 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
       fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck'] }) }).then(r => r.json())
         .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; R = d && Array.isArray(d.resolved) ? d.resolved.filter(x => x.res !== 'undo') : []; try{ localStorage.setItem('coe.ec3447', JSON.stringify({ L: L, R: R })); }catch(e){} draw(); }).catch(() => {}); }catch(e){} }
   setTimeout(draw, 0); setTimeout(load, 1500); setInterval(load, 60000); window.addEventListener('hashchange', () => setTimeout(draw, 300));
+})();
+</script>
+<script id="b3642">
+/* 3642 (President audit 17 Dec, P0-03): the buttons on Overview › Package numbers to check open the exact place.
+   Review payment → Finance › Transactions, Sales only, the payment's month, searched by its reference (all months if it is not in that month;
+   a plain message if it is not found). Compare packages → Package Check with the matching row outlined, or a note when it is not listed.
+   An explicit button always wins over the last tab or filter used. Nothing is saved or changed by these buttons. */
+(function(){
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ref = x => String((x && ((x.x && x.x.inv) || x.inv || x.code)) || '').replace(/\.pdf$/i, '').trim();
+  const mon = x => { const d = x && ((x.x && (x.x.day || x.x.date)) || x.day || x.date); return /^\d{4}-\d{2}/.test(String(d || '')) ? String(d).slice(0, 7) : ''; };
+  const wait = (ok, ms) => new Promise(res => { const t0 = Date.now(); (function w(){ let v = null; try{ v = ok(); }catch(e){} if(v) return res(v); if(Date.now() - t0 > ms) return res(null); setTimeout(w, 120); })(); });
+  const tick = () => new Promise(r => setTimeout(r, 80));
+  const say = m => { try{ toast(m); }catch(e){} };
+  async function sales(x){ const q = ref(x), m = mon(x); go('expenses');
+    const X = await wait(() => window.__exX && window.__exX.rows && window.__exX, 10000);   /* the screen draws only once rows are in */
+    if(typeof VIEW !== 'undefined' && VIEW !== 'expenses') return;   /* moved on while it loaded */
+    if(!X){ say('Transactions did not load. Search Sales for ' + (q || 'this payment') + ' when it opens.'); return; }
+    X.q = q; X.n = 150; if(typeof exM === 'function') exM(m); if(typeof fxK === 'function') fxK('in'); await tick();
+    if(m && q && !(window.__fxList || []).length){ exM(''); await tick(); }
+    if(q && !(window.__fxList || []).length){ X.q = ''; if(typeof exM === 'function') exM(m); await tick(); say('Payment ' + q + ' was not found in Sales by name or invoice. Showing Sales' + (m ? ' for that month' : '') + ' to check by hand.'); } }
+  async function pkg(x){ const q = ref(x);
+    if(typeof pkgCheck !== 'function'){ go('astudents'); return; }
+    try{ await pkgCheck(); }catch(e){}
+    const b = await wait(() => { const s = document.getElementById('sheetBody'); return s && !s.querySelector('.sk') && s; }, 12000); if(!b) return;
+    const lo = q.toLowerCase(); let hit = null;
+    if(lo) b.querySelectorAll('div,li,tr,p,span,b').forEach(e => { if(hit) return; if(e.textContent.toLowerCase().indexOf(lo) > -1 && ![...e.children].some(c => c.textContent.toLowerCase().indexOf(lo) > -1)) hit = e; });
+    const row = hit && (hit.closest('li,tr,.pk-r,div') || hit);
+    if(row){ row.id = row.id || 'pk3642'; row.style.outline = '2px solid #006B73'; row.style.outlineOffset = '2px'; row.setAttribute('tabindex', '-1'); try{ row.scrollIntoView({ block: 'center' }); row.focus({ preventScroll: true }); }catch(e){} return; }
+    const h = b.querySelector('h1'); const note = '<div class="small" id="pk3642n" role="status" style="margin:6px 0 10px;padding:8px 10px;border:1px solid #EFD39C;background:#FFF4DE;border-radius:8px;color:#7A4A00">' + (q ? 'Payment ' + E(q) + ' is not listed in Package Check.' : 'This payment has no reference.') + ' It may still need a package: search Students for the family, or link it from Overview.</div>';
+    if(h) h.insertAdjacentHTML('afterend', note); else b.insertAdjacentHTML('afterbegin', note); }
+  window.dl3642 = { sales, pkg, ref, mon };
 })();
 </script>
 <script id="b3450">

@@ -28,6 +28,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (require('./test-one-engine-3578.js')(file)) { console.error('One-engine check failed · see above'); process.exit(1); }   // 3578
     if (await require('./test-teacher-fast-open.js')(file)) { console.error('Teacher fast-open check failed · see above'); process.exit(1); }   // 3563
     if (await require('./test-ov-side.js')(file)) { console.error('Overview side column check failed · see above'); process.exit(1); }   // 3564
+    if (await require('./test-deeplinks-3642.js')(file)) { console.error('Package numbers deep link check failed · see above'); process.exit(1); }   // 3642
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
