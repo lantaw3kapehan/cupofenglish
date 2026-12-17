@@ -69,5 +69,20 @@ Boundaries kept: no production deploy, no database writes, no messages sent. The
 3. Should the trigger-function revoke be run (low risk)?
 4. When this branch merges, `app.min.html`/`appm.html` must be rebuilt by the pre-commit hook (not installed in this session).
 
+## Follow-up · Misty's decisions 17 Dec 14:35 ("yes" to all three)
+- **Database fix applied (3644):** `revoke execute on coe_pkg_restore_now_trg from public, anon, authenticated` is live. It now reads `{postgres=X, service_role=X}`, and its trigger is unchanged. This clears the App health "Database open" item on its next run.
+- **3645 · Private President–Operations chat (branch, not live):**
+  - The server (`server/coe-chat.ts`) adds an `mm:<a>+<b>` thread that only those two management accounts can see.
+  - Its lock-screen alert says only "New private message".
+  - The app pins it at the top of Direct with a "Private" label, and Overview gets "Message Celine".
+  - Every message box says who can read the chat. For teachers it reads: "Everyone in CupOfEnglish management can read it."
+  - Release order: the server (coe-chat) first, then the app.
+- **3646 · One case per payment (branch, not live):**
+  - A payment flagged on Overview and in Package Check is now one case listing both reasons.
+  - Package Check rows that Overview did not have are added, so the counts agree.
+  - Labels read "Payment #1792 · Michael" instead of the file name.
+  - Nothing is changed from Overview; units change only through Renew, which shows a preview first.
+- **3642b:** real Overview items carry only the invoice file name (live item: PaymentConfirmation1792_Michael). "Review payment" now finds it as #1792 in its month.
+
 ## Rollback
 Each change is its own commit; `git revert <commit>` undoes it. No database or server change was made.
