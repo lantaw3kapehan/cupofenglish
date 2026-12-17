@@ -4433,7 +4433,7 @@ const own = r => r[C.enrolled] !== '' && r[C.enrolled] != null, nm = r => esc(r[
 const item = (r, txt) => '<div class="li" onclick="closeSheet();openStudent(\'' + esc(r[C.code]) + '\')"><div class="grow"><b>' + nm(r) + '</b><div class="small">' + txt + '</div></div><span class="mute">›</span></div>';
 const sec = (t, sub, L) => '<h2 style="margin-top:16px">' + t + ' <span class="c">' + L.length + '</span></h2><div class="small mute">' + sub + '</div>' + (L.length ? L.join('') : '<div class="small" style="color:#1E7A55;margin-top:6px">✓ None</div>');
 const byRow = {}; AT.rows.forEach(r => byRow[r[C.row]] = r);
-const ren = ((srv && srv.rows) || []).filter(x => x.pre > 0 && byRow[x.row]).map(x => item(byRow[x.row], 'Paid ' + esc(x.paid) + ' (' + esc(x.invoice) + ') but the package start is still ' + esc(x.start) + ' · <b>' + x.pre + '</b> lessons from before the payment may still count · fix: set the renewal date in DATABASE (or use Renew), then clear the old months'));
+const ren = ((srv && srv.rows) || []).filter(x => x.pre > 0 && byRow[x.row]).map(x => item(byRow[x.row], 'Paid ' + esc(x.paid) + ' (' + esc(x.invoice) + ') but the package start is still ' + esc(x.start) + ' · <b>' + x.pre + '</b> lessons from before the payment may still count · fix: set the renewal date in DATABASE (or use Renew), then clear the old months' + (window.ov3646 && ov3646(x.invoice) ? '<div class="small" style="margin-top:2px"><b>Also on Overview</b>: ' + esc(ov3646(x.invoice)) + '</div>' : '')));   /* 3646 */
 const over = AT.rows.filter(r => own(r) && r[C.available] !== '' && +r[C.available] < 0).map(r => item(r, '<b style="color:#C0392B">+' + (-r[C.available]) + '</b> lessons over the ' + r[C.enrolled] + '-lesson package · renew'));
 const exp = AT.rows.filter(r => own(r) && r[C.active] && r[C.deadline] && String(r[C.deadline]).slice(0, 10) < today && r[C.available] !== '' && +r[C.available] > 0);
 const expOn = exp.filter(recent).sort((a, b) => String(a[C.deadline]).localeCompare(String(b[C.deadline]))).map(r => item(r, 'Deadline ' + esc(String(r[C.deadline]).slice(0, 10)) + ' · <b>' + r[C.available] + '</b> left · still taking classes → extend the deadline or renew'));
@@ -53698,7 +53698,7 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
    link a payment to the student (Zoe's payment is Vita's), free / transfer package, free or trial class, special price, payment still coming
    (hidden 3 days), or open the right screen. Every choice is saved with who and when (coe-ops engineok) and listed under "Resolved this week". */
 (function(){
-  let at = 0, L = [], R = [], open = '', pick = {}, showR = false;
+  let at = 0, L = [], R = [], open = '', pick = {}, showR = false, P = [], atP = 0;   /* 3646: P = Package Check "renewed by hand" rows */
   try{ const c = JSON.parse(localStorage.getItem('coe.ec3447') || 'null'); if(c && Array.isArray(c.L)){ L = c.L; R = c.R || []; } }catch(e){}   /* 3455: last copy shown at once, so the card does not pop in 12 s after opening */
   const OPS = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops';
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53712,12 +53712,13 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
     class_not_counted: x => [ ['Free or trial class', 'res:trial'], ['Add a package', 'go:pkg'], ['Open student', 'go:stu'] ],
     left_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], done_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ],
     correction_and_compensation: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], copy_stopped: x => [],
+    renewed_by_hand: x => [ ['Open student', 'go:stu'], ['Compare packages', 'go:pkg'] ],   /* 3646: from Package Check; the fix is Renew on the student, with its preview */
     referral_missing: x => [ ['Add +' + ((x.x && x.x.add) || '') + ' referral lessons', 'res:referral'], ['Already given / not due', 'note:given'], ['Open student', 'go:stu'] ] };   /* 3454 */
   async function send(x, body){ const r = await fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN, op: 'engineok', k: x.k, kind: x.kind, code: x.code, name: x.name }, body)) }).then(r => r.json());
     if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved'); }
   window.ec3452 = async function(i, a){ const x = L[i]; if(!x) return; try{
       if(a === 'go:stu' && /^ST-/.test(x.code)) return openStudent(x.code);
-      if(a === 'go:pkg'){ if(/^ST-/.test(x.code)) return openStudent(x.code); return window.dl3642 ? dl3642.pkg(x) : go('astudents'); }   /* 3642: was #active-students (the plain Students list) */
+      if(a === 'go:pkg'){ if(/^ST-/.test(x.code) && !x.syn) return openStudent(x.code); return window.dl3642 ? dl3642.pkg(x) : go('astudents'); }   /* 3642: was #active-students (the plain Students list) */
       if(a === 'go:sales') return window.dl3642 ? dl3642.sales(x) : go('expenses');   /* 3642: was #payroll (Payroll, never Sales) */
       if(a === 'link' || a.startsWith('note:')){ open = open === x.k + a ? '' : x.k + a; draw(); return; }
       if(a.startsWith('res:')){ await send(x, Object.assign({ res: a.slice(4) }, a === 'res:referral' ? { pkg: x.x && x.x.pkg, add: x.x && x.x.add } : {})); done(i, a === 'res:snooze' ? 'Hidden for 3 days' : 'Resolved'); } }catch(e){ toast(String(e.message || e)); } };
@@ -53738,6 +53739,18 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
         + '<div style="display:flex;gap:8px;margin-top:6px"><input id="ecN3452" class="in-t" style="flex:1" maxlength="300" placeholder="Note (optional), e.g. receipt name is her English name"><button class="btn sm teal" onclick="ec3452save(' + i + ',\'link\')">Link</button></div></div>'; }
     if(a.startsWith('note:')) return '<div style="display:flex;gap:8px;margin-top:8px"><input id="ecN3452" class="in-t" style="flex:1" maxlength="300" placeholder="' + (a === 'note:special' ? 'Why, e.g. approved by Misty · two students on one receipt' : a === 'note:given' ? 'Why, e.g. given in the previous package' : 'What did you check?') + '"><button class="btn sm teal" onclick="ec3452save(' + i + ',\'' + a + '\')">Save</button></div>';
     return ''; }
+  /* 3646 (Misty 17 Dec: "yes" to one case that lists all its reasons): a payment flagged by the hourly engine and by Package Check is one case;
+     Package Check rows that the engine did not flag are added as their own case, so Overview and Package Check agree. Nothing here changes data. */
+  const nv = v => String(v || '').replace(/\.pdf$/i, '').trim().toLowerCase();
+  const pl3646 = v => { const m = String(v || '').replace(/\.pdf$/i, '').match(/^(?:PaymentConfirmation|Invoice)?\s*#?(\d+)[_\s-]*(.*)$/i); return m ? 'Payment #' + m[1] + (m[2] ? ' · ' + m[2].replace(/_/g, ' ').trim() : '') : String(v || '').replace(/\.pdf$/i, ''); };   /* readable label, file name kept in the title */
+  const pkcWhy = p => 'Package Check: paid ' + DT(p.paid) + (p.invoice ? ' (' + pl3646(p.invoice) + ')' : '') + ', but the package start is still ' + DT(p.start) + '. ' + p.pre + ' lesson' + (+p.pre === 1 ? '' : 's') + ' from before the payment may still count' + (p.available !== '' && p.available != null ? '; ' + p.available + ' left now' : '') + '.';
+  function merge(){ L = L.filter(x => !x.syn); const used = {};
+    L.forEach(x => { x.also = P.filter(p => (nv(p.invoice) && nv(p.invoice) === nv(x.code)) || (/^ST-/.test(x.code) && String(p.code).toUpperCase() === String(x.code).toUpperCase())); x.also.forEach(p => used[p.row] = 1); });
+    P.filter(p => !used[p.row]).forEach(p => L.push({ k: 'pkc:' + p.row + ':' + nv(p.invoice), syn: 1, kind: 'renewed_by_hand', code: p.code, name: p.name, teacher: p.teacher, inv: p.invoice, why: pkcWhy(p), also: [] })); }
+  window.ov3646 = inv => { const x = L.find(y => !y.syn && nv(y.code) === nv(inv)); return x ? x.why : ''; };
+  function loadP(){ if(Date.now() - atP < 300000 || !window.pkcDb) return; atP = Date.now();
+    pkcDb('pkgcheck', {}).then(r => { if(!r || !Array.isArray(r.rows)) return; P = r.rows.filter(x => +x.pre > 0); try{ localStorage.setItem('coe.pk3646', JSON.stringify(P)); }catch(e){} merge(); draw(); }).catch(() => {}); }
+  try{ P = JSON.parse(localStorage.getItem('coe.pk3646') || '[]') || []; }catch(e){ P = []; } merge();
   function draw(){ try{ const h = document.getElementById('v-home'); if(!h) return; let b = document.getElementById('ec3447');
       if(!L.length && !R.length){ if(b) b.remove(); return; }
       if(!b){ b = document.createElement('div'); b.id = 'ec3447'; b.style.cssText = 'border-radius:14px;padding:12px 16px;margin:0 0 14px;order:2'; h.prepend(b); }
@@ -53746,15 +53759,15 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
         + (R.length ? '<a class="link small" onclick="ec3452r()">Resolved this week: ' + R.length + (showR ? ' ▴' : ' ›') + '</a>' : '') + '</div>'
         + (L.length ? '<div class="small mute">Choose what happened. The app fixes or links it, and logs who did it.</div>' : '')
         + L.map((x, i) => '<div style="padding:9px 0;border-top:1px solid #F3E3C8;font-size:14px">'
-          + (/^ST-/.test(x.code) ? '<a class="link" onclick="ec3452(' + i + ',\'go:stu\')">' + E(x.name || x.code) + '</a> <span class="small mute">' + E(x.code) + (x.teacher ? ' · ' + E(x.teacher) : '') + '</span>' : '<b>' + E(String(x.code).replace(/\.pdf$/i, '')) + '</b>')
-          + '<div class="small">' + E(x.why) + '</div>'
+          + (/^ST-/.test(x.code) ? '<a class="link" onclick="ec3452(' + i + ',\'go:stu\')">' + E(x.name || x.code) + '</a> <span class="small mute">' + E(x.code) + (x.teacher ? ' · ' + E(x.teacher) : '') + '</span>' : '<b title="' + E(String(x.code)) + '">' + E(pl3646(x.code)) + '</b>')
+          + '<div class="small">' + E(x.why) + '</div>' + (x.also || []).map(p => '<div class="small" style="margin-top:2px"><b>Also</b>: ' + E(pkcWhy(p)) + '</div>').join('') + ((x.also || []).length ? '<div class="small mute" style="margin-top:2px">One payment, ' + (1 + x.also.length) + ' reasons. Units are never changed from here: use Renew on the student, which shows a preview first.</div>' : '')
           + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">' + (CH[x.kind] ? CH[x.kind](x) : []).map((c, j) => B(c[0], 'ec3452(' + i + ',\'' + c[1] + '\')', j === 0 && c[1] === 'link')).join('') + '</div>'
           + extra(x, i) + '</div>').join('')
         + (showR && R.length ? '<div style="border-top:1px solid #ECEAF2;margin-top:6px;padding-top:8px;font-size:13px"><b style="color:#2B2253">Resolved this week</b>'
           + R.map(r => '<div class="small" style="margin-top:3px">' + E(new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + (r.by || '') + ' · ' + (r.who || '') + ': ' + (r.label || r.res || '') + (r.note ? ' · ' + r.note : '')) + '</div>').join('') + '</div>' : ''); }catch(e){} }
-  function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 60000) return draw(); at = Date.now();
+  function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 60000) return draw(); at = Date.now(); loadP();
       fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck'] }) }).then(r => r.json())
-        .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; R = d && Array.isArray(d.resolved) ? d.resolved.filter(x => x.res !== 'undo') : []; try{ localStorage.setItem('coe.ec3447', JSON.stringify({ L: L, R: R })); }catch(e){} draw(); }).catch(() => {}); }catch(e){} }
+        .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; merge(); R = d && Array.isArray(d.resolved) ? d.resolved.filter(x => x.res !== 'undo') : []; try{ localStorage.setItem('coe.ec3447', JSON.stringify({ L: L.filter(x => !x.syn), R: R })); }catch(e){} draw(); }).catch(() => {}); }catch(e){} }
   setTimeout(draw, 0); setTimeout(load, 1500); setInterval(load, 60000); window.addEventListener('hashchange', () => setTimeout(draw, 300));
 })();
 </script>
@@ -53787,10 +53800,13 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   const wait = (ok, ms) => new Promise(res => { const t0 = Date.now(); (function w(){ let v = null; try{ v = ok(); }catch(e){} if(v) return res(v); if(Date.now() - t0 > ms) return res(null); setTimeout(w, 120); })(); });
   const tick = () => new Promise(r => setTimeout(r, 80));
   const say = m => { try{ toast(m); }catch(e){} };
-  async function sales(x){ const q = ref(x), m = mon(x); go('expenses');
+  const norm = v => String(v || '').replace(/\.pdf$/i, '').trim().toLowerCase();
+  async function sales(x){ let q = ref(x), m = mon(x); go('expenses');
     const X = await wait(() => window.__exX && window.__exX.rows && window.__exX, 10000);   /* the screen draws only once rows are in */
     if(typeof VIEW !== 'undefined' && VIEW !== 'expenses') return;   /* moved on while it loaded */
     if(!X){ say('Transactions did not load. Search Sales for ' + (q || 'this payment') + ' when it opens.'); return; }
+    /* 3642b: real items carry the invoice file ("PaymentConfirmation1792_Michael"); Transactions lists it as "#1792", key day|file */
+    const hit = (X.sales || []).find(r => norm(String(r.key || '').split('|').slice(1).join('|')) === norm(x && x.code)); if(hit){ m = String(hit.d).slice(0, 7); q = hit.inv ? '#' + hit.inv : (hit.t || q); }
     X.q = q; X.n = 150; if(typeof exM === 'function') exM(m); if(typeof fxK === 'function') fxK('in'); await tick();
     if(m && q && !(window.__fxList || []).length){ exM(''); await tick(); }
     if(q && !(window.__fxList || []).length){ X.q = ''; if(typeof exM === 'function') exM(m); await tick(); say('Payment ' + q + ' was not found in Sales by name or invoice. Showing Sales' + (m ? ' for that month' : '') + ' to check by hand.'); } }
