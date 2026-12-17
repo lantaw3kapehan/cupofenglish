@@ -40,6 +40,11 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-class-note-3659.js')(file)) { console.error('Class note check failed · see above'); process.exit(1); }   // 3659
     if (await require('./test-two-packages-3661.js')(file)) { console.error('Two packages check failed · see above'); process.exit(1); }   // 3661
     if (await require('./test-swr-same-3662.js')(file)) { console.error('Same-answer check failed · see above'); process.exit(1); }   // 3662
+    if (await require('./test-teacher-audit-3665.js')(file)) { console.error('Teacher audit batch 2 check failed · see above'); process.exit(1); }   // 3665–3668
+    if (await require('./test-hw-url-3669.js')(file)) { console.error('Homework address / games check failed · see above'); process.exit(1); }   // 3669–3670
+    if (await require('./test-share-view-3675.js')(file)) { console.error('Share view check failed · see above'); process.exit(1); }   // 3675
+    if (await require('./test-more-3676.js')(file)) { console.error('More menu check failed · see above'); process.exit(1); }   // 3676
+    if (await require('./test-timein-header-3679.js')(file)) { console.error('Header time-in check failed · see above'); process.exit(1); }   // 3679
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559

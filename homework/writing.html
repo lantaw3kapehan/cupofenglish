@@ -221,7 +221,11 @@ body.ink-on #tcCard.fs{padding-left:max(80px,calc((100vw - 1180px)/2))}body.ink-
 const $ = id => document.getElementById(id);
 const SB = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/';
 const TOKEN = (() => { try{ return localStorage.getItem('coe.token') || ''; }catch(e){ return ''; } })();
-const Q = new URLSearchParams(location.search);
+/* 3669 (teacher audit T14): the student's code and name are not kept in the address bar or history. They are moved to this tab's
+   storage under a short random key the moment the page opens; links to the other homework pages carry them the same way. */
+(function(){ try{ var s = location.search; if(/[?&](code|n)=/.test(s)){ var k = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('coe.hwq.' + k, s); window.history.replaceState(window.history.state, '', location.pathname + '?k=' + k + location.hash); window.__hwq = s; }
+  else { var m = s.match(/[?&]k=([a-z0-9]+)/); if(m) window.__hwq = sessionStorage.getItem('coe.hwq.' + m[1]) || ''; } }catch(e){} })();
+const Q = new URLSearchParams(window.__hwq || location.search);
 const MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
 const KEYT = MAC ? '⌘ Cmd + V' : 'Ctrl + V';
 $('keyP').innerHTML = MAC ? '<kbd>⌘ Cmd</kbd> + <kbd>V</kbd>' : '<kbd>Ctrl</kbd> + <kbd>V</kbd>';
@@ -603,7 +607,7 @@ setMode(ed.textContent.trim() ? 'C' : 'T');
   /* 2716: the class clock in full screen (time now · minutes left) */
   if(window.coeTr){ const tb = coeTr.button(b.className); tb.style.marginRight = '8px'; b.parentNode.insertBefore(tb, sb); }   /* 2730: Translate in class */
   const ck = window.coeClock ? coeClock.make() : null; if(ck){ ck.classList.add('wrClk'); b.parentNode.insertBefore(ck, sb); ck.style.marginLeft = 'auto'; ck.style.marginRight = '10px'; sb.style.marginLeft = '0'; }
-  let inkOn = false; const inkKey = () => 'writing:' + (new URLSearchParams(location.search).get('code') || 'x');
+  let inkOn = false; const inkKey = () => 'writing:' + (Q.get('code') || 'x');
   const inkUp = () => { if(!window.CoeInk) return; if(!inkOn){ CoeInk.open(); inkOn = true; ['.ink-t', '.ink-m'].forEach(q => { const n = document.querySelector(q); if(n) c.appendChild(n); }); }
     c.querySelectorAll('canvas.ink-c').forEach(n => n.remove()); CoeInk.page(c, inkKey()); watch(); };
   /* the drawing layer grows with the writing: when the box gets taller (typing, a longer task) the layer is laid again, drawings kept */

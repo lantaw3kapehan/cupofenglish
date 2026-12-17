@@ -13,15 +13,15 @@ module.exports = async function(file){
     await page.addInitScript(P => { try{ if(sessionStorage.getItem('seeded3658')) return; sessionStorage.setItem('seeded3658', '1');
       localStorage.setItem('coe.token', 'x'); localStorage.setItem('coe.acct3658', 'misty.p');
       localStorage.setItem('coe.box3455.misty.p.v-home', JSON.stringify(P)); localStorage.setItem('coe.box3455.v-home', JSON.stringify(P));
-      localStorage.setItem('coe.ec3447', JSON.stringify({ L: [{ k: 'p1', kind: 'x', name: 'PRES-ONLY', why: 'PRES-ONLY' }], R: [] }));
-      localStorage.setItem('coe.slot.misty.pd2360', 'PRES-ONLY'); localStorage.setItem('coe.lang', 'keep'); }catch(e){} }, PRES);
+      localStorage.setItem('coe.ec3447', JSON.stringify({ L: [], R: [] }));
+      localStorage.setItem('coe.slot.misty.pd2360', 'PRES-ONLY'); localStorage.setItem('coe.m.msgs', JSON.stringify({ threads: [{ root: { text: 'PRES-ONLY' } }] })); localStorage.setItem('coe.lang', 'keep'); }catch(e){} }, PRES);
     await page.goto('file://' + path.resolve(file)); await page.waitForTimeout(2500);
     const r = await page.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms));
       try{ D = { mgr: true, pres: false, me: { name: 'Celine' }, today: '2026-12-17' }; }catch(e){ return { err: 'no D' }; }
       go('home'); await W(800); go('home'); await W(400);
       const keys = Object.keys(localStorage);
       const hit = [...document.querySelectorAll('body *')].filter(e => e.children.length === 0 && /PRES-ONLY/.test(e.textContent)).map(e => { let p = e; while(p && !p.id) p = p.parentElement; return (p ? p.id : '?') + ':' + e.textContent.slice(0, 60); }); window.__hit3658 = hit; return { hit, html: hit.some(h => !/^ec3447:/.test(h)), copies: document.querySelectorAll('[data-c3455]').length,
-        left: keys.filter(k => /misty|^coe\.ec3447$|^coe\.box3455\.v-/.test(k)), lang: localStorage.getItem('coe.lang'), acct: localStorage.getItem('coe.acct3658'),
+        left: keys.filter(k => /misty|^coe\.ec3447$|^coe\.box3455\.v-/.test(k) || (k === 'coe.m.msgs' && /PRES-ONLY/.test(localStorage.getItem(k) || ''))), lang: localStorage.getItem('coe.lang'), acct: localStorage.getItem('coe.acct3658'),
         own: keys.filter(k => /^coe\.box3455\.celine\.m\./.test(k)).length }; });
     if(r.err){ bad++; console.error('Account copies: ' + r.err); }
     else {
@@ -32,8 +32,8 @@ module.exports = async function(file){
     }
     // next load on the same device as Operations: the President's Overview list is gone too
     await page.reload(); await page.waitForTimeout(2000);
-    const r2 = await page.evaluate(async () => { try{ D = { mgr: true, pres: false, me: { name: 'Celine' }, today: '2026-12-17' }; go('home'); }catch(e){} await new Promise(r => setTimeout(r, 800)); return document.body.innerText.indexOf('PRES-ONLY') > -1; });
-    if(r2){ bad++; console.error('Account copies: after reopening, the President\'s saved Overview list still shows for Operations'); }
+    const r2 = await page.evaluate(async () => { try{ D = { mgr: true, pres: false, me: { name: 'Celine' }, today: '2026-12-17' }; go('home'); }catch(e){} await new Promise(r => setTimeout(r, 800)); return [...document.querySelectorAll('[data-c3455]')].some(e => /PRES-ONLY|From Operations/.test(e.textContent)) || /PRES-ONLY/.test(Object.keys(localStorage).filter(k => /^coe\.(box3455|slot|m)\./.test(k)).map(k => localStorage.getItem(k)).join(' ')); });
+    if(r2){ bad++; console.error('Account copies: after reopening, a saved copy of the President\'s screen still shows for Operations'); }
     // sign-out clears every copy
     const o = await page.evaluate(() => { try{ localStorage.setItem('coe.box3455.celine.m.v-home', '[]'); localStorage.setItem('coe.ec3447', '{}'); window.purge3658(); return Object.keys(localStorage).filter(k => /^coe\.(box3455|ec3447|slot\.)/.test(k)); }catch(e){ return ['err ' + e]; } });
     if(o.length){ bad++; console.error('Account copies: sign-out leaves copies · ' + o.join(', ')); }
