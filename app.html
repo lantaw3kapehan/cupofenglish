@@ -25239,9 +25239,12 @@ go();
     const L = (DD.schedule || []).filter(x => x.day === DD.today && !x.cancelled).sort((a, c) => String(a.start).localeCompare(String(c.start)));
     if(!L.length){ b.className = ''; return; }
     const first = L[0], t0 = +new Date(first.start), ti = DD.timeIn, nm = c => String(c.student || c.title || '').split(/\s+/)[0];
-    if(!ti){ const late = now > t0, open = now >= t0 - 40 * 6e4;
+    if(!ti){ /* 3679 (teacher audit T02): the header reads the same time-in window as Today (ti3651): opens 40 min before, due 30 min before the first class.
+         It used to call the time-in late only after the class had started, while Today and the written rule say it is due 30 minutes before. */
+      const W3679 = window.ti3651 ? ti3651.win(first.start) : null, st3679 = W3679 ? ti3651.state(W3679.opMs, W3679.dueMs, now) : (now >= t0 - 40 * 6e4 ? 'open' : 'early');
+      const late = st3679 === 'due', open = st3679 !== 'early';
       b.className = open ? 'go' : 'on'; if(late) b.style.background = '#B4442F'; else b.style.background = '';
-      b.innerHTML = IC + (late ? 'Time in · late' : open ? 'Time in · ' + hm(first.start) + ' class' : 'Time in opens ' + hm(t0 - 40 * 6e4));
+      b.innerHTML = IC + (late ? 'Time in · due ' + hm(t0 - 30 * 6e4) : open ? 'Time in · due ' + hm(t0 - 30 * 6e4) : 'Time in opens ' + hm(t0 - 40 * 6e4));
       b.title = 'First class ' + hm(first.start) + (first.student ? ' · ' + first.student : ''); b.onclick = () => tapTimeIn(); return; }
     b.style.background = '';
     const CI = DD.classIns || {}, due = L.find(c => { if(c === first || CI[c.id]) return false; const st = +new Date(c.start), en = +new Date(c.end);
