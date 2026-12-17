@@ -15,6 +15,8 @@ module.exports = async function(file){
   need(/China time 北京时间 \(UTC\+8, the same clock as Philippine time\)/, 'T13 My open times does not explain the time zone');
   need(/Needs you · ' \+ cnt \+ \(cnt === 1 \? ' task' : ' tasks'\) \+ ' to do/, 'T05 Today Needs you has no unit');
   need(/'Class sound on this device · ' \+/, 'T09 the class sound line does not name the device and next alert');
+  need(/3680 \(teacher audit T15\)/, 'T15 book cards still show raw file counts');
+  if(/<div class="n">\$\{x\.n\} file/.test(s)){ bad++; console.error('Teacher audit: T15 a book card still shows its file count'); }
   need(/h\.className = 'yr3674'/, 'T18 Pay history is not grouped by year');
   need(/✓ with a time means done · late and missing are written out/, 'T19 Activity log still says "only green is done"');
   need(/'Top rank reached\.', open0 \? 'Your rank comes from your teaching\. Trainings unlock books and courses/, 'T22 Trainings still says every rank reached above an open training');
