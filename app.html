@@ -11992,7 +11992,7 @@ ${scDueBox()}${bookKey()}<div class="fl"><span class="lbl">Teacher</span><button
   function srcTag(v){ v = String(v || '').trim(); if(!v || /^n\/?a$/i.test(v)) return '<span class="sa-src none" title="Add the source in the package source"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>Source not set</span>';
     const m = v.match(/^(ST-\d{4}-\d{3})\s*[–-]\s*(.+)$/i); if(m) return '<span class="sa-src ref" title="Student referral"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.3A6.5 6.5 0 0 1 21.5 20"/></svg>Referred by ' + esc(m[2]) + ' (' + esc(m[1].toUpperCase()) + ')</span>';
     if(/^(COE|CupOfEnglish)\b/i.test(v)) return '<span class="sa-src coe" title="Came to CupOfEnglish directly"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v4a7 7 0 0 1-7 7h1a7 7 0 0 1-7-7z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M8 3.5v2.5M12 3.5v2.5"/></svg>' + esc(v.replace(/^COE\b/i, 'CupOfEnglish')) + '</span>';
-    return '<span class="sa-src" title="Partner / agent"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>' + esc(v) + '</span>'; }
+    return '<span class="sa-src" title="Partner / agent"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>' + esc(v.replace(/^Partner\s*[–:-]\s*/i, '') || 'Partner · not named') + '</span>'; }   /* 3698: same partner name as coeSrcTag */
   /* 2955 (Misty 23:13, option B): a thin bar under Lessons Left shows how much of the package is left (left of the package bought, enrolled + carried over).
      A shared package reads the main student's row. Amber 8 or fewer, red used up, dark teal otherwise. */
   window.saBar2955 = function(el, code){ if(!el || el.querySelector('.sa-bar') || !code || typeof AT === 'undefined' || !AT || !AT.cols) return;
@@ -15968,7 +15968,7 @@ ${rows.map(r => `<div>＋ <b>${DL[r.d]} ${esc(okT(r.time) || r.time || '…')}</
         return; } } }
   function newStu(f, d){ try{
     const x = { code: String(f.code).toUpperCase(), en: String(f.student || '').trim(), cn: String(f.cn || '').trim(), trialDate: f.kind === 'TC' ? f.date : '', trialTime: f.kind === 'TC' ? f.time : '', trialBook: f.kind === 'TC' ? (f.book || '') : '', trialTeacher: f.kind === 'TC' ? String(f.teacher || '').replace(/^teacher\s+/i, '') : '', birth: /^\d{4}-\d{2}-\d{2}$/.test(String(f.birth || '')) ? f.birth : '' };   /* 3144: birthday from the New class form */
-    if(f.src) x.source = f.src === 'Partner' ? 'Partner – ' + (f.partner || '') : f.src === 'Student' ? (f.refCode || '') + ' – ' + (f.refName || '') : f.src;
+    if(f.src) x.source = f.src === 'Partner' ? (String(f.partner || '').trim() || 'Partner') :   /* 3698: saved the way the other partner students are ("Jinan – Dr. Spring"), no "Partner – " in front */ f.src === 'Student' ? (f.refCode || '') + ' – ' + (f.refName || '') : f.src;
     if(f.src === 'Student' && f.refCode){ x.free = '1'; x.recommended = f.date || ''; }   /* 3456: a student referral at the trial also saves the referrer's free lesson (1) and Date recommended, so the engine can give it once this student has paid */
     Object.keys(x).forEach(k => { if(x[k] === '') delete x[k]; });
     api('saveStudent', TOKEN, x, 0).catch(() => {});
@@ -51672,7 +51672,9 @@ body.is-mgr #v-astudents .s4-q input:not(#q1):not(#q2):not(#q3):focus,body.is-mg
   const srcKind = v => { v = String(v || '').trim(); if(!v || /^n\/?a$/i.test(v)) return 'none'; if(/^ST-\d{4}-\d{3}\s*[–-]/i.test(v)) return 'ref'; if(/^(COE|CupOfEnglish)\b/i.test(v)) return 'coe'; return 'pt'; };
   const srcText = v => { v = String(v || '').trim(); const k = srcKind(v); if(k === 'none') return '<span class="ns">Source Not Set</span>';
     if(k === 'ref'){ const m = v.match(/^(ST-\d{4}-\d{3})\s*[–-]\s*(.+)$/i); return '<span>Referred by ' + E(m[2].trim()) + ' (' + E(m[1].toUpperCase()) + ')</span>'; }
-    if(k === 'coe') return '<span>CupOfEnglish</span>'; return '<span>' + E(v) + '</span>'; };
+    if(k === 'coe') return '<span>CupOfEnglish</span>';
+    /* 3698: trial bookings saved partner students as "Partner – Jinan – Dr. Spring" (19 students) while the other 204 say "Jinan – Dr. Spring"; one name per partner on the list */
+    const pn = v.replace(/^Partner\s*[–-]\s*/i, '').trim(); return '<span>' + (pn ? E(pn) : 'Partner · not named') + '</span>'; };
   const SRCL = [['pt', 'Partners'], ['ref', 'Referrals'], ['coe', 'CupOfEnglish'], ['none', 'Not Set']];
   const LRNL = [['early', 'Early Years'], ['young', 'Young Learners'], ['teen', 'Teens'], ['adult', 'Adults'], ['unk', 'Not Set']];
   const lrn = code => { if(dbOk()){ try{ const t = window.learnerTag1588 ? learnerTag1588(code) : null, v = t && t.k && /^(early|young|teen|adult)$/.test(t.k) ? { k: t.k, html: t.html } : { k: 'unk', html: '' };
