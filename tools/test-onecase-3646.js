@@ -21,7 +21,8 @@ module.exports = async function(file){
     await page.goto('file://' + path.resolve(file)); await page.waitForTimeout(2500);
     const r = await page.evaluate(async (SALES) => { const W = ms => new Promise(r => setTimeout(r, ms)), out = {};
       try{ D = { mgr: true, pres: true, me: { name: 'Test' }, today: '2026-12-17' }; }catch(e){ return { err: 'no D' }; }
-      go('home'); await W(600); const c = document.getElementById('ec3447'); out.card = c ? c.innerText : '';
+      go('home'); await W(600); const c = document.getElementById('ec3447'); out.card = c ? c.textContent.replace(/(Also|One payment)/g, ' $1') : '';
+      out.c3693 = c ? { order: getComputedStyle(c).order, cases: c.querySelectorAll('details.ec3693').length, open: c.querySelectorAll('details.ec3693[open]').length } : null;
       out.ov = window.ov3646 ? ov3646('PaymentConfirmation9001_Sample Family.pdf') : null;
       window.__exX = null; const pr = window.ec3452(0, 'go:sales'); await W(150); const X = window.__exX || (window.__exX = {}); X.sales = SALES.map(x => Object.assign({}, x)); X.rows = []; X.at = Date.now(); if(window.exPaint2) exPaint2(X); await pr; await W(500);
       out.sales = { VIEW, q: (document.getElementById('exQ') || {}).value, month: (document.querySelector('#v-expenses .fx-m b') || {}).textContent, n: (window.__fxList || []).length };
@@ -32,6 +33,7 @@ module.exports = async function(file){
       if(!/Package numbers to check \(2\)/.test(t)){ bad++; console.error('One case: expected 2 cases (one merged, one from Package Check) · ' + t.slice(0, 200)); }
       if(!/Also: Package Check \(Sample Kid · Teacher Kat\): paid 20 Nov \(Payment #9001 · Sample Family\)/.test(t) || !/One payment, 2 reasons/.test(t) || !/Units are never changed from here/.test(t)){ bad++; console.error('One case: the shared payment does not list both reasons · ' + t.slice(0, 600)); }
       if(/Helperteacher/.test(t)){ bad++; console.error('One case: a helper teacher row (no package of its own) is listed as a reason'); }
+      if(!r.c3693 || r.c3693.order !== '4' || r.c3693.cases !== 2 || r.c3693.open !== 0){ bad++; console.error('Package box (3693): under the To do boxes, one closed line per case · ' + JSON.stringify(r.c3693)); }
       if(!/Other Kid/.test(t)){ bad++; console.error('One case: the Package Check-only row is not on Overview'); }
       if(!/matches no student package/.test(r.ov || '')){ bad++; console.error('One case: Package Check cannot see the Overview reason (ov3646) · ' + r.ov); }
       const s = r.sales || {}; if(s.VIEW !== 'expenses' || s.q !== '#9001' || !/Nov/.test(s.month || '') || s.n !== 1){ bad++; console.error('One case: Review payment on a real-shaped item → ' + JSON.stringify(s)); }
