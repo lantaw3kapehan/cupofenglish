@@ -20681,12 +20681,29 @@ section.sec .gr-kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!imp
 #pyCur .r65 .up{color:#207A5C;font-weight:700}#pyCur .r65 .dn{color:#AE5041;font-weight:700}#pyCur .r65>span{display:inline!important}#pyCur .r65 .tb{display:inline-block!important}`;
   document.head.appendChild(css);
   const num = s => { const n = parseFloat(String(s || '').replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : n; };
-  function run(){ const box = document.getElementById('pyCur'); if(!box) return; const d = new Date(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), f = dim / Math.max(1, d.getDate());
-    box.querySelectorAll('.py-row').forEach(r => { const sm = r.querySelector('.py-n small'); if(!sm || sm.classList.contains('r65')) return; const now = num((r.querySelector('.py-net') || {}).textContent);
-      const m = sm.textContent.match(/^([A-Za-z]{3})\s+₱([\d,.\-]+)/), last = m ? num(m[2]) : 0, pace = Math.round(now * f / 10) * 10;
-      sm.className = 'c60 r65'; if(!last){ sm.innerHTML = 'so far this month · on pace ' + peso(pace); return; }
-      const mx = Math.max(now, last), up = pace >= last;
-      sm.innerHTML = '<span class="tb" title="so far vs ' + m[1] + '"><i style="width:' + Math.min(100, now / mx * 100) + '%"></i><u style="left:' + (last / mx * 100) + '%"></u></span><span title="so far ÷ days gone × days in the month · ' + m[1] + ' ' + peso(last) + '">pace ' + peso(pace) + ' <span class="' + (up ? 'up' : 'dn') + '">' + (up ? '▲' : '▼') + ' vs ' + m[1] + '</span></span>'; }); }
+  /* 3702 (Misty 18 Dec 17:30, "the real one" = booked classes): a teacher's estimate for the month is her pay so far + her classes still
+     booked this month × her rate × the share of booked classes that usually go ahead: the Forecast's own method (the Briefing's "Next
+     payroll"), by teacher. The old "pace" (so far ÷ days gone × days in the month) is gone, so Payroll, Briefing and Sales & costs agree.
+     Until the Forecast has loaded a row shows only "so far": no second guess. */
+  let E3702 = null, E3702at = 0, L3702 = 0;
+  window.payEst3702 = function(){ try{ if(Date.now() - E3702at < 60e3 && E3702) return E3702; if(!window.fc980 || !fc980.inputs || !fc980.st) return null; const S = fc980.st();
+      if(!S.exp || !S.schedAt){ if(Date.now() - L3702 > 120e3 && fc980.load){ L3702 = Date.now(); try{ fc980.load(); }catch(e){} } return null; }
+      const R = fc980.build(fc980.inputs(), Object.assign({}, S.A, { sc: 'e' })); if(!R || !R.pay || !R.pay.rem || !R.pay.cur || !R.pay.cur.e) return null;
+      const P = R.pay, f = P.rem.nc ? P.cur.e.held / P.rem.nc : 0, cm = (R.months || []).find(x => x.kind === 'cur'), tot = cm && cm.lines && cm.lines.sal && cm.lines.sal.v ? cm.lines.sal.v.e : null;
+      E3702 = { byT: P.rem.byT || {}, f: f, mix: P.mix, total: tot, accrued: P.accrued, baseBon: (P.baseRest.e || 0) + (P.bonRest.e || 0), cur: R.cur }; E3702at = Date.now(); return E3702; }catch(e){ return null; } };
+  const keyOf3702 = (E, name) => { const t = String(name || '').replace(/^Teacher\s+/i, '').toLowerCase().trim(); if(E.byT[t]) return E.byT[t]; const f0 = t.split(/\s+/)[0]; for(const k in E.byT) if(k.split(/\s+/)[0] === f0) return E.byT[k]; return null; };
+  function run(){ const box = document.getElementById('pyCur'); if(!box || (typeof VIEW !== 'undefined' && VIEW !== 'payroll')) return; const E = window.payEst3702(), sig = E ? 'e' + E3702at : 'n';
+    try{ const k = document.querySelector('#v-payroll .k824 > div'); if(k && /accrued so far/.test(k.textContent || '')){ let t = k.querySelector('.e3702'); const h = E && E.total != null ? 'Estimate for the month ' + peso(Math.round(E.total / 100) * 100) + ' · pay so far + classes still booked + base and bonuses still to come · the same figure as the Briefing' : '';
+        if(h){ if(!t){ t = document.createElement('small'); t.className = 'e3702'; t.style.cssText = 'display:block;margin-top:4px;color:#2B2253'; k.appendChild(t); } if(t.textContent !== h) t.textContent = h; } else if(t) t.remove(); } }catch(e){}
+    box.querySelectorAll('.py-row').forEach(r => { const sm = r.querySelector('.py-n small'); if(!sm || sm.__s3702 === sig) return; if(!sm.__o3702) sm.__o3702 = sm.textContent; sm.__s3702 = sig; const now = num((r.querySelector('.py-net') || {}).textContent);
+      const m = String(sm.__o3702).match(/^([A-Za-z]{3})\s+₱([\d,.\-]+)/), last = m ? num(m[2]) : 0, nm = ((String(r.getAttribute('onclick') || '').match(/payslipNow\('(.+?)'\)/) || [])[1] || '').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+      const bt = E && nm ? keyOf3702(E, nm) : null, est = E ? Math.round((now + (bt ? (bt.rated ? bt.pay : bt.units * (E.mix || 0)) * E.f : 0)) / 10) * 10 : null;
+      sm.className = 'c60 r65';
+      const lab = est == null ? 'so far this month' : 'month estimate ' + peso(est), tip = est == null ? 'the month estimate appears when the calendar has loaded' : 'pay so far + ' + (bt ? Math.round(bt.units * 10) / 10 + ' booked unit(s) still to come this month' : 'no more classes booked this month') + ' (booked classes, the same method as the Briefing)';
+      if(!last){ sm.innerHTML = '<span title="' + tip + '">' + lab + '</span>'; return; }
+      const cmp = est == null ? now : est, mx = Math.max(now, last, cmp), up = cmp >= last;
+      sm.innerHTML = '<span class="tb" title="so far vs ' + m[1] + '"><i style="width:' + Math.min(100, now / mx * 100) + '%"></i><u style="left:' + (last / mx * 100) + '%"></u></span><span title="' + tip + ' · ' + m[1] + ' ' + peso(last) + '">' + lab + (est == null ? '' : ' <span class="' + (up ? 'up' : 'dn') + '">' + (up ? '▲' : '▼') + ' vs ' + m[1] + '</span>') + '</span>'; }); }
+  setInterval(() => { try{ if(typeof VIEW !== 'undefined' && VIEW === 'payroll' && !document.hidden) run(); }catch(e){} }, 5000);
   let q = 0; new MutationObserver(() => { if(q) return; q = requestAnimationFrame(() => { q = 0; try{ run(); }catch(e){} }); }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
@@ -21056,7 +21073,10 @@ window.renderMoney = function(){
   const ofP = cur && p && p.sales ? Math.round((cur.sales || 0) / p.sales * 100) : null;
   const avgW = avg(full.map(m => m.sal)), avgG = avg(full.map(m => m.gov));
   const gPaid = (() => { const g = sec(R, /^GOVERNMENT DUES/i); if(!g || !cur) return false; const r = g.rows.find(x => x[0] === cur.m), c = g.col(/PAID ON/); return !!(r && c > -1 && r[c] && !/due/i.test(r[c]) && r[c] !== '—'); })();
-  const stillW = cur && avgW != null ? Math.max(0, Math.round(avgW - cur.sal)) : 0, stillG = cur && avgG != null && !gPaid ? Math.max(0, Math.round(avgG - cur.gov)) : 0;
+  /* 3702 (Misty 18 Dec: salaries = booked classes): the salaries still to pay this month come from the Forecast (pay so far + classes still
+     booked + base and bonuses still to come, the Briefing's figure), no longer from the 11-month average; the average is used only until the Forecast has loaded */
+  const E3702 = typeof window.payEst3702 === 'function' ? window.payEst3702() : null, fcW = E3702 && E3702.total != null && cur ? Math.max(0, Math.round(E3702.total - cur.sal)) : null;
+  const stillW = fcW != null ? fcW : cur && avgW != null ? Math.max(0, Math.round(avgW - cur.sal)) : 0, stillG = cur && avgG != null && !gPaid ? Math.max(0, Math.round(avgG - cur.gov)) : 0;
   const still = stillW + stillG;
   const estNet = cur && cur.net != null ? cur.net - still : null;
   const rng877 = '1–' + day + ' ' + now.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
@@ -21094,7 +21114,7 @@ window.renderMoney = function(){
   const skYr = yNow && yPrev ? (() => { const W = Math.max(Math.abs(yNow.net || 0), Math.abs(yPrev.net || 0), 1);
     return `<div class="sy"><span>${esc(yNow.y)}</span><i style="width:${(Math.max(0, yNow.net) / W * 100).toFixed(0)}%"></i></div><div class="sy p"><span>${esc(yPrev.y)}</span><i style="width:${(Math.max(0, yPrev.net) / W * 100).toFixed(0)}%"></i></div>`; })() : '';
   h += `<div class="cap" style="margin-top:2px"><h3>The picture</h3><span>Actual = recorded in the money summary · Estimate = worked out from averages · tap a tile for the detail</span></div><div class="kp">`;
-  if(cur) h += t(estNet != null && estNet < 0 ? 't-bad' : ofP != null && ofP >= Math.round(day / dim * 100) ? 't-ok' : 't-g', mon(cur) + (still ? ' · if no more sales come in' : ' · net so far · actual'), (still ? '≈ ' : '') + P(estNet != null ? estNet : cur.net), still ? `Scenario: no more sales this month. Net so far ${P(cur.net)} (actual, ${esc(rng877)}, salaries accrued to date included) − about ${P(still)} in salaries${stillG ? ' and dues' : ''} still to pay (estimate: ${full.length}-month average − what is already in) · Briefing's forecast also adds the sales still expected, so it differs` : `${esc(mon(cur))}'s profit so far (actual, ${esc(rng877)})`, 'x73m', skCur);
+  if(cur) h += t(estNet != null && estNet < 0 ? 't-bad' : ofP != null && ofP >= Math.round(day / dim * 100) ? 't-ok' : 't-g', mon(cur) + (still ? ' · if no more sales come in' : ' · net so far · actual'), (still ? '≈ ' : '') + P(estNet != null ? estNet : cur.net), still ? `Scenario: no more sales this month. Net so far ${P(cur.net)} (actual, ${esc(rng877)}, salaries accrued to date included) − about ${P(still)} in salaries${stillG ? ' and dues' : ''} still to pay (estimate: ${fcW != null ? 'classes still booked + base and bonuses still to come, the same figure as the Briefing' + (stillG ? '; dues from the ' + full.length + '-month average' : '') : full.length + '-month average − what is already in'}) · Briefing's forecast also adds the sales still expected, so it differs` : `${esc(mon(cur))}'s profit so far (actual, ${esc(rng877)})`, 'x73m', skCur);
   h += t(net12 >= 0 ? 't-ok' : 't-bad', `Net · last ${full.length} full months · actual`, P(net12), `${full.length ? esc(full[full.length - 1].m) + ' – ' + esc(full[0].m) + ' · ' : ''}profit after the losing months · ${prof.length} up, ${loss.length} down`, 'x73pf', skNet);
   if(be != null) h += t('t-w', 'Break-even · monthly sales target', P(be) + '<small style="display:inline;font-size:13px;color:#6F6C85"> / month</small>', `average monthly costs over ${full.length} full months · keep sales above ${P(Math.ceil(be / 1000) * 1000)}${loss.length ? ` · ${loss.length} of the last ${full.length} months lost money (${esc(loss.map(m => mon(m)).join(', '))})${loss.every(m => (m.sales || 0) < be) ? ', each under this line' : ''}` : ''}`, 'x73c', skBe);
   if(yNow) h += t(yPrev && yNow.net >= yPrev.net ? 't-ok' : 't-s', yNow.y + ' net · to date · actual', P(yNow.net), yPrev ? (yNow.net >= yPrev.net ? `profit this year · already ${P(yNow.net - yPrev.net)} more than all of ${yPrev.y}` : `${P(yPrev.net - yNow.net)} to reach ${yPrev.y}'s ${P(yPrev.net)}`) : esc(yNow.mg || ''), 'x73y', skYr);
@@ -30454,10 +30474,11 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
     var rateOf = function(t){ t = String(t || '').toLowerCase().trim(); if(rates[t]) return rates[t]; var f = t.split(/\s+/)[0]; for(var k in rates) if(k.split(/\s+/)[0] === f) return rates[k]; return null; };
     var S = I.sched || { days: {} }, nowT = I.now, last = cur + '-' + (dim(cur) < 10 ? '0' : '') + dim(cur), dayList = [], d0 = today;
     while(d0 <= last){ dayList.push(d0); d0 = addD(d0, 1); }
-    var rem = { sched: 0, nc: 0, ncRated: 0, pay: 0, norate: 0, rows: 0, canc: 0, missDays: [] };
+    var rem = { sched: 0, nc: 0, ncRated: 0, pay: 0, norate: 0, rows: 0, canc: 0, missDays: [], byT: {} };
     dayList.forEach(function(d){ var ev = S.days[d]; if(!ev){ rem.missDays.push(d); return; }
       ev.forEach(function(e){ if(!e.start || !e.end) return; if(Date.parse(e.start) <= nowT) return; var u = (Date.parse(e.end) - Date.parse(e.start)) / 3e6; if(!(u > 0)) return;
-        rem.rows++; rem.sched += u; if(e.cancelled){ rem.canc += u; return; } rem.nc += u; var rt = rateOf(e.teacher); if(rt){ rem.ncRated += u; rem.pay += u * rt; } else rem.norate += u; }); });
+        rem.rows++; rem.sched += u; if(e.cancelled){ rem.canc += u; return; } rem.nc += u; var rt = rateOf(e.teacher); if(rt){ rem.ncRated += u; rem.pay += u * rt; } else rem.norate += u;
+        /* 3702: the same booked classes by teacher, so Payroll's rows use this method too (units, and pay where her rate is known) */ var tk = String(e.teacher || '').toLowerCase().trim(); if(tk){ var bt = rem.byT[tk] || (rem.byT[tk] = { units: 0, pay: 0, rated: !!rt }); bt.units += u; bt.pay += u * (rt || 0); } }); });
     var mix = rem.ncRated ? rem.pay / rem.ncRated : (acc.units ? acc.lp / acc.units : null);
     if(rem.missDays.length) miss.push({ k: 'sched', t: 'Calendar not loaded for ' + rem.missDays.map(dL).join(', ') + ' — remaining lessons on those days are not counted' });
     if(rem.norate) notes.push(rem.norate + ' scheduled unit(s) belong to a teacher with no rate in this month\'s PAYROLL; priced at the average ' + (mix ? P0(mix) : '—') + ' per unit.');
