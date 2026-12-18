@@ -44,6 +44,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-hw-url-3669.js')(file)) { console.error('Homework address / games check failed · see above'); process.exit(1); }   // 3669–3670
     if (await require('./test-more-3676.js')(file)) { console.error('More menu check failed · see above'); process.exit(1); }   // 3676
     if (await require('./test-timein-header-3679.js')(file)) { console.error('Header time-in check failed · see above'); process.exit(1); }   // 3679
+    if (await require('./test-todo-3694.js')(file)) { console.error('To do check failed · see above'); process.exit(1); }   // 3694–3696
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
