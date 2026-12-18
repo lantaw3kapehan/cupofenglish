@@ -44511,7 +44511,20 @@ window.bon2331 = function(adj){ try{ const m0 = new Date(Date.now() + 8 * 3600e3
     h += '<div class="cd"><h2>Your week</h2><div class="du"><span>Saves in the app</span><b>' + (w.saves || 0) + '</b></div><div class="du"><span>Classes scheduled or changed</span><b>' + (w.classes || 0) + '</b></div><div class="du"><span>Reminders sent</span><b>' + (w.reminders || 0) + '</b></div><div class="du"><span>Payments checked</span><b>' + (w.checked || 0) + '</b></div><div class="du"><span>Saves that did not go through</span><b style="color:' + ((w.errors || 0) ? '#A2462C' : '#1E7A4F') + '">' + (w.errors || 0) + '</b></div></div></div>';
     if(er.length) h += '<div class="cd"><h2>Saves that did not go through · last 7 days</h2><div class="small mute" style="margin-bottom:6px">Read why, so it does not happen again.</div>' + er.map(function(x){ return '<div class="er"><b>' + E(FN[x.fn] || x.fn) + '</b> <span class="mute small">' + E(x.at) + '</span><div>' + E(x.fn === 'mgmtTaskStatus' && /^not found/i.test(String(x.error)) ? 'That task was no longer there (already done or removed), so there was nothing to save.' : x.error) + '</div></div>'; }).join('') + '</div>';
     return h + '</div>'; }
-  function paint(){ var v = document.getElementById('v-home'); if(!v || !ops()) return; var x = html(); var o = document.getElementById('om2344'); if(o && o.outerHTML === x) return; v.innerHTML = x; }
+  function paint(){ var v = document.getElementById('v-home'); if(!v || !ops()) return; var x = html(); var o = document.getElementById('om2344');
+    /* 3697 (Celine 18 Dec, "Page Unresponsive" again: one redraw took 10.5 s): this used to replace the whole Overview every 2 minutes, because
+       other scripts change her block after it is drawn so it never looked "the same". Every card on the page was then rebuilt and every page
+       watcher ran again. Now only her own block is swapped, and only when its content changed. */
+    if(o && o.__h3697 === x) return;
+    if(!o){ v.innerHTML = x; o = document.getElementById('om2344'); if(o) o.__h3697 = x; return; }
+    var t = document.createElement('div'); t.innerHTML = x; var n = t.firstElementChild; if(!n) return; n.__h3697 = x;
+    /* cards other parts of the app put inside her block (the Christmas card, the announcements…) move over to the new block, in the same place */
+    try{ Array.prototype.slice.call(o.querySelectorAll('[id]')).forEach(function(el){ var id = el.id; if(!id || x.indexOf('id="' + id + '"') > -1) return;
+        var up = el.parentElement; while(up && up !== o){ if(up.id && x.indexOf('id="' + up.id + '"') < 0) return; up = up.parentElement; }   /* only the outermost one moves */
+        var par = el.parentElement, np = par === o ? n : (par && par.id ? n.querySelector('#' + CSS.escape(par.id)) : null); if(!np) return;
+        var pv = el.previousElementSibling; while(pv && !(pv.id && np.querySelector(':scope > #' + CSS.escape(pv.id)))) pv = pv.previousElementSibling;
+        if(pv) np.querySelector(':scope > #' + CSS.escape(pv.id)).after(el); else np.prepend(el); }); }catch(e){}
+    o.replaceWith(n); }
   (globalThis.__ttl3186 = globalThis.__ttl3186 || []).push(function(){ Mat = 0; }); function load(force){ if(!ops() || MB) return; if(!force && M && Date.now() - Mat < 120e3) return; MB = 1;
     fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'me' }) }).then(function(r){ return r.json(); })
       .then(function(r){ MB = 0; if(r && r.ok){ M = r; Mat = Date.now(); if(typeof VIEW === 'undefined' || VIEW === 'home') paint(); } }).catch(function(){ MB = 0; }); }
