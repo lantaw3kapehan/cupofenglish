@@ -70,7 +70,7 @@ window.COE_GUIDES=[
    {h:'“This Gmail is not registered yet”',p:'Your Gmail is not in the app yet, or it is spelled differently. Message Ops with the Gmail you use.'},
    {h:'“Your app access was removed”',p:'Your access is off. Message Ops.'}
   ]},
- {id:'leave',cover:'img/g-leave-1.webp',title:'Filing a Leave (Notice of Unavailability)',cat:'Rules',icon:'calendar',updated:'2026-11-28T14:30',mins:2,
+ {id:'leave',app:'my-schedule',cover:'img/g-leave-1.webp',title:'Filing a Leave (Notice of Unavailability)',cat:'Rules',icon:'calendar',updated:'2026-11-28T14:30',mins:2,
   sum:'For lessons already booked with you: file at least 4 hours before the first lesson, with proof.',
   rule:'Booked lessons are your commitment. Students book their slots ahead, so file a leave only for a real emergency or a valid reason. Every leave you file counts, whether it is approved, declined or still waiting.',
   parts:[
@@ -81,7 +81,7 @@ window.COE_GUIDES=[
    {h:'The monthly marker',list:['Month 1 of 3 over the limit: a reminder','Month 2 of 3: a formal warning','Month 3 of 3: suspension, a pause in lesson offers of up to 30 days']},
    {h:'Free time with no booked lessons',p:'If you have no booked lessons on those dates, you do not need a leave. Close those hours in My open times instead (Clause 2.10).'}
   ]},
- {id:'time-in',cover:'img/g-timein-1.webp',title:'Time-in and Being on Time',cat:'Rules',icon:'clock',updated:'2026-11-28T14:30',mins:2,
+ {id:'time-in',app:'today',cover:'img/g-timein-1.webp',title:'Time-in and Being on Time',cat:'Rules',icon:'clock',updated:'2026-11-28T14:30',mins:2,
   sum:'Time in 30 to 40 minutes before your first class, then tap I’m in for every class by its start.',
   rule:'Time in at least 30 minutes before your first class. Tap I’m in by the start of each class. There is no grace period.',
   parts:[
@@ -91,7 +91,7 @@ window.COE_GUIDES=[
    {h:'I’m in for each class',p:'I’m in opens 5 minutes before each class (for example at :25 for a :30 class) and is on time until the class starts.'},
    {h:'If you were late: reply once, within 24 hours',red:1,p:'A late shows as a System notice on Today and under Pay › Punctuality. Tap Submit proof or reason, write what happened (with times if you can) and add a picture if you have one, for example a screenshot that shows the time or a power or internet outage notice. You can reply once. Management decides Excused, Unexcused or Waived. A late not excused or waived within 24 hours becomes Unexcused automatically.'}
   ]},
- {id:'notices',cover:'img/g-notices.webp',title:'Notices, Memos and Got It',cat:'Messages',icon:'bell',updated:'2026-11-28T14:30',mins:1,
+ {id:'notices',app:'inbox',cover:'img/g-notices.webp',title:'Notices, Memos and Got It',cat:'Messages',icon:'bell',updated:'2026-11-28T14:30',mins:1,
   sum:'Formal notices and official memos come to Notices & requests. Tap Got it so management knows you read it.',
   rule:'Read every notice when it arrives and tap Got it.',
   parts:[
@@ -132,7 +132,7 @@ window.COE_GUIDES=[
    {h:'Management: Quiz Points Board',p:'More › Quiz Points Board lists every student’s points and badge. At 1,000 points a gift is due: tap Mark given when it is handed over. Not in list means the typed name matched no student; the points are saved under that name.',img:'img/aq-board.webp'},
    {h:'Before you start',list:['Laptop, not phone','The right student’s name (not a nickname)','The unit you taught today','A wrong question or answer? Send a screenshot to Management']}
   ]},
- {id:'video-checks',cover:'img/g-vcheck.webp',title:'Video Checks: Explain a Flagged Video',cat:'Classes',icon:'video',updated:'2026-11-28T14:30',mins:1,
+ {id:'video-checks',app:'act',cover:'img/g-vcheck.webp',title:'Video Checks: Explain a Flagged Video',cat:'Classes',icon:'video',updated:'2026-11-28T14:30',mins:1,
   sum:'Some uploads are checked. If your video is flagged, explain it on Today before management reviews it.',
   rule:'A check never blocks your upload. It only asks you to explain, so management can mark it OK.',
   parts:[
@@ -141,7 +141,7 @@ window.COE_GUIDES=[
    {h:'Explain it',p:'Tap Explain, choose the reason, and write what happened (required). You can change your explanation until management reviews it.'},
    {h:'Before you upload',p:'If the app sees a problem before the upload, it asks for the reason first, so the explanation goes in with the video.'}
   ]},
- {id:'class-notes',cover:'img/g-notes.webp',title:'Class Notes on the Right Student',cat:'Classes',icon:'book',updated:'2026-11-28T14:30',mins:1,
+ {id:'class-notes',app:'today',cover:'img/g-notes.webp',title:'Class Notes on the Right Student',cat:'Classes',icon:'book',updated:'2026-11-28T14:30',mins:1,
   sum:'Open the book from the class you are teaching, and check the student’s name on the notes before you write.',
   rule:'Look at For / 学生 on the page before you write. The name must be the student in front of you.',
   parts:[
@@ -150,7 +150,7 @@ window.COE_GUIDES=[
    {h:'No name shown?',p:'If the app cannot tell which student it is, it leaves the name empty rather than guess. Open the book from the class card to fill it in.'},
    {h:'Your drawings are kept',p:'Notes you draw are kept on your laptop for the same day, even if you reopen the book.'}
   ]},
- {id:'my-contract',cover:'img/g-contract.webp',title:'My Contract: Read and Sign',cat:'My Records',icon:'file',updated:'2026-11-28T14:30',mins:2,
+ {id:'my-contract',app:'contract',cover:'img/g-contract.webp',title:'My Contract: Read and Sign',cat:'My Records',icon:'file',updated:'2026-11-28T14:30',mins:2,
   sum:'Your Agreement, Annex A and Addendum are in the app. Read them, sign in the app, and keep a printable copy.',
   rule:'You must respond within 14 days of receiving a document: sign it, or tell us if you have a question or do not agree.',
   parts:[
@@ -160,7 +160,7 @@ window.COE_GUIDES=[
    {h:'Your copy',p:'Tap Print or save as PDF for your own copy. After the President countersigns, the notarized copy is attached here too.'},
    {h:'Memos in your contract',p:'Official memos that are part of your contract are listed under Memoranda named in your contract.'}
   ]},
- {id:'monthly-work',cover:'img/g-monthly.webp',title:'Monthly Feedback and Peer Reviews',cat:'My Records',icon:'star',updated:'2026-11-28T14:30',mins:1,
+ {id:'monthly-work',app:'my-students',cover:'img/g-monthly.webp',title:'Monthly Feedback and Peer Reviews',cat:'My Records',icon:'star',updated:'2026-11-28T14:30',mins:1,
   sum:'Find the monthly feedback and peer reviews you still owe, and send them on time.',
   rule:'Today › Needs your action lists what is due. Clear it before the month closes.',
   parts:[
@@ -169,7 +169,7 @@ window.COE_GUIDES=[
    {h:'Your own feedback from management',p:'When your QA feedback is ready, open it, read it, and tap I have read and understood my feedback.'}
   ]},
 
- {id:'check-homework',title:'Check Homework',cat:'Homework',icon:'check',updated:'2026-11-25T19:00',
+ {id:'check-homework',app:'today',title:'Check Homework',cat:'Homework',icon:'check',updated:'2026-11-25T19:00',
   sum:'Mark a photo of homework and send the parent a picture.',open:'../homework/',cover:'img/cover-check.webp',mins:2,
   rule:'Type corrections in RED, beside the mistake. Only red counts as "To fix" for the parent.',
   parts:[
@@ -180,7 +180,7 @@ window.COE_GUIDES=[
    {h:'Typing a correction in four taps',p:'Put it just below or beside the word, never on top. Double-click a tag to change its words.',img:'img/typing.webp'},
    {h:'Before you send',list:['Every correction is red and beside the mistake','"To fix" matches the mistakes you marked','Two Stars and a Wish has all three lines filled in','You tapped Copy picture and saw "Saved to … homework" (Copy picture saves the check for you)','You pasted the picture, not a screenshot of the screen']}
   ]},
- {id:'trial-feedback',title:'Trial Class Feedback',cat:'Classes',icon:'star',updated:'2026-11-25T13:20',mins:3,
+ {id:'trial-feedback',app:'today',title:'Trial Class Feedback',cat:'Classes',icon:'star',updated:'2026-11-25T13:20',mins:3,
   sum:'Fill in the trial report: fair ratings, real examples and the best-fitting book.',
   rule:'Be objective: rate only what you saw in the trial, with a real example for each line. Recommend the book that fits the level, not the one you like most.',
   parts:[
@@ -204,7 +204,7 @@ window.COE_GUIDES=[
    {h:'Result: strengths, areas and pathway',p:'Strengths: real examples from the class. Areas for improvement: match your lowest bands. Then choose the one pathway that fits: Integrated Speaking and Academic Writing, Speaking and Communication Skills, or Academic Writing Development.',img:'img/ielts-5.webp'},
    {h:'Before you send',list:['Only the parts you really reached are marked','Every band is inside the range of your ticks, or you checked why','Notes and strengths use what the student actually said','Areas for improvement match the lowest bands','The pathway fits the result, not the student\'s wish']}
   ]},
- {id:'class-video',title:'Class Video Upload',cat:'Classes',icon:'upload',updated:'2026-11-25T14:40',mins:2,cover:'img/video-1.webp',
+ {id:'class-video',app:'today',title:'Class Video Upload',cat:'Classes',icon:'upload',updated:'2026-11-25T14:40',mins:2,cover:'img/video-1.webp',
   sum:'Upload every class video the same day, by 23:59, and check that V turns green.',
   rule:'Every class video, the same day, by 23:59. Only a GREEN V means the video arrived. Grey means not due yet, not done. If V is still red, it has not arrived.',
   parts:[
@@ -216,7 +216,7 @@ window.COE_GUIDES=[
    {h:'Check your day',p:'Activity log (on a phone: More › Activity log) › Class by class shows each of your classes with the time each step arrived on our server, and when V turned green.'},
    {h:'Before you finish for the day',list:['Every class card shows Class video uploaded ✓','Every V is green, not grey or red','Anything missing is uploaded before 23:59']}
   ]},
- {id:'meeting-id',title:'Meeting ID on VooV',cat:'Classes',icon:'video',updated:'2026-11-25T13:10',mins:2,cover:'img/cover-meet.webp',
+ {id:'meeting-id',app:'today',title:'Meeting ID on VooV',cat:'Classes',icon:'video',updated:'2026-11-25T13:10',mins:2,cover:'img/cover-meet.webp',
   sum:'Set up one recurring VooV meeting per student, so the parent keeps the same meeting ID.',
   rule:'One RECURRING meeting per student, ending as late as VooV allows. No meeting password. Parents keep the same ID, so they are never asked to change it.',
   parts:[
