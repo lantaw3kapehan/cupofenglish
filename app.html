@@ -2627,10 +2627,11 @@ ${gm.line?`<div class="gline">${esc(gm.line)}</div>`:''}
 h += tRemBox();
 const ti = D.timeIn;
 if(ti){
-const chip = ti.status==='On time'?'green':ti.status==='Late'?'red':'teal';
+const wv3689 = ti.status === 'Late' && /^(Waived|Excused)/i.test(String(ti.decision || ''));   /* 3689 (teacher audit T02, Kat 17 Dec: Celine waived her late time-in, Today still said Late): the decision on the record is shown */
+const chip = wv3689 ? 'green' : ti.status==='On time'?'green':ti.status==='Late'?'red':'teal';
 h += `<h2>Time-in</h2><div class="tin done"><div class="grow"><div class="big num">${esc(ti.time)}</div>
 <div class="lab">${ti.mins!==''&&ti.mins!=null?`${Math.abs(ti.mins)} min ${ti.mins>=0?'before':'after'} first class`:'Recorded'}</div>${ti.speed ? `<div style="margin-top:6px">${netBadge(ti.speed, { at: ti.time, kind: 'timein', mine: 1 })}</div>` : ''}</div>
-<span class="chip ${chip}">${esc(ti.status)}</span></div>${window.ti3651 ? ti3651.chatLink() : ''}`;
+<span class="chip ${chip}">${esc(wv3689 ? 'Late · ' + (/^Excused/i.test(ti.decision) ? 'excused' : 'waived') + ' · no deduction' : ti.status)}</span></div>${window.ti3651 ? ti3651.chatLink() : ''}`;
 } else {
 const tw3651 = first && !D.shift && window.ti3651 ? ti3651.win(first.start) : null;   /* 3651: opening, due and first class shown apart; the button says Opens HH:MM until it opens */
 h += `<h2>Time-in</h2><div class="tin"><div class="grow"><div class="lab">${first?`First class ${tm(first.start)}${first.student?' · '+esc(first.student):''}`:'No class on your calendar today'}</div>
@@ -4938,7 +4939,7 @@ const n = S.total || 0;
 return `<section class="lvbar" style="margin-top:14px;background:#fff;border-radius:20px;box-shadow:0 2px 10px rgba(43,34,83,.06);padding:12px 14px">
 <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap">
 <div class="lvic" style="width:44px;height:44px;border-radius:14px;background:#E3F6F6;display:flex;align-items:center;justify-content:center;flex:none"><img src="${esc((document.querySelector('link[rel=icon]') || {}).href || '')}" alt="" style="width:30px;height:30px;object-fit:contain"></div>
-<div class="grow" style="min-width:160px"><b style="font-size:16px">Leave</b> <span class="small" style="color:#0E8F86;font-style:italic">· the <b>BEST</b> know when to pour and when to replenish</span><div class="small mute">${n ? `${n} day${n === 1 ? '' : 's'} used in ${esc(S.year || '')}` : `No leave used in ${esc(S.year || '')}`}${now.length ? ` · <b style="color:var(--coe-warn-fg,#7A4A00)">${now.length} upcoming or waiting</b>` : ''}</div></div>
+<div class="grow" style="min-width:160px"><b style="font-size:16px">Leave</b> <span class="small mute">· tell us at least 4 hours before each lesson (Addendum No. 1, 2.9)</span><div class="small mute">${n ? `${n} day${n === 1 ? '' : 's'} used in ${esc(S.year || '')}` : `No leave used in ${esc(S.year || '')}`}${(() => { try{ const ym = t.slice(0, 7), m = R.filter(r => String(r.from || '').slice(0, 7) === ym && !/cancel|withdrawn/i.test(r.status || '')).length; return ' · ' + m + (m === 1 ? ' request' : ' requests') + ' this month'; }catch(e){ return ''; } })()}${now.length ? ` · <b style="color:var(--coe-warn-fg,#7A4A00)">${now.length} upcoming or waiting</b>` : ''}</div></div>
 ${types ? `<div class="row" style="gap:6px;flex-wrap:wrap">${types}</div>` : ''}
 <button class="btn sm teal" onclick="tlvSheet()">Request leave</button></div>
 ${now.length ? `<div style="margin-top:10px;border-top:1px solid #EEF0F4;padding-top:4px">${now.map(item).join('')}</div>` : ''}
@@ -8683,6 +8684,18 @@ if(window.__fast3563){ const go = () => { boot3563(); BIG_READY.then(() => { try
 Promise.race([BIG_READY, new Promise(r => setTimeout(r, 1500))]).then(() => { if(BOOTED3563) return; try{ const c = TOKEN && document.readyState === 'loading' && store('get', KEY_D); if(c && window.__curtain1320) window.__curtain1320();   /* 1840: management too */ }catch(e){} boot3563(); });
 </script>
 <!-- 3682 (Misty 17 Dec 22:32): Share view (3675/3681) removed · teachers share the book window, not the whole screen -->
+<style id="css3686">
+/* 3686 (teacher audit T20): Growth's section shortcuts stay at the top while scrolling, with a way back to the top */
+#v-growth .jp510{position:sticky;top:var(--hdr-h,72px);z-index:6;background:rgba(248,249,251,.96);padding:6px 0;margin-left:-2px;backdrop-filter:blur(4px)}
+#gtop3686{position:fixed;right:14px;bottom:84px;z-index:50;display:none;min-height:40px;padding:0 14px;border:1px solid rgba(43,34,83,.14);border-radius:999px;background:#fff;color:#2F2752;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.1);cursor:pointer}
+@media (min-width:900px){#gtop3686{bottom:18px}}
+</style>
+<script id="b3686">(function(){
+  let b = null, hh = ''; const tick = () => { try{ const H = document.querySelector('header'), v = H ? H.offsetHeight + 'px' : ''; if(v && v !== hh){ hh = v; document.documentElement.style.setProperty('--hdr-h', v); } const on = typeof VIEW !== 'undefined' && VIEW === 'growth' && (window.scrollY || document.documentElement.scrollTop) > 700;
+    if(on && !b){ b = document.createElement('button'); b.id = 'gtop3686'; b.type = 'button'; b.textContent = '↑ Back to top'; b.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(b); }
+    if(b){ const d = on ? 'block' : 'none'; if(b.style.display !== d) b.style.display = d; } }catch(e){} };
+  window.addEventListener('scroll', () => { if(!tick.q){ tick.q = 1; requestAnimationFrame(() => { tick.q = 0; tick(); }); } }, { passive: true });
+})();</script>
 <script id="b3658">
 /* 3658 (Operations check 17 Dec): saved screen copies never cross accounts. Sign-out clears them, and when a different account opens on
    this device (no sign-out in between, or an older copy), the copies of the last account are cleared before the first screen is drawn.
@@ -23969,7 +23982,7 @@ go();
     b.innerHTML = '<div class="ct"><h1>My Contract</h1><div class="sub">Your official contract with CupOfEnglish as an <b>independent service provider</b>. The text here is the official copy, not a summary.</div>' + CONF +
       (pend.length ? '<div class="ct-ban" onclick="ctRead(' + pend[0].d.id + ')"><span style="color:#B4442F">' + DOCI + '</span><div class="grow"><b>' + e(pend[0].d.title) + ' needs your signature</b><span>' + (pend[0].r.due_at ? 'Respond by ' + ph(pend[0].r.due_at) + ' · ' : '') + 'it is a legally binding change to your contract</span></div><span>›</span></div>' : '') +
       '<div class="box"><h3>Your documents</h3>' + docs.map(d => { const r = rowOf(d.id), need = r && /^(sent|opened|question)$/.test(r.status);
-        return '<div class="doc"><div class="grow"><b>' + e(d.title) + '</b><div class="s">' + e(d.short || '') + '</div>' + (signedLine(r) ? '<div class="s">' + e(signedLine(r)) + '</div>' : '') + '<div style="margin-top:6px">' + statusPill(r, d) + '</div></div>' +
+        return '<div class="doc"><div class="grow"><b>' + e(d.title) + '</b><div class="s">' + e(d.short || '') + '</div>' + (signedLine(r) ? '<div class="s">' + e(signedLine(r)) + '</div>' : '') + ((d.version || d.published_at) ? '<div class="s">' + e([d.version ? 'Version ' + d.version : '', d.published_at ? 'published ' + ph(d.published_at) : ''].filter(Boolean).join(' · ')) + '</div>' : '') + '<div style="margin-top:6px">' + statusPill(r, d) + '</div></div>' +
           '<button class="btn sm ' + (need ? 'teal' : 'ghost') + '" onclick="ctRead(' + d.id + ')" aria-label="' + e((need ? 'Read and sign ' : 'Read ') + d.title + (d.version ? ' · version ' + d.version : '')) + '" title="' + e((need ? 'Read and sign · ' : 'Read · ') + d.title + (d.version ? ' · version ' + d.version : '') + ' · opening does not sign') + '">' + (need ? 'Read &amp; sign' : 'Read') + '</button></div>'; }).join('') + '</div>' +
       '<div class="box"><h3>Memoranda named in your contract</h3>' + MEMOS.map(m => '<div class="doc"><div class="grow"><b>Memorandum No. ' + m[0] + ' · ' + e(m[2]) + '</b><div class="s">' + m[1] + ' · restated in Addendum No. 1</div></div></div>').join('') + '</div>' +
       (() => { const T = termOf(MY.rows, MY.docs, MY.people); return T ? '<div class="box"><h3>Contract term</h3><div style="font-size:14px"><b>' + e(ph(T.start)) + ' to ' + e(ph(T.end)) + '</b> · two years (Addendum No. 1, Clause 1.10)</div><div class="fine" style="margin-top:6px">' + (T.due ? '<b style="color:#9A3A26">Renewal due · ' + Math.max(0, T.left) + ' days left.</b> The renewal comes here to sign.' : 'The renewal comes here at least 30 days before the end.') + '</div></div>' : '<div class="box"><h3>Contract term</h3><div class="fine" style="margin:0">Two years from your latest signed Agreement (first or renewal), or from the day Addendum No. 1 is signed by both if your Agreement is older than two years (Clause 1.10).</div></div>'; })() + '<div class="fine">Future updates to your contract come here as a numbered addendum. You must respond to each within 14 days: sign, ask a question, or decline. If you decline or do not respond, your old terms continue only until your Agreement ends: CupOfEnglish may end it with 30 days\' notice, and renewal is only on the current terms (Clauses 1.7–1.8).</div></div>'; }

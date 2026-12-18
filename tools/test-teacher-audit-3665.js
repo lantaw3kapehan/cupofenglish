@@ -17,6 +17,12 @@ module.exports = async function(file){
   need(/'Class sound on this device · ' \+/, 'T09 the class sound line does not name the device and next alert');
   need(/3680 \(teacher audit T15\)/, 'T15 book cards still show raw file counts');
   if(/<div class="n">\$\{x\.n\} file/.test(s)){ bad++; console.error('Teacher audit: T15 a book card still shows its file count'); }
+  need(/tell us at least 4 hours before each lesson \(Addendum No\. 1, 2\.9\)/, 'T13 Leave still shows the motivational line instead of the notice rule');
+  need(/#v-growth \.jp510\{position:sticky/, 'T20 Growth section shortcuts do not stay at the top');
+  need(/'Version ' \+ d\.version : '', d\.published_at \? 'published '/, 'T24 contract documents do not show version and date');
+  { const gj = require('fs').readFileSync(require('path').join(require('path').dirname(require('path').resolve(file)), 'guides/guides.js'), 'utf8'), gi = require('fs').readFileSync(require('path').join(require('path').dirname(require('path').resolve(file)), 'guides/index.html'), 'utf8');
+    if((gj.match(/,app:'/g) || []).length < 10 || !/Go to this screen ›/.test(gi) || !/window\.goApp3688=/.test(gi)){ bad++; console.error('Teacher audit: T23 guides do not link to their screens'); } }
+  need(/const wv3689 = ti\.status === 'Late' && \/\^\(Waived\|Excused\)\/i/, 'T02 Today does not show a waived late time-in');
   need(/h\.className = 'yr3674'/, 'T18 Pay history is not grouped by year');
   need(/✓ with a time means done · late and missing are written out/, 'T19 Activity log still says "only green is done"');
   need(/'Top rank reached\.', open0 \? 'Your rank comes from your teaching\. Trainings unlock books and courses/, 'T22 Trainings still says every rank reached above an open training');
