@@ -47,6 +47,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-todo-3694.js')(file)) { console.error('To do check failed · see above'); process.exit(1); }   // 3694–3696
     if (await require('./test-ops-home-3697.js')(file)) { console.error('Operations Overview check failed · see above'); process.exit(1); }   // 3697 Celine freeze
     if (await require('./test-src-3698.js')(file)) { console.error('Source names check failed · see above'); process.exit(1); }   // 3698
+    if (await require('./test-dlg-3699.js')(file)) { console.error('Question box check failed · see above'); process.exit(1); }   // 3699
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
