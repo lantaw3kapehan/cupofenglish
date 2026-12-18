@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-lists v13 (26 Nov 2026 · 3064 video checklist from the database from November) · was v11 (18 Nov 2026: trials wait list skips existing students and later trials · rollback v10) · was (5 Nov 2026): screens that still made people wait on Google, worked out from the database.
+// CupOfEnglish · coe-lists v23 (18 Dec 2026 · 3696 payready says who is already paid for the month) · v13 (26 Nov 2026 · 3064 video checklist from the database from November) · was v11 (18 Nov 2026: trials wait list skips existing students and later trials · rollback v10) · was (5 Nov 2026): screens that still made people wait on Google, worked out from the database.
 // Each op answers the SAME JSON as the Google function it replaces ("data"); "src" says where parts came from.
 // Round 1: schedule (mgmtSchedule) · tab (mgmtTab PAY/MONEY/TODAY) · bootstrap (getBootstrap, management) · tmsgs (tMsgs) · active (mgmtActive)
 // Round 2: shadow {fn:'getBootstrap', google} → kept in docs sys:shadow:getBootstrap (last 20) · classinfo {ev} (mgmtClassInfo)
@@ -631,7 +631,9 @@ async function payReady() {
   // 3489 (Misty 10 Dec 09:31: reminded from Overview, To do still showed them as not reminded): who was already reminded for this month, from sys:pnudge
   const NZ = await doc("sys:pnudge"), nudged: Record<string, any> = {};
   Object.keys((NZ && NZ.data) || {}).forEach((k) => { const v = NZ.data[k]; if (v && v.month === label) nudged[k] = { at: v.at, by: v.by, left: v.left }; });
-  return { data: { month: label, fbMonth: label, at: n.slice(11, 16), t: out, nudged }, src: { fb: "ACTIVE + sys:tmap + DAILY copies + " + B.fbSrc + " + sys:fbs (app)", peer: "coe_peer", vid: vidSrc, ops: "reports/trials/peer/T-TIMEIN from the database; fol, ren, late, fix from Google's last list" } };
+  // 3696 (To do check 18 Dec: "Before November 2026 pay · 181 to finish" a week after every November pay was marked paid): who is already paid for this month
+  const paid: Record<string, string> = {}; try { const { data: PP } = await db.from("coe_pay_paid").select("teacher,paid,paid_on").eq("month", pk + "-01"); ((PP || []) as any[]).forEach((x) => { if (x && x.paid && x.teacher) paid[String(x.teacher).toLowerCase()] = String(x.paid_on || "").slice(0, 10) || "paid"; }); } catch (_e) { /* the list still works without it */ }
+  return { data: { month: label, fbMonth: label, at: n.slice(11, 16), t: out, nudged, paid }, src: { fb: "ACTIVE + sys:tmap + DAILY copies + " + B.fbSrc + " + sys:fbs (app)", peer: "coe_peer", vid: vidSrc, ops: "reports/trials/peer/T-TIMEIN from the database; fol, ren, late, fix from Google's last list" } };
 }
 async function tPayReady(name: string) {
   const r = (await payReady()).data, lc = name.toLowerCase(), last = await doc(lc + ":tPayReady|[]"), nz = last && last.data && last.data.nudge;
