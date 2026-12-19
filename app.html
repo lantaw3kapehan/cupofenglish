@@ -7000,8 +7000,20 @@ const kv = [['Subject',x.subject],['Date',x.when],['Source',x.source],['Assigned
 ['Employment status',x.status],['Teacher tier',x.tier],['Demerit points',x.demerit],['Incentive',x.incentive],['Financial impact',x.amount],['Action taken',x.action]].filter(k=>k[1]);
 openSheet(`<h1>${esc(x.id)}</h1><table style="margin-top:10px">${kv.map(([k,v])=>`<tr><td class="mute">${k}</td><td style="text-align:right">${esc(v).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>
 <label class="check"><input type="checkbox" ${x.done?'checked':''} onchange="caseDone('${esc(id)}',this.checked)"><span>Completed</span></label>
+${/^Teacher (Late to Class|Late Time-in|Missed Lesson)$/i.test(x.subject || '') ? `<div id="crBox" class="mini" style="margin-top:14px"><b>Change the decision</b> <span class="small mute">· now ${esc(String(x.condition || '—'))}${x.amount ? ' · ₱' + esc(String(x.amount)) : ''}</span>
+<input id="crWhy" class="in-t" style="margin-top:8px" placeholder="Reason, e.g. reason accepted · class was cancelled">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${['Excused', 'Unexcused', 'No class'].filter(c => c !== x.condition).map(c => `<button type="button" class="btn ghost sm" onclick="caseRedo('${esc(id)}','${c}')">${c === 'No class' ? 'No class · remove the case' : c}</button>`).join('')}</div>
+<div class="small mute" style="margin-top:6px">The amount follows the usual rates. The time-in record and payroll change at once, and the old case is kept as history.</div></div>` : ''}
 ${x.amount && x.amount !== '0' && !/^Waived/.test(x.action || '') ? `<div id="cwBox" style="margin-top:14px"><input id="cwWhy" class="in-t" placeholder="Reason, e.g. informed us in advance"><button class="btn ghost block" style="margin-top:8px" onclick="caseWaive('${esc(id)}')">Waive · no penalty, keep on record</button></div>` : /^Waived/.test(x.action || '') ? '<div class="fbdone" style="margin-top:12px">Waived · no penalty</div>' : ''}`);
 }
+/* 3720 (Misty 19 Dec): management changes a late decision itself (April's OAR-2026-197 Unexcused ₱300 → Excused ₱100) */
+async function caseRedo(id, cond){ const x = AC.rows.find(y => y.id === id); if(!x) return; const why = (($('crWhy') || {}).value || '').trim(); if(!why) return toast('Write the reason first');
+  if(!confirm(id + ' · ' + x.employee + ': change to ' + cond + '?' + (cond === 'No class' ? ' The case is removed (kept as history).' : ' A new case number is made with the usual amount.'))) return;
+  toast('Changing ' + id + '…');
+  try{ const r = await fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'caseredo', id, cond, why }) }).then(q => q.json());
+    if(!r || !r.ok) throw r; toast('✓ ' + (r.note || cond) + (r.caseId ? ' · ' + r.caseId : ''));
+    try{ AC = await api('mgmtActions', TOKEN); keep('actions', AC); renderActions(); }catch(e){} try{ if(r.caseId && AC.rows.find(y => y.id === r.caseId)) caseView(r.caseId); else closeSheet(); }catch(e){} }
+  catch(e){ toast((e && (e.error || e.msg)) || 'Not saved. Try again.'); } }
 async function caseWaive(id){ const x = AC.rows.find(y => y.id === id); if(!x) return; const why = (($('cwWhy') || {}).value || '').trim(); if(!why) return toast('Write the reason first');
 if(!confirm('Waive ' + id + ' (' + x.employee + ', ' + x.amount + ')? It stays on record with no penalty.')) return;
 const was = { amount: x.amount, demerit: x.demerit, done: x.done, action: x.action };
@@ -12603,6 +12615,10 @@ function pkfHtml(row){
   ${f('pkfEn', 'Enrolled lessons', r[C.enrolled])}${f('pkfCa', 'Carry over', r[C.carry])}${f('pkfTr', 'Transfer out', r[C.transfer])}${f('pkfIn', 'Incentive', r[C.incentive])}
   ${f('pkfBuy', 'Purchase / 1st class', r[C.start], 'date')}${f('pkfDl', 'Deadline', r[C.deadline], 'date')}</div>
   ${M.length ? `<div class="small mute" style="margin-top:10px">Lessons finished by month · change a month only if the count is wrong</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin-top:6px">${M.map(x => `<div><label class="small">${esc(x.lbl)}</label><input class="in-t pkfM" data-m="${x.key}" type="number" step="0.5" value="${esc(x.v === 0 ? '' : x.v)}" data-was="${esc(x.v === 0 ? '' : x.v)}"></div>`).join('')}</div>` : ''}
+  <div style="margin-top:10px;display:grid;gap:6px">   <!-- 3721 (Misty 19 Dec): fixes management can do itself -->
+  <label class="check"><input type="checkbox" id="pkfUnadj"><span>Remove the old sheet adjustment <span class="small mute">· when Correct a month warns the same classes are taken off twice (Sunny)</span></span></label>
+  <label class="check"><input type="checkbox" id="pkfClose" onchange="try{const L=${JSON.stringify(+r[C.available] || 0)};document.getElementById('pkfCloseW').style.display=this.checked&&L>0?'block':'none'}catch(e){}"><span>Close this package <span class="small mute">· no longer used, e.g. a program that ended or became a credit (Emma's Winter Reading)</span></span></label>
+  <div id="pkfCloseW" class="small" style="display:none;color:#9A3B22">This package still has ${esc(String(+r[C.available] || 0))} lessons left. Closing sets them to 0.</div></div>
   <button class="btn teal block" style="margin-top:10px" onclick="pkfSave(${row},'${esc(r[C.code])}')">Save fix</button>
   <div class="small mute" style="margin-top:4px">Saved in the database at once · the sheet row is updated within about a minute.</div></details>`;
 }
@@ -12612,6 +12628,8 @@ async function pkfSave(row, code){
   [['pkfBuy', 'buy'], ['pkfDl', 'deadline']].forEach(([id, k]) => { const el = $(id); if(el && el.value !== el.dataset.was) ch[k] = el.value; });
   const months = {}; document.querySelectorAll('#pkfBox .pkfM').forEach(el => { if(el.value !== el.dataset.was) months[el.dataset.m] = el.value === '' ? 0 : +el.value; });
   if(Object.keys(months).length) ch.months = months;
+  if(($('pkfUnadj') || {}).checked) ch.fin_adj = 0;   /* 3721 */
+  if(($('pkfClose') || {}).checked){ if(!confirm('Close this package? It stops counting and anything left becomes 0. This is recorded and can be undone by Management.')) return; ch.close = true; }
   if(!Object.keys(ch).length) return toast('Nothing changed');
   toast('Saving fix…');
   try{ const r = await api('mgmtPkgFix', TOKEN, row, code, ch); if(r && r.ok === false) throw r;
@@ -23424,6 +23442,7 @@ function draw(){
     <label>Date</label><input id="wlD" class="in-t" type="date" value="${e(F.wlD || today())}">
     <label>${k === 'remit' ? 'Note (who sent it, where to)' : k === 'check' ? 'Note (optional)' : 'What is it for?'}</label>
     <input id="wlN" class="in-t" placeholder="${k === 'remit' ? 'e.g. Celine · to BPI' : k === 'check' ? '' : k === 'in' ? 'e.g. refund received' : 'e.g. refund to a parent'}" value="${e(F.wlN || '')}">
+    ${k === 'check' ? `<label class="check" style="margin-top:8px"><input type="checkbox" id="wlInc" checked><span>This amount already includes every payment received up to this date <span class="small mute">· sales saved later with this date or earlier are not added again (Emma, 19 Dec)</span></span></label>` : ''}
     <div id="wlAfter" class="wl-af">${after()}</div><div class="small mute" style="margin-top:4px">Preview from the records in this app (last balance check + sales since + entries). Nothing is saved until you tap Save.</div>
     ${F.edit ? '<div class="small" style="margin:-4px 0 8px;color:#8A5A00">Saving records the corrected entry and undoes the old one (the preview above still counts the old one).</div>' : ''}<button id="wlGo" class="btn teal block" onclick="wlSave()">${F.edit ? 'Save correction' : k === 'remit' ? 'Save remittance record' : k === 'check' ? 'Save balance check' : k === 'transfer' ? 'Save transfer record' : 'Save record'}</button>`;
   const m = document.getElementById('wlM'); if(m){ m.querySelector('h3').textContent = T; m.querySelector('.wl-mb').innerHTML = body; } else modal(T, body);
@@ -23440,7 +23459,7 @@ window.wlSave = async () => {
     if(nb0 < -0.005 && !confirm(F.wallet + ' would go below zero (¥' + n2(nb0) + ').\n\nIs this the right wallet? A remittance usually leaves from CCB after a transfer.\n\nOK = save anyway · Cancel = go back and change it')) return; }catch(x){} }
   b.disabled = true; b.textContent = 'Saving…';
   try{
-    const r = await call('add', { kind: F.kind, wallet: F.wallet, to: F.to, day: F.wlD || today(), cny: a, fee: F.kind === 'remit' ? num(F.wlFee != null ? F.wlFee : 50) : F.kind === 'transfer' ? num(F.wlFee) : 0, php: num(F.wlP), note: F.wlN || '' });
+    const r = await call('add', { kind: F.kind, wallet: F.wallet, to: F.to, day: F.wlD || today(), cny: a, fee: F.kind === 'remit' ? num(F.wlFee != null ? F.wlFee : 50) : F.kind === 'transfer' ? num(F.wlFee) : 0, php: num(F.wlP), note: F.wlN || '', incl: F.kind === 'check' && !!(document.getElementById('wlInc') || { checked: true }).checked });   /* 3723 */
     if(F.edit){ try{ const u = await call('undo', { id: F.edit }); if(u && u.wallets) r.wallets = u.wallets; }catch(u){ alert('The corrected entry is saved, but the old one could not be undone. Undo it in Wallet activity.'); } }   /* 1735 */
     ST && (ST.wallets = r.wallets); close_(); msg({ transfer: 'Transfer recorded', remit: 'Remittance recorded', check: 'Balance check saved', out: 'Recorded', in: 'Recorded' }[F.kind] + ' · ' + F.wallet + ' now ¥' + n2(W(F.wallet).balance));
     refresh(true);
@@ -42127,7 +42146,7 @@ window.tg2168 = function(b){ try{
             + '<div><b>' + E(x.student) + '</b> <span class="mute small">' + E(x.code) + ' · Teacher ' + E(x.teacher) + ' · ' + E(lessons(x.avail)) + '</span></div>'
             + '<div class="small" style="margin-top:2px">' + sl.map(y => E(when(y)) + (y.taken ? ' <span style="color:#B03A2E">· time now taken</span>' : '')).join(' · ') + '</div>'
             + (tk ? '<div class="small" style="color:#B03A2E;margin-top:2px">The teacher has another class at that time now: choose a new time if the family continues.</div>' : '')
-            + '</div><div class="tdb"><button class="btn teal sm" onclick="go(\'astudents\');setTimeout(()=>{try{openStudent(\'' + E(x.code) + '\')}catch(e){location.hash=\'#student=' + E(x.code) + '\'}},300)">Open student</button></div></div>'; }).join('')
+            + '</div><div class="tdb"><button class="btn sm" onclick="hb3721(\'' + E(x.code) + '\',\'' + E(x.student) + '\',this)">Put back on the schedule</button> <button class="btn teal sm" onclick="go(\'astudents\');setTimeout(()=>{try{openStudent(\'' + E(x.code) + '\')}catch(e){location.hash=\'#student=' + E(x.code) + '\'}},300)">Open student</button></div></div>'; }).join('')
       + '</section>';
     if(old){ if(old.__h !== html){ old.outerHTML = html; const n = document.getElementById('td3708'); if(n) n.__h = html; } }
     else { const a = v.querySelector(':scope > #td3487') || v.querySelector(':scope > #tdFocus'); if(a) a.insertAdjacentHTML('afterend', html); else v.insertAdjacentHTML('beforeend', html); const n = document.getElementById('td3708'); if(n) n.__h = html; }
@@ -42137,6 +42156,15 @@ window.tg2168 = function(b){ try{
   setInterval(() => { if(typeof VIEW !== 'undefined' && VIEW === 'mtoday' && !document.hidden) paint(); }, 15000);
   window.td3708 = { paint, load, rows: () => HL };
 })();
+
+/* 3721 (Misty 19 Dec): Put back on the schedule · the family renewed or confirmed (Ian). Same restore as the automatic one; a time the teacher
+   has since filled is left out and said. */
+window.hb3721 = async function(code, name, btn){ const why = prompt('Put ' + name + "'s held classes back on the schedule?\nWhy (e.g. renewed · family confirmed):", 'family confirmed'); if(why === null) return;
+  if(!String(why).trim()) return toast('Write the reason first'); if(btn){ btn.disabled = true; btn.textContent = 'Putting back…'; }
+  try{ const r = await fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-ops', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'heldback', code, why: String(why).trim() }) }).then(q => q.json());
+    if(!r || !r.ok) throw r; toast('✓ ' + name + ' · ' + (r.back || 0) + ' class' + (r.back === 1 ? '' : 'es') + ' back' + (r.taken ? ' · ' + r.taken + ' left out (the teacher has another class then)' : ''));
+    if(btn){ btn.textContent = '✓ ' + (r.back || 0) + ' back'; } try{ const c = btn && btn.closest('.tdr, .r, div'); if(c && r.back) c.style.opacity = '.5'; }catch(e){} try{ reload(); }catch(e){} }
+  catch(e){ if(btn){ btn.disabled = false; btn.textContent = 'Put back on the schedule'; } toast((e && (e.error || e.msg)) || 'Not saved. Try again.'); } };
 </script>
 <script id="x2178">
 /* 2178 · To do: hide sections that are empty */
@@ -43233,13 +43261,16 @@ html body #v-schedule .s2-wk a.s2-d.on:not(#z2222):not(#y2222):not(#x2222) :is(s
     renPaidSheet(code, name, teacher, again); };
   window.rp2249 = (code, name, teacher, again, r) => { try{
     const K = String(code).toUpperCase(), tl = String(r.teacher || teacher || '').toLowerCase();
-    const A = (r.alts || []).filter(a => !tl || String(a.teacher).toLowerCase() === tl); if(A.length < 2) return;
-    if(!RP_ROW[K]){ const up = (RPS.cls || []).filter(c => !c.cancelled && new Date(c.start).getTime() > Date.now()).map(c => String(c.book || '') + ' ' + String(c.title || '')).join(' ').toLowerCase();
-      const m = A.filter(a => a.course && up.indexOf(String(a.course).toLowerCase()) >= 0);
-      if(m.length === 1 && String(m[0].row) !== String(r.row)){ rp2249Pick(code, m[0].row, name, teacher, again); return; } }
+    /* 3722 (Misty 19 Dec, Emma): every open package of the student, whatever the teacher (Emma's Winter Reading with Julia was picked instead of Pam's RE2) */
+    const A = (r.alts || []).filter(a => a.active !== false); if(A.length < 2) return;
+    if(!RP_ROW[K]){ const F = (RPS.cls || []).filter(c => !c.cancelled && new Date(c.start).getTime() > Date.now()), up = F.map(c => String(c.book || '') + ' ' + String(c.title || '')).join(' ').toLowerCase();
+      const tn = c => String(c.teacher || (Array.isArray(c.teachers) ? c.teachers[0] : '') || (String(c.title || '').match(/-([A-Za-z]+)(?:-[A-Z]{2})?\s*X?$/) || [])[1] || '').toLowerCase();
+      const ft = new Set(F.map(tn).filter(Boolean)), mt = A.filter(a => ft.has(String(a.teacher || '').toLowerCase()));
+      const m = mt.length === 1 ? mt : A.filter(a => a.course && up.indexOf(String(a.course).toLowerCase()) >= 0);
+      if(m.length === 1 && String(m[0].row) !== String(r.row)){ rp2249Pick(code, m[0].row, name, m[0].teacher || teacher, again); return; } }
     const H = document.getElementById('rpH'); if(!H || H.parentNode.querySelector('.rp49')) return;
-    H.insertAdjacentHTML('afterend', '<div class="rp49"><b>Which package?</b> <span class="small mute">' + E(r.name || name) + ' has ' + A.length + ' packages with Teacher ' + E(r.teacher || teacher) + '. The renewal goes on the one you pick.</span><div class="c">' +
-      A.map(a => '<button type="button" class="' + (String(a.row) === String(r.row) ? 'on' : '') + '" onclick="rp2249Pick(\'' + E(code) + '\',' + (+a.row) + ',\'' + E(String(name)).replace(/'/g, '') + '\',\'' + E(String(teacher || '')).replace(/'/g, '') + '\',' + (again ? 'true' : 'false') + ')">' + E(nice(a.course)) + (a.left != null ? ' · ' + a.left + ' left' : '') + '</button>').join('') + '</div></div>');
+    H.insertAdjacentHTML('afterend', '<div class="rp49"><b>Which package?</b> <span class="small mute">' + E(r.name || name) + ' has ' + A.length + ' open packages. The renewal goes on the one you pick.</span><div class="c">' +
+      A.map(a => '<button type="button" class="' + (String(a.row) === String(r.row) ? 'on' : '') + '" onclick="rp2249Pick(\'' + E(code) + '\',' + (+a.row) + ',\'' + E(String(name)).replace(/'/g, '') + '\',\'' + E(String(a.teacher || teacher || '')).replace(/'/g, '') + '\',' + (again ? 'true' : 'false') + ')">' + E(nice(a.course)) + ' · ' + E(a.teacher || '') + (a.left != null ? ' · ' + a.left + ' left' : '') + '</button>').join('') + '</div></div>');
   }catch(e){} };
 })();
 </script>
@@ -46203,7 +46234,7 @@ body.role-t.tw #v-today:not(.hide)>[hidden],body.role-t.tw #v-today:not(.hide)>i
       if(!r || !r.ok) return toast((r && r.error) || 'Not saved. Try again.');
       toast(undo ? 'Back to the class records' : 'Saved · ' + nice(ym) + ' is now ' + v); await loadActive(true); await shSummary(code, false, 1);
       /* 3709 (Sunny 19 Dec): the server says when an old sheet adjustment may already cover the same classes · shown in the box, not a pop-up */
-      if(r.warn){ try{ var bx = document.getElementById('lf2456'); if(bx){ var w = document.createElement('div'); w.className = 'w3709'; w.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:10px;background:#FDF3F1;border:1px solid #F2C9C2;color:#8A2B1F;font-size:14px'; w.textContent = r.warn; bx.appendChild(w); } else toast(r.warn); }catch(x){} } }catch(e){ toast('Not saved. Try again.'); } };
+      if(r.warn){ try{ var bx = document.getElementById('lf2456'); if(bx){ var w = document.createElement('div'); w.className = 'w3709'; w.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:10px;background:#FDF3F1;border:1px solid #F2C9C2;color:#8A2B1F;font-size:14px'; w.textContent = r.warn; bx.appendChild(w); try{ var tm = String(r.warn).match(/Teacher ([^ ,)]+) -?[\d.]+/g) || []; tm.forEach(function(t){ var tn = t.split(' ')[1], C = {}; AT.cols.forEach(function(c, i){ C[c] = i; }); var row = (AT.rows || []).find(function(x){ return String(x[C.code]).toUpperCase() === String(code).toUpperCase() && String(x[C.teacher]) === tn && x[C.enrolled] !== ''; }); if(!row) return; var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn sm'; bt.style.marginTop = '8px'; bt.textContent = 'Remove it now · Teacher ' + tn; bt.onclick = async function(){ if(!confirm('Remove the old sheet adjustment on Teacher ' + tn + "'s package?")) return; bt.disabled = true; try{ var q = await api('mgmtPkgFix', TOKEN, row[C.row], String(code).toUpperCase(), { fin_adj: 0 }); if(q && q.ok === false) throw q; bt.textContent = '✓ Removed · Teacher ' + tn; try{ await loadActive(true); }catch(z){} }catch(z){ bt.disabled = false; toast((z && z.msg) || 'Not saved. Try again.'); } }; w.appendChild(document.createElement('br')); w.appendChild(bt); }); }catch(x){} }   /* 3721: fix it right here (same save as Fix this package) */ else toast(r.warn); }catch(x){} } }catch(e){ toast('Not saved. Try again.'); } };
   var _s = shSummary; shSummary = async function(code){ var r = await _s.apply(this, arguments); try{ box(code); }catch(e){ console.warn('2456', e); } return r; };
 })();
 </script>

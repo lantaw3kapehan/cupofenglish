@@ -1,4 +1,4 @@
-// coe-ops v45 (19 Dec 2026 · 3709 lessonfix warns when an old sheet adjustment may already cover the same classes)
+// coe-ops v46 (19 Dec 2026 · 3720 caseredo · 3721 heldback) · v45: 3709 lessonfix warns when an old sheet adjustment may already cover the same classes
 // CupOfEnglish · coe-ops v44 (17 Dec · 3661: a month correction is refused when two packages run in that month) · v43 (17 Dec · 3656: report states ack / in progress / reopen, linked student, open decisions in the end-of-shift summary) · v42 (17 Dec · 3655: the President's view of Operations leaves out teachers' "Operations only" messages) · v41 (8 Dec · 3454 engineok referral: add referral free lessons) · v40 (8 Dec · 3452 engineok: resolve with a choice, link a payment, snooze) · v39 (8 Dec · 3451 engineok) · v34 (29 Nov · 3193 watch text up to 1500) · v33 (29 Nov · 3187 ok bk:) · v32 (27 Nov · 3115 learnmo) · v31 (27 Nov · 3100 closed/other decisions) · v30 (27 Nov · 3099 covers ok) · v28 (21 Nov · 2640 pkgfirst) · v27 (21 Nov · 2638 decnotes, decreply) · v26 (21 Nov · 2637 presmark, marks in presdec) · v25 (21 Nov · 2630 presdec) · v24 (21 Nov · 2609 clsbylist, clsby) · v23 (21 Nov · 2588 validity review: valrev, valset) · v20 (20 Nov · 2524 log kind "sent") · v19 (20 Nov · 2522 lessonfix: "left" flag; a correction closes open reports about the student) · v14 (19 Nov · 2456 lessonfix: management's lesson count for one month) · v13 (19 Nov · 2453 resolve {lid}: President solves a problem from her log) · v12 (18 Nov · 2377 System reminders on the President card) · v11 (18 Nov · 2375 teachers waiting, 2376 weekly summary in deskday) · v10 (18 Nov · 2360 chain of command: report types, answer, myreports, seenans, eod) · v9 (18 Nov · 2344 op me: her own Overview) · v8 (18 Nov · 2341 Ops Desk: desk, log, done, report, deskday, resolve, watch) · v7 (13 Nov · op finov: Operations' Finance overview, counts only, coe_ops_finov) · v6 (13 Nov · ok also takes tfu: / tagain: · trial follow-up gaps) · v5 (13 Nov · ok also takes risk: · students at risk, "Called ✓") · v4 (13 Nov · "Done today" on renewals and "It's the LAN cable" on pictures were refused: ok now takes renew: and shot:) · v3 (2099 · op invemail: a parent email that came late, on the payment confirmation and the student) · v2 (2093 · precheck also returns the booked classes { first, last, n, lessons }; no "no package" flag on a first enrolment) · v1 (11 Nov 2026, 2091 · Misty: Operations "always makes mistakes with details … I want her to be productive").
 // Management only (Operations and President). Teachers get "Management only".
 // POST { token, op: "check" }                        → { ok, items: [{ kind, ref, text, go }], at }   the daily database check (coe_ops_check)
@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
   if (s.mode !== "mgmt") return out({ ok: false, error: "Management only" }, 403);
   const me = String(s.name || ""), pres = /pres/i.test(String(s.role || ""));
   const op = String(b.op || "");
-  if (["answer", "decreply", "done", "lessonfix", "ok", "presdec", "presmark", "report", "resolve", "valrev", "valset"].includes(op)) { MEMO.delete("ck"); MEMO.delete("ck2"); }   // 3249: a fix shows at once
+  if (["answer", "caseredo", "decreply", "done", "heldback", "lessonfix", "ok", "presdec", "presmark", "report", "resolve", "valrev", "valset"].includes(op)) { MEMO.delete("ck"); MEMO.delete("ck2"); }   // 3249: a fix shows at once
   // v23 (21 Nov · 2588, audit QA-07): validity review. valrev → every review row (latest first); valset { code, dl, kind, new_date?, note }
   //   records one. Operations may record 'review'; the decisions (extend · exception · date_error) are the President's. Nothing else changes.
   // v24 (21 Nov · 2609, Misty "easy to check there, and simple"): cancelled classes with no "who asked" (last 45 days) · clsby { id, who } sets it
@@ -255,6 +255,22 @@ Deno.serve(async (req: Request) => {
     const { error } = await db.from("docs").upsert({ key: "sys:engineok", scope: "mgmt", data: D, updated_at: at }, { onConflict: "key" }); if (error) return out({ ok: false, error: "not saved" }, 500);
     try { await db.rpc("coe_engine_check"); } catch (_e) { /* the hourly run catches up */ }
     return out({ ok: true });
+  }
+  // v46 (19 Dec 2026 · 3720/3721, Misty "management can fix that itself"): caseredo { id, cond, why } changes a late decision
+  //   (Excused · Unexcused · Waive · No class) through coe_case_redecide; heldback { code, why } puts a student's held classes back (coe_held_back).
+  if (op === "caseredo") {
+    const id = str(b.id, 40), cond = str(b.cond, 20), why = str(b.why, 300);
+    if (!/^OAR-\d{4}-\d+$/.test(id)) return out({ ok: false, error: "Case not found" });
+    const { data, error } = await db.rpc("coe_case_redecide", { p_case: id, p_cond: cond, p_who: me, p_why: why });
+    if (error) return out({ ok: false, error: error.message || "not saved" });
+    return out(data && (data as any).ok === false ? { ok: false, error: (data as any).msg || "not saved" } : { ok: true, ...(data as any) });
+  }
+  if (op === "heldback") {
+    const code = str(b.code, 20).toUpperCase(), why = str(b.why, 300);
+    if (!/^ST-\d{4}-\d{3}$/.test(code)) return out({ ok: false, error: "Student not found" });
+    const { data, error } = await db.rpc("coe_held_back", { p_code: code, p_who: me, p_why: why });
+    if (error) return out({ ok: false, error: error.message || "not saved" });
+    return out({ ok: true, ...(data as any) });
   }
   if (op === "lessonfix") {   // v14 (2456): management sets a student's lesson count for one month (Chenyu March 1.5) · v null = back to the sheet's count
     const code = str(b.code, 20).toUpperCase(), ym = str(b.ym, 7); if (!/^ST-\d{4}-\d{3}$/.test(code) || !/^\d{4}-\d{2}$/.test(ym)) return out({ ok: false, error: "bad student or month" }, 400);
