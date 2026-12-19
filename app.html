@@ -53962,7 +53962,7 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
     class_not_counted: x => [ ['Free or trial class', 'res:trial'], ['Add a package', 'go:pkg'], ['Open student', 'go:stu'] ],
     left_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], done_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ],
     correction_and_compensation: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], copy_stopped: x => [],
-    renewed_by_hand: x => [ ['Open student', 'go:stu'], ['Compare packages', 'go:pkg'] ],   /* 3646: from Package Check; the fix is Renew on the student, with its preview */
+    renewed_by_hand: x => [ ['Open student', 'go:stu'], ['Compare packages', 'go:pkg'], ['Checked · it’s OK', 'note:other'] ],   /* 3724 (Misty 19 Dec): checked lines can be closed like the others */   /* 3646: from Package Check; the fix is Renew on the student, with its preview */
     referral_missing: x => [ ['Add +' + ((x.x && x.x.add) || '') + ' referral lessons', 'res:referral'], ['Already given / not due', 'note:given'], ['Open student', 'go:stu'] ] };   /* 3454 */
   async function send(x, body){ const r = await fetch(OPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN, op: 'engineok', k: x.k, kind: x.kind, code: x.code, name: x.name }, body)) }).then(r => r.json());
     if(!r || !r.ok) throw new Error((r && r.error) || 'Not saved'); }
@@ -53979,7 +53979,7 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
         await send(x, body); return done(i, 'Linked'); }
       const res = a.slice(5); if(res === 'other' && note.length < 4) return toast('Write what you checked'); await send(x, { res, note }); done(i, 'Resolved'); }catch(e){ toast(String(e.message || e)); } };
   window.ec3452r = function(){ showR = !showR; draw(); };
-  function done(i, msg){ L.splice(i, 1); open = ''; pick = {}; draw(); toast(msg); at = 0; setTimeout(load, 1500); }
+  function done(i, msg){ try{ if(L[i] && L[i].syn) OK3724[L[i].k] = { at: new Date().toISOString() }; }catch(e){} L.splice(i, 1); open = ''; pick = {}; draw(); toast(msg); at = 0; setTimeout(load, 1500); }
   function extra(x, i){ const a = open.slice(x.k.length); if(!open || open.indexOf(x.k) !== 0) return '';
     if(a === 'link'){ const c = (x.x && x.x.cands) || [];
       const rows = x.kind === 'package_no_payment'
@@ -53994,15 +53994,23 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
   const nv = v => String(v || '').replace(/\.pdf$/i, '').trim().toLowerCase();
   const pl3646 = v => { const m = String(v || '').replace(/\.pdf$/i, '').match(/^(?:PaymentConfirmation|Invoice)?\s*#?(\d+)[_\s-]*(.*)$/i); if(m) return 'Payment #' + m[1] + (m[2] ? ' · ' + m[2].replace(/_/g, ' ').trim() : ''); const w = String(v || '').replace(/\.pdf$/i, '').match(/^(Invoice|PaymentConfirmation|Receipt)[_\s-]+(.+)$/i); return w ? (/^invoice/i.test(w[1]) ? 'Invoice' : 'Payment') + ' · ' + w[2].replace(/_/g, ' ').trim() : String(v || '').replace(/\.pdf$/i, ''); };   /* 3657: "Invoice_Alisa" → "Invoice · Alisa" */   /* readable label, file name kept in the title */
   const pkcWhy = p => 'Package Check' + (p.name || p.teacher ? ' (' + [p.name, p.teacher ? 'Teacher ' + p.teacher : ''].filter(Boolean).join(' · ') + ')' : '') + ': paid ' + DT(p.paid) + (p.invoice ? ' (' + pl3646(p.invoice) + ')' : '') + ', but the package start is still ' + DT(p.start) + '. ' + p.pre + ' lesson' + (+p.pre === 1 ? '' : 's') + ' from before the payment may still count' + (p.available !== '' && p.available != null ? '; ' + p.available + ' left now' : '') + '.';
+  /* 3724 (Misty 19 Dec "if it has been checked already … that it's OK"): a Package Check line gets a 32-character key so "Checked · it's OK"
+     saves it with the others (sys:engineok) and it stays closed for everyone; a closed package with nothing left is not a reason (Emma's Winter Reading) */
+  let OK3724 = {}; try{ OK3724 = JSON.parse(localStorage.getItem('coe.ok3724') || '{}') || {}; }catch(e){}
+  const h3724 = t => { let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762; for(let i = 0, k; i < t.length; i++){ k = t.charCodeAt(i); h1 = h2 ^ Math.imul(h1 ^ k, 597399067); h2 = h3 ^ Math.imul(h2 ^ k, 2869860233); h3 = h4 ^ Math.imul(h3 ^ k, 951274213); h4 = h1 ^ Math.imul(h4 ^ k, 2716044179); }
+    h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067); h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233); h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213); h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+    return [h1 ^ h2 ^ h3 ^ h4, h2 ^ h1, h3 ^ h1, h4 ^ h1].map(x => (x >>> 0).toString(16).padStart(8, '0')).join(''); };
+  const closed3724 = p => { try{ if(!(p.available === 0 || p.available === '0')) return false; const C = {}; AT.cols.forEach((c, i) => C[c] = i); const r = AT.rows.find(x => String(x[C.row]) === String(p.row)); return !!r && !(r[C.active] === true || /^true$/i.test(String(r[C.active]))); }catch(e){ return false; } };
   function merge(){ L = L.filter(x => !x.syn); const used = {};
     L.forEach(x => { x.also = P.filter(p => (nv(p.invoice) && nv(p.invoice) === nv(x.code)) || (/^ST-/.test(x.code) && String(p.code).toUpperCase() === String(x.code).toUpperCase())); x.also.forEach(p => used[p.row] = 1); });
-    P.filter(p => !used[p.row]).forEach(p => L.push({ k: 'pkc:' + p.row + ':' + nv(p.invoice), syn: 1, kind: 'renewed_by_hand', code: p.code, name: p.name, teacher: p.teacher, inv: p.invoice, why: pkcWhy(p), also: [] })); }
+    P.filter(p => !used[p.row] && !closed3724(p) && !OK3724[h3724('pkc:' + p.row + ':' + nv(p.invoice))]).forEach(p => L.push({ k: h3724('pkc:' + p.row + ':' + nv(p.invoice)), syn: 1, kind: 'renewed_by_hand', code: p.code, name: p.name, teacher: p.teacher, inv: p.invoice, why: pkcWhy(p), also: [] })); }
   window.ov3646 = inv => { const x = L.find(y => !y.syn && nv(y.code) === nv(inv)); return x ? x.why : ''; };
   function loadP(){ if(Date.now() - atP < 300000 || !window.pkcDb) return; atP = Date.now();
     pkcDb('pkgcheck', {}).then(r => { if(!r || !Array.isArray(r.rows)) return; P = r.rows.filter(x => +x.pre > 0 && !(x.available === '' || x.available == null));   /* 3690 (Overview check 18 Dec, Michael #1792): a helper teacher's row (Pam, Christian on Misty's IELTS package) has no package of its own, so it is not a separate reason */ try{ localStorage.setItem('coe.pk3646', JSON.stringify(P)); }catch(e){} merge(); draw(); }).catch(() => {}); }
   try{ P = (JSON.parse(localStorage.getItem('coe.pk3646') || '[]') || []).filter(x => !(x.available === '' || x.available == null)); }catch(e){ P = []; } merge();
   const OPEN3693 = new Set(); window.ec3693t = d => { try{ const k = d.dataset.k; if(d.open) OPEN3693.add(k); else OPEN3693.delete(k); }catch(e){} };
-  function draw(){ try{ const h = document.getElementById('v-home'); if(!h) return; let b = document.getElementById('ec3447');
+  let m3724 = 0; function draw(){ try{ if(!m3724 && typeof AT !== 'undefined' && AT && AT.cols){ m3724 = 1; merge(); }   /* 3724: once the package list is in, closed packages and checked lines leave */
+      const h = document.getElementById('v-home'); if(!h) return; let b = document.getElementById('ec3447');
       if(!L.length && !R.length){ if(b) b.remove(); return; }
       if(!b){ b = document.createElement('div'); b.id = 'ec3447'; b.style.cssText = 'border-radius:14px;padding:12px 16px;margin:0 0 14px;order:2'; h.prepend(b); }
       b.style.background = L.length ? '#FFF8EE' : '#fff'; b.style.border = '1px solid ' + (L.length ? '#F1D3A6' : '#ECEAF2');
@@ -54018,8 +54026,9 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
         + (showR && R.length ? '<div style="border-top:1px solid #ECEAF2;margin-top:6px;padding-top:8px;font-size:13px"><b style="color:#2B2253">Resolved this week</b>'
           + R.map(r => '<div class="small" style="margin-top:3px">' + E(new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + (r.by || '') + ' · ' + (r.who || '') + ': ' + (r.label || r.res || '') + (r.note ? ' · ' + r.note : '')) + '</div>').join('') + '</div>' : ''); }catch(e){} }
   function load(){ try{ if(typeof TOKEN === 'undefined' || !TOKEN || !(typeof D !== 'undefined' && D && D.mgr) || Date.now() - at < 60000) return draw(); at = Date.now(); loadP();
-      fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck'] }) }).then(r => r.json())
-        .then(r => { const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; merge(); R = d && Array.isArray(d.resolved) ? d.resolved.filter(x => x.res !== 'undo') : []; try{ localStorage.setItem('coe.ec3447', JSON.stringify({ L: L.filter(x => !x.syn), R: R })); }catch(e){} draw(); }).catch(() => {}); }catch(e){} }
+      fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'docs', token: TOKEN, keys: ['mgmt:enginecheck', 'sys:engineok'] }) }).then(r => r.json())
+        .then(r => { try{ const ok = r && r.ok && r.docs && r.docs['sys:engineok'] && r.docs['sys:engineok'].data && r.docs['sys:engineok'].data.ok; if(ok && typeof ok === 'object'){ OK3724 = ok; localStorage.setItem('coe.ok3724', JSON.stringify(ok)); } }catch(e){}   /* 3724 */
+          const d = r && r.ok && r.docs && r.docs['mgmt:enginecheck'] && r.docs['mgmt:enginecheck'].data; L = d && Array.isArray(d.items) ? d.items : []; merge(); R = d && Array.isArray(d.resolved) ? d.resolved.filter(x => x.res !== 'undo') : []; try{ localStorage.setItem('coe.ec3447', JSON.stringify({ L: L.filter(x => !x.syn), R: R })); }catch(e){} draw(); }).catch(() => {}); }catch(e){} }
   setTimeout(draw, 0); setTimeout(load, 1500); setInterval(load, 60000); window.addEventListener('hashchange', () => setTimeout(draw, 300));
 })();
 </script>
