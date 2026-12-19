@@ -82,7 +82,7 @@ html,body{margin:0;height:100%;background:#fff;font-family:Rockwell,"Rockwell No
   /* 1970 (9 Nov, Misty: "when refreshing, loading the screen seemed slow") · the app is 1.5 MB to download (8.9 s on a slow line), and every
      refresh waited up to 2.5 s for it before opening the saved copy. Now the tiny version.txt is asked first (about 0.3 s): when the saved copy
      is already the newest, it opens at once and the big download is skipped. A newer version (or no answer within 1.5 s) works as before. */
-  function vNow() { return Promise.race([fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('bad'); return r.text(); }).then(function (t) { var v = parseInt(t, 10); if (!v) throw new Error('bad'); return v; }),
+  function vNow(f) { return Promise.race([fetch((f || 'version.txt') + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('bad'); return r.text(); }).then(function (t) { var v = parseInt(t, 10); if (!v) throw new Error('bad'); return v; }),
     new Promise(function (_, no) { setTimeout(function () { no(new Error('slow')); }, 1500); })]); }
   /* 1986 (9 Nov, Misty: "refresh feels slow still") · a refresh right after a new version waited up to 4 s (version check + 1.5 MB download).
      Now the saved copy always opens at once; a newer version downloads behind it and the app switches to it a few seconds later when it
@@ -93,7 +93,10 @@ html,body{margin:0;height:100%;background:#fff;font-family:Rockwell,"Rockwell No
   /* 2210 (14 Nov): app.html is asked for with ?v=… so the web host's 10-minute cache never hands back the previous version right after a release. */
   function start(have) {
     if (!have) return boot(null);
-    vNow().then(function (v) {
+    /* 3725 (Misty 19 Dec): a teacher's device compares with version-t.txt (raised only by releases that change something teachers use);
+       if that file cannot be read, version.txt as before. */
+    var tch0 = false; try { var d0 = JSON.parse(localStorage.getItem('coe.data') || 'null'); tch0 = !!(d0 && d0.me && !d0.mgr); } catch (e) {}
+    (tch0 ? vNow('version-t.txt').catch(function () { return vNow(); }) : vNow()).then(function (v) {
       if (ver(have) >= v) return show(have);
       /* 3043 (Misty 26 Nov 15:44): teachers open the saved copy at once (9.8 s → instant after each release). Their app no longer restarts
          itself into a new version (3041), so the problem 2023 solved cannot happen; the newest is saved in the background for the next open. */
