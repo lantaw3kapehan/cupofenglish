@@ -7880,9 +7880,16 @@ function updQuiet(){ try{ if(window._vupBusy || (typeof API_PEND !== 'undefined'
   if(performance.now() < 15000) return false;
   /* 644 · 22 Oct: was quiet from 16:00 to midnight · now only while the teacher is in a class (5 min before start to 5 min after end) */
   const now = Date.now(); return (D.schedule || []).some(c => c && !c.cancelled && c.day === D.today && now >= new Date(c.start).getTime() - 20 * 6e4   /* 1617: from 20 min before */ && now <= new Date(c.end).getTime()); }catch(e){ return false; } }   /* 738: only while the class is running */
+/* 3725 (Misty 19 Dec 19:27, "if it does not concern teacher's login, they shouldn't be touched · if it's only Management then only Management"):
+   teacher devices follow their own number, version-t.txt, which goes up only when a release changes something teachers use. A management-only
+   release raises version.txt alone, so teachers' laptops no longer download the 7 MB app after it. Management devices follow version.txt as before.
+   If version-t.txt cannot be read, version.txt is used, so a teacher can never be left behind by a missing file. */
+function isTeachDev3725(){ try{ if(typeof D !== 'undefined' && D && D.me) return !D.mgr; const dd = JSON.parse(localStorage.getItem('coe.data') || 'null'); return !!(dd && dd.me && !dd.mgr); }catch(e){ return false; } }
+function verUrl3725(){ const get = f => fetch(f + '?t=' + Date.now(), {cache:'no-store'}).then(r => { if(!r.ok) throw new Error('bad'); return r.text(); }).then(t => { const v = parseInt(t, 10); if(!v) throw new Error('bad'); return v; });
+  return isTeachDev3725() ? get('version-t.txt').catch(() => get('version.txt')) : get('version.txt'); }
 let UPD_AT = 0;
 function fetchUpdate(){ if(!API_URL || GAS || Date.now() - UPD_AT < 10*60000) return; UPD_AT = Date.now();
-fetch('version.txt', {cache:'no-store'}).then(r => r.text()).then(v => { if(+v > COE_V) fetchUpdateFull(); }).catch(()=>{}); }   /* a tiny version check first · the full app only downloads when there is a newer one */
+verUrl3725().then(v => { if(+v > COE_V) fetchUpdateFull(); }).catch(()=>{}); }   /* a tiny version check first · the full app only downloads when there is a newer one */
 /* 3580 (Misty 12 Dec 18:07, Celine's laptop showed "Pages Unresponsive" at each release): her 3 CupOfEnglish tabs each downloaded the 7 MB
    new version in the same second. Now one management tab downloads it (a 90 s turn shared through localStorage) and writes the new version
    number to coe.newV; the other tabs see it there (newerSaved) and only show "Update app". Teachers: unchanged (they are spread over 90 s). */
@@ -24791,7 +24798,7 @@ go();
   let BUSY = null;
   /* 3153 (Misty 28 Nov 15:05): Rose's upload failed 3 times on an old version (it still called Google's script). The app now updates
      BEFORE a class video upload: a newer version already known → reload now; otherwise it checks once more right before the upload starts. */
-  const newer3153 = async () => { try{ if((typeof newerSaved === 'function' && newerSaved()) || window._updNet || window._upd) return true; const v = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '0'); return +v > COE_V; }catch(e){ return false; } };
+  const newer3153 = async () => { try{ if((typeof newerSaved === 'function' && newerSaved()) || window._updNet || window._upd) return true; const v = await (typeof verUrl3725 === 'function' ? verUrl3725() : fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '0')); return +v > COE_V; }catch(e){ return false; } };
   const upd3153 = () => { try{ toast('Updating the app first · then tap Upload video again', 6000); }catch(e){} setTimeout(() => location.reload(), 1200); };
   /* 3349 (Misty 5 Dec 12:35): a weekly class keeps one calendar id every week — "already has its video" is about TODAY's class only;
      a late upload for an earlier day of the same weekly class is never blocked by today's video, and never marks today's class done */

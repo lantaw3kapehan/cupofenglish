@@ -61,6 +61,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-twopkg-3719.js')(file)) { console.error('Two packages check failed · see above'); process.exit(1); }   // 3719
     if (await require('./test-mgmtfix-3720.js')(file)) { console.error('Management fixes check failed · see above'); process.exit(1); }   // 3720–3723
     if (await require('./test-pkcok-3724.js')(file)) { console.error('Package check OK check failed · see above'); process.exit(1); }   // 3724
+    if (await require('./test-teachver-3725.js')(file)) { console.error('Teacher version check failed · see above'); process.exit(1); }   // 3725
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
