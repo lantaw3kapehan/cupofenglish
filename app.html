@@ -22706,7 +22706,7 @@ const logo = () => { const i = document.querySelector('#login img, .tagl img, im
 /* ---------- the invoice page (same layout as the preview Misty approved) ---------- */
 function page(inv){
   const cur = inv.currency || 'CNY', due = Math.max(0, r2((+inv.total || 0) - (+inv.paid || 0))), R = inv.reimb || null, isVoid = inv.status === 'void';
-  const lines = (inv.items || []).map(x => `<tr><td class="d">${dmy(inv.day)}</td><td class="p"><b>${e(x.name)}</b>${x.zh ? `<span class="pz zh">${e(x.zh)}</span>` : ''}${e(x.descr).replace(/\n/g, '<br>')}</td><td class="n">${+x.qty}</td><td class="n">${n2(x.rate)}</td><td class="n">${+x.amt ? n2(x.amt) : ''}</td></tr>`).join('');
+  const lines = (inv.items || []).map(x => `<tr><td class="d">${dmy(inv.day)}</td><td class="p"><b>${e(x.name)}</b>${x.zh ? `<span class="pz zh">${e(x.zh)}</span>` : ''}${e(x.descr).replace(/\n/g, '<br>')}</td><td class="n">${+x.qty}</td><td class="n">${n2(Math.abs(+x.rate))}</td><td class="n">${+x.amt ? n2(x.amt) : ''}</td></tr>`).join('');
   const it = (k, zh, v) => v ? `<div><dt>${k} <span>${zh}</span></dt><dd>${v}</dd></div>` : '';
   const two = (zh, en) => (zh ? `<b class="zh">${e(zh)}</b>` : '') + (en ? `<i>${e(en)}</i>` : '');
   const rb = R && (R.company_zh || R.company_en || R.tax_id) ? `<div class="rb"><h3>Reimbursement Information <span>报销信息</span></h3><dl>
@@ -22780,7 +22780,7 @@ function download(blob, name){ const a = document.createElement('a'); a.href = U
 /* ---------- picture for WeChat (phone-friendly, 900 px wide like the lesson summary picture) ---------- */
 function picPage(inv){
   const cur = inv.currency || 'CNY', due = Math.max(0, r2((+inv.total || 0) - (+inv.paid || 0))), R = inv.reimb || null;
-  const lines = (inv.items || []).map(x => `<div class="li"><div class="nm"><b>${e(x.name)}</b><span>${e(x.descr).replace(/\n/g, ' · ')}</span></div><div class="am">${+x.amt ? '¥' + n2(x.amt) : '<i>Free 赠送</i>'}<small>${+x.qty} × ${n2(x.rate)}</small></div></div>`).join('');
+  const lines = (inv.items || []).map(x => `<div class="li"><div class="nm"><b>${e(x.name)}</b><span>${e(x.descr).replace(/\n/g, ' · ')}</span></div><div class="am">${+x.amt ? '¥' + n2(x.amt) : '<i>Free 赠送</i>'}<small>${+x.qty} × ${n2(Math.abs(+x.rate))}</small></div></div>`).join('');
   const kv = (k, zh, v) => v ? `<div class="kv"><span>${k} <em>${zh}</em></span><b>${v}</b></div>` : '';
   return `<div class="ivq">
 <div class="hdr"><img src="${logo()}" alt="CupOfEnglish"><div class="tt">Payment Confirmation<span>付款确认单</span></div><div class="no">No. ${e(inv.no)}</div></div>
@@ -22834,7 +22834,11 @@ let S = null;
 const prod = c => S && S.products.find(p => p.code === c);
 function unitsText(descr, q){ return String(descr || '').replace(/\b\d+(\.\d+)?\s+Units\b/, (+q) + ' Units'); }
 const zhOf = (p, q) => String(p.zh || '').replace('{n}', +(q || p.units || 1));
-function mkLine(p, qty, auto){ return { pcode: p.code, name: p.name, zh: zhOf(p, qty || p.units), descr: qty && !p.free ? unitsText(p.descr, qty) : p.descr, qty: qty || p.units || 1, rate: +p.rate, auto: !!auto, open: !p.free && !(+p.rate) }; }
+function mkLine(p, qty, auto){ return { pcode: p.code, name: p.name, zh: zhOf(p, qty || p.units), descr: qty && !p.free ? unitsText(p.descr, qty) : p.descr, qty: qty || p.units || 1, rate: +p.rate, auto: !!auto, open: !p.free && !(+p.rate), ...(p.code === 'CREDIT' ? { prog: '' } : {}) }; }
+/* 3713 (Misty 19 Dec, Emma): a Credit line takes unfinished lessons of an earlier program off the total; typed as a normal quantity × rate, stored as a minus amount */
+const CR3713 = l => !!l && l.pcode === 'CREDIT', sg3713 = l => CR3713(l) ? -1 : 1;
+const amtH3713 = l => (+l.rate) ? (CR3713(l) ? '−¥' : '¥') + n2((+l.qty || 0) * (+l.rate || 0)) : '<span class="fr">Free</span>';
+const bad3713 = () => { const t = totals().total; if(S.lines.some(l => CR3713(l) && !String(l.prog || '').trim())) return 'Type which program the credit is for'; if(S.lines.some(CR3713) && !(t > 0)) return 'The credit is more than the payment: the total must stay above ¥0'; return ''; };
 function freeLines(main, bonusQty){
   const out = [], b = bonusQty == null ? +main.bonus_units : +bonusQty;
   if(b > 0 && prod('BONUS')) out.push(mkLine(prod('BONUS'), b, true));
@@ -22847,9 +22851,9 @@ function setMain(code, qty, bonus){
 function pickFor(cat, units){
   const L = S.products.filter(p => p.category === cat && !p.free);
   return L.find(p => +p.units === +units) || L.find(p => +p.units === 30) || L[0]; }
-const totals = () => { const t = r2(S.lines.reduce((s, l) => s + r2((+l.qty || 0) * (+l.rate || 0)), 0)); return { total: t, tax: taxOf(t) }; };
+const totals = () => { const t = r2(S.lines.reduce((s, l) => s + sg3713(l) * r2((+l.qty || 0) * (+l.rate || 0)), 0)); return { total: t, tax: taxOf(t) }; };
 function draft(){ const t = totals(); return { no: S.next, day: S.day, method: S.method, bir_no: S.bir_no, bill_name: S.bill_name, bill_addr: S.bill_addr, email: S.email, reimb: S.useR ? S.reimb : null,
-  items: S.lines.map(l => ({ pcode: l.pcode, name: l.name, zh: l.zh || '', descr: l.descr, qty: +l.qty, rate: +l.rate, amt: r2((+l.qty || 0) * (+l.rate || 0)) })), total: t.total, tax: t.tax, paid: S.paid ? t.total : 0, currency: 'CNY' }; }
+  items: S.lines.map(l => ({ pcode: l.pcode, name: l.name, zh: l.zh || '', descr: l.descr, qty: +l.qty, rate: sg3713(l) * (+l.rate), amt: sg3713(l) * r2((+l.qty || 0) * (+l.rate || 0)) })), total: t.total, tax: t.tax, paid: S.paid ? t.total : 0, currency: 'CNY' }; }
 
 const CSS = `
 #ivM{position:fixed;inset:0;z-index:60;background:rgba(45,42,74,.42);display:flex;align-items:stretch;justify-content:center;padding:18px}
@@ -22959,7 +22963,8 @@ function linesHtml(){
   return S.lines.map((l, i) => `<div class="ln${l.auto ? ' auto' : ''}"><div class="top"><select class="in-t" onchange="ivLine(${i},'pcode',this.value)">${optHtml(l.pcode)}</select><button class="rm" title="Remove this line" onclick="ivLine(${i},'rm')">✕</button></div>
   <div class="q"><div><label>Qty</label><input class="in-t" type="number" min="0.5" step="0.5" value="${+l.qty}" oninput="ivLine(${i},'qty',this.value)"></div>
   <div><label>Rate (¥)</label><input class="in-t" type="number" min="0" step="1" value="${+l.rate}" ${prod(l.pcode) && prod(l.pcode).free ? 'readonly' : ''} oninput="ivLine(${i},'rate',this.value)"></div>
-  <b>${(+l.rate) ? '¥' + n2((+l.qty || 0) * (+l.rate || 0)) : '<span class="fr">Free</span>'}</b></div>
+  <b>${amtH3713(l)}</b></div>
+  ${CR3713(l) ? `<div style="margin-top:8px"><label class="small mute">Program not finished · 未完成的课程</label><input class="in-t" style="width:100%" placeholder="e.g. Winter Reading Program" value="${e(l.prog || '')}" oninput="ivLine(${i},'prog',this.value)"></div>` : ''}
   ${l.open && !(+l.rate) ? '<div class="warn">Type the price for this line.</div>' : ''}${(() => { const p = prod(l.pcode); return p && +p.rate && +l.rate !== +p.rate ? `<div class="warn">The price list says ¥${+p.rate} per unit. Students always pay the normal price.</div>` : ''; })()}</div>`).join(''); }
 function formHtml(){
   const t = totals(), R = S.reimb || {};
@@ -23017,8 +23022,9 @@ window.ivLine = (i, k, v) => { const l = S.lines[i]; if(!l) return; S.dirty = 1;
   if(k === 'pcode'){ const p = prod(v); if(!p) return; if(i === 0 && !p.free) setMain(v, +p.units || l.qty); else S.lines[i] = mkLine(p, p.free ? l.qty : (+p.units || l.qty), l.auto); return redraw(); }
   if(k === 'qty'){ l.qty = v; const p = prod(l.pcode); if(p){ if(!p.free) l.descr = unitsText(p.descr, v); l.zh = zhOf(p, v); } }
   if(k === 'rate') l.rate = v;
+  if(k === 'prog'){ l.prog = v; l.name = 'Credit · ' + (String(v).trim() || 'unfinished program'); }
   totalsOnly(); preview();
-  const b = document.querySelectorAll('#ivLines .ln')[i]; if(b){ const s = b.querySelector('.q b'); if(s) s.innerHTML = (+l.rate) ? '¥' + n2((+l.qty || 0) * (+l.rate || 0)) : '<span class="fr">Free</span>'; } };
+  const b = document.querySelectorAll('#ivLines .ln')[i]; if(b){ const s = b.querySelector('.q b'); if(s) s.innerHTML = amtH3713(l); } };
 window.ivAdd = () => { S.lines.push(mkLine(prod('BONUS') || S.products[0], 1)); S.dirty = 1; redraw(); };
 window.ivAsk = () => { const t = '您好！如需报销，请提供以下开票信息，我们会在付款确认单上注明，以后续费的付款确认单也会自动使用这些信息：\n1. 公司名称（中文 / 英文）\n2. 纳税人识别号\n3. 开户银行\n4. 银行账号\n\nHello! For reimbursement, please send us your company details. We will add them to this payment confirmation and keep them for your future ones:\n1. Company name (Chinese and English)\n2. Taxpayer Identification No.\n3. Bank\n4. Bank account no.';
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => tst('Copied · paste it in WeChat'), () => prompt('Copy this message:', t)); };
@@ -23108,7 +23114,7 @@ function fill(r){
 window.ivReview = () => {
   if(!S || S.issued) return; const d = draft();
   if(!String(S.bill_name || '').trim()) return tst('Bill to is empty');
-  if(S.lines.some(l => !(+l.qty > 0) || (!(+l.rate) && l.open))) return tst('Check the lines: each needs a quantity and a price');
+  if(S.lines.some(l => !(+l.qty > 0) || (!(+l.rate) && l.open))) return tst('Check the lines: each needs a quantity and a price'); if(bad3713()) return tst(bad3713());
   if(S.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email)) return tst('The email address looks wrong');
   const f = document.querySelector('#ivM .iv-f'); if(!f) return; S.reviewed = 1; S.revY = f.scrollTop;
   const td = 'padding:7px 6px;border-bottom:1px solid #EEF0F4;vertical-align:top', tr = (k, v) => '<tr><td style="' + td + ';color:#6F6B85;width:38%">' + k + '</td><td style="' + td + '">' + v + '</td></tr>';
@@ -23128,7 +23134,7 @@ window.ivMailNow = async () => { if(!S || !S.issued || !S.issued.email) return; 
 window.ivIssue = async () => {
   const d = draft(), b = document.getElementById('ivGo');
   if(!String(S.bill_name || '').trim()) return tst('Bill to is empty');
-  if(S.lines.some(l => !(+l.qty > 0) || (!(+l.rate) && l.open))) return tst('Check the lines: each needs a quantity and a price');
+  if(S.lines.some(l => !(+l.qty > 0) || (!(+l.rate) && l.open))) return tst('Check the lines: each needs a quantity and a price'); if(bad3713()) return tst(bad3713());
   if(S.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email)) return tst('The email address looks wrong');
   if(!S.reviewed) return ivReview();
   b.disabled = true; b.textContent = 'Issuing…';
