@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
     if (a === "issue") {
       const v = b.inv || {};
       const items = Array.isArray(v.items) ? v.items.slice(0, 20).map((x: any) => ({ pcode: str(x.pcode, 30), name: str(x.name, 120), zh: str(x.zh, 120), descr: str(x.descr, 400), qty: +x.qty, rate: +x.rate })) : [];
-      if (!items.length || items.some((x: any) => !(x.qty > 0) || !(x.rate >= 0) || !x.name)) return out({ ok: false, error: "Check the lines: each needs a product, a quantity and a rate." });
+      if (!items.length || items.some((x: any) => !(x.qty > 0) || !(x.pcode === "CREDIT" ? x.rate < 0 : x.rate >= 0) || !x.name)) return out({ ok: false, error: "Check the lines: each needs a product, a quantity and a rate." });   // 3713: a Credit line (unfinished lessons of an earlier program) is the only minus line
       const em = str(v.email, 120); if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return out({ ok: false, error: "The email address looks wrong." });
       const r = v.reimb && typeof v.reimb === "object" ? Object.fromEntries(["company_zh", "company_en", "tax_id", "bank_zh", "bank_en", "account"].map((k) => [k, str(v.reimb[k], 120)]).filter(([, x]) => x)) : null;
       const p = { code: str(v.code, 20), day: str(v.day, 10), bill_name: str(v.bill_name, 120), bill_addr: str(v.bill_addr, 300), email: em, reimb: r && Object.keys(r).length ? r : null, items, paid: v.paid !== false, currency: str(v.currency, 5) || "CNY", partner: str(v.partner, 60), method: str(v.method, 30), bir_no: str(v.bir_no, 30) };

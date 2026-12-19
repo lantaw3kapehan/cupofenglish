@@ -54,6 +54,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-held-3708.js')(file)) { console.error('On-hold check failed · see above'); process.exit(1); }   // 3708
     if (await require('./test-lfwarn-3709.js')(file)) { console.error('Month-fix warning check failed · see above'); process.exit(1); }   // 3709
     if (await require('./test-leftfix-3710.js')(file)) { console.error('Left-fix check failed · see above'); process.exit(1); }   // 3710
+    if (await require('./test-credit-3713.js')(file)) { console.error('Credit line check failed · see above'); process.exit(1); }   // 3713
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
