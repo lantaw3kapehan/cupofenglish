@@ -2314,7 +2314,7 @@ setMode(MODE);
 if(!TOKEN){ show('login'); return; }
 const cached = store('get', KEY_D);
 try{ window.__t3471 = Object.assign(window.__t3471 || {}, { boot: performance.now(), cached: cached ? 1 : 0 }); }catch(e){}   /* 3471: when start-up began, saved copy there or not */
-if(cached){ try{ D = JSON.parse(cached); render(); }catch(e){ console.error('instant paint', e); } }   
+if(cached){ try{ D = JSON.parse(cached); window.__copy3707 = Date.now(); render(); }catch(e){ console.error('instant paint', e); } }   /* 3707: the screen shows the saved copy until reload() brings today's data */
 show('app'); if(!D) skeleton();
 reload(false);
 }
@@ -2336,7 +2336,7 @@ if(force && D && D.mgr){   /* 639: management ↻ — its screens come from the 
   await loadMgmt(); if(MS){ MS = null; if(VIEW==='astudents') loadStudents(); } toast('Up to date'); $('rf').classList.remove('spin');
   return; }   /* 1978: no Google 'refresh' behind management ↻ */
 D = (!force && D && D.mgr && (bootFresh1609() || bootSame1971())) ? (window.__bootSkip1609 = 1, window.__bootBg1971 = !bootFresh1609(), bootDay1971(D)) : (window.__bootSkip1609 = 0, (await fastBoot1989()) || await api('getBootstrap', TOKEN));   /* 1609 */   /* 1604: management copy on this device (same sign-in, < 30 min) */   /* 638: ↻ shows the database copy first (about 2 s); Google's full re-check ('refresh', about 30 s) runs behind it */
-store('set', KEY_D, JSON.stringify(D)); if(D && D.mgr && !window.__bootSkip1609) bootMark1609(); render(); if(!D.mgr){ prefetchTeacher(force); fastFails(); }
+store('set', KEY_D, JSON.stringify(D)); if(D && D.mgr && !window.__bootSkip1609) bootMark1609(); if(!window.__bootSkip1609){ window.__copy3707 = 0; try{ dispatchEvent(new Event('fresh3707')); }catch(e){} } render(); if(!D.mgr){ prefetchTeacher(force); fastFails(); }
 if(window.__bootBg1971){ window.__bootBg1971 = 0; const tk = TOKEN, nm = String((D && D.me && D.me.name) || '').toLowerCase(); fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'calc', token: tk, fn: 'getBootstrap', args: [], as: nm }) }).then(x => x.json()).then(r => { const v = r && r.ok && r.data; if(!nm || !v || !v.me || String(v.me.name || '').toLowerCase() !== nm || TOKEN !== tk || !D || !D.mgr) return; D = Object.assign({}, D, { today: v.today || D.today, timeIn: v.timeIn || null }); store('set', KEY_D, JSON.stringify(D));   /* 1983: from the database (was Google) */ bootMark1609(); const a = document.activeElement; if(document.querySelector('#sheet.on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; render(); }).catch(() => {}); }   /* 1971 */
 if(force && D.mgr){ await loadMgmt(); if(MS){ MS = null; if(VIEW==='astudents') loadStudents(); } }
 if(force) toast('Up to date');   /* 1982: no Google 'refresh' behind teacher ↻ */
@@ -2900,7 +2900,14 @@ finally { st.getTracks().forEach(t => t.stop()); v.srcObject = null; v.remove();
 }
 async function classInGo(id, share){
 const T0 = Date.now();   /* 1864: the tap */
-const c = (D.schedule||[]).find(x=>x.id===id); if(!c) return; const b = $('ciGo');
+/* 3707 (April 17 Dec: Jake's class was cancelled at 17:33; at 20:50 her laptop reopened the app and for 6 s showed the morning's saved copy,
+   where Jake was still the current class, and her "I'm in" went to it): while the screen still shows the saved copy, "I'm in" waits for
+   today's schedule (up to 10 s) and checks the class again. A cancelled or removed class gets no time-in. */
+if(window.__copy3707){ toast('Checking today\'s schedule…'); await new Promise(res => { const t = setTimeout(res, 10000); addEventListener('fresh3707', () => { clearTimeout(t); res(); }, { once: true }); }); }
+const c0 = (D.schedule||[]).find(x=>x.id===id);
+if(!c0 || c0.cancelled){ closeSheet(); try{ renderToday(); }catch(e){} toast(c0 ? 'This class was cancelled · no time-in needed' : 'This class is no longer on your schedule · no time-in needed'); return; }
+if(window.__copy3707){ toast('Today\'s schedule has not loaded yet · check your internet and tap again'); return; }
+const c = c0; const b = $('ciGo');
 const shot = share ? await grabScreen() : null;
 if(share && shot && shot.err === 'blocked'){ macPerm(); return; }
 if(share && shot && shot.err === 'not shared'){ toast('Choose Entire screen to prove you are in class'); return; }
@@ -42081,6 +42088,45 @@ window.tg2168 = function(b){ try{
       toast('Sending reminder…'); const r = await api('mgmtPayNudge', TOKEN, names); if(!r || !r.ok){ toast((r && (r.msg || r.message)) || 'Not sent. Try again.'); return; } toast('✓ ' + (r.note || 'Reminder sent') + ' · they see it on Today');
       const t = new Date(Date.now() + 8 * 3600e3).toISOString().replace('T', ' ').slice(0, 16), me = (D && D.me && D.me.name) || '';
       RDY.nudged = RDY.nudged || {}; names.forEach(n => { RDY.nudged[String(n).toLowerCase()] = { at: t, by: me }; }); paint(); }catch(e){} };
+})();
+</script>
+<script id="x3708">
+/* 3708 (Misty 19 Dec, Ian ST-2025-004): when a package runs low the app takes the classes after the last lesson off the calendar (coe_classes_trim)
+   and puts them back after a renewal. Ian's came off on 12 Nov; his schedule was edited later, so they could not come back by themselves, and nobody
+   saw it until his class time. To do now lists every class on hold in the next 7 days (one row per student and teacher), with the lessons left,
+   whether that time has since been given to another class, and Open student (renew, or + Class to book it). Read only; nothing is changed here. */
+(function(){
+  if(window.__x3708) return; window.__x3708 = 1;
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const URL = 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-lists';
+  let HL = null, at = 0, busy = 0;
+  const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const when = x => { const d = new Date(String(x.start).slice(0, 10) + 'T00:00:00'), t = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const day = String(x.start).slice(0, 10) === t ? 'Today' : WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]; return day + ' ' + String(x.start).slice(11, 16) + '–' + x.end; };
+  const lessons = n => { const v = Math.round((+n || 0) * 10) / 10; return v === 1 ? '1 lesson left' : v + ' lessons left'; };
+  async function load(){ if(busy || typeof TOKEN === 'undefined' || !TOKEN) return; busy = 1;
+    try{ const r = await fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, op: 'held' }) }).then(x => x.json());
+      if(r && r.ok){ HL = r.rows || []; at = Date.now(); } }catch(e){} busy = 0; paint(); }
+  function paint(){ try{ const v = document.getElementById('v-mtoday'); if(!v || typeof D === 'undefined' || !D || !D.mgr || typeof VIEW === 'undefined' || VIEW !== 'mtoday') return;
+    if(!HL || Date.now() - at > 5 * 60e3){ load(); if(!HL) return; }
+    const old = document.getElementById('td3708');
+    if(!HL.length){ if(old) old.remove(); return; }
+    const html = '<section class="sec" id="td3708"><h2>Classes on hold · next 7 days <span class="c">' + HL.length + ' student' + (HL.length === 1 ? '' : 's')
+        + ' · taken off the calendar because the package ran low · renew, or book the class again from the student page</span></h2>'
+      + HL.map(x => { const sl = (x.slots || []), tk = sl.some(y => y.taken);
+          return '<div class="tdr now"><div class="tdn"><b class="num">' + sl.length + '</b><span>class' + (sl.length === 1 ? '' : 'es') + '</span></div><div class="grow" style="min-width:0">'
+            + '<div><b>' + E(x.student) + '</b> <span class="mute small">' + E(x.code) + ' · Teacher ' + E(x.teacher) + ' · ' + E(lessons(x.avail)) + '</span></div>'
+            + '<div class="small" style="margin-top:2px">' + sl.map(y => E(when(y)) + (y.taken ? ' <span style="color:#B03A2E">· time now taken</span>' : '')).join(' · ') + '</div>'
+            + (tk ? '<div class="small" style="color:#B03A2E;margin-top:2px">The teacher has another class at that time now: choose a new time if the family continues.</div>' : '')
+            + '</div><div class="tdb"><button class="btn teal sm" onclick="go(\'astudents\');setTimeout(()=>{try{openStudent(\'' + E(x.code) + '\')}catch(e){location.hash=\'#student=' + E(x.code) + '\'}},300)">Open student</button></div></div>'; }).join('')
+      + '</section>';
+    if(old){ if(old.__h !== html){ old.outerHTML = html; const n = document.getElementById('td3708'); if(n) n.__h = html; } }
+    else { const a = v.querySelector(':scope > #td3487') || v.querySelector(':scope > #tdFocus'); if(a) a.insertAdjacentHTML('afterend', html); else v.insertAdjacentHTML('beforeend', html); const n = document.getElementById('td3708'); if(n) n.__h = html; }
+  }catch(e){ console.warn('3708', e); } }
+  const st = document.createElement('style'); st.textContent = 'body.is-mgr #app #v-mtoday > #td3708{order:3!important}'; document.head.appendChild(st);
+  const r0 = window.renderMToday; if(typeof r0 === 'function') window.renderMToday = function(){ const r = r0.apply(this, arguments); try{ paint(); }catch(e){} return r; };
+  setInterval(() => { if(typeof VIEW !== 'undefined' && VIEW === 'mtoday' && !document.hidden) paint(); }, 15000);
+  window.td3708 = { paint, load, rows: () => HL };
 })();
 </script>
 <script id="x2178">

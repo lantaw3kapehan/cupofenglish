@@ -1,4 +1,4 @@
-// CupOfEnglish · coe-lists v23 (18 Dec 2026 · 3696 payready says who is already paid for the month) · v13 (26 Nov 2026 · 3064 video checklist from the database from November) · was v11 (18 Nov 2026: trials wait list skips existing students and later trials · rollback v10) · was (5 Nov 2026): screens that still made people wait on Google, worked out from the database.
+// CupOfEnglish · coe-lists v24 (19 Dec 2026 · 3708 op "held": classes taken off for a low package, next 7 days) · v23 (18 Dec 2026 · 3696 payready says who is already paid for the month) · v13 (26 Nov 2026 · 3064 video checklist from the database from November) · was v11 (18 Nov 2026: trials wait list skips existing students and later trials · rollback v10) · was (5 Nov 2026): screens that still made people wait on Google, worked out from the database.
 // Each op answers the SAME JSON as the Google function it replaces ("data"); "src" says where parts came from.
 // Round 1: schedule (mgmtSchedule) · tab (mgmtTab PAY/MONEY/TODAY) · bootstrap (getBootstrap, management) · tmsgs (tMsgs) · active (mgmtActive)
 // Round 2: shadow {fn:'getBootstrap', google} → kept in docs sys:shadow:getBootstrap (last 20) · classinfo {ev} (mgmtClassInfo)
@@ -788,6 +788,8 @@ Deno.serve(async (req: Request) => {
     if (b.op === "reports") { if (!mgmt) return NO(); return ans(await reports(String(b.month || ""))); }
     if (b.op === "reportswait") { if (!mgmt) return NO(); return ans(await reportsWait(String(b.month || ""))); }
     if (b.op === "payready") { if (!mgmt) return NO(); return ans(await payReady()); }
+    if (b.op === "held") { if (!mgmt) return NO();   // 3708 (Misty 19 Dec, Ian): classes taken off because the package ran low, next 7 days, for To do
+      const { data, error } = await db.rpc("coe_held_list", { p_days: 7 }); if (error) throw new Error(error.message); return out(data || { ok: true, rows: [] }); }
     if (b.op === "tpayready") { const who = mgmt && b.as ? String(b.as).trim().slice(0, 40) : String(s.name || "").trim(); if (!who) return NO(); return ans(await tPayReady(who)); }
     return out({ ok: false, error: "unknown op" }, 400);
   } catch (e) { return out({ ok: false, error: "db", fallback: true, why: String((e as Error).message || e) }, 500); }
