@@ -54,7 +54,8 @@ Deno.serve(async (req: Request) => {
       const row: any = { kind, wallet, day, cny, by_name: who, note: str(b.note, 300) || null,
         fee: kind === "remit" ? Math.max(0, money(b.fee ?? 50)) : kind === "out" || kind === "transfer" ? Math.max(0, money(b.fee ?? 0)) : 0, to_wallet: to,
         php: kind === "remit" && money(b.php) > 0 ? money(b.php) : null,
-        expected: kind === "check" && cur ? cur.balance : null };
+        expected: kind === "check" && cur ? cur.balance : null,
+        incl: kind === "check" ? b.incl !== false : false };   // 3723: the balance already holds every payment up to that day, so a sale saved later with that day or earlier is not added again
       const { data, error } = await db.from("coe_wallet").insert(row).select().single();
       if (error) return out({ ok: false, error: error.message });
       return out({ ok: true, entry: data, wallets: await state() });
