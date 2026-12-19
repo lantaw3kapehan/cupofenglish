@@ -16,7 +16,8 @@ module.exports = async function(file){
     const r = await p.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms));
       D = { mgr: true, pres: true, me: { name: 'Test' }, today: '2026-12-18' };
       RDY = { month: 'November 2026', at: '10:00', nudged: {}, t: { anna: { fb: ['A', 'B'], peer: [], vid: [] }, bea: { fb: ['C'], peer: [], vid: [] } }, paid: { anna: '2026-12-11' } };
-      try{ go('mtoday'); }catch(e){} let sec = null; for(let i = 0; i < 40 && !(sec = document.getElementById('td3487')); i++) await W(250); await W(400); sec = document.getElementById('td3487'); return sec ? sec.textContent : ''; });   /* 3718: waits up to 10 s (under the full check's load 2.5 s was sometimes too short) */
+      const setUp = () => { D = { mgr: true, pres: true, me: { name: 'Test' }, today: '2026-12-18' }; RDY = { month: 'November 2026', at: '10:00', nudged: {}, t: { anna: { fb: ['A', 'B'], peer: [], vid: [] }, bea: { fb: ['C'], peer: [], vid: [] } }, paid: { anna: '2026-12-11' } }; };
+      try{ go('mtoday'); }catch(e){} let sec = null; for(let i = 0; i < 40 && !((sec = document.getElementById('td3487')) && /Bea/.test(sec.textContent)); i++){ await W(250); if(i % 4 === 3){ setUp(); try{ go('mtoday'); }catch(e){} } }   /* the app's own start-up can finish after the test data is set, under load */ await W(400); sec = document.getElementById('td3487'); return sec ? sec.textContent : ''; });   /* 3718: waits up to 10 s (under the full check's load 2.5 s was sometimes too short) */
     need(!/Anna/.test(r) && /Bea/.test(r), '"Before pay" with Anna paid and Bea not · ' + r.slice(0, 160));
   } finally { await b.close(); }
   if(!bad) console.log('ok   To do: Close all, Overview counts say when lists are loading, Before pay leaves out paid teachers');
