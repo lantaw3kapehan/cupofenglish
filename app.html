@@ -52807,14 +52807,20 @@ body:not(.kbd3188):not(#z1):not(#z2):not(#z3) :focus:not(input):not(textarea):no
     var out = { r: 255, g: 255, b: 255, a: 1 }; for(var i = L.length - 1; i >= 0; i--) out = mix(L[i], out); return out; }
   function contrast(el){ if(CSEEN.has(el) || !el.offsetParent) return; CSEEN.add(el); var t = (el.textContent || '').trim(); if(!t || el.children.length) return;
     var cs = getComputedStyle(el), fg = rgb(cs.color); if(!fg || fg.a < .2) return; var bg = bgOf(el); fg = mix(fg, bg);
-    var a = lum(fg), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if(r < 2.2) W3248.push(function(){ el.style.setProperty('color', b > .5 ? '#1F3F46' : '#FFFFFF', 'important'); }); }
+    var a = lum(fg), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if(r < 2.2) W3248.push(function(){ el.style.setProperty('color', b > .5 ? '#1F3F46' : '#FFFFFF', 'important'); PIN3728.add(el); }); }
   /* 3248 (Misty 1 Dec 10:25 "management clicking is slow and stiff"): the checks ran over the whole page, hidden screens included (thousands of
      buttons, each re-measured on every redraw because a hidden one is never marked as done): one pass took up to 2.2 s. Now only what is on
      screen is checked: the open screen, the open sheet, the side menu and the top bar. */
   function vis3248(){ var R = [].slice.call(document.querySelectorAll('[id^="v-"]:not(.hide), #sheet.on, nav, header, #svPills, [role="dialog"]')).filter(function(x, i, A){ return !A.some(function(y){ return y !== x && y.contains(x); }); }); return R.length ? R : [document]; }
   function all3248(sel, fn){ vis3248().forEach(function(r){ r.querySelectorAll(sel).forEach(fn); }); }
   var W3248 = [];   /* 3248: all measuring first, then all changes (a change between two measurements made the browser lay out the whole page again, for each button) */
-  function scan(){ T = 0; try{ all3248(SEL, check); all3248('button b, button span, button small, .chip, .chip b, .chip span, .badge, .pill, .tag, button', contrast); }catch(e){} try{ W3248.splice(0).forEach(function(f){ f(); }); }catch(e){}
+  /* 3728 (Misty 20 Dec 10:54, Schedule › Reminders due: the teal "Copy" button was sometimes empty): a colour set by the check above was kept for
+     good, but the check could catch a button while it was still being drawn (dark background), pin its text white, and the button then
+     finished drawing white: white on white. A colour pinned here is now taken off before each check and worked out again from the button
+     as it is now, so it always fits the final background. */
+  var PIN3728 = new Set();
+  function unpin3728(){ PIN3728.forEach(function(el){ if(!el.isConnected){ PIN3728.delete(el); return; } el.style.removeProperty('color'); CSEEN.delete(el); }); PIN3728.clear(); }
+  function scan(){ T = 0; try{ unpin3728(); }catch(e){} try{ all3248(SEL, check); all3248('button b, button span, button small, .chip, .chip b, .chip span, .badge, .pill, .tag, button', contrast); }catch(e){} try{ W3248.splice(0).forEach(function(f){ f(); }); }catch(e){}
     try{ all3248('.num, .plus, .minus, b, strong', function(el){ if(el.children.length) return; var t = el.textContent.trim(); if(/^[+\u2212-]\s?[\u20B1\u00A5]0(\.00)?$/.test(t)) el.textContent = t.replace(/^[+\u2212-]\s?/, ''); }); }catch(e){} }   /* 3193: no "−₱0" / "+₱0": a zero has no sign */
   new MutationObserver(function(){ if(!T) T = setTimeout(scan, 400); }).observe(B, { childList: true, subtree: true });
   addEventListener('toggle', function(){ if(!T) T = setTimeout(scan, 100); }, true);
