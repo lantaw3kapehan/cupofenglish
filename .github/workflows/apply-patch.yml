@@ -17,23 +17,29 @@ jobs:
         with:
           ref: main   # always the newest main, so a queued run never pushes from an old commit
       - name: Apply new change files
+        id: apply
         run: |
-          touch patches/applied.txt
+          touch patches/applied.txt; n=0
           for f in $(ls patches/*.js 2>/dev/null | sort); do
             if ! grep -qx "$f" patches/applied.txt; then
               echo "Applying $f"
               node "$f" app.html
-              echo "$f" >> patches/applied.txt
+              echo "$f" >> patches/applied.txt; n=$((n+1))
             fi
           done
+          echo "n=$n" >> "$GITHUB_OUTPUT"; echo "$n new change file(s)"   # 3734: releases made directly are already applied and checked; nothing new = nothing to do
       - name: Browser for the loop check (2025)
+        if: steps.apply.outputs.n != '0'
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.48.2
           # 11 Nov 22:10: the system-package step (apt) hung for 15+ minutes twice; give it 4 minutes, then use the runner's own libraries
           timeout 240 npx playwright install --with-deps chromium || npx playwright install chromium
+          pip install --quiet playwright==1.48.0 && python3 -m playwright install chromium   # 3734: the layout check (3408) runs in Python
       - name: Check the screens and write version.txt
+        if: steps.apply.outputs.n != '0'
         run: node tools/check.js app.html
       - name: Save to GitHub
+        if: steps.apply.outputs.n != '0'
         run: |
           git config user.name "CupOfEnglish changes"
           git config user.email "actions@users.noreply.github.com"
