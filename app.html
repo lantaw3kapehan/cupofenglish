@@ -7872,7 +7872,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3114;
+const COE_V = 3115;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -24991,17 +24991,18 @@ go();
    Management: Overview › "Videos to check" — open video, the teacher's reason, OK / Needs action. */
 (function(){
   if(typeof window.vidUp !== 'function') return;
-  const REASONS = ['Forgot to start the recording on time', 'Recording stopped or split in two · uploading the main part', 'Internet or power cut during class', 'Student or parent asked not to record', 'Phone or laptop clock is wrong', 'Other'];
+  const REASONS = ['Forgot to start the recording on time', 'Recording stopped or split in two · uploading the main part', 'Internet or power cut during class', 'Student or parent asked not to record', 'Phone or laptop clock is wrong', 'Other'], LATEC = 'Late cancellation by the parent (proof attached)';   /* 3733 · under 60 characters: the server keeps 60 */
   const dd = (s, o) => new Date(s).toLocaleString('en-GB', Object.assign({ timeZone: 'Asia/Manila' }, o));
   const vidDur = f => new Promise(ok => { try{ const v = document.createElement('video'), u = URL.createObjectURL(f); let done = false;
       const end = d => { if(done) return; done = true; try{ URL.revokeObjectURL(u); }catch(e){} ok(d); };
       v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = () => end(isFinite(v.duration) ? Math.round(v.duration) : 0); v.onerror = () => end(0);
       setTimeout(() => end(0), 8000); v.src = u; }catch(e){ ok(0); } });
-  const reasonForm = (pre) => '<div style="margin-top:12px"><b class="small">Why?</b><div id="vcR" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
-    REASONS.map((r, i) => '<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="radio" name="vcr" value="' + esc(r) + '"' + (pre && pre.why === r ? ' checked' : '') + '> ' + esc(r) + '</label>').join('') + '</div>' +
+  const reasonForm = (pre, img) => '<div style="margin-top:12px"><b class="small">Why?</b><div id="vcR" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
+    (img ? [LATEC].concat(REASONS) : REASONS).map((r, i) => '<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="radio" name="vcr" value="' + esc(r) + '"' + (pre && pre.why === r ? ' checked' : '') + '> ' + esc(r) + '</label>').join('') + '</div>' +
     '<textarea id="vcN" class="in-t" rows="3" style="margin-top:10px;width:100%" placeholder="Explain what happened (required)">' + esc((pre && pre.note) || '') + '</textarea></div>';
   const readForm = () => { const r = document.querySelector('input[name="vcr"]:checked'), n = (document.getElementById('vcN') || {}).value || '';
-    if(!r){ toast('Choose a reason'); return null; } if(n.trim().length < 5){ toast('Write a short explanation'); return null; } return { why: r.value, note: n.trim() }; };
+    if(!r){ toast('Choose a reason'); return null; } if(r.value !== LATEC && n.trim().length < 5){ toast('Write a short explanation'); return null; } return { why: r.value, note: n.trim() }; };
+  document.addEventListener('change', e => { if(e.target && e.target.name === 'vcr'){ const t = document.getElementById('vcN'); if(t) t.placeholder = e.target.value === LATEC ? 'Add a note, such as what time the parent told us (optional)' : 'Explain what happened (required)'; } });
   /* called by the upload (643) before anything is sent · resolves {dur, why, note} or null when the teacher cancels */
   if(!window.__vc2254){ window.__vc2254 = 1; try{ const st = document.createElement('style'); st.textContent = 'body.vcAsk #svPills{visibility:hidden}'; document.head.appendChild(st); }catch(e){}
     const _c2254 = window.closeSheet; if(_c2254) window.closeSheet = function(){ const p = window._vcPend; const r = _c2254.apply(this, arguments); if(p){ const sh = document.getElementById('sheet'), b = document.getElementById('sheetBody'); if(!(sh && sh.classList.contains('on') && b && /_vcRes\(1\)/.test(b.innerHTML))) p(); } return r; }; }   /* 2254 */
@@ -25019,7 +25020,7 @@ go();
     window._vcRes = ok => { if(!ok){ window._vcPend = null; closeSheet(); fin(null); return; } const x = readForm(); if(!x) return; window._vcPend = null; closeSheet(); fin({ dur, why: x.why, note: x.note }); };
     openSheet('<h3 style="margin:0 0 6px">Please explain this upload</h3><div class="small mute">' + esc(c.student || c.code || '') + ' · ' + esc(dd(c.start, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })) + '</div>' +
       '<div style="background:#FFF6E6;border:1.5px solid #F0D29A;border-radius:14px;padding:12px 14px;margin-top:10px;color:#7A5410;line-height:1.45">' + fl.map(esc).join('<br>') +
-      '<div class="small" style="margin-top:6px">It still uploads. Your explanation goes with it, and management reviews it under the contract.</div></div>' + reasonForm() +
+      '<div class="small" style="margin-top:6px">It still uploads. Your explanation goes with it, and management reviews it under the contract.</div></div>' + reasonForm(null, img) +
       '<button class="btn teal block" style="margin-top:12px" onclick="_vcRes(1)">Upload with this explanation</button><button class="btn ghost block" style="margin-top:8px" onclick="_vcRes(0)">Cancel</button>');
   });
   /* ── Teacher: Video checks on Today ── */
@@ -25038,7 +25039,7 @@ go();
   window.vcExplain = id => { const x = TF.find(y => y.id === id); if(!x) return;
     window._vcRes = async ok => { if(!ok) return closeSheet(); const f = readForm(); if(!f) return; closeSheet();
       try{ const r = await apiNow('tVidExplain', TOKEN, id, f.why, f.note); if(r && r.ok){ x.why = f.why; x.note = f.note; tPaint(); toast('Explanation sent ✓'); } else toast((r && r.msg) || 'Not saved'); }catch(e){ toast(e.message); } };
-    openSheet('<h3 style="margin:0 0 6px">Explain this video</h3><div class="small" style="color:#7A5410">' + x.flags.map(f => (window.i1482 ? i1482('warn') : '') + esc(f.t)).join('<br>') + '</div>' + reasonForm(x) +
+    openSheet('<h3 style="margin:0 0 6px">Explain this video</h3><div class="small" style="color:#7A5410">' + x.flags.map(f => (window.i1482 ? i1482('warn') : '') + esc(f.t)).join('<br>') + '</div>' + reasonForm(x, x.flags.some(f => f.k === 'proof')) +
       '<button class="btn teal block" style="margin-top:12px" onclick="_vcRes(1)">Send explanation</button><button class="btn ghost block" style="margin-top:8px" onclick="_vcRes(0)">Cancel</button>'); };
   window.vcAdd = (c, url, name, flags, why, note) => { if(!flags || !flags.length) return; TF = TF.filter(x => x.id !== c.id); TF.unshift({ id: c.id, ds: c.day, start: c.start, code: c.code, student: c.student, url, name, flags, why: why || '', note: note || '', st: 'open', at: Date.now() }); try{ localStorage.setItem('coe.vflags', JSON.stringify(TF)); }catch(e){} tPaint(); };
   const _rt = window.renderToday; if(_rt) window.renderToday = function(){ const r = _rt.apply(this, arguments); try{ tPaint(); tLoad(); }catch(e){} return r; };
