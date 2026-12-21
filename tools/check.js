@@ -67,6 +67,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-today-details-3731.js')(file)) { console.error('Today details check failed · see above'); process.exit(1); }   // 3731
     if (await require('./test-late-cancel-3733.js')(file)) { console.error('Late cancellation check failed · see above'); process.exit(1); }   // 3733
     if (!process.env.GITHUB_ACTIONS && require('./test-applied-list-3734.js')()) { console.error('Change list check failed · see above'); process.exit(1); }   // 3734
+    if (await require('./test-my13-3735.js')(file)) { console.error('My 13th month check failed · see above'); process.exit(1); }   // 3735
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
