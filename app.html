@@ -7872,7 +7872,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3113;
+const COE_V = 3114;
 function newerSaved(){ try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
 function applyUpdate(){ if(newerSaved() || window._updNet){ if(busy() || updQuiet()){ window._upd = 1; updBanner(); } else location.reload(); } }
@@ -47989,10 +47989,12 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
     /* 2835 (24 Nov, Misty's Today: "Oxford Discover 1 · U10" but nothing for Reading Explorer or Letter Blends): books without units show where
        the last class ended too, from the class note · the page ("p. 13") or the reader's number ("#11") */
     let us = ''; { const q = window.pos2836 ? pos2836(String((card && card.querySelector('.note') && card.querySelector('.note').textContent) || last).replace(/^\s*Last class:\s*/i, '').split(/\s*·?\s*Next:/i)[0]) : null; us = q && q.short ? q.short : (u ? 'U' + u[1] : ''); if(window.pos2836 && pos2836.other(last, c.book)) us = ''; }   /* 2836 */
-    return { col, book, unitTxt: ut, unitShort: us, last, st: steps(card), trial: c.type === 'Trial' }; }
+    const bt = window.bookText3050 || (x => x); return { col, book: bt(book), unitTxt: ut, unitShort: us, last: bt(last), st: steps(card), trial: c.type === 'Trial' }; }   /* 3731: full book names as the card is drawn */
   function stepsHtml(st, trial){ if(!st) return trial ? '<span class="muted" style="color:#8A879C;font-size:13px">Trial</span>' : ''; const L = ['In', 'H', 'N', 'V'], T = ['Time-in', 'Homework', 'Class note', 'Video'];
     /* 3667 (teacher audit T07): each step says its full name and state to screen readers, and done steps carry a tick, so the state is not told by colour alone */
     return '<div class="st" role="list">' + st.map((s, i) => { const w = s === 'd' ? 'done' : s === 'n' ? 'to do' : 'not yet due'; return '<span role="listitem" class="' + s + '" title="' + T[i] + ' · ' + w + '" aria-label="' + T[i] + ': ' + w + '">' + L[i] + (s === 'd' ? '✓' : s === 'n' ? '!' : '') + '</span>'; }).join('') + '</div>'; }
+  /* 3731 (Misty 21 Dec 10:24 "DETAILS you need to click twice"): the next-class card's open Details was emptied when the app redrew the class card, and was only refilled up to a minute later (3538 guarded the table rows, not this card) */
+  function fxOk3731(box, focus, C){ if(!FOCUS_OPEN || !focus) return true; const k = C.get(focus.id), fx = box.querySelector('.fc [data-fx]'); return !k || !!(fx && k.parentNode === fx); }
   function build(){ try{
     if(typeof D === 'undefined' || !D || D.mgr){ document.body.classList.remove('tv2'); return; }
     const v = document.getElementById('v-today'); if(!v || !v.childElementCount) return; let main = v.querySelector('.tcols > .tcol-main, .n2792 > .tcol-main'), side = v.querySelector('.tcols > .tcol-side, .n2792 > .tcol-side'); if(!main){ const n = narrow2792(v); if(n){ main = n[0]; side = n[1]; } } if(!main) return;   /* 2792: below 1100 px (small laptop, tablet, phone) the classes are gathered into one column so the new Today shows there too; before, the next class was hidden on narrow screens */
@@ -48009,7 +48011,7 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
     try{ const sm = v.querySelector('.lead > .mute.small, .lead > .small.mute'); if(sm){ const mins = live.reduce((a, c) => a + Math.round((new Date(c.end) - new Date(c.start)) / 6e4), 0), d = new Date(D.today + 'T12:00:00');
       const t = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (live.length ? ' · ' + live.length + ' class' + (live.length === 1 ? '' : 'es') + ' · ' + span(mins) + ' teaching' : ''); if(sm.textContent !== t) sm.textContent = t; } }catch(e){}
     needsYou(v, side); meetMissing(side);
-    const okEx = !box || [...box.querySelectorAll('tr.ex')].every(tr => { const k = C.get(tr.dataset.ex); return !k || k.parentNode === tr.firstElementChild; });   /* 3538: a class card redrawn elsewhere is brought back into its open row at once */
+    const okEx = !box || [...box.querySelectorAll('tr.ex')].every(tr => { const k = C.get(tr.dataset.ex); return !k || k.parentNode === tr.firstElementChild; }) && fxOk3731(box, focus, C);   /* 3538: a class card redrawn elsewhere is brought back into its open row at once */
     if(box && sig === SIG && okEx) return; SIG = sig;
     sendHome();
     if(!box){ box = document.createElement('div'); box.id = 'tv2'; main.prepend(box); }
@@ -48020,8 +48022,8 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
         + '<div class="fc" data-id="' + E(focus.id) + '"><div class="top"><div style="min-width:0"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span class="tp nx big">' + hm(st) + '<small>' + (run ? 'now' : Math.round((en - st) / 6e4) + ' min') + '</small></span><span class="np big" data-s="' + E(focus.code) + '" style="--bc:' + I.col + '">' + E(focus.student || '') + '</span><span class="chip"><i style="background:' + I.col + '"></i>' + E(I.book) + (I.unitShort ? ' · ' + I.unitShort : '') + '</span>' + (window.sb2856 ? sb2856(focus, en) : '') + '</div>'
         + ((bits || (!focus.meet && focus.code && !focus.cancelled)) ? '<div class="meta">' + E(bits) + ((!focus.meet && focus.code && !focus.cancelled) ? (bits ? ' · ' : '') + '<span class="mw3613" role="button" tabindex="0" onclick="event.stopPropagation();meetSheet(\'' + E(focus.id) + '\')">No Meeting ID · Add</span>' : '') + '</div>' : '') + '</div>'   /* 3613: a missing Meeting ID shows as a warning on the class itself */
         + '<div class="acts">' + (card && card.querySelector('[onclick^="classBrief("]') ? '<button type="button" class="b2" data-a="brief">Class brief</button>' : '') + (card && card.querySelector('.cact .bkb') ? '<button type="button" class="b2 p" data-a="book">Open book' + (I.unitTxt && !/^Book$/i.test(I.unitTxt) ? ' · ' + E(I.unitTxt) : '') + '</button>' : '')
-        + (card ? '<button type="button" class="b2 lk" data-a="more">' + (FOCUS_OPEN ? 'Hide details' : 'Details') + '</button>' : '') + '</div></div>'
-        + (FOCUS_OPEN && card ? '<div class="fx" data-fx="1"></div>' : '') + '</div>'; }
+        + (card || HX3538[focus.id] ? '<button type="button" class="b2 lk" data-a="more" aria-expanded="' + !!FOCUS_OPEN + '">Details</button>' : '') + '</div></div>'
+        + (FOCUS_OPEN && (card || HX3538[focus.id]) ? '<div class="fx" data-fx="1">' + (card ? '' : '<div class="hx3538" style="height:' + HX3538[focus.id] + 'px"></div>') + '</div>' : '') + '</div>'; }
     const row = c => { const card = C.get(c.id), I = info(c, card), st = new Date(c.start), len = Math.round((new Date(c.end) - st) / 6e4);
       if(c.cancelled) return '<tr class="x"><td class="t"><span class="tp">' + hm(st) + '<small>cancelled</small></span></td><td class="n"><span class="np">' + E(c.student || '') + '</span></td><td colspan="3" class="r" title="' + E(why2807(c.why)) + '">Cancelled' + (c.why ? ' · ' + E(why2807(c.why)) : '') + '</td></tr>';
       const op = OPEN.has(c.id) && (card || HX3538[c.id]);   /* 3538 (Misty 18:22 "that's why I say it's moving"): an opened class stays open while the app redraws its card (it closed and opened again) */
@@ -48042,20 +48044,22 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
     /* 3388 (Misty 6 Dec 11:15 "it feels like it's still auto moving"): the once-a-minute redraw changed only words ("in 1h 45m", "+₱10 when done"),
        but replaced the whole table, so everything under the mouse was rebuilt; now only what changed is updated and the rest stays still */
     if(h.indexOf('<table>') > -1) h += '<div class="lg3667" aria-hidden="true">In Time-in · H Homework · N Class note · V Video · ✓ done · ! to do · plain = not yet due</div>';   /* 3667 (T07): one compact legend under the tables */
-    if(box.__h3388 && box.firstChild) morph3388(box, h); else box.innerHTML = h; box.__h3388 = 1;
+    if(box.__h3388 && box.firstChild) morph3388(box, h, box.__p3731); else box.innerHTML = h; box.__h3388 = 1; box.__p3731 = h;
     /* the real class cards go where they are opened */
-    if(focus && FOCUS_OPEN){ const card = C.get(focus.id), fx = box.querySelector('[data-fx]'); if(card && fx){ home(card); fx.appendChild(card); } }
+    if(focus && FOCUS_OPEN){ const card = C.get(focus.id), fx = box.querySelector('[data-fx]'); if(card && fx){ home(card); const ph = fx.querySelector('.hx3538'); if(ph) ph.remove(); fx.appendChild(card); [].forEach.call(fx.querySelectorAll(':scope > .cls'), x => { if(x !== card) x.remove(); }); const hh = card.offsetHeight; if(hh) HX3538[focus.id] = hh; } }
     box.querySelectorAll('tr.ex').forEach(tr => { const card = C.get(tr.dataset.ex); if(card){ home(card); const ph = tr.firstElementChild.querySelector('.hx3538'); if(ph) ph.remove(); if(card.parentNode !== tr.firstElementChild) tr.firstElementChild.appendChild(card); [].forEach.call(tr.firstElementChild.querySelectorAll(':scope > .cls'), x => { if(x !== card) x.remove(); });   /* 3606: the old copy goes */ const hh = card.offsetHeight; if(hh) HX3538[tr.dataset.ex] = hh; } });
   }catch(e){ console.warn('2773', e); } }
-  function morph3388(el, html){ const t = document.createElement('div'); t.innerHTML = html; sync(el, t);
-    function same(a, b){ if(a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false; if(a.nodeType !== 1) return true; return a.getAttribute('data-id') === b.getAttribute('data-id') && a.getAttribute('data-ex') === b.getAttribute('data-ex'); }
-    function attrs(a, b){ for(const x of [...a.attributes]) if(!b.hasAttribute(x.name) && x.name !== 'open') a.removeAttribute(x.name); for(const x of [...b.attributes]) if(a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); }
-    function sync(a, b){ const A = [...a.childNodes], B = [...b.childNodes];
-      for(let i = 0; i < B.length; i++){ const o = A[i], n = B[i];
+  function morph3388(el, html, was){ const t = document.createElement('div'), w = document.createElement('div'); t.innerHTML = html; w.innerHTML = was || ''; sync(el, t, was ? w : null);
+    function own(x){ return !(x.nodeType === 1 && x.matches('.nt3659,.tn3562,.sc3622,.tni3562')); }   /* 3731: added by other parts of the app, which keep them up to date themselves */
+    function same(a, b){ if(a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false; if(a.nodeType !== 1) return true; return a.getAttribute('data-id') === b.getAttribute('data-id') && a.getAttribute('data-ex') === b.getAttribute('data-ex') && a.getAttribute('data-a') === b.getAttribute('data-a'); }
+    function attrs(a, b, p){ for(const x of [...(p || a).attributes]) if(!b.hasAttribute(x.name) && x.name !== 'open') a.removeAttribute(x.name);
+      for(const x of [...b.attributes]) if(a.getAttribute(x.name) !== x.value && !(p && x.name !== 'open' && p.getAttribute(x.name) === x.value)) a.setAttribute(x.name, x.value); }
+    function sync(a, b, p){ const A = [...a.childNodes].filter(own), B = [...b.childNodes], P = p ? [...p.childNodes] : null, ok = P && P.length === A.length;
+      for(let i = 0; i < B.length; i++){ const o = A[i], n = B[i], q = ok && P[i] && same(P[i], n) ? P[i] : null;
         if(!o){ a.appendChild(n.cloneNode(true)); continue; }
         if(!same(o, n)){ a.replaceChild(n.cloneNode(true), o); continue; }
-        if(o.nodeType === 3 || o.nodeType === 8){ if(o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; continue; }
-        attrs(o, n); sync(o, n); }
+        if(o.nodeType === 3 || o.nodeType === 8){ if(o.nodeValue !== n.nodeValue && !(q && q.nodeValue === n.nodeValue)) o.nodeValue = n.nodeValue; continue; }
+        attrs(o, n, q); sync(o, n, q); }
       for(let i = A.length - 1; i >= B.length; i--) if(A[i].parentNode === a) a.removeChild(A[i]); } }
   /* 2790 (Misty 13:46): students whose classes this week have no Tencent Meeting ID yet, each with one-click "Add" (opens that class › Meeting ID) */
   function narrow2792(v){ try{ if(innerWidth >= 1100) return null; const ld0 = v.querySelector(':scope > .lead'), xc0 = v.querySelector(':scope > #x21c'); if(ld0 && xc0 && xc0.compareDocumentPosition(ld0) & 4) ld0.after(xc0);   /* 2799: on phones the greeting comes first, the Christmas card under it */ const kids = [...v.children]; let on = false, at = null; const take = [];
@@ -48079,6 +48083,9 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
       if(!n){ n = document.createElement('div'); n.id = 'ny2773'; side.prepend(n); n.addEventListener('click', e => { if(!e.target.closest('button')) return; const t2 = document.querySelector('#v-today > .td1104'); if(!t2) return; const on = t2.classList.toggle('show2773'); if(on) t2.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.target.textContent = on ? 'Hide' : 'Open'; }); }
       else if(n.parentNode !== side || side.firstElementChild !== n) side.prepend(n);
       if(n.__h !== h){ n.__h = h; n.innerHTML = h; } }catch(e){} }
+  let DN3731 = null; document.addEventListener('pointerdown', e => { const a = e.target.closest && e.target.closest('#tv2 [data-a]'); DN3731 = a ? { a, k: key3731(a) } : null; }, true);
+  function key3731(a){ const o = a.closest('.fc, tr[data-id]'); return a.dataset.a + '|' + (o ? o.dataset.id : ''); }
+  document.addEventListener('pointerup', e => { const d = DN3731; DN3731 = null; if(!d || d.a.isConnected) return; const u = document.elementFromPoint(e.clientX, e.clientY), b = u && u.closest('#tv2 [data-a]'); if(b && key3731(b) === d.k) b.click(); }, true);   /* 3731: the button was redrawn between press and release, so the browser sends no click */
   document.addEventListener('click', e => { const box = e.target.closest && e.target.closest('#tv2'); if(!box) return;
     const a = e.target.closest('[data-a]'), s = e.target.closest('[data-s]');
     if(s && !a){ try{ openStudent(s.dataset.s); }catch(x){} return; }
@@ -48090,7 +48097,7 @@ body #v-today #tv2 .fx .cls,body #v-today #tv2 tr.ex .cls{display:block!importan
     else if(a.dataset.a === 'open'){ OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); SIG = ''; build(); } });
   const hook = () => { const rt = window.renderToday; if(typeof rt !== 'function' || rt.__p2773) return; const w = function(){ sendHome(); SIG = ''; const r = rt.apply(this, arguments); build(); setTimeout(build, 0); setTimeout(build, 450); setTimeout(build, 1300); return r; }; Object.keys(rt).forEach(k => { try{ w[k] = rt[k]; }catch(e){} }); w.__p2773 = 1; window.renderToday = w; try{ renderToday = w; }catch(e){} };
   /* 3538 (Misty 18:22): an open row was left empty for up to 20 s when its class card was redrawn (it looked like it closed and opened by itself); now it is refilled in the same frame */
-  let q3538 = 0; const mo3538 = new MutationObserver(() => { if(q3538) return; q3538 = 1; try{ const bx = document.getElementById('tv2'); if(bx && [...bx.querySelectorAll('tr.ex > td')].some(td => !td.querySelector('.cls, .hx3538'))) build(); }catch(e){} q3538 = 0; });   /* before the screen is painted, so the row is never seen empty */
+  let q3538 = 0; const mo3538 = new MutationObserver(() => { if(q3538) return; q3538 = 1; try{ const bx = document.getElementById('tv2'); if(bx && [...bx.querySelectorAll('tr.ex > td, .fc > .fx')].some(td => !td.querySelector('.cls, .hx3538'))) build(); }catch(e){} q3538 = 0; });   /* before the screen is painted, so the row is never seen empty */
   const watch3538 = () => { const v = document.getElementById('v-today'); if(v && !v.__mo3538){ v.__mo3538 = 1; mo3538.observe(v, { childList: true, subtree: true }); } }; watch3538(); setTimeout(watch3538, 3000);
   hook(); setTimeout(hook, 2500); setTimeout(hook, 10000); setInterval(() => { hook(); build(); }, 20000); setTimeout(build, 300); setTimeout(build, 1500); setTimeout(build, 4000);
   window.p2773 = build;
@@ -48124,6 +48131,11 @@ body.role-t #v-tsched .wk501 a .d{font-size:18px!important}
 }
 /* 2787 · Today opening: Talk of the Day was first drawn full width above the classes and moved to the right column a moment later (the page jumped); it only shows once it is in the right column */
 body.tv2 #v-today > #talk2425{display:none!important}
+/* 3731 · the next-class buttons keep their place: "Details" keeps its word and width (an arrow turns), and the buttons sit on the name's line, so a note or a longer line below never pushes them */
+#tv2 .fc .top{align-items:flex-start}#tv2 .fc .acts{min-height:52px}
+#tv2 .fc .b2.lk::after{content:"";position:static!important;flex:none;width:7px;height:7px;margin:-4px 2px 0 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#tv2 .fc .b2.lk[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}
+#tv2 td.a .b2.s{min-width:66px}#tv2 .fc .tp.big small{font-size:12px}
 /* 2788 · the time tile has room on both sides of its words */
 #tv2 .tp{width:auto!important;min-width:80px;padding:0 10px!important;box-sizing:border-box}
 /* 2789 · the next-class card: time tile and coloured name label like the table, a little bigger */
