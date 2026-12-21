@@ -212,7 +212,8 @@ async function lessonsFor(code: string, L2: any, opts: { pkgcheck?: any; pend?: 
     : { shared: false, total: r1(c.total), used: r1(c.done), left: r1(c.left), over: r1(c.over), enrolled: r1(c.enrolled), carry: r1(c.carry), free: r1(c.inc), pct: c.pct, teachers: c.T,
         start: c.start, valid: c.deadline, course: c.course, book: c.book || "", owner: c.owner, sub: r1(c.sub), months: c.hist.map((h: any) => ({ m: h.ym, v: r1(h.v) })) };
   // guard 1 · a second, independent calculation (pkg.ts on the sheet copy of ACTIVE) must agree
-  const cu = L2 && L2.cur;
+  const sameP = (x: any) => x && String(x.owner) === String(out.owner) && String(x.start).slice(0, 10) === String(out.start).slice(0, 10);
+  const cu = L2 && (sameP(L2.cur) ? L2.cur : (L2.running || []).find((x: any) => sameP(x) && x.active && x.left > 0) || L2.cur);   // 3732: with two running packages, the same one is checked
   if (!cu) why.push("second calculation missing");
   else { const a = shared ? [out.used, out.left, out.total] : [out.used, out.over ? -out.over : out.left, out.total], b = [cu.used, cu.over ? -cu.over : cu.left, cu.total];
     if (a.some((x, i) => i < 2 && Math.abs(x - b[i]) > 0.05)) why.push("second calculation differs: "   /* 2220 (14 Nov): used and left must agree; the package total may differ (adjustments / a sibling row's incentive) */

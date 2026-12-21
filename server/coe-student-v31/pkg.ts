@@ -78,7 +78,9 @@ function summary(G: G, code: string, todayYm: string) {
 export async function lessonsOf(db: any, code: string, R0?: Row[]) {
   const R = R0 || await activeRows(db), mine = R.filter((x) => x.code === code); if (!mine.length) return null;
   const pk = mine.filter((x) => x.enrolled !== "");
-  const r = pk.filter((x) => x.active).sort((a, b) => b.start.localeCompare(a.start))[0] || pk.slice().sort((a, b) => b.start.localeCompare(a.start))[0] || mine.find((x) => x.active) || mine[0];
+  // 3732 (21 Dec, Michael ST-2026-014): a paid package that has not started yet (IELTS from 3 Jan) is not the current one while another is running
+  const td = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), on = (x: Row) => x.active && (!x.start || x.start <= td);
+  const r = pk.filter(on).sort((a, b) => b.start.localeCompare(a.start))[0] || (pk.some((x) => x.active) ? mine.filter(on).sort((a, b) => b.start.localeCompare(a.start))[0] : undefined) || pk.filter((x) => x.active).sort((a, b) => b.start.localeCompare(a.start))[0] || pk.slice().sort((a, b) => b.start.localeCompare(a.start))[0] || mine.find((x) => x.active) || mine[0];
   const G = pkgGroup(R, r);
   // patch 1196: the monthly history from the database (coe_pkg_mon), matched by ACTIVE row + code + teacher, else code + teacher
   const codes = [...new Set([code, ...G.members.map((x) => x.code), ...pk.flatMap((p) => pkgGroup(R, p).members.map((x) => x.code))])];
@@ -99,7 +101,9 @@ export async function lessonsOf(db: any, code: string, R0?: Row[]) {
   [...pk, ...(cur.shared && !pk.includes(G.owner) ? [G.owner] : [])].forEach((p) => { const g = pkgGroup(R, p); if (seen.has(g.owner.row)) return; seen.add(g.owner.row); const s = summary(g, code, todayYm);
     list.push({ start: s.start, valid: s.valid, enrolled: s.enrolled, carry: s.carry, transfer: s.transfer, free: s.free, total: s.total, used: s.used, left: s.left, over: s.over, teachers: s.teachers, course: s.course, shared: s.shared, active: s.active, current: g.owner.row === G.owner.row, row: g.owner.row }); });
   list.sort((a, b) => a.start.localeCompare(b.start));
-  return { cur, packages: list, groupCodes: codes, ownerRows: [...new Set(list.map((x) => x.row))] };
+  // 3732: every running package of this student (two at once: a shared family package and an own IELTS one), so the guard compares the same package
+  const seenA = new Set<number>(), running: any[] = []; mine.filter((x) => x.active).forEach((x) => { const g = pkgGroup(R, x); if (seenA.has(g.owner.row)) return; seenA.add(g.owner.row); running.push(summary(g, code, todayYm)); });
+  return { cur, running, packages: list, groupCodes: codes, ownerRows: [...new Set(list.map((x) => x.row))] };
 }
 
 // since joining: first class / trial, all lessons taught (S-MONTHLY before Oct 2026, ended calendar classes from Oct 2026), teachers
