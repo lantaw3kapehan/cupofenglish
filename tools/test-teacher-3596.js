@@ -12,7 +12,7 @@ module.exports = function(file){
   if(!/const OPS_SHIFT = \{ 0: \['10:00', '19:00'\], 1: \['13:00', '22:00'\], 2: \['13:00', '22:00'\], 3: null, 4: \['13:00', '22:00'\], 5: \['13:00', '22:00'\], 6: \['13:00', '22:00'\] \};/.test(s)) bad.push('reminders: Ops shift table changed or missing');
   if(!/id="rem3596"/.test(s) || !/getElementById\('rem3596'\)/.test(s)) bad.push('reminders: "Remind the Parents" no longer kept first on Today');
   // 6 · note text follows the book print on RE, DK English, Pathways
-  if(!/function ts3596\(w, h\)\{ const base = tsFor\(w, h\); try\{ if\(!\/\^\(RE\|DK\|PATH\|PW\)\/i\.test/.test(rd) || !/ts: ts3596\(c\.width, c\.height\)/.test(rd)) bad.push('reader: book-sized note text missing');
+  if(!/function ts3596\(w, h\)\{ const base = tsFor\(w, h\); try\{ if\(!\/\^\(RE\|DK\|PATH\|PW\|BUSINESS\|B\[ABC\]\[12\]P\?\$\)\/i\.test/.test(rd) || !/ts: ts3596\(c\.width, c\.height\)/.test(rd)) bad.push('reader: book-sized note text missing');
   // 8 · no bell or notification sound in a class
   if(!/teaching = inClass3596\(live, now\);/.test(s) || !/if\(window\.__inClass3596\) hush = true;/.test(s)) bad.push('class sound: can ring during a class');
   // 4 · video upload is gentle during a class
