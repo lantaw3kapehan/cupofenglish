@@ -79,6 +79,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-adult-card-3745.js')(file)) { console.error('Adult card check failed · see above'); process.exit(1); }   // 3745
     if (await require('./test-reader-clear-3746.js')()) { console.error('Reader pages check failed · see above'); process.exit(1); }   // 3746
     if (await require('./test-office-chip-3747.js')(file)) { console.error('Time-in chip check failed · see above'); process.exit(1); }   // 3747
+    if (await require('./test-student-screen-3750.js')(file)) { console.error('Student screen check failed · see above'); process.exit(1); }   // 3750
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
