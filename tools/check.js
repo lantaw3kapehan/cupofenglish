@@ -70,6 +70,8 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-my13-3735.js')(file)) { console.error('My 13th month check failed · see above'); process.exit(1); }   // 3735
     if (await require('./test-mypay-lines-3736.js')(file)) { console.error('My pay lines check failed · see above'); process.exit(1); }   // 3736
     if (await require('./test-sub-row-3737.js')(file)) { console.error('Substitute row check failed · see above'); process.exit(1); }   // 3737
+    if (await require('./test-enquiry-still-3738.js')(file)) { console.error('Enquiries still check failed · see above'); process.exit(1); }   // 3738
+    if (await require('./test-one-state-3739.js')(file)) { console.error('One state check failed · see above'); process.exit(1); }   // 3739
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
