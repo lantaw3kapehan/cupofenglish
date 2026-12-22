@@ -76,6 +76,8 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-coursebook-3741.js')(file)) { console.error('Coursebook check failed · see above'); process.exit(1); }   // 3741
     if (await require('./test-button-words-3742.js')(file)) { console.error('Button words check failed · see above'); process.exit(1); }   // 3742
     if (await require('./test-no-loop-3743.js')(file)) { console.error('Restart loop check failed · see above'); process.exit(1); }   // 3743
+    if (await require('./test-adult-card-3745.js')(file)) { console.error('Adult card check failed · see above'); process.exit(1); }   // 3745
+    if (await require('./test-reader-clear-3746.js')()) { console.error('Reader pages check failed · see above'); process.exit(1); }   // 3746
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559

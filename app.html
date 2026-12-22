@@ -7872,7 +7872,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3121;
+const COE_V = 3122;
 function newerSaved(){ try{ if(isTeachDev3725()) return false; }catch(e){}   /* 3743 */
   try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
@@ -24554,6 +24554,12 @@ go();
   const LD = l => l === 'PRE-A1' ? 'Pre-A1' : l;
   const lvEn = l => LVN[l] ? LD(l) + ' ' + LVN[l][0] + ' (' + LVN[l][2] + ')' : l, lvZh = l => LVN[l] ? '欧标' + LD(l) + ' ' + LVN[l][1] + '（' + LVN[l][3] + '）' : '欧标' + LD(l);
   const LVX = { 'PRE-A1': ['Cambridge YLE Starters', '剑桥少儿英语一级'], A1: ['Cambridge YLE Movers', '剑桥少儿英语二级'], A2: ['Cambridge YLE Flyers and KET', '剑桥少儿英语三级和KET'], B1: ['Cambridge PET', '剑桥PET'], B2: ['Cambridge FCE', '剑桥FCE'], C1: ['Cambridge CAE', '剑桥CAE'], C2: ['Cambridge CPE', '剑桥CPE'] };
+  /* 3745: the plain-words line under the level, [English, Chinese] */
+  const AD0 = { 'PRE-A1': ['Pre-A1 means first words and short phrases.', '欧标Pre-A1：能听懂和使用基础单词与短句。'], A1: ['A1 means simple, everyday English.', '欧标A1：能进行简单的日常英语交流。'] };
+  const isAd = x => { try{ return typeof isAdult === 'function' && !!isAdult(x.code); }catch(z){ return false; } };
+  const lvLine = window.celLevel3745 = (l, ad) => { if(ad){ if(AD0[l]) return AD0[l]; const p = window.cefrPlain && cefrPlain(l, true); return p ? [p.en, p.zh] : null; }
+    return LVX[l] ? [LD(l) + ' is the level of ' + LVX[l][0] + '.', '欧标' + LD(l) + ' 相当于' + LVX[l][1] + '水平。'] : null; };
+  const lvEnX = (l, ad) => ad && LVN[l] ? LD(l) + ' ' + LVN[l][0] : lvEn(l), lvZhX = (l, ad) => ad && LVN[l] ? '欧标' + LD(l) + ' ' + LVN[l][1] : lvZh(l);
   const cefrOf = v => { const m = up(v).replace(/\s+/g, '').match(/PRE-?A1|A1|A2|B1|B2|C1|C2/); return m ? (/^PRE/.test(m[0]) ? 'PRE-A1' : m[0]) : ''; };
   const booksOf = s => String((s && s.book) || '').split(/[,;&/]+|\s+·\s+/).map(x => norm(x.trim().split(/\s+/)[0])).filter(Boolean);
 
@@ -24652,7 +24658,7 @@ go();
   /* the message (English and Chinese together, as the class reminders) */
   function msg(x){ const en = x.en.split(/\s+/)[0] || x.en, cn = x.cn || en;
     if(x.kind === 'bday') return `Happy Birthday, ${en}! 🎂 Wishing you good health, happiness and great progress in your studies. Your teachers at CupOfEnglish are cheering for you!\n${cn}，生日快乐！祝你健康快乐，学业进步！一杯英语全体老师为你喝彩！`;
-    if(x.kind === 'level') return `Congratulations, ${en}! Your English level has moved up from ${lvEn(x.from)} to ${lvEn(x.to)}. Your English is getting better and better. Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！英语水平从${lvZh(x.from)}提升到${lvZh(x.to)}，你的英语越来越棒了！一杯英语全体老师为你喝彩！`;
+    if(x.kind === 'level') return `Congratulations, ${en}! Your English level has moved up from ${lvEnX(x.from, isAd(x))} to ${lvEnX(x.to, isAd(x))}. Your English is getting better and better. Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！英语水平从${lvZhX(x.from, isAd(x))}提升到${lvZhX(x.to, isAd(x))}，你的英语越来越棒了！一杯英语全体老师为你喝彩！`;
     if(x.kind === 'book') return `Congratulations, ${en}! You have moved up to ${x.bookN}. Onwards and upwards! Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！已升级到新教材 ${x.bookN}，更上一层楼！一杯英语全体老师为你喝彩！`;
     if(x.kind === 'tier'){ const ZT = { 3: '3个月', 6: '6个月', 12: '1年' }, zl = ZT[x.mo] || (x.mo / 12) + '年'; return `Congratulations, ${en}! ${x.label} of learning with CupOfEnglish · ${x.title}. Thank you for learning with us. Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！在一杯英语学习满${zl}，特发此证，以资鼓励！一杯英语全体老师为你喝彩！`; }
     return `Congratulations, ${en}! You have completed ${x.n} lessons with CupOfEnglish. Persistence pays off! Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！已在一杯英语完成${x.n}节课，坚持就是胜利！一杯英语全体老师为你喝彩！`; }
@@ -24709,7 +24715,7 @@ go();
     const BK = x.cur ? ['Book · 教材', x.cur, '当前教材'] : null;
     const LS = (x.kind === 'bday' ? (x.age > 0 && x.age < 100 ? [L1, L2] : [L1]) : x.kind === 'miles' ? [L1, BK, L2] : x.kind === 'level' ? [L1, BK] : [L1, L2]).filter(Boolean), cw = IW / LS.length;
     LS.forEach((L, k) => { col(CX + cw * k + cw / 2, L, cw - 24); if(k){ c.fillStyle = '#EEF0F4'; c.fillRect(CX + cw * k - 1, 604, 2, 124); } });
-    { const l = x.kind === 'level' ? x.to : x.kind !== 'bday' ? cefrOf(x.cefr) : ''; if(l && LVX[l]){ c.fillStyle = MUTE; fit(LD(l) + ' is the level of ' + LVX[l][0] + '.', 18, F, IW); c.fillText(LD(l) + ' is the level of ' + LVX[l][0] + '.', MX, 754); fit('欧标' + LD(l) + ' 相当于' + LVX[l][1] + '水平。', 18, F, IW); c.fillText('欧标' + LD(l) + ' 相当于' + LVX[l][1] + '水平。', MX, 778); }
+    { const l = x.kind === 'level' ? x.to : x.kind !== 'bday' ? cefrOf(x.cefr) : ''; const ln = l ? lvLine(l, isAd(x)) : null; if(ln){ c.fillStyle = MUTE; fit(ln[0], 18, F, IW); c.fillText(ln[0], MX, 754); fit(ln[1], 18, F, IW); c.fillText(ln[1], MX, 778); }
       else if(x.kind !== 'bday'){} }
     /* the wish and the signature, full sentences */
     const WI = x.kind === 'bday' ? ['Wishing you good health, happiness and great progress in your studies!', '祝你健康快乐，学业进步！'] : x.kind === 'level' ? ['You have reached a new level! Your English is getting better and better.', '英语水平再上新台阶！你的英语越来越棒了。'] : x.kind === 'book' ? ['Onwards and upwards! Your hard work is paying off.', '更上一层楼！你的努力有了回报。'] : ['Persistence pays off! We are proud of your progress.', '坚持就是胜利！我们为你的进步感到骄傲。'];
