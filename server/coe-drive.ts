@@ -177,7 +177,7 @@ async function lateCase(j: any) {   // penalty_('Teacher Late Class Video Submis
   return { caseId: String(cid), amount };
 }
 
-async function vidDone(u: any, key: string, fileId: string) {
+async function vidDone(u: any, key: string, fileId: string, at = 0) {   // 3748: at = when the file reached Drive, for an upload finished afterwards (vidsFinish)
   key = String(key || ""); fileId = String(fileId || "");
   const { data: row } = await db.from("coe_vid_up").select("data,done").eq("key", key).maybeSingle();
   if (!row) return { ok: false, msg: "This upload is too old. Upload the video again." };
@@ -207,7 +207,7 @@ async function vidDone(u: any, key: string, fileId: string) {
     if (fl.length) try { await gApi("https://www.googleapis.com/drive/v3/files/" + f.id + "?supportsAllDrives=true", { method: "PATCH", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ description: (f.description || "") + " · CHECK: " + fl.map((x) => x.t).join(" · ") + (j.why ? " · Teacher: " + j.why + (j.note ? " — " + j.note : "") : "") }) }); } catch (_) { /* */ }
   }
-  const lateNow = Date.now() > new Date(j.ds + "T23:59:59+08:00").getTime();
+  const lateNow = (at || Date.now()) > new Date(j.ds + "T23:59:59+08:00").getTime();
   let lt: any = null;
   if (!j.test && j.ds >= VIDUP_FROM && lateNow) {   // after 23:59 of the class day: automatic Late Class Video case (management may waive it in Cases)
     const { data: had } = await db.from("coe_class_video_days").select("case_id").eq("event_id", j.id).eq("day", j.ds).not("case_id", "is", null).limit(1);
@@ -217,8 +217,10 @@ async function vidDone(u: any, key: string, fileId: string) {
   if (!j.test) {
     const rec = { event_id: j.id, day: j.ds, start_at: j.start || null, teacher: j.teacher, code: j.code || null, student: j.student || null,
       file_id: f.id, name: f.name, url, via: "app", proof: !!j.img, size_bytes: +f.size || null, dur_sec: j.dur || null, late: !!lt || lateNow,
-      case_id: (lt && lt.caseId) || null, md5: j.md5 || null, flags: fl, why: j.why || null, note: j.note || null, uploaded_by: u.name, uploaded_at: new Date().toISOString() };
-    const a = await db.from("coe_class_videos").upsert(rec, { onConflict: "event_id" });
+      case_id: (lt && lt.caseId) || null, md5: j.md5 || null, flags: fl, why: j.why || null, note: j.note || null, uploaded_by: u.name, uploaded_at: new Date(at || Date.now()).toISOString() };
+    let newer = false;   // 3748: a weekly class keeps one id; a video finished afterwards never replaces a newer week's row
+    if (at) { const { data: cur } = await db.from("coe_class_videos").select("day").eq("event_id", j.id).maybeSingle(); newer = !!(cur && String(cur.day) > j.ds); }
+    const a: any = newer ? await db.rpc("coe_class_record_redo", { p_day: j.ds, p_event: j.id }) : await db.from("coe_class_videos").upsert(rec, { onConflict: "event_id" });
     const b = await db.from("coe_class_video_days").upsert(rec, { onConflict: "event_id,day" });
     if (a.error || b.error) console.warn("video log", a.error, b.error);
     try { await vidsDoc({ day: j.ds, key: String(j.code || "").toUpperCase() + "|" + lc(j.teacher), flag: fl.length ? { id: j.id, ds: j.ds, start: j.start, teacher: j.teacher, code: j.code, student: j.student, url, name: f.name, flags: fl, why: j.why || "", note: j.note || "", at: Date.now(), st: "open", by: "", dnote: "" } : null }); } catch (x) { console.warn("sys:vids", x); }
@@ -226,6 +228,26 @@ async function vidDone(u: any, key: string, fileId: string) {
   const res = { ok: true, url, name: f.name, linked: false, late: lt || lateNow, flags: fl, note: "Class video saved · " + f.name };
   await db.from("coe_vid_up").update({ done: res, file_id: f.id }).eq("key", key);
   return res;
+}
+// 3748 (Misty 22 Dec, Pam's Lily 18 Dec: the video was in Drive, the app said "missing"): the video reaches Drive first, then the app sends a last step that
+// writes the record. When that last step is lost (app closed, reload, signal), nothing looked again. Every 10 minutes: an upload of the last 7 days that was
+// started 20+ minutes ago and has no record is looked up in Drive by its exact name; found and complete → the same last step runs, with the time the
+// file really arrived, so a video sent on time is never counted late. dry = only say what would be done.
+async function vidsFinish(dry: boolean) {
+  const now = Date.now(), { data: U, error } = await db.from("coe_vid_up").select("key,data,by_name,created_at").is("done", null).gte("created_at", new Date(now - 7 * 864e5).toISOString()).lte("created_at", new Date(now - 20 * 6e4).toISOString()).order("created_at", { ascending: false }).limit(200);
+  if (error) throw new Error(error.message);
+  const out: any[] = [], seen: Record<string, 1> = {};
+  for (const r of U || []) { const j = r.data || {}, k = j.id + "|" + j.ds; if (j.test || !j.id || !j.ds || !j.name || seen[k]) continue; seen[k] = 1;
+    const { data: has } = await db.from("coe_class_video_days").select("event_id").eq("day", j.ds).or("event_id.eq." + j.id + (j.code ? ",and(code.eq." + j.code + ",teacher.ilike." + j.teacher + ")" : "")).limit(1);
+    if (has && has.length) continue;
+    const L = await gJson("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent("name='" + q(j.name) + "' and trashed=false") + "&fields=files(id,name,size,createdTime,modifiedTime,description)&pageSize=10&supportsAllDrives=true&includeItemsFromAllDrives=true");
+    const F = (L.files || []).filter((f: any) => +f.size > 0 && /Uploaded in the CupOfEnglish app/.test(String(f.description || "")) && Date.parse(f.modifiedTime || f.createdTime) >= Date.parse(r.created_at) - 6e4);
+    if (F.length !== 1) { out.push({ name: j.name, found: F.length }); continue; }
+    const at = Math.max(Date.parse(F[0].createdTime) || 0, 0), arrived = at >= Date.parse(r.created_at) - 6e4 ? at : Date.parse(F[0].modifiedTime);
+    if (dry) { out.push({ name: j.name, file: F[0].id, size: +F[0].size, arrived: man(arrived).slice(0, 19), late: arrived > new Date(j.ds + "T23:59:59+08:00").getTime() }); continue; }
+    const d = await vidDone({ name: j.by, mode: "teacher" }, r.key, F[0].id, arrived); out.push({ name: j.name, ok: d.ok, late: d.late, msg: d.msg || d.note });
+  }
+  return { ok: true, n: out.length, list: out };
 }
 // sys:vids (Today, Schedule, the video checks): kept by the database now. One upload is added at once; vidsBuild() rebuilds from the tables
 // and keeps every entry Google had made (Drive-found videos), so nothing that showed before disappears.
@@ -595,6 +617,7 @@ Deno.serve(async (req: Request) => {
     if (op === "backup_step") { if (!srv && !pres) return out({ ok: false, error: "server only" }, 403); return out(await backupStep()); }   // 3180
     if (op === "rec8") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await rec8Run()); }
     if (op === "day_schedule") { if (!srv) return out({ ok: false, error: "server only" }, 403); return out(await daySchedule(!!b.dry)); }
+    if (op === "vids_finish") { if (!srv && !pres) return out({ ok: false, error: "Only the President can do this." }, 403); return out(await vidsFinish(!!b.dry)); }
     if (op === "vids_build") { if (!srv && !pres) return out({ ok: false, error: "Only the President can do this." }, 403); return out({ ok: true, ...(await vidsBuild()) }); }
     if (!sess) return out({ ok: false, error: "AUTH" }, 401);
     const mgmt = sess.mode === "mgmt";
