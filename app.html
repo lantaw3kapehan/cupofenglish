@@ -2714,10 +2714,10 @@ const contPrev = isToday && c.code ? (D.schedule||[]).find(x => x.day === D.toda
 const ciOpen = (() => { const prev = (D.schedule||[]).filter(x => x.day === D.today && !x.cancelled && x.id !== c.id && new Date(x.end) <= +st).sort((a,b) => String(b.end).localeCompare(String(a.end)))[0]; let o = new Date(+st - 5*60000); if(prev && new Date(prev.end) > o) o = new Date(prev.end); return o; })();    
 if(isToday && !c.cancelled){
 const lateBy = ci && ci.mins < 0 ? ' · ' + Math.abs(ci.mins) + ' min late' : '';
-if(ci) inBtn = (ci.time ? `<button type="button" class="chip ${ci.status==='On time'?'green':'red'}" style="margin:8px 0 0 6px;cursor:pointer;border:0;font:inherit" title="See the timeline" onclick="ciLine('${esc(c.id)}','${esc(c.day)}')">${ci.status==='On time'?'In':esc(ci.status)} ${esc(ci.time)}${ci.status==='On time'?'':esc(lateBy)} ›</button>` : '') + (ci.speed ? `<span style="margin:8px 0 0 6px;display:inline-block">${netBadge(ci.speed)}</span>` : '')
+if(ci) inBtn = (ci.time ? `<button type="button" class="chip ${ci.status==='On time'?'green':ci.status==='Office-based'?'teal':'red'}" style="margin:8px 0 0 6px;cursor:pointer;border:0;font:inherit" title="See the timeline" onclick="ciLine('${esc(c.id)}','${esc(c.day)}')">${ci.status==='On time'?'In':esc(ci.status)} ${esc(ci.time)}${ci.status==='On time'?'':esc(lateBy)} ›</button>` : '') + (ci.speed ? `<span style="margin:8px 0 0 6px;display:inline-block">${netBadge(ci.speed)}</span>` : '')
 + (ci.decision ? `<div class="hw due"><span class="ic">!</span><div class="grow"><b>Tagged late to class</b><div class="small">${esc(ci.decision)}</div></div></div>` : (ci.flag && D.mgr) ? `<span class="chip coral" style="margin:8px 0 0 6px">${esc(ci.flag)}</span>` : '');
 else if(contPrev) inBtn = `<span class="chip" style="margin:8px 0 0 6px">Same class as ${tm(contPrev.start)} · no I'm in needed</span>`;
-else if(isFirst) inBtn = D.timeIn ? `<span class="chip ${D.timeIn.status==='On time'?'green':'red'}" style="margin:8px 0 0 6px">${D.timeIn.status==='On time'?'Timed in':esc(D.timeIn.status)} ${esc(D.timeIn.time)}</span>`
+else if(isFirst) inBtn = D.timeIn ? `<span class="chip ${D.timeIn.status==='On time'?'green':D.timeIn.status==='Office-based'?'teal':'red'}" style="margin:8px 0 0 6px">${D.timeIn.status==='On time'?'Timed in':esc(D.timeIn.status)} ${esc(D.timeIn.time)}</span>`
 : (Date.now() < new Date(c.start).getTime() - 40 * 6e4 ? `<button class="btn ghost sm" style="margin:8px 0 0 6px" title="Time in opens ${tm(new Date(new Date(c.start).getTime() - 40 * 6e4).toISOString())} · this shows how it works" onclick="timeInSheet()">How time-in works</button>` : `<button class="btn teal sm" style="margin:8px 0 0 6px" title="Records your time-in for today" onclick="timeInSheet()">Time in now</button>`);   /* 1998 */
 else if(now && +now >= +ciOpen) inBtn = D.timeIn ? `<button class="btn teal sm" style="margin:8px 0 0 6px" ${now > st ? 'title="Day time-in covers your first class only · tap to check in for this class"' : ''} onclick="classIn('${esc(c.id)}')">${now > st ? 'Check-in missed' : "I'm in"}</button>`
 : `<button class="btn ghost sm" style="margin:8px 0 0 6px" onclick="toast('Time in for your first class first');timeInSheet()">Time in first</button>`;
@@ -6559,7 +6559,7 @@ let CE = null;
 function monChips(e, now){
 const st = new Date(e.start), en = new Date(e.end), ci = e.ci, v = e.vid, out = [], today = ymdLocal(new Date()) === ymdLocal(st);
 if(ci && ci.decision) out.push(`<span class="chip red">Tagged · ${esc(String(ci.decision).split(' · ').slice(0,2).join(' · '))}</span>`);
-if(ci && ci.time) out.push(`<span class="chip ${ci.status==='On time'?'green':'red'}" style="cursor:pointer" role="button" tabindex="0" title="See the timeline" onclick="event.stopPropagation();ciLine('${esc(e.id)}','${esc(ymdLocal(st))}','${esc(String(e.teacher || '').split(',')[0].trim())}',${ci.first ? 1 : 0})">${ci.first?'Timed in':'In'} ${esc(ci.time)}${ci.status!=='On time'?' · '+esc(/^Late/.test(ci.status)?Math.abs(+ci.mins||0)+' min late':ci.status):''}</span>`);
+if(ci && ci.time) out.push(`<span class="chip ${ci.status==='On time'?'green':ci.status==='Office-based'?'teal':'red'}" style="cursor:pointer" role="button" tabindex="0" title="See the timeline" onclick="event.stopPropagation();ciLine('${esc(e.id)}','${esc(ymdLocal(st))}','${esc(String(e.teacher || '').split(',')[0].trim())}',${ci.first ? 1 : 0})">${ci.first?'Timed in':'In'} ${esc(ci.time)}${ci.status!=='On time'?' · '+esc(/^Late/.test(ci.status)?Math.abs(+ci.mins||0)+' min late':ci.status):''}</span>`);
 else if(!(ci && ci.decision) && today && now >= st.getTime() + 2*60000) out.push(`<span class="chip red">${e.first?'No time-in':'No “I\'m in”'}</span>`);
 else if(!ci && today && now < st) out.push(`<span class="chip">Not yet</span>`);
 if(ci && /not the class laptop/.test(ci.flag||'')) out.push(`<span class="chip coral">${esc((ci.flag.match(/(Phone|Tablet|Unknown device)/)||['Phone'])[0])}</span>`);
@@ -6583,7 +6583,7 @@ function cePostNote(e){ const h = ceHeld(e);
     : '<b>Ended · not held</b> · no time-in, no video, no class note<div class="small mute">Parent rescheduled? Tap Move · reschedule and choose the new day.</div>'; }
 function monHtml(e, info){
 const ci = (info && info.ci) || e.ci, v = (info && info.vid) || e.vid, st = new Date(e.start), now = Date.now(), vv = voovLink(e.meet);
-const ciH = ci && ci.time ? `<div class="mon-r"><b>${ci.first?'Time-in':'“I\'m in”'} ${esc(ci.time)}</b> <span class="chip ${ci.status==='On time'?'green':'red'}">${esc(/^Late/.test(ci.status)?Math.abs(+ci.mins||0)+' min late':ci.status)}</span>${ci.first?'<div class="small mute">First class of the day · the teacher\'s time-in counts as “I\'m in”</div>':''}
+const ciH = ci && ci.time ? `<div class="mon-r"><b>${ci.first?'Time-in':'“I\'m in”'} ${esc(ci.time)}</b> <span class="chip ${ci.status==='On time'?'green':ci.status==='Office-based'?'teal':'red'}">${esc(/^Late/.test(ci.status)?Math.abs(+ci.mins||0)+' min late':ci.status)}</span>${ci.first?'<div class="small mute">First class of the day · the teacher\'s time-in counts as “I\'m in”</div>':''}
 <div class="small mute">${esc([ci.device, String(ci.net||'').replace(/Wi-Fi\/LAN not shown by browser( · )?/,''), ci.ip].filter(Boolean).join(' · '))}</div>${ci.place?`<div class="small mute">${ci.map?`<a class="link" href="${esc(ci.map)}" target="_blank">${esc(ci.place)}</a>`:esc(ci.place)}</div>`:''}
 ${ci.flag?`<div class="small" style="color:var(--red)">${esc(ci.flag)}</div>`:''}
 ${/^http/.test(ci.proof||'')?`<a class="btn sm teal" style="margin-top:8px" href="${esc(ci.proof)}" target="_blank">Open screen proof</a><div class="small mute" style="margin-top:6px">Check the picture: VooV class · computer date and time · LAN icon, not Wi-Fi</div>`:''}</div>`
@@ -7872,7 +7872,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3122;
+const COE_V = 3123;
 function newerSaved(){ try{ if(isTeachDev3725()) return false; }catch(e){}   /* 3743 */
   try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
@@ -48003,6 +48003,7 @@ body.tv2 #v-today .tcol-main > :not(#tv2):not(.keep2773){display:none!important}
 #tv2 .b2.lk{border:0;background:none;color:#0E6F68;padding:0 6px}
 #tv2 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #E3E1EA;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;color:#2F2752;white-space:nowrap;background:#fff}
 #tv2 .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#tv2 .chip i.i1101{width:auto;height:auto;border-radius:0;margin:0 -2px 0 0;line-height:1;background:none}   /* 3747 */
 #tv2 table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff}
 #tv2 .tw{background:#fff;border:1px solid #E7E5EE;border-radius:16px;overflow:visible}#tv2 .tw table{border-radius:16px;background:transparent}#tv2 .tw tr:first-child th:first-child{border-top-left-radius:16px}#tv2 .tw tr:first-child th:last-child{border-top-right-radius:16px}
 #tv2 .hg20 .m20{z-index:60!important;box-shadow:0 12px 28px rgba(30,26,60,.16)!important}#tv2 .hg20 .m20 .btn{height:36px!important;border-radius:10px!important}   /* 2775 (Misty 13:13): the Homework menu was cut off by the table edge */
