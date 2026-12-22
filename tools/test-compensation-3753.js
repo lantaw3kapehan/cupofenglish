@@ -6,7 +6,7 @@ module.exports = async function(file){
   const b = await chromium.launch(); let bad = 0; const need = (ok, m) => { if(!ok){ bad++; console.error('Compensation: ' + m); } };
   try{ const p = await b.newPage({ viewport: { width: 1280, height: 1100 } }), sent = []; p.on('dialog', d => d.accept());
     const docs = { 'sys:returned': { data: { by: { 'ST-2099-047': [{ d: '2026-07-19', t: '', u: 0.5, teacher: 'Resa', id: 'day|x', by: 'Celine' }] }, ret: { 'ST-2099-047': 1 } } }, 'mgmt:enginecheck': { data: { resolved: [], items: [{ k: 'a'.repeat(32), kind: 'compensation_missing', code: 'ST-2099-038', name: 'Roy', teacher: 'Julia', why: '9 Sep 2026: teacher absent.', x: { day: '2026-09-09', units: 0.5 } }] } } };
-    await p.addInitScript(() => { try{ localStorage.setItem('coe.token', 'x'.repeat(40)); }catch(e){} });
+    await p.addInitScript(L => { try{ localStorage.setItem('coe.token', 'x'.repeat(40)); localStorage.setItem('coe.ec3447', JSON.stringify({ L, R: [] })); }catch(e){} }, docs['mgmt:enginecheck'].data.items);   /* the last list is shown at once, as on a real laptop: the test does not depend on when it is fetched */
     await p.route('**/*', r => { const u = r.request().url(); if(/functions\/v1\/coe-ops$/.test(u)){ const j = JSON.parse(r.request().postData() || '{}'); if(/^(comp|compdel|engineok)$/.test(j.op)) sent.push(j); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
       if(/functions\/v1\/coe$/.test(u)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, docs }) }); return u.startsWith('file:') ? r.continue() : r.abort(); });
     await p.goto('file://' + path.resolve(file)); await p.waitForTimeout(1200);
