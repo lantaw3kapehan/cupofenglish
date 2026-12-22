@@ -92,6 +92,9 @@ Deno.serve(async (req: Request) => {
       const up = await db.storage.from("covers").upload(path, bin, { contentType: type, upsert: true }); if (up.error) return out({ ok: false, error: up.error.message });
       const url = db.storage.from("covers").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
       const row: any = { code, updated_by: me, updated_at: now }; row[side + "_cover"] = url; row[side + "_file"] = "own";
+      const { data: h0 } = await db.from("coe_book_buy").select("title,search_cn").eq("code", code).maybeSingle();   // 3751: a new book gets its name at once, so the parents' picture never has an empty title or search line
+      if (!h0 || !h0.title) { const { data: T0 } = await db.from("coe_book_titles").select("code,title").limit(1000); const t0 = (T0 || []).find((x: any) => String(x.code || "").toLowerCase().replace(/[^a-z0-9]/g, "") === code);
+        if (t0 && t0.title) { row.title = t0.title; if (!(h0 && h0.search_cn) && /^Business Partner /.test(t0.title)) row.search_cn = "培生 " + t0.title + " 商务英语 学生书 练习册"; } }
       const { error } = await db.from("coe_book_buy").upsert(row, { onConflict: "code" }); if (error) return out({ ok: false, error: error.message });
       const { data } = await db.from("coe_book_buy").select("*").eq("code", code).maybeSingle(); return out({ ok: true, item: data });
     }

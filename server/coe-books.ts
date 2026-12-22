@@ -1,3 +1,4 @@
+// v20 (22 Dec 2026 · 3751): Business Partner covers come from that exact level (A2 no longer takes A2+)
 // v15 (29 Nov 2026 · 3187): fails leaves out rows marked Checked (coe_ops_ok bk:)
 // v14 (24 Nov 2026 · 2820): op f1 stores a file's first real page; meta returns it as "first"
 // CupOfEnglish · coe-books (16 Nov 2026 · 2270 · Misty: "let us do all"): extras for the Books screens.
@@ -66,6 +67,11 @@ Deno.serve(async (req: Request) => {
     }
     if (op === "coverFiles") { if (!mgr) return out({ ok: false, error: "management only" }, 403);   // 2321: the Student Book / Workbook PDFs of a book, from our copies (no Google)
       const code = String(b.code || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40); if (!code) return out({ ok: false, error: "no book" }, 400);
+      if (/^business(partner|english)/.test(code)) {   // 3751: A2 and A2+ are different books: the same two files the teacher's sheet shows, never a name that only starts alike
+        const { data: B, error: e1 } = await db.rpc("coe_books_for", { p_code: code }); if (e1) return out({ ok: false, error: e1.message });
+        const P = (((B as any) || {}).files || []).filter((f: any) => f.kind === "pdf"), { data: M1 } = P.length ? await db.from("coe_media_mirror").select("id,obj").in("id", P.map((f: any) => f.id)).not("done_at", "is", null) : { data: [] } as any;
+        const one = (re: RegExp) => { const f = P.find((x: any) => re.test(x.name)), m = f && (M1 || []).find((x: any) => x.id === f.id); return m ? { id: f.id, name: f.name, obj: m.obj } : null; };
+        return out({ ok: true, sb: one(/course ?book|student/i), wb: one(/workbook/i) }); }
       const pat = code.split("").join("%");   // the database gives at most 1000 rows: ask only for names / folders that start with the book code
       const { data } = await db.from("coe_book_files").select("id,name,path,size").is("gone_at", null).eq("mime", "application/pdf").or(`name.ilike.${pat}%,path.ilike.%${pat}`).limit(1000);
       const n = (x: string) => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
