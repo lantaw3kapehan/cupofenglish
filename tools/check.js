@@ -82,6 +82,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-student-screen-3750.js')(file)) { console.error('Student screen check failed · see above'); process.exit(1); }   // 3750
     if (await require('./test-book-covers-3751.js')(file)) { console.error('Course Books check failed · see above'); process.exit(1); }   // 3751
     if (await require('./test-teacher-week-3752.js')(file)) { console.error('Teacher week check failed · see above'); process.exit(1); }   // 3752
+    if (await require('./test-compensation-3753.js')(file)) { console.error('Compensation check failed · see above'); process.exit(1); }   // 3753
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559

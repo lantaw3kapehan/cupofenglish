@@ -1,3 +1,4 @@
+// coe-ops v47 (22 Dec 2026 · 3753 comp · compdel · engineok comp/notdue) · v46 below
 // coe-ops v46 (19 Dec 2026 · 3720 caseredo · 3721 heldback) · v45: 3709 lessonfix warns when an old sheet adjustment may already cover the same classes
 // CupOfEnglish · coe-ops v44 (17 Dec · 3661: a month correction is refused when two packages run in that month) · v43 (17 Dec · 3656: report states ack / in progress / reopen, linked student, open decisions in the end-of-shift summary) · v42 (17 Dec · 3655: the President's view of Operations leaves out teachers' "Operations only" messages) · v41 (8 Dec · 3454 engineok referral: add referral free lessons) · v40 (8 Dec · 3452 engineok: resolve with a choice, link a payment, snooze) · v39 (8 Dec · 3451 engineok) · v34 (29 Nov · 3193 watch text up to 1500) · v33 (29 Nov · 3187 ok bk:) · v32 (27 Nov · 3115 learnmo) · v31 (27 Nov · 3100 closed/other decisions) · v30 (27 Nov · 3099 covers ok) · v28 (21 Nov · 2640 pkgfirst) · v27 (21 Nov · 2638 decnotes, decreply) · v26 (21 Nov · 2637 presmark, marks in presdec) · v25 (21 Nov · 2630 presdec) · v24 (21 Nov · 2609 clsbylist, clsby) · v23 (21 Nov · 2588 validity review: valrev, valset) · v20 (20 Nov · 2524 log kind "sent") · v19 (20 Nov · 2522 lessonfix: "left" flag; a correction closes open reports about the student) · v14 (19 Nov · 2456 lessonfix: management's lesson count for one month) · v13 (19 Nov · 2453 resolve {lid}: President solves a problem from her log) · v12 (18 Nov · 2377 System reminders on the President card) · v11 (18 Nov · 2375 teachers waiting, 2376 weekly summary in deskday) · v10 (18 Nov · 2360 chain of command: report types, answer, myreports, seenans, eod) · v9 (18 Nov · 2344 op me: her own Overview) · v8 (18 Nov · 2341 Ops Desk: desk, log, done, report, deskday, resolve, watch) · v7 (13 Nov · op finov: Operations' Finance overview, counts only, coe_ops_finov) · v6 (13 Nov · ok also takes tfu: / tagain: · trial follow-up gaps) · v5 (13 Nov · ok also takes risk: · students at risk, "Called ✓") · v4 (13 Nov · "Done today" on renewals and "It's the LAN cable" on pictures were refused: ok now takes renew: and shot:) · v3 (2099 · op invemail: a parent email that came late, on the payment confirmation and the student) · v2 (2093 · precheck also returns the booked classes { first, last, n, lessons }; no "no package" flag on a first enrolment) · v1 (11 Nov 2026, 2091 · Misty: Operations "always makes mistakes with details … I want her to be productive").
 // Management only (Operations and President). Teachers get "Management only".
@@ -229,7 +230,7 @@ Deno.serve(async (req: Request) => {
     // package-numbers check with what happened: res = linked (a payment is this student's: coe_sale_links), free, transfer, trial, special, other,
     // snooze (hidden until a date), or undo. Saved with who and when in docs sys:engineok; the President sees "Resolved this week".
     const k = str(b.k, 64), res = str(b.res || "other", 20), note = str(b.note, 300); if (!/^[0-9a-f]{32}$/.test(k)) return out({ ok: false, error: "bad item" }, 400);
-    const RES: Record<string, string> = { referral: "Referral free lessons added", given: "Referral already given / not due", linked: "Payment linked to the student", free: "Free, gift or transfer package (no payment)", trial: "Free or trial class (not charged)", special: "Special price is correct", snooze: "Payment still coming", other: "Checked" };
+    const RES: Record<string, string> = { comp: "Compensation given", notdue: "No compensation due", referral: "Referral free lessons added", given: "Referral already given / not due", linked: "Payment linked to the student", free: "Free, gift or transfer package (no payment)", trial: "Free or trial class (not charged)", special: "Special price is correct", snooze: "Payment still coming", other: "Checked" };
     if (!b.undo && !RES[res]) return out({ ok: false, error: "bad choice" }, 400);
     if (!b.undo && res === "other" && note.length < 4) return out({ ok: false, error: "Write what you checked." }, 400);
     let until: string | null = null, label = RES[res] || "Undone";
@@ -246,6 +247,13 @@ Deno.serve(async (req: Request) => {
       await db.from("coe_pkg_log").insert({ pkg, code: str(b.code, 20), what: "referral free lessons added", detail: { add: n, by: me, note } });
       label = RES.referral + " · +" + n;
     }
+    if (res === "comp" && !b.undo) {   // v47 (3753): the student gets the lesson back, dated, from the check card
+      const day = str(b.day, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return out({ ok: false, error: "bad date" }, 400);
+      const { data: cr, error: ce } = await db.rpc("coe_comp_add", { p_code: str(b.code, 20), p_day: day, p_teacher: str(b.teacher, 40), p_units: Number(b.units), p_note: note || "Given from Package numbers to check", p_by: me, p_have: false, p_force: true });
+      if (ce || !cr || !(cr as any).ok) return out({ ok: false, error: (cr && (cr as any).error) || "not saved" });
+      label = RES.comp + " · +" + Number(b.units) + " · " + day;
+    }
+    if (res === "notdue" && !b.undo && note.length < 4) return out({ ok: false, error: "Write why (e.g. the teacher told us the day before)." }, 400);
     if (res === "given" && !b.undo && note.length < 4) return out({ ok: false, error: "Write why (e.g. given in the previous package)." }, 400);
     if (res === "snooze") { const d = new Date(Date.now() + 8 * 3600e3 + 3 * 864e5); until = d.toISOString().slice(0, 10); label = RES.snooze + " · check again " + until; }
     const { data: d0 } = await db.from("docs").select("data").eq("key", "sys:engineok").maybeSingle(); const D = (d0 && d0.data) || { ok: {}, log: [] }; D.ok = D.ok || {}; D.log = D.log || [];
@@ -265,6 +273,14 @@ Deno.serve(async (req: Request) => {
     if (error) return out({ ok: false, error: error.message || "not saved" });
     return out(data && (data as any).ok === false ? { ok: false, error: (data as any).msg || "not saved" } : { ok: true, ...(data as any) });
   }
+  // v47 (22 Dec 2026 · 3753, Celine: Owen +1, not +0.5): a compensation by date · comp { code, day, teacher, units, note } · compdel { id }
+  if (op === "comp") {
+    const day = str(b.day, 10), note = str(b.note, 300); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return out({ ok: false, error: "Pick the date of the class." });
+    if (note.length < 4) return out({ ok: false, error: "Write what happened, so the parent's question is clear later." });
+    const { data, error } = await db.rpc("coe_comp_add", { p_code: str(b.code, 20), p_day: day, p_teacher: str(b.teacher, 40), p_units: Number(b.units), p_note: note, p_by: me });
+    return out(error ? { ok: false, error: "Not saved. Try again." } : data);
+  }
+  if (op === "compdel") { const { data, error } = await db.rpc("coe_comp_del", { p_class_id: str(b.id, 200), p_by: me }); return out(error ? { ok: false, error: "Not saved. Try again." } : data); }
   if (op === "heldback") {
     const code = str(b.code, 20).toUpperCase(), why = str(b.why, 300);
     if (!/^ST-\d{4}-\d{3}$/.test(code)) return out({ ok: false, error: "Student not found" });
