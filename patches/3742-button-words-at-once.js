@@ -1,0 +1,13 @@
+/* 3742 (Misty 22 Dec 12:27 "empty boxes are still showing like that, then it takes time before texts show"; + Class › Better fit, "Use 20:00"): the readability check measured a
+   button in the middle of its background fade (teal → white), pinned white text, and the button finished white: white on white until the next redraw (3.5 s live).
+   1. a button's background fades only under the mouse, never while the app is finishing its look; 2. the check waits for anything still fading; 3. every colour it pins is
+   checked again 150 ms and 600 ms later and taken off if no longer needed; 4. the "Use 20:00" buttons are drawn in their final look at once. */
+const fs = require('fs'), f = process.argv[2] || 'app.html'; let s = fs.readFileSync(f, 'utf8');
+const rep = (a, b, k = 1) => { const n = s.split(a).length - 1; if(n !== k) throw new Error(n + ' matches for: ' + a.slice(0, 90)); s = s.split(a).join(b); };
+rep(':is(#app,#sheet,body>[id$="M"]) .btn{transition:background-color .12s,border-color .12s,transform .06s}', ':is(#app,#sheet,body>[id$="M"]) .btn{transition:transform .06s}\n:is(#app,#sheet,body>[id$="M"]) .btn:hover{transition:background-color .12s,border-color .12s,transform .06s}   /* 3742 */');
+rep('function contrast(el){ if(CSEEN.has(el) || !el.offsetParent) return; CSEEN.add(el);', `function fading3742(el){ for(var p = el, i = 0; p && p.nodeType === 1 && i < 4; p = p.parentElement, i++){ if(p.getAnimations && p.getAnimations().some(function(a){ return a.playState === 'running' && /color|background|opacity/i.test(a.transitionProperty || ''); })) return true; } return false; }
+  function contrast(el){ if(CSEEN.has(el) || !el.offsetParent) return; if(fading3742(el)){ if(!T) T = setTimeout(scan, 200); return; } CSEEN.add(el);`);
+rep('function scan(){ T = 0; try{ unpin3728(); }catch(e){}', `var RE3742 = 0, OK3742 = new WeakMap(); function again3742(){ var L = []; PIN3728.forEach(function(el){ if(el.isConnected && (OK3742.get(el) || 0) < 2) L.push(el); }); if(!L.length) return; L.forEach(function(el){ OK3742.set(el, (OK3742.get(el) || 0) + 1); PIN3728.delete(el); el.style.removeProperty('color'); CSEEN.delete(el); }); L.forEach(contrast); W3248.splice(0).forEach(function(f){ try{ f(); }catch(e){} }); }
+  function scan(){ T = 0; if(!RE3742) RE3742 = setTimeout(function(){ again3742(); setTimeout(function(){ RE3742 = 0; again3742(); }, 450); }, 150); try{ unpin3728(); }catch(e){}`);
+rep(`<button type="button" class="btn sm teal" onclick="avUseTime(`, `<button type="button" class="btn sm teal x1101-sec" onclick="avUseTime(`);
+rep('const COE_V = 3120;', 'const COE_V = 3121;'); fs.writeFileSync(f, s);

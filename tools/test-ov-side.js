@@ -43,6 +43,7 @@ module.exports = async function(file){
       v.innerHTML = CARDS; await new Promise(r => requestAnimationFrame(r));
       const back = document.querySelector('.ovs3564'); if(!back || !v.contains(back) || !back.innerHTML || !document.documentElement.classList.contains('ov3564')) return { fail: 'after a redraw the side column was missing at the next paint · ' + JSON.stringify({ b: !!back, inV: !!(back && v.contains(back)), h: back && back.offsetHeight, len: back && back.innerHTML.length, disp: back && getComputedStyle(back).display, par: back && back.parentNode.id, vh: v.offsetHeight, vd: getComputedStyle(v).display, cls: document.documentElement.className.slice(0, 200) }) };
       // at rest
+      await new Promise(r => setTimeout(r, 700));   // 22 Dec: the sample screen finishes its first drawing (all within 250 ms) before "at rest" is counted
       let moves = 0; const mo = new MutationObserver(l => { moves += l.length; }); mo.observe(v, { childList: true, subtree: true, characterData: true });
       await new Promise(r => setTimeout(r, 4000)); mo.disconnect();
       // Open › shows the full Operations card
