@@ -7872,7 +7872,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3127;
+const COE_V = 3128;
 function newerSaved(){ try{ if(isTeachDev3725()) return false; }catch(e){}   /* 3743 */
   try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
@@ -7986,8 +7986,9 @@ function shAll(){ if(!AT || !AT.cols) return null; const C = {}; AT.cols.forEach
   const half = [], hs = new Set(); AT.rows.forEach(r => { if(!r[C.active]) return; const a = up(r[C.code]), b = cd(r[C.shared]); if(!b || b === a || hs.has([a, b].sort().join())) return; if(P.some(p => p.codes.includes(a) && p.codes.includes(b))) return; hs.add([a, b].sort().join());
     const br = AT.rows.find(x => up(x[C.code]) === b); half.push({ a, b, an: String(r[C.name] || a), bn: br ? String(br[C.name] || b) : b, row: r[C.row], own: r[C.enrolled] !== '' && r[C.enrolled] != null }); });
   P.sort((x, y) => x.names.join().localeCompare(y.names.join())); return { P, half }; }
+function shSum3755(G, C, k){ return C[k] == null ? 0 : Math.round([...new Set([G.owner].concat(G.members))].reduce((a, x) => a + (+x[C[k]] || 0), 0) * 10) / 10; }
 function shLeft(G, C){ const o = G.owner, n1 = x => Math.round(x * 10) / 10, td = x => (C.today != null && +x[C.today]) || 0; const others = G.members.filter(x => x !== o).reduce((a, x) => a + td(x), 0) + G.unlinked.reduce((a, x) => a + ((+x[C.finished] || 0) - td(x)), 0);
-  if(o[C.available] === '' || o[C.available] == null){ const tot = (+o[C.enrolled] || 0) + (+o[C.carry] || 0) + (C.transfer != null ? +o[C.transfer] || 0 : 0) + (C.incentive != null ? +o[C.incentive] || 0 : 0); return Math.max(0, n1(tot - G.members.reduce((a, x) => a + (+x[C.finished] || 0), 0))); }
+  if(o[C.available] === '' || o[C.available] == null){ const tot = (+o[C.enrolled] || 0) + shSum3755(G, C, 'carry') + shSum3755(G, C, 'transfer') + (C.incentive != null ? +o[C.incentive] || 0 : 0); return Math.max(0, n1(tot - G.members.reduce((a, x) => a + (+x[C.finished] || 0), 0))); }
   return Math.max(0, n1(+o[C.available] - others + (G.extra || 0))); }
 function shListHtml(q){ const A = shAll(); if(!A) return '<div class="empty">Getting the packages from ACTIVE…</div>';
   const fD = s => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
@@ -8002,7 +8003,7 @@ function shHtml(code){ const S = shGroup(code); if(!S) return ''; const { C, G }
 const others = G.members.filter(x => x !== o).reduce((a, x) => a + td(x), 0) + G.unlinked.reduce((a, x) => a + ((+x[C.finished] || 0) - td(x)), 0);
 const byC = {}; G.members.forEach(x => { const k = up(x[C.code]), m = byC[k] || (byC[k] = { code: String(x[C.code]), name: String(x[C.name] || ''), cn: String(x[C.cn] || '') || cxCnOf(x[C.code]), finished: 0, sub: 0, teachers: [], months: (AT.months || []).map(() => 0) });
 m.finished = n1(m.finished + (+x[C.finished] || 0)); m.sub = n1(m.sub + ((C.sub != null && +x[C.sub]) || 0)); const t = String(x[C.teacher] || ''); if(t && m.teachers.indexOf(t) < 0) m.teachers.push(t); (x[C.months] || []).forEach((v, i) => { m.months[i] = n1((m.months[i] || 0) + (+v || 0)); }); });
-const kids = Object.values(byC), enrolled = +o[C.enrolled] || 0, carry = +o[C.carry] || 0, trf = C.transfer != null ? +o[C.transfer] || 0 : 0, inc = C.incentive != null ? (m => Object.values(m).reduce((a, v) => a + v, 0))([o].concat(G.members).reduce((m, x) => { const k = up(x[C.code]); m[k] = Math.max(m[k] || 0, +x[C.incentive] || 0); return m; }, {})) : 0, /* 1730: every child's free lessons */ rt1974 = (() => { try{ return window.retTot1974 ? retTot1974(G, C, code) : 0; }catch(e){ return 0; } })(), cp1975 = rt1974, ro1975 = 0, tot0 = n1(enrolled + carry + trf + inc + rt1974), done = n1(kids.reduce((a, k) => a + k.finished, 0)), left = shLeft(G, C);   /* 14 Oct: total includes carried / transferred / free */
+const kids = Object.values(byC), enrolled = +o[C.enrolled] || 0, carry = shSum3755(G, C, 'carry'), trf = shSum3755(G, C, 'transfer'), /* 3755: every row's, as Lessons remaining */ inc = C.incentive != null ? (m => Object.values(m).reduce((a, v) => a + v, 0))([o].concat(G.members).reduce((m, x) => { const k = up(x[C.code]); m[k] = Math.max(m[k] || 0, +x[C.incentive] || 0); return m; }, {})) : 0, /* 1730: every child's free lessons */ rt1974 = (() => { try{ return window.retTot1974 ? retTot1974(G, C, code) : 0; }catch(e){ return 0; } })(), cp1975 = rt1974, ro1975 = 0, tot0 = n1(enrolled + carry + trf + inc + rt1974), done = n1(kids.reduce((a, k) => a + k.finished, 0)), left = shLeft(G, C);   /* 14 Oct: total includes carried / transferred / free */
 const in2116 = enrolled > 0 && trf >= enrolled && Math.abs(tot0 - enrolled - done - left) < 0.05 && Math.abs(tot0 - done - left) >= 0.05, tot = in2116 ? n1(tot0 - enrolled) : tot0;   /* 2116: the enrolled lessons are inside the transferred ones */
 const totX = in2116 ? ' (' + (carry ? carry + ' left of the ' + enrolled + ' enrolled + ' : '') + trf + ' transferred' + (inc ? ' + ' + inc + ' free' : '') + ')' : (carry || trf || inc || rt1974) ? ' (' + enrolled + (carry ? ' + ' + carry + ' carried' : '') + (trf ? ' ' + (trf > 0 ? '+ ' : '− ') + Math.abs(trf) + ' transferred' : '') + (inc ? ' + ' + inc + ' free' : '') + (cp1975 ? ' + ' + cp1975 + ' compensation' : '') + (ro1975 ? ' + ' + ro1975 + ' returned' : '') + ')' : '';
 const pct = tot ? Math.min(100, Math.round(done / tot * 100)) : 0, T = [...new Set(kids.flatMap(k => k.teachers))];
@@ -46945,7 +46946,7 @@ window.LSROW3737 = /^(Other-teacher|Substitute lessons|Earlier records|Before pa
   const nn = s => { const v = parseFloat(String(s).replace(/−/g, '-').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : NaN; }, r1 = x => Math.round(x * 10) / 10, far = (a, b) => Math.abs(a - b) > 0.05;
   const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let CACHE = null, AT0 = null, T0 = 0;
-  function one(code){ let h = ''; try{ h = lsHtml(code) || ''; }catch(x){ return null; } if(!h) return null;
+  function one(code){ let h = ''; try{ h = (typeof shHtml === 'function' && shHtml(code)) || lsHtml(code) || ''; }catch(x){ return null; } if(!h) return null;   /* 3755: what Copy Picture sends */
     const div = document.createElement('div'); div.innerHTML = h; const txt = div.textContent.replace(/\s+/g, ' ');
     const hold = txt.match(/Numbers don.t agree yet: .*?\bnow\b/);   /* 3263: decimals (52.5) have a dot; [^.] stopped there and missed Summer and Steven */ if(hold) return [hold[0].replace(/^Numbers don.t agree yet: /, '')];
     const sm = txt.match(/completed ([\d.]+) of ([\d.]+) lessons.*?with ([\d.]+) lessons? remaining/); if(!sm) return null;
@@ -46963,7 +46964,7 @@ window.LSROW3737 = /^(Other-teacher|Substitute lessons|Earlier records|Before pa
   window.scan2526 = function(force){ try{ if(typeof AT === 'undefined' || !AT || !AT.cols || typeof lsHtml !== 'function') return CACHE;
       if(!force && CACHE && AT0 === AT && Date.now() - T0 < 120000) return CACHE;
       const C = {}; AT.cols.forEach((c, i) => C[c] = i); const seen = {}, L = [];
-      AT.rows.forEach(r => { const code = String(r[C.code] || '').toUpperCase(); if(!r[C.active] || r[C.enrolled] === '' || seen[code]) return; seen[code] = 1;
+      AT.rows.forEach(r => { const code = String(r[C.code] || '').toUpperCase(); if(r[C.enrolled] === '' || seen[code] || !(r[C.active] || (+r[C.available] > 0 && AT.rows.some(x => x[C.active] && String(x[C.shared] || '').toUpperCase().indexOf(code) > -1)))) return; seen[code] = 1;   /* 3755: Peter's own row is off, Erica still uses the package */
         const p = one(code); if(p && p.length) L.push({ code, name: r[C.name] || code, why: p }); });
       CACHE = { L, n: Object.keys(seen).length, at: new Date() }; AT0 = AT; T0 = Date.now(); return CACHE; }catch(x){ console.warn('2526', x); return CACHE; } };
   function paint(){ try{ if(!(typeof D !== 'undefined' && D && D.mgr)) return; const od = document.getElementById('od2341'); if(!od) return;
@@ -54170,6 +54171,7 @@ button[onclick^="talk2425Lv"]{height:auto!important;min-height:32px;line-height:
     payment_no_package: x => [ (x.x && x.x.cands && x.x.cands.length ? ['It’s this student’s › pick', 'link'] : null), ['Compare packages', 'go:pkg'], ['Review payment', 'go:sales'] ].filter(Boolean),
     payment_price: x => [ ['Special price is correct', 'note:special'], ['Open Sales to fix', 'go:sales'] ],
     class_not_counted: x => [ ['Free or trial class', 'res:trial'], ['Add a package', 'go:pkg'], ['Open student', 'go:stu'] ],
+    hidden_left: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ],
     left_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], done_below_zero: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ],
     correction_and_compensation: x => [ ['Open student', 'go:stu'], ['Checked', 'note:other'] ], copy_stopped: x => [],
     renewed_by_hand: x => [ ['Open student', 'go:stu'], ['Compare packages', 'go:pkg'], ['Checked · it’s OK', 'note:other'] ],   /* 3724 (Misty 19 Dec): checked lines can be closed like the others */   /* 3646: from Package Check; the fix is Renew on the student, with its preview */
