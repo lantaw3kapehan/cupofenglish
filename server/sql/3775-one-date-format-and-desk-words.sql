@@ -1,4 +1,4 @@
--- 3775 (23 Dec 2026): NOT RUN YET. Runs with release 3139.
+-- 3775 (23 Dec 2026): RUN 24 Dec 2026 00:00 with release 3139 (backup: docs sys:backup:pcdate3775).
 -- 1. A progress check sent in the app saved its date as 2026-12-16, older ones as 2026-10-17T00:00:00, and the renewal reader (coe-today) knows only the second: Jane, Andy, Jared and Leo showed "Needed, ask …" although sent. One format, where it is saved.
 -- 2. To Do words: leave dates as "25 Dec", no stray space, no ").,".
 -- Rollback: docs sys:backup:pcdate3775 (both functions and the 4 rows).
