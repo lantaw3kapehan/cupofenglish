@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="expect" href="#end3761" blocking="render">
 <meta charset="utf-8">
 <style id="st2206">html.st06 #main1467{opacity:0}html.st06f #main1467{transition:opacity .2s ease}</style>
 <script id="q3592">(function(){ /* 3592 (Misty 13 Dec "Celine's access is unresponsive again, and some teachers · fix it once and for all"):
@@ -145,16 +146,22 @@
   function src(list, T){ for(var i = 0; i < list.length && i < 5; i++){ var m = list[i], e = m.target.nodeType === 1 ? m.target : m.target.parentNode, x = (m.addedNodes && m.addedNodes[0]) || (m.removedNodes && m.removedNodes[0]), k = e && e.closest ? e.closest('[id]') : null;
       var p = function(z){ return !z ? '' : z.nodeType === 3 ? 'text' : (z.id ? '#' + z.id : z.nodeName.toLowerCase() + (typeof z.className === 'string' && z.className ? '.' + z.className.trim().split(/\s+/)[0] : '')); };
       var q = (k ? '#' + k.id : p(e)).slice(0, 16) + (m.type === 'attributes' ? '@' + m.attributeName : (m.addedNodes && m.addedNodes.length ? '+' : m.type === 'characterData' ? '~' : '-') + p(x).slice(0, 16)); T[q] = (T[q] || 0) + 1; } }
-  function W(cb){ var self = this, n = 0, t0 = 0, until = 0, targets = [], name = '', TOP = {};
+  /* 3761: behind the loading card, watchers wait and get everything at once (settle3761), not after each of hundreds of small changes */
+  var Q = [], tQ = 0, card = function(){ return document.documentElement.classList.contains('cur1320'); };
+  function run3761(){ var L = Q; Q = []; L.forEach(function(q){ var r = q.r; q.r = null; try{ q.cb.call(q.self, r, q.self); }catch(e){ setTimeout(function(){ throw e; }, 0); } }); return L.length; }
+  function wait3761(self, cb, list, box){ if(box.q && box.q.r){ for(var i = 0; i < list.length; i++) box.q.r.push(list[i]); } else { box.q = { self: self, cb: cb, r: list.slice() }; Q.push(box.q); }
+    if(!tQ) tQ = setInterval(function(){ if(card()) return; clearInterval(tQ); tQ = 0; run3761(); }, 100); }   /* the card went away by another way (sign-in page) */
+  window.settle3761 = function(){ var n = 0; return new Promise(function(res){ (function go(){ if(n++ > 6 || !run3761()) return res(); Promise.resolve().then(function(){ return 0; }).then(go); })(); }); };
+  function W(cb){ var self = this, box = {}, n = 0, t0 = 0, until = 0, targets = [], name = '', TOP = {};
     try{ name = String(cb).replace(/\s+/g, ' ').replace(/^function\s*/, '').replace(/^[^{]*?(=>|\{)\s*\{?\s*/, '').slice(0, 40); }catch(e){}   /* 3639: the watcher's own first words, not its inputs */
-    var inner = new MO(function(list){ if(window.__noStop2025 || opening()) return cb.call(self, list, self); var now = Date.now();   /* not in the first 20 s: opening the app builds every screen (a burst, not a loop) */   /* the release loop check measures without the stop */ if(until){ if(now < until) return; until = 0; }
+    var inner = new MO(function(list){ if(!self.__now3761 && card()) return wait3761(self, cb, list, box); if(window.__noStop2025 || opening()) return cb.call(self, list, self); var now = Date.now();   /* not in the first 20 s: opening the app builds every screen (a burst, not a loop) */   /* the release loop check measures without the stop */ if(until){ if(now < until) return; until = 0; }
       if(now - t0 > 2000){ t0 = now; n = 0; TOP = {}; }
       if(n > 100) try{ src(list, TOP); }catch(e){}
       if(++n > 200){ until = now + 30000; var top = Object.keys(TOP).sort(function(a, b){ return TOP[b] - TOP[a]; })[0]; report(top || name); try{ inner.disconnect(); }catch(e){}
         setTimeout(function(){ until = 0; n = 0; t0 = Date.now(); targets.forEach(function(a){ try{ inner.observe(a[0], a[1]); }catch(e){} }); }, 30000); return; }
       return cb.call(self, list, self); });
     this.observe = function(t, o){ targets.push([t, o]); try{ if(!/^#|^[a-z]/.test(name.charAt(0)) || /DEPTH/.test(name)) name = '#' + (t.id || String(t.className || t.nodeName)).slice(0, 30) + ' ' + name.slice(0, 8); }catch(e){} return inner.observe(t, o); };
-    this.disconnect = function(){ targets = []; return inner.disconnect(); };
+    this.disconnect = function(){ targets = []; if(box.q) { box.q.r = null; Q = Q.filter(function(q){ return q !== box.q; }); } return inner.disconnect(); };
     this.takeRecords = function(){ return inner.takeRecords(); }; }
   W.__s2025 = 1; window.MutationObserver = W; }catch(e){} })();
 </script>
@@ -1864,7 +1871,7 @@ header .hd #tinNag{box-sizing:border-box;max-height:40px}
  body.is-mgr header .hd::after{content:"";order:6;flex:0 0 0;height:31px}}
 </style>
 <style id="st1320">
-html.cur1320 #app{opacity:0!important;pointer-events:none!important}
+html.cur1320 #app{opacity:0!important;pointer-events:none!important;content-visibility:hidden}
 #cur1320{position:fixed;inset:0;z-index:2147483000;background:var(--bg,#F7F7FA);display:flex;align-items:flex-start;justify-content:center;padding-top:min(22vh,180px);transition:opacity .16s ease}
 #cur1320.off{opacity:0;pointer-events:none}
 #cur1320 .c{width:min(560px,calc(100vw - 32px));box-sizing:border-box}
@@ -1880,7 +1887,8 @@ html.cur1320 #app{opacity:0!important;pointer-events:none!important}
   if(window.__1320) return; window.__1320 = 1;
   let on = 0, t0 = 0, last = 0, mo = null, tq = 0;
   function logo(){ try{ const im = document.querySelector('#login img, header .hd img'); return im && im.src ? im.src : ''; }catch(e){ return ''; } }
-  function off(){ if(!on) return; on = 0; try{ mo && mo.disconnect(); }catch(e){} clearInterval(tq); window.__up3759 = Date.now();
+  function off(){ if(!on || off.w) return; off.w = 1; const go = () => { off.w = 0; off0(); }; if(window.settle3761) settle3761().then(go, go); else go(); }
+  function off0(){ if(!on) return; on = 0; try{ mo && mo.disconnect(); }catch(e){} clearInterval(tq); window.__up3759 = Date.now();
     try{ if(typeof TOKEN !== 'undefined' && TOKEN && typeof D !== 'undefined' && D && D.me){ const row = { fn: 'boot:' + (D.mgr ? 'mgmt' : 'teacher'), ms: Math.round(performance.now()), ui: false, view: typeof VIEW !== 'undefined' ? String(VIEW || '') : '', v: typeof COE_V !== 'undefined' ? COE_V : 0, dev: (window.innerWidth || 0) < 900 ? 'phone' : 'laptop', at: new Date().toISOString() };
       setTimeout(() => { try{ fetch('https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-notice', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOKEN, action: 'speed', rows: [row].concat(parts3468(row)) }), keepalive: true }).catch(() => {}); }catch(e){} }, 4000); } }catch(e){}   /* 1988: how long opening took */
     document.documentElement.classList.remove('cur1320'); const c = document.getElementById('cur1320');
@@ -1898,12 +1906,12 @@ html.cur1320 #app{opacity:0!important;pointer-events:none!important}
       const L = logo(); c.innerHTML = '<div class="c"><div class="lg">' + (L ? '<img alt="CupOfEnglish" src="' + L + '">' : '<b style="font:400 26px \'Fredoka One\',Inter,sans-serif;color:#2B2253">CupOfEnglish</b>') + '</div>'
         + '<div class="sk" style="width:62%"></div><div class="sk"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:48%"></div><div class="t">Loading your screen…</div></div>';
       (document.body || document.documentElement).appendChild(c); }
-    try{ mo = new MutationObserver(() => { last = Date.now(); }); mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true }); }catch(e){}
+    try{ mo = new MutationObserver(() => { last = Date.now(); }); mo.__now3761 = 1; mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true }); }catch(e){}
     let dAt = 0;
     tq = setInterval(() => { const now = Date.now();
       if(now - t0 > 12000) return off();                       // never hold the app longer than this (offline / errors)
       if(!ready()) return; if(!dAt){ dAt = now; rdyAt3468 = now; }
-      if((now - last > 250 && now - dAt > 300) || now - dAt > +(window.__cap1320 || 1200)) off();   /* 1987 */ }, 100); }   /* 1840: wait until the screen is still */
+      if((now - last > 250 && now - dAt > 300) || now - dAt > +(window.__cap1320 || 600)) off();   /* 1987 */ }, 100); }   /* 1840: wait until the screen is still */
   window.__curtain1320 = engage;
 })();
 </script>
@@ -7879,7 +7887,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3129;
+const COE_V = 3130;
 function newerSaved(){ try{ if(isTeachDev3725()) return false; }catch(e){}   /* 3743 */
   try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
@@ -52849,7 +52857,7 @@ body.is-mgr #app #v-families .x11-low:not(#q1):not(#q2):not(#q3):not(#q4){backgr
   const st = document.createElement('style'); st.textContent = '.fbt p,.fbt,#sheetBody p,#sheetBody .sec,#app p{overflow-wrap:anywhere}'; document.head.appendChild(st);
   const HIT = /[”"][、，和及与][“"]/;
   const fix = v => v.replace(/([、，；：。])(?=[^\s​])/g, '$1​').replace(/([”"])(?=[“"一-鿿])/g, '$1​').replace(/([一-鿿])(?=[“])/g, '$1​');
-  function scan(root){ try{ const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n = tw.nextNode())){ const v = n.nodeValue; if(v.length > 30 && HIT.test(v) && v.indexOf('​') < 0){ const p = n.parentNode; if(p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue; if(p && p.isContentEditable) continue; n.nodeValue = fix(v); } } }catch(e){} }
+  function scan(root){ try{ const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n = tw.nextNode())){ const v = n.nodeValue, p0 = n.parentNode; if(p0 && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p0.nodeName)) continue; if(v.length > 30 && HIT.test(v) && v.indexOf('​') < 0){ const p = n.parentNode; if(p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue; if(p && p.isContentEditable) continue; n.nodeValue = fix(v); } } }catch(e){} }
   let T = 0, Q = []; new MutationObserver(M => { M.forEach(m => m.addedNodes.forEach(x => { if(x.nodeType === 1 || x.nodeType === 3) Q.push(x.nodeType === 3 ? x.parentNode : x); })); if(!T) T = setTimeout(() => { T = 0; const q = Q.splice(0); q.forEach(x => { if(x && x.isConnected) scan(x); }); }, 120); }).observe(document.body, { childList: true, subtree: true });
   setTimeout(() => scan(document.body), 800);
 })();
@@ -55822,5 +55830,6 @@ body.is-mgr #sheetBody .wk72 .sl{background:#fff!important;color:#0E6F68!importa
   const go = () => { const sb = document.getElementById('sheetBody'); if(sb) mo.observe(sb, { childList: true, subtree: true }); else setTimeout(go, 500); }; go();
 })();
 </script>
+<i id="end3761" hidden></i>
 </body>
 </html>
