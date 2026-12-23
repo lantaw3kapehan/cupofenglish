@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
   const { data, error } = await q.order("day", { ascending: true }).limit(3000);
   if (error) return out({ ok: false, error: "db" }, 500);
   const classes = (data || []).map((r: any) => { const e = r.data || {}, p = parseTeacher(e.title || "");
-    return { id: e.id, start: e.start, end: e.end, title: e.title, teacher: p.teacher, book: p.book, cancelled: !!e.cancelled, why: e.why || "", mv: e.mv || null, makeup: !!e.makeup }; })
+    return { id: e.id, start: e.start, end: e.end, title: e.title, teacher: p.teacher, book: p.book, cancelled: !!e.cancelled, why: e.why || "", mv: e.mv || null, makeup: !!e.makeup, type: (e.type === "MOCK CLASS" ? "MOCK CLASS" : "") }; })
     .filter((x: any) => x.id && x.start).sort((x: any, y: any) => String(x.start).localeCompare(String(y.start)));
   return out({ ok: true, classes, at: new Date().toISOString() });
 });

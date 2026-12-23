@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     const code = s(e.code).toUpperCase(), id = s(e.id), title = s(e.title);
     const ci = cin[id] || (inW(/^classIn$/, id) ? { time: "", status: "queued", mins: null } : null);
     o.classes.push({ id, start: e.start, end: e.end, code, student: s(e.student), book: s(e.book), cancelled: !!e.cancelled,
-      type: /trial|试听|(^|-)\s*TC\s*(\s+X)?\s*$/i.test(title) ? "Trial" : (/\bsub\b|(^|-)\s*SC\s*(\s+X)?\s*$/i.test(title) ? "Sub" : ""),
+      type: /trial|试听|(^|-)\s*TC\s*(\s+X)?\s*$/i.test(title) ? "Trial" : (/\bsub\b|(^|-)\s*SC\s*(\s+X)?\s*$/i.test(title) ? "Sub" : (e.type === "MOCK CLASS" ? "MOCK CLASS" : "")),
       ci, vid: vidEv.has(id) || !!vdays[code + "|" + t], hw: hwEv.has(id) || inW(/^(markHomework|saveNote)$/, id), note: noteEv.has(id) || inW(/^saveNote$/, id) }); });
   Object.keys(tin).forEach((t) => { if (!T[t]) T[t] = { name: t.replace(/\b\w/g, (c) => c.toUpperCase()), timeIn: tin[t], classes: [] }; });
   // the teacher's first class of the day: the time-in is its check-in (as on Schedule) — no separate "I'm in"

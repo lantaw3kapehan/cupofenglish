@@ -335,7 +335,7 @@ async function stuClassesLive(db: any, code: string, base: any) {
   const old: Record<string, any> = {}; (Array.isArray(base) ? base : []).forEach((x: any) => { old[x.id + "|" + x.start] = x; });
   const keep = (Array.isArray(base) ? base : []).filter((x: any) => { const t = Date.parse(x.start); return t < lo || t >= hi; });
   const mine = (cls || []).map((r: any) => { const e = r.data || {}, p = parseTeacher(e.title || ""), o = old[e.id + "|" + e.start];
-    return { id: e.id, start: e.start, end: e.end, title: e.title, teacher: p.teacher, book: p.book, cancelled: !!e.cancelled, makeup: o ? !!o.makeup : false, why: e.why || "", mv: e.mv || null }; });
+    return { id: e.id, start: e.start, end: e.end, title: e.title, teacher: p.teacher, book: p.book, cancelled: !!e.cancelled, makeup: o ? !!o.makeup : false, why: e.why || "", mv: e.mv || null, type: (e.type === "MOCK CLASS" ? "MOCK CLASS" : "") }; });
   return keep.concat(mine).sort((a: any, b: any) => String(a.start).localeCompare(String(b.start)));
 }
 
@@ -358,7 +358,7 @@ async function scheduleLive(db: any, ymd: string, base: any) {
     return { ci: ds <= today && o ? o.ci : null, first: first[t0] === e.id, vid: o ? o.vid : null,
       id: e.id, start: e.start, end: e.end, student: e.student, code: e.code, book: e.book, meet: e.meet, title: e.title, cancelled: e.cancelled, why: e.why || "", mv: e.mv || null,
       teacher: (e.teachers || []).filter((t: string, i: number, a: string[]) => a.indexOf(t) === i).map((t: string) => names[String(t).toLowerCase()] || String(t).replace(/\b\w/g, (c) => c.toUpperCase())).join(", ") || "—",
-      type: isTrial(e.title) ? "Trial" : isSub(e.title) ? "Sub" : "" }; }).sort((a: any, b: any) => String(a.start).localeCompare(String(b.start)));
+      type: isTrial(e.title) ? "Trial" : isSub(e.title) ? "Sub" : (e.type === "MOCK CLASS" ? "MOCK CLASS" : "") }; }).sort((a: any, b: any) => String(a.start).localeCompare(String(b.start)));
   const { data: lastc } = await db.from("classes").select("updated_at").eq("day", ds).order("updated_at", { ascending: false }).limit(1);
   return { data: { date: ds, events }, full: ds > today, at: lastc && lastc[0] ? Date.parse(lastc[0].updated_at) : 0 };
 }
@@ -381,7 +381,7 @@ async function teacherWeekLive(db: any, name: string, fromYmd: string, days: num
   const keep = outside ? bev.filter((x: any) => x.day < lo || x.day > hi) : [];
   const ev = rows.map((r: any) => { const e = r.data || {};
     return { id: e.id, title: e.title, code: e.code, student: e.student, book: e.book, meet: e.meet, start: e.start, end: e.end, day: r.day, teacher: name, cancelled: !!e.cancelled, why: e.why || "", mv: e.mv || null,
-      type: isTrial(e.title || "") ? "Trial" : isSub(e.title || "") ? "Sub" : "" }; });
+      type: isTrial(e.title || "") ? "Trial" : isSub(e.title || "") ? "Sub" : (e.type === "MOCK CLASS" ? "MOCK CLASS" : "") }; });
   const events = keep.concat(ev).sort((a: any, b: any) => String(a.day).localeCompare(String(b.day)) || String(a.start).localeCompare(String(b.start)));
   return { data: { days, from, name, today, events }, full: !outside || !!bev };
 }
@@ -494,6 +494,7 @@ async function teacherHomeLive(db: any, who: any, base: any) {
   act.rows.forEach((r) => { const c = String(cell(r, iCode)); if (!/^ST-/.test(c)) return; if (!nameByCode[c]) nameByCode[c] = String(cell(r, iName)); teacherByCode[c] = (teacherByCode[c] ? teacherByCode[c] + "," : "") + String(cell(r, iT) || ""); });
   const schedule = CL.map((x: any) => { const e = x.data || {}, code = e.code || ((String(e.title || "").match(/ST-\d{4}-\d{3}/) || [""])[0]);
     let type = typeByEvent[e.id] || (hasWord(e.title || "", ["TRIAL", "试听"]) || isTrial(e.title || "") ? "Trial" : hasWord(e.title || "", ["SUB", "SC"]) ? "Sub" : "");
+    if (!type && e.type === "MOCK CLASS") type = "MOCK CLASS";   // 3777
     if (!type) type = (teacherByCode[code] && !nameIn(teacherByCode[code], lc)) ? "Sub" : (!teacherByCode[code] && code) ? "Trial" : "Regular";
     return { id: e.id, day: x.day, start: e.start, end: e.end, title: e.title, code, student: e.student || nameByCode[code] || "", book: e.book, meet: e.meet, type, cancelled: e.cancelled, why: e.why || "", mv: e.mv || null }; })
     .sort((a: any, b: any) => String(a.start).localeCompare(String(b.start)));

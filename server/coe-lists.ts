@@ -156,7 +156,7 @@ async function schedule(ymd: string, baseIn?: any) {
     return { ci: ciOf(e), first: first[(e.teachers || [])[0]] === e.id, vid,
       id: e.id, start: e.start, end: e.end, student: e.student, code: e.code, book: e.book, meet: e.meet, title: e.title, cancelled: e.cancelled, why: e.why || "", mv: e.mv || null,
       teacher: (e.teachers || []).filter((t: string, i: number, a: string[]) => a.indexOf(t) === i).map((t: string) => names[t] || String(t).replace(/\b\w/g, (c) => c.toUpperCase())).join(", ") || "—",
-      type: isTrial(e.title) ? "Trial" : isSub(e.title) ? "Sub" : "" };
+      type: isTrial(e.title) ? "Trial" : isSub(e.title) ? "Sub" : (e.type === "MOCK CLASS" ? "MOCK CLASS" : "") };
   });
   if (!events.length && base && base.events.length) return { data: null, src: { why: "no classes in the table for this day but Google had some" } };
   src.googleCopyAt = base ? base.__at || null : null;
