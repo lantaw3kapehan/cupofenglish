@@ -15,9 +15,9 @@ all("P2.length === 2 ? ' and ' : ', then '), tone(", "P2.length === 2 ? ' and ' 
 all(" : it.on ? 'No end date' : 'Not active now', l == null ? '' : tone(l))) + f('Next Class'", " : it.on ? 'No end date' : 'Not active now') + (window.mockW3777 && mockW3777(PG) ? '. ' + mockW3777(PG) : ''), l == null ? '' : tone(l))) + f('Next Class'", 1);
 all("num(l), v ? (v.n < 0 ? v.t : 'Valid until ' + dY(v.d))", "num(l), (v ? (v.n < 0 ? v.t : 'Valid until ' + dY(v.d))", 1);
 all("  const fresh = () => { if(!PG) return; const c = PG; api('mgmtStudent', TOKEN, c)", "  window.ping3767 = full => { if(full && PG && VIEW === 'stp') fresh(); ping(); };\n  const fresh = () => { if(!PG) return; const c = PG; api('mgmtStudent', TOKEN, c)", 1);
-/* freeze found by the release check (Operations, Overview, More, one list; live since 3139): 2345 moves every new card of her Overview under her summary, also the heading of 3775, which 3775 puts back, without end. The heading is not a card. */
-all("n = n.previousElementSibling) bef.unshift(n); bef.forEach(", "n = n.previousElementSibling) if(!n.classList.contains('hd75')) bef.unshift(n); bef.forEach(", 1);
-all("[].slice.call(v.children).forEach(function(c){ if(c !== om){", "[].slice.call(v.children).forEach(function(c){ if(c !== om && !c.classList.contains('hd75')){", 1);
+/* freeze found by the release check (Operations, Overview, More, one list; live since 3139): 2345 moves every new card of her Overview under her summary, also the heading of 3775, which 3775 puts back, without end. The heading is not a card, nor is the side column (3564), which was moved to and fro 19 times a second. */
+all("n = n.previousElementSibling) bef.unshift(n); bef.forEach(", "n = n.previousElementSibling) if(!n.matches('.hd75,.ovs3564')) bef.unshift(n); bef.forEach(", 1);
+all("[].slice.call(v.children).forEach(function(c){ if(c !== om){", "[].slice.call(v.children).forEach(function(c){ if(c !== om && !c.matches('.hd75,.ovs3564')){", 1);
 /* and 3775 never fights for it: put back at most 5 times */
 all("<h1>' + E(O.t) + '</h1><div class=\"m\" data-w75></div>'; v.prepend(h); }", "<h1>' + E(O.t) + '</h1><div class=\"m\" data-w75></div>'; if((O.put = (O.put || 0) + 1) > 5) return; v.prepend(h); }", 1);
 /* New Class: Mock Test is a class type, beside Regular, Trial and Substitute */
