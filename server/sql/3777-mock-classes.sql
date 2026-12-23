@@ -1,4 +1,4 @@
--- 3777 (Misty 23 Dec 23:56 "YES ADD MOCK, also on schedule indicate it's a MOCK CLASS"). NOT RUN YET: run at the release.
+-- 3777 (Misty 23 Dec 23:56 "YES ADD MOCK, also on schedule indicate it's a MOCK CLASS"). RUN 24 Dec 2026 at the release of 3140 (migration mock_classes_3777).
 -- A class carries data.type = 'MOCK CLASS'. Title and book stay as they are, so pay, videos, meeting IDs and the book history work as for any class.
 -- A mock test that is part of the package (IELTS 30 → 2, 60 → 5) does not use a lesson: the engine counts the class and adds its units back (coe_inc_db),
 -- so Lessons Left stays the same on every screen. A mock test beyond the number in the package uses a lesson, as any class.

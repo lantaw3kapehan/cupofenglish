@@ -9,9 +9,10 @@ module.exports = async (file) => {
     const out = [];
     if (typeof evPin3553 !== 'function') return ['evPin3553 missing'];
     if (!/evPin3553/.test(String(window.sendEdit))) out.push('sendEdit does not resolve through the pinned class');
-    if (!/PIN3553/.test(String(window.classEdit))) out.push('classEdit does not pin the class it opens');
     const A = { id: 'kel', start: '2026-12-13T08:00:00.000Z' }, A2 = { id: 'kel', start: '2026-12-20T08:00:00.000Z' }, B = { id: 'nsm', start: '2026-12-11T10:00:00.000Z' };
     SC = { events: [A, B, A2] };
+    window.PIN3553 = null; try { Promise.resolve(classEdit(1, '')).catch(() => 0); } catch (e) {}   // 3777: by what it does, not by its text (a later script may wrap it)
+    if (!window.PIN3553 || window.PIN3553.k !== 'nsm@' + new Date(B.start).getTime()) out.push('classEdit does not pin the class it opens');
     window.PIN3553 = { src: '', i: 0, k: 'kel@' + new Date(A.start).getTime() };
     if (evPin3553(0, '') !== 0) out.push('same list: wrong index');
     SC.events = [B, A2, A];   // refreshed, reordered
