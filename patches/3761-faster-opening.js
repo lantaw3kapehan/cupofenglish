@@ -2,7 +2,7 @@
    on a computer slowed 4 times), nothing taken out:
    1. behind the loading card, page watchers wait and get all changes at once before the card lifts (each used to ask "is it visible?" after every small
       change, and every question made the browser work out the whole page again);
-   2. the screen under the card is not drawn until the card lifts;
+   2. (tried and taken out: content-visibility:hidden under the card. innerText is empty there, and "Needs you" reads names with it);
    3. the Chinese line-break helper (3303) no longer reads through the app's own code;
    4. the browser does not repaint the blank page while it reads the app (rel=expect; browsers that do not know it open as before). */
 const fs = require('fs'), f = process.argv[2] || 'app.html'; let s = fs.readFileSync(f, 'utf8');
@@ -18,7 +18,6 @@ all("var inner = new MO(function(list){ if(window.__noStop2025", "var inner = ne
 all("this.disconnect = function(){ targets = []; return inner.disconnect(); };", "this.disconnect = function(){ targets = []; if(box.q) { box.q.r = null; Q = Q.filter(function(q){ return q !== box.q; }); } return inner.disconnect(); };", 1);
 all("  function off(){ if(!on) return; on = 0;", "  function off(){ if(!on || off.w) return; off.w = 1; const go = () => { off.w = 0; off0(); }; if(window.settle3761) settle3761().then(go, go); else go(); }\n  function off0(){ if(!on) return; on = 0;", 1);
 all("try{ mo = new MutationObserver(() => { last = Date.now(); }); mo.observe(document.getElementById('app')", "try{ mo = new MutationObserver(() => { last = Date.now(); }); mo.__now3761 = 1; mo.observe(document.getElementById('app')", 1);
-all("html.cur1320 #app{opacity:0!important;pointer-events:none!important}", "html.cur1320 #app{opacity:0!important;pointer-events:none!important;content-visibility:hidden}", 1);
 all("const v = n.nodeValue; if(v.length > 30 && HIT.test(v)", "const v = n.nodeValue, p0 = n.parentNode; if(p0 && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p0.nodeName)) continue; if(v.length > 30 && HIT.test(v)", 1);
 { const i = s.indexOf('<head>'), j = s.lastIndexOf('</body>'); if(i < 0 || i > 2000 || j < 0) throw new Error('head / body'); s = s.slice(0, j) + '<i id="end3761" hidden></i>\n' + s.slice(j); s = s.slice(0, i + 6) + '\n<link rel="expect" href="#end3761" blocking="render">' + s.slice(i + 6); }
 /* 5. the card waited a fixed 1.2 s after the screen was ready (every teacher's record shows it); 0.6 s: measured, nothing moves after it lifts */
