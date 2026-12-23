@@ -11,11 +11,11 @@
   const on = () => mgr() && (window.__new3762 || location.protocol !== 'file:');
   /* ---- which screen: 'home' and 'mtoday' open the new ones; the old ones only when asked by name ---- */
   window.__full3762 = '';
-  window.nv3762 = v => { if(!on()) return v === 'ovw' ? 'home' : v === 'desk' ? 'mtoday' : v; const f = window.__full3762; if(f && f === v) return v; window.__full3762 = ''; return v === 'home' ? 'ovw' : v === 'mtoday' ? 'desk' : v; };
-  window.full3762 = (v, id) => { window.__full3762 = v; if(v === 'mtoday' && id && window.dk3544go) dk3544go(id); else go(v); window.__full3762 = v; };
+  window.nv3762 = v => { if(!on()) return v === 'ovw' ? 'home' : v === 'desk' ? 'mtoday' : v; const f = window.__full3762; window.__full3762 = ''; if(f && f === v) return v;   /* asked by name, once */ return v === 'home' ? 'ovw' : v === 'mtoday' ? 'desk' : v; };
+  window.full3762 = (v, id) => { window.__full3762 = v; if(v === 'mtoday' && id && window.dk3544go) dk3544go(id); else go(v); };
   const mark = () => { const m = VIEW === 'ovw' ? 'home' : VIEW === 'desk' ? 'mtoday' : ''; if(m) document.querySelectorAll('nav [data-v]').forEach(b => { const o = b.dataset.v === m; if(b.classList.contains('on') !== o) b.classList.toggle('on', o); }); return m; };
-  window.on3762 = () => { if(mark()) open(); };
-  try{ const nv = document.querySelector('nav'); if(nv) new MutationObserver(() => mark()).observe(nv, { childList: true, subtree: true }); }catch(e){}   /* the menu is built again a moment after opening: the open screen stays marked */
+  window.on3762 = () => { if(mark()) open(); if(on()) document.documentElement.classList.add('d3762'); };
+  try{ const nv = document.querySelector('nav'); if(nv) new MutationObserver(() => { mark(); try{ if(on()) badge(); }catch(e){} }).observe(nv, { childList: true, subtree: true }); }catch(e){}   /* the menu is built again a moment after opening: the open screen stays marked */
   const bn = window.buildNav; if(typeof bn === 'function') window.buildNav = buildNav = function(){ const r = bn.apply(this, arguments); try{ mark(); }catch(e){} return r; };
   /* the refresh button at the top updates the list quietly on these two screens; it no longer loads the whole app again */
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#rf'); if(b && on() && (VIEW === 'ovw' || VIEW === 'desk')){ ev.stopPropagation(); ev.preventDefault(); get(1); } }, true);
@@ -43,7 +43,7 @@
     L.items.sort((a, b) => (+a.o) - (+b.o) || String(a.t).localeCompare(b.t)); WAIT = {}; GONE = {}; Object.keys(MINE).forEach(k => { if(!pend[k]) delete MINE[k]; }); keep(); }
   let last = '';
   function open(){ if(last !== VIEW || !L){ if(!L){ const k = load0(); if(k){ L = { at: k.at, num: k.num, items: k.items || [] }; DONE = k.done || []; } } else settle(); last = VIEW; } paint(); if(Date.now() - at > 20e3) get(); }
-  setInterval(() => { try{ if(typeof VIEW === 'undefined' || (VIEW !== 'ovw' && VIEW !== 'desk')){ last = ''; return; } if(document.hidden) return; if(Date.now() - at > 90e3) get(); else tick(); }catch(e){} }, 15e3);
+  setInterval(() => { try{ if(typeof VIEW === 'undefined' || !on() || document.hidden) return; if(VIEW !== 'ovw' && VIEW !== 'desk'){ last = ''; if(Date.now() - at > 300e3) get(); return; } if(Date.now() - at > 90e3) get(); else tick(); }catch(e){} }, 15e3);
   document.addEventListener('visibilitychange', () => { if(!document.hidden && (VIEW === 'ovw' || VIEW === 'desk') && Date.now() - at > 30e3) get(); });
   /* a save made anywhere else in the app (a payment, a class, an answer) reaches the list */
   const WR = /^(mgmtRenewal|mgmtRenewPaid|mgmtEnrolPaid|mgmtTrialFu|mgmtTrialSent|editClass|addClass|mgmtLeaveSave|decideLate|mgmtTaskStatus|saveStudent|mgmtPkgFix|markPaid|mgmtCaseWaive|mgmtFix)$/;
@@ -152,7 +152,8 @@
     set(q('.ls'), grp('Today') + grp('This Week') + grp('Waiting') + (DN.length ? '<button type="button" class="g" data-w="Done" aria-expanded="' + !!wide.Done + '">Done Today <span class="n">' + DN.length + '</span> <span style="color:var(--dt)">' + (wide.Done ? 'Hide' : 'Show') + '</span></button>' + (wide.Done ? DN.map(dz).join('') : '') : ''));
     if(!SEL || !L.items.some(x => x.k === SEL)) SEL = (S.find(x => x.g !== 'Waiting') || S[0] || {}).k || ''; const x = L.items.find(z => z.k === SEL); set(q('.pn'), x ? detail(x) : '<div class="m">Choose a line to see its details here.</div>');
     v.querySelectorAll('.r[data-r]').forEach(e => { const o = e.dataset.r === SEL; if(e.classList.contains('on') !== o) e.classList.toggle('on', o); }); tick(); }
-  function paint(){ try{ if(!on()) return; if(VIEW === 'ovw') ovw(); else if(VIEW === 'desk') desk(); mark(); }catch(e){ console.error('3762', e); } }
+  function paint(){ try{ if(!on()) return; if(VIEW === 'ovw') ovw(); else if(VIEW === 'desk') desk(); mark(); badge(); }catch(e){ console.error('3762', e); } }
+  function badge(){ if(!L) return; const b = document.querySelector('nav [data-v="mtoday"]'); if(!b) return; let i = b.querySelector('.dk62'); const c = cnt(); if(!c){ if(i) i.remove(); return; } if(!i){ i = document.createElement('i'); i.className = 'dot dk62'; b.appendChild(i); } if(i.textContent !== String(c)) i.textContent = c; }
   window.desk3762 = { paint: paint, get: get, state: () => ({ L: L, WAIT: WAIT, MINE: MINE, DONE: DONE, pend: pend }), flush: flush };
   const small = () => window.innerWidth <= 1000;
   const sheet = k => { const x = L.items.find(z => z.k === k); if(x) openSheet('<div class="d62s" data-k="' + E(k) + '">' + detail(x).replace('<h2>', '<h1>').replace('</h2>', '</h1>') + '</div>'); };
