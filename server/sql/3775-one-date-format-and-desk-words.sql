@@ -19,5 +19,10 @@ begin
   n := (length(d) - length(replace(d, a, ''))) / length(a); if n <> 1 then raise exception 'chk %', n; end if; d := replace(d, a, b);
   a := $q$'u', (select string_agg(upper(left(w, 1)) || substr(w, 2) || '.', ' ')$q$; b := $q$'u', (select btrim(string_agg(upper(left(btrim(w), 1)) || substr(btrim(w), 2) || '.', ' '))$q$;
   n := (length(d) - length(replace(d, a, ''))) / length(a); if n <> 1 then raise exception 'risk %', n; end if; d := replace(d, a, b);
+  -- 3. a returning student who already has the new package (Michael: IELTS from 3 Jan, trial 18 Dec) is enrolled: no trial follow-up line
+  a := $q$if st ~ '^(Enrolling|Not enrolling|Not now)' or coalesce(r->>7, '') ~ '^Not now' then continue; end if;$q$;
+  b := a || $q$
+      if exists (select 1 from coe_packages p where p.removed_at is null and coalesce(p.active, true) and upper(p.code) = upper(r->>2) and coalesce(p.enrolled, 0) > 0 and p.buy >= left(r->>0, 10)::date and (coalesce(r->>4, '') !~* 'IELTS' or coalesce(p.course, '') ~* 'IELTS')) then continue; end if;$q$;
+  n := (length(d) - length(replace(d, a, ''))) / length(a); if n <> 1 then raise exception 'trial %', n; end if; d := replace(d, a, b);
   execute d;
 end $mig$;
