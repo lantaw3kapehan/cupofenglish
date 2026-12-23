@@ -118,9 +118,9 @@ Deno.serve(async (req: Request) => {
     if (!p) {
       const { data: off } = await db.from("coe_pw_audit").select("*").eq("for_email", email).eq("action", "off").eq("result", "ok").order("id", { ascending: false }).limit(1);
       const o = (off || [])[0], oat = o && (o.at || o.created || o.ts);
-      return out(o ? { ok: true, has: false, msg: "Access was removed" + (oat ? " on " + fmt(new Date(oat), false) : "") + ". Saving a new password gives access back." } : { ok: false, fallback: true });
+      return out(o ? { ok: true, has: false, msg: "Access was removed" + (oat ? " on " + fmt(new Date(oat), false) : "") + ". Saving a new password gives access back." } : { ok: true, has: false });   // 3773: Google is off, so "no password" is the answer
     }
-    if (p.src !== "db") return out({ ok: false, fallback: true });   // a Google password: Google's answer (it knows who set it)
+    // 3773 (23 Dec): a password from Google's time counts as set too (it asked Google, now off, and the screen showed "no password")
     const when = p.set_at ? new Date(p.set_at) : p.at ? new Date(Number(p.at)) : null;
     const byE = String(p.set_by || "").toLowerCase(), byU = byE && byE !== email ? (U || []).find((x: any) => String(x.email).toLowerCase() === byE) : null;
     return out({ ok: true, has: true, at: when ? fmt(when, true) : "", by: byU ? byU.name : (byE && byE !== email ? byE : "") });
