@@ -85,6 +85,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-compensation-3753.js')(file)) { console.error('Compensation check failed · see above'); process.exit(1); }   // 3753
     if (await require('./test-shared-total-3755.js')(file)) { console.error('Shared total check failed · see above'); process.exit(1); }   // 3755
     if (await require('./test-saved-box-3756.js')(file)) { console.error('Saved box check failed · see above'); process.exit(1); }   // 3756
+    if (await require('./test-check-waits-3759.js')(file)) { console.error('Check waits test failed · see above'); process.exit(1); }   // 3759
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559
