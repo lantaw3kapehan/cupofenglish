@@ -6,7 +6,8 @@ module.exports = async function(file){
   const src = fs.readFileSync(file, 'utf8');
   const a = src.indexOf('  var MEM = {}, HOLD = [], BOXID'), b = src.indexOf('new MutationObserver(function(recs){ if(!HOLD.length) return;', a);
   if(a < 0 || b < 0){ console.error('Box memory check: box memory code not found'); return true; }
-  const code = src.slice(a, b);
+  const c0 = src.indexOf('  window.copy3756 = {'), code = 'var V = 1;' + src.slice(c0, src.indexOf('\n', c0)) + src.slice(a, b);   // 3756: with the one rule for saved copies
+  if(c0 < 0){ console.error('Box memory check: the rule for saved copies (copy3756) not found'); return true; }
   if(!/FIRST\[x\.id\] && Date\.now\(\) - FIRST\[x\.id\] > 20000/.test(code)){ console.error('Box memory check: a copy is not timed from the first time it was shown'); return true; }
   let chromium; try{ ({ chromium } = require('playwright')); }catch(e){ console.log('Box memory check (source only) OK'); return false; }
   const br = await chromium.launch(); let failed = false;
