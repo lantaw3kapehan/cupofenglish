@@ -386,8 +386,10 @@ async function trials() {
       status: sent ? "Sent" : or(cell(r, 30)) ? "Ready" : zhMissing ? "Translating" : "Making PDF" });
   });
   const key = (x: any) => x.date + "|" + String(x.student).trim().toLowerCase(), best: Record<string, any> = {};
-  rows.forEach((x) => { const k = key(x); if (!best[k] || String(x.sub) > String(best[k].sub)) best[k] = x; });
-  for (let i = rows.length - 1; i >= 0; i--) if (best[key(rows[i])] !== rows[i]) rows.splice(i, 1);
+  // 3771 (23 Dec): one report per teacher, so a second teacher's trial on the same day (Iris, 22 Dec) is not hidden
+  const kt = (x: any) => key(x) + "|" + String(x.teacher || "").trim().toLowerCase();
+  rows.forEach((x) => { const k = kt(x); if (!best[k] || String(x.sub) > String(best[k].sub)) best[k] = x; });
+  for (let i = rows.length - 1; i >= 0; i--) if (best[kt(rows[i])] !== rows[i]) rows.splice(i, 1);
   const gBy: Record<string, any> = {}; gRows.forEach((x) => { if (x && x.date) gBy[key(x)] = x; });
   rows.forEach((x) => { const R = gBy[key(x)] && gBy[key(x)].redo; if (!R || String(x.sub) > String(R.at)) return; x.redo = R; x.status = R.doneAt ? "Redone · updating" : "Redo asked"; });
   const pend: Record<string, number> = {};

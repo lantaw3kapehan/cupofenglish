@@ -91,6 +91,8 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-closed-rest-3765.js')(file)) { console.error('Closed screens check failed · see above'); process.exit(1); }   // 3765
     if (await require('./test-day-3764.js')(file)) { console.error('New Schedule, Monitor and Deadlines check failed · see above'); process.exit(1); }   // 3764
     if (await require('./test-students-3767.js')(file)) { console.error('New Students check failed · see above'); process.exit(1); }   // 3767
+    if (await require('./test-trials-3771.js')(file)) { console.error('Trials check failed · see above'); process.exit(1); }   // 3771
+    if (await require('./test-address-3771.js')(file)) { console.error('Address check failed · see above'); process.exit(1); }   // 3771
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562
     if (await require('./test-repeat-every.js')(file)) { console.error('Repeat-every check failed · see above'); process.exit(1); }   // 3561
     if (await require('./test-db-twice.js')(file)) { console.error('Database-twice check failed · see above'); process.exit(1); }   // 3559

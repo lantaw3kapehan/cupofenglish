@@ -29,6 +29,11 @@ Deno.serve(async (req: Request) => {
   const { data: s } = await db.from("app_sessions").select("name,mode,exp").eq("token_hash", await sha(token)).maybeSingle();
   if (!s || new Date(s.exp).getTime() < Date.now()) return out({ ok: false, error: "AUTH" }, 401);
   const who = String(s.mode === "mgmt" && b.as ? b.as : s.name || "").trim().toLowerCase(); if (!who) return out({ ok: false, error: "AUTH" }, 401);
+  if (b.op === "search") {   // 3771 (23 Dec) · trial reports of any age by name, code or teacher (was Google's, dead since the switch-off)
+    if (s.mode !== "mgmt") return out({ ok: false, error: "AUTH" }, 401);
+    const { data: R, error: se } = await db.rpc("coe_trial_search", { p_q: String(b.q || "").slice(0, 60) });
+    return se ? out({ ok: false, error: "SEARCH" }, 500) : out({ ok: true, rows: R || [] });
+  }
   if (b.ops) {   // 20 Oct v6 · student flow per month for the Overview (DATABASE copy): trials, converted, new students, renewals, stopped
     if (s.mode !== "mgmt") return out({ ok: false, error: "AUTH" }, 401);
     const { data: S } = await db.from("coe_students").select("code,data").is("removed_at", null).limit(6000);
@@ -44,10 +49,8 @@ Deno.serve(async (req: Request) => {
   }
   if (b.tall) {   // 20 Oct v8 · all-time trial standing (DATABASE copy): per month since the first trial, with trial teacher, trial CEFR and source
     if (s.mode !== "mgmt") return out({ ok: false, error: "AUTH" }, 401);
-    const { data: S } = await db.from("coe_students").select("code,data").is("removed_at", null).limit(8000);
-    const L: any[] = [];
-    (S || []).forEach((x: any) => { const d = x.data || [], tr = ymd(d[10]); if (!tr) return; const fc = ymd(d[16]);
-      L.push({ m: tr.slice(0, 7), e: fc && fc >= tr ? 1 : 0, t: String(d[14] || "").trim(), c: String(d[13] || "").trim(), s: String(d[22] || "").trim() }); });
+    // 3771 (23 Dec): counted in the database (coe_trial_results): students' table + trial reports, enrolled also when real classes followed
+    const { data: L, error: le } = await db.rpc("coe_trial_results"); if (le || !Array.isArray(L)) return out({ ok: false, error: "RESULTS" }, 500);
     return out({ ok: true, list: L });
   }
   if (b.tpunct) {   // 20 Oct v5 · teachers' time-ins day by day for a month (T-TIMEIN copy): minutes before class and status
