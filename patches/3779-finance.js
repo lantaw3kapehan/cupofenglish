@@ -14,6 +14,9 @@ all("|tea|fmr|prp|ntc|", "|tea|fmr|prp|ntc|fin|", 1);
 all("prp: 'reports', ntc: 'messages' };", "prp: 'reports', ntc: 'messages', fin: 'finance', finov: 'finance', finbrief: 'finance' };", 1);
 all("prp: 'astudents', ntc: 'msgs',", "prp: 'astudents', ntc: 'msgs', fin: 'payroll',", 1);
 all("prp: 'reports', ntc: 'msgs' }[C[i]]", "prp: 'reports', ntc: 'msgs', fin: 'finov' }[C[i]]", 1);
+/* #gov after a refresh opened Overview: Government was missing from the two lists of Finance pages */
+all("finov: 'payroll', expenses: 'payroll', money: 'payroll'", "finov: 'payroll', expenses: 'payroll', gov: 'payroll', money: 'payroll'", 2);
+all("enquiry finov expenses forecast wallets trials", "enquiry finov expenses gov forecast wallets trials", 1);
 /* the figures: the same functions, read by the new screen */
 all("  const syncAt = at => at ? new Date(at)", "  window.fin3779 = { money: () => money(), F: () => F, loadF: () => loadF(), txAll: () => txAll() };\n  const syncAt = at => at ? new Date(at)", 1);
 all("  function run(){ const box = document.getElementById('pyCur');", "  window.payKey3702 = keyOf3702;\n  function run(){ const box = document.getElementById('pyCur');", 1);
