@@ -1,0 +1,5 @@
+-- 3788 (24 Dec 2026, Nico ST-2025-127) · migration two_packages_same_day_3788, already run
+-- Two packages bought on the same day, each with two teachers: the second teacher's lessons (row without a lesson count) were taken off BOTH packages.
+-- coe_pkg_calc: such a row now belongs to the package with the same course. Compared on 365 rows: only Nico's winter program changed, 20.5 to 23 left.
+-- Undo: docs key sys:backup:pkgcalc3788 holds the old view and avail_adj (15 and 5).
+-- The change: in "mem", oid = coalesce(<old rule>, the one owner with the same pkg, buy and course, when there is more than one owner bought that day).
