@@ -6,12 +6,13 @@
 //  - "Open ›" on From Operations shows her full card; at 1000 px there is no side column.
 // Usage: node tools/test-ov-side.js app.html   (returns true when it FAILED, like the other checks)
 const path = require('path');
+const TMR = new Date(Date.now() + 32 * 36e5).toISOString().slice(0, 10);   /* always tomorrow: a fixed date ended with the day (25 Dec 2026) */
 const CARDS = `
 <section id="ov2518"><div class="grow"><b>Ann · Performance Review</b><br><span class="s">Answer received · ends 28 Dec 2026</span></div><button class="btn sm" type="button">Open</button></section>
 <div class="x21c" id="x21c" role="button" tabindex="0"><div><b>Christmas 2026 · dinner &amp; gift exchange</b><span>Who is joining</span></div></div>
 <div class="c2360" id="pd2360"><div><h3>From Operations · Ann</h3><span class="small mute">Timed in 12:00 · idle 5 min · <a class="link" href="#">full activity log</a></span></div><div class="k2474"><div role="button"><b>8</b><span>done ›</span></div><div role="button"><b class="r">1</b><span>found ›</span></div><div role="button"><b class="g">1</b><span>fixed ›</span></div><div role="button"><b>2</b><span>waiting for you</span></div></div><div class="dt2471" title="8 of 14"><b>8 of 14</b></div><div style="height:300px">her week</div></div>
 <div class="card" id="vr2609" style="height:600px">Validity to review</div>
-<section class="cn95" data-h="hChristmas Eve2026-12-242026-12-24|New Year's Day holiday2027-01-012027-01-03"><h3>Coming Up in China</h3></section>
+<section class="cn95" data-h="hTest Holiday${TMR}${TMR}|New Year's Day holiday2027-01-012027-01-03"><h3>Coming Up in China</h3></section>
 <div class="ovc"><section class="x-top"><h1>Good evening</h1></section>
 <section class="ov-sec ov-card ov-mon" id="ovMon"><div class="ov-hd"><h2>Teachers Today</h2><a class="lk">Monitor ›</a></div><div class="ov-mb"><button>No Video · 1</button></div><div class="small mute">Classes ended so far · updated 18:00</div></section>
 <div class="g890-risk"><section class="ov-card"><div class="ov-ring"><div><b class="num">3.5</b><span>of 5</span></div></div><a class="ov-ql"><div class="ov-th"><span>Parent reports sent · November</span><b>9 / 10</b></div></a><a class="ov-ql"><div class="ov-th"><span>Peer reviews done</span><b>20 / 24</b></div></a></section></div>
@@ -32,7 +33,7 @@ module.exports = async function(file){
       await new Promise(r => setTimeout(r, 400));
       const s = document.querySelector('.ovs3564'); if(!s) return { fail: 'no side column' };
       const txt = s.textContent.replace(/\s+/g, ' ');
-      const need = ['Teachers today', 'No Video', 'From Operations · Ann', '8 of 14', 'Coming up', 'Christmas Eve', document.querySelector('#ov2518') ? 'Performance Review' : 'Quality', 'Quality', '20 / 24', '2 waiting for your answer'].filter(w => txt.indexOf(w) < 0);
+      const need = ['Teachers today', 'No Video', 'From Operations · Ann', '8 of 14', 'Coming up', 'Test Holiday', document.querySelector('#ov2518') ? 'Performance Review' : 'Quality', 'Quality', '20 / 24', '2 waiting for your answer'].filter(w => txt.indexOf(w) < 0);
       if(need.length) return { fail: 'side column misses: ' + need.join(', ') + ' · ' + txt.slice(0, 400) };
       const seen = id => { const e = document.querySelector(id); return !!(e && getComputedStyle(e).display !== 'none'); };
       const shown = ['#ovMon', '#pd2360', '#vr2609', '.cn95', '#ov2518', '#x21c', '.g890-risk'].filter(seen);
