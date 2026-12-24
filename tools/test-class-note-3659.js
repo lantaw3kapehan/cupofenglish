@@ -20,8 +20,8 @@ module.exports = async function(file){
         const root = { id: 'APP-1', role: 'mgmt', from: 'Celine', at, text: '📌 Sample (ST-2099-001) · Note for the next class\n\nLet Sample speak longer.', ack: '' };
         TMSG = { threads: [{ root, replies: [] }] };
         try{ render(); }catch(e){} await W(2500); try{ go('today'); renderToday(); }catch(e){} await W(1500);
-        const ln = document.querySelector('#tv2 .fc .nt3659'); return { line: ln ? ln.innerText.replace(/\s+/g, ' ') : null, link: !!(ln && ln.querySelector('.sc3622')) }; });
-      if(!/Note from Celine for this class Let Sample speak longer\./.test(r.line || '') || !r.link){ bad++; console.error('Class note (' + kind + '): the note is not on the class card · ' + JSON.stringify(r)); }
+        const ln = document.querySelector('#t80-today .pn .sy80 .hot'), nm = document.querySelector('#t80-today .c80 .nm'); return { line: ln ? ln.innerText.replace(/\s+/g, ' ') : null, link: !!(ln && /Got It or Reply/.test(ln.innerText)), row: nm ? nm.innerText.replace(/\s+/g, ' ') : '' }; });
+      if(!/Note from Celine for this class Let Sample speak longer\./.test(r.line || '') || !r.link || !/Note$/.test(r.row)){ bad++; console.error('Class note (' + kind + '): the note is not on the class card · ' + JSON.stringify(r)); }
       ran.push(kind);
     } finally { await browser.close(); }
   }

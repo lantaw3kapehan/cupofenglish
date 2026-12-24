@@ -19,23 +19,12 @@ module.exports = async function(file){
         if(i >= 2 && i <= 10){ const st = new Date(); st.setHours(23, 30, 0, 0); C.push({ id: 'c' + i, day: today, code, start: st.toISOString(), end: new Date(+st + 25 * 6e4).toISOString(), student: 'x' }); } }
       D = { mgr: false, me: { name: 'Testteacher' }, today, students: S, schedule: C, moved: [{ code: 'ST-2099-099', name: 'Former' }] };
       try{ render(); }catch(e){} await W(2500); try{ go('students'); STU_FILTER = 'all'; renderStudents(); }catch(e){} await W(400);
-      const seg = () => [...document.querySelectorAll('#v-students .seg button')].map(b => b.textContent.trim());
-      const sh = () => { const e = document.querySelector('#v-students .sh3652'); return e && !e.hidden ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
-      const vis = () => [...document.querySelectorAll('#v-students .c504')].filter(c => getComputedStyle(c).display !== 'none').length;
-      out.all = { seg: seg(), sh: sh(), vis: vis() };
-      const lb = [...document.querySelectorAll('#v-students .seg button')].find(b => /^Ending soon/.test(b.textContent)); if(lb) lb.click(); await W(1200); out.low = { seg: seg(), sh: sh(), vis: vis() };
-      const nb = [...document.querySelectorAll('#v-students .seg button')].find(b => /^No class note yet/.test(b.textContent)); if(nb) nb.click(); await W(1200); out.nonote = { seg: seg(), sh: sh(), vis: vis() };
-      document.querySelector('#v-students .seg button').click(); await W(1200); out.back = { seg: seg(), sh: sh(), vis: vis() };
-      const q = document.getElementById('sq'); if(q){ q.value = '小明'; q.dispatchEvent(new Event('input', { bubbles: true })); } await W(1200); out.search = { seg: seg(), sh: sh(), vis: vis() };
-      const q2 = document.getElementById('sq'); if(q2){ q2.value = 'zzzz-no-such'; q2.dispatchEvent(new Event('input', { bubbles: true })); } if(false){ q.value = 'zzzz-no-such'; q.dispatchEvent(new Event('input', { bubbles: true })); } await W(1200); out.none = { seg: seg(), sh: sh(), vis: vis(), sqn: document.querySelectorAll('#sq').length, kids: [...document.getElementById('v-students').children].map(k => k.className || k.tagName).join(','), L: [...document.querySelectorAll('#v-students .sl2793 .L > *')].map(k => k.className || k.tagName).join(','), q: (document.getElementById('sq') || {}).value, txt: (document.querySelector('#v-students .empty') || {}).textContent || '' };
+      const R = () => document.getElementById('t80-students'), chips = () => [...R().querySelectorAll('.t79 button')], go80 = async n => { await W(2300); chips().find(b => b.textContent.startsWith(n)).click(); await W(500); };   /* 3800: the teachers' new Students */
+      const now80 = () => ({ seg: chips().map(b => b.textContent), on: (chips().find(b => b.classList.contains('on')) || {}).textContent, vis: R().querySelectorAll('.l73').length, txt: (R().querySelector('.em') || {}).textContent || '' }), find = async v => { const q = R().querySelector('[data-q81]'); q.value = v; q.dispatchEvent(new Event('input', { bubbles: true })); await W(600); };
+      await W(600); out.all = now80(); await go80('Ending Soon'); out.low = now80(); await go80('No Class Note Yet'); out.nonote = now80(); await go80('Class Later Today'); out.later = now80(); await go80('All'); out.back = now80(); await find('小明'); out.search = now80(); await find('zzzz-no-such'); out.none = now80();
       return out; });
-    const want = s => s.seg.some(x => x === 'All · 29') && s.seg.some(x => x === 'Class later today · 9') && s.seg.some(x => x === 'No class note yet · 5');
-    if(!want(r.all) || r.all.vis !== 29 || r.all.sh){ bad++; console.error('Students: All → ' + JSON.stringify(r.all)); }
-    if(!want(r.low) || r.low.vis !== 3 || !/^Showing 3 of 29/.test(r.low.sh)){ bad++; console.error('Students: Ending soon → ' + JSON.stringify(r.low)); }
-    if(!want(r.nonote) || r.nonote.vis !== 5 || !/^Showing 5 of 29 · no class note yet/.test(r.nonote.sh)){ bad++; console.error('Students: Ending soon → No class note yet → ' + JSON.stringify(r.nonote)); }
-    if(!want(r.none) || r.none.vis !== 0 || !/^Showing 0 of 29\. No students match/.test(r.none.sh)){ bad++; console.error('Students: no results → ' + JSON.stringify(r.none)); }
-    if(!want(r.back) || r.back.vis !== 29 || r.back.sh){ bad++; console.error('Students: back to All → ' + JSON.stringify(r.back)); }
-    if(!want(r.search) || r.search.vis !== 1 || !/^Showing 1 of 29/.test(r.search.sh)){ bad++; console.error('Students: search 小明 → ' + JSON.stringify(r.search)); }
+    const want = s => ['All 29', 'Class Later Today 9', 'Ending Soon 3', 'No Class Note Yet 5', 'No Longer With You 1'].every(x => s.seg.includes(x));
+    for(const [k, n, on] of [['all', 29, 'All'], ['low', 3, 'Ending Soon'], ['nonote', 5, 'No Class Note Yet'], ['later', 9, 'Class Later Today'], ['back', 29, 'All'], ['search', 1, 'All'], ['none', 0, 'All']]) if(!want(r[k]) || r[k].vis !== n || !r[k].on.startsWith(on) || (k === 'none' && r[k].txt !== 'Nobody with this name.')){ bad++; console.error('Students: ' + k + ' → ' + JSON.stringify(r[k])); }
     if(bad && errs.length) console.error('Students errors: ' + errs.slice(0, 5).join(' | '));
   } finally { await browser.close(); }
   if(!bad) console.log('ok   My students: counts from the whole roster (All 29, later today 9, no note 5) through Ending soon, No class note yet, back to All, search and no results');

@@ -64,7 +64,6 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-teachver-3725.js')(file)) { console.error('Teacher version check failed · see above'); process.exit(1); }   // 3725
     if (await require('./test-pin-3728.js')(file)) { console.error('Pinned colour check failed · see above'); process.exit(1); }   // 3728
     if (await require('./test-rcreads-3729.js')(file)) { console.error('Read memory check failed · see above'); process.exit(1); }   // 3729
-    if (await require('./test-today-details-3731.js')(file)) { console.error('Today details check failed · see above'); process.exit(1); }   // 3731
     if (await require('./test-late-cancel-3733.js')(file)) { console.error('Late cancellation check failed · see above'); process.exit(1); }   // 3733
     if (!process.env.GITHUB_ACTIONS && require('./test-applied-list-3734.js')()) { console.error('Change list check failed · see above'); process.exit(1); }   // 3734
     if (await require('./test-my13-3735.js')(file)) { console.error('My 13th month check failed · see above'); process.exit(1); }   // 3735

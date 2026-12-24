@@ -19,19 +19,19 @@ module.exports = async function(file){
       const card = async (mins) => { const st = new Date(Date.now() + mins * 6e4), today = (typeof ymdLocal === 'function') ? ymdLocal(new Date()) : new Date().toISOString().slice(0, 10);
         D = { mgr: false, me: { name: 'Testteacher' }, today, schedule: [{ id: 'c1', day: today, start: st.toISOString(), end: new Date(+st + 25 * 6e4).toISOString(), student: 'Sample', code: 'ST-2099-001' }], students: [] };
         try{ render(); }catch(e){} await W(2500); try{ go('today'); renderToday(); }catch(e){} await W(300);
-        const b = [...document.querySelectorAll('#v-today button')].find(x => /^(Opens \d\d:\d\d|Time in)$/.test(x.textContent.trim())), wl = document.querySelector('#v-today .ti3651w');
-        return { btn: b ? b.textContent.trim() : null, cls: b ? b.className : '', line: wl ? wl.textContent : null }; };
+await W(900); const e = document.querySelector('#t80-today .bar80'), b = e && e.querySelector('button'), f = document.querySelector('#t80-today .c80 .st span:last-child');   /* 3800: the teachers' new Today */
+        return { btn: b ? b.textContent.trim() : null, line: e ? e.textContent.replace(/\s+/g, ' ') : null, row: f ? f.textContent : null }; };
       out.early = await card(45); out.open = await card(20);
       return out; });
     if(r.err){ bad++; console.error('Time-in: ' + r.err); }
     else {
       if(r.win.join() !== '15:20,15:30,16:00'){ bad++; console.error('Time-in window ' + r.win); }
       if(r.st.join() !== 'early,open,open,due'){ bad++; console.error('Time-in boundaries ' + r.st); }
-      if(!r.early || !/^Opens \d\d:\d\d$/.test(r.early.btn || '') || /teal/.test(r.early.cls) || !/^Opens \d\d:\d\d · Due \d\d:\d\d · First class \d\d:\d\d$/.test(r.early.line || '')){ bad++; console.error('Time-in before opening: ' + JSON.stringify(r.early)); }
-      if(!r.open || r.open.btn !== 'Time in' || !/teal/.test(r.open.cls)){ bad++; console.error('Time-in once open: ' + JSON.stringify(r.open)); }
+      if(!r.early || r.early.btn || !/^Time In opens at \d\d:\d\d, due by \d\d:\d\d\. Your first class is at \d\d:\d\d\.$/.test(r.early.line || '')){ bad++; console.error('Time-in before opening: ' + JSON.stringify(r.early)); }
+      if(!r.open || r.open.btn !== 'Time In' || !/^Time In is open, due by /.test(r.open.line || '')){ bad++; console.error('Time-in once open: ' + JSON.stringify(r.open)); }
     }
   } finally { await browser.close(); }
-  if(!bad) console.log('ok   time-in: Opens 15:20 · Due 15:30 · First class 16:00; button "Opens HH:MM" before it opens, "Time in" after; 4 boundaries');
+  if(!bad) console.log('ok   time-in: Opens 15:20 · Due 15:30 · First class 16:00; no button before it opens, "Time In" after; 4 boundaries');
   return bad > 0;
 };
 if(require.main === module) module.exports(process.argv[2] || 'app.html').then(f => process.exit(f ? 1 : 0));
