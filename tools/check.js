@@ -71,6 +71,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-mypay-lines-3736.js')(file)) { console.error('My pay lines check failed · see above'); process.exit(1); }   // 3736
     if (await require('./test-sub-row-3737.js')(file)) { console.error('Substitute row check failed · see above'); process.exit(1); }   // 3737
     if (await require('./test-face-3786.js')(file)) { console.error('Lesson Summary design check failed · see above'); process.exit(1); }   // 3786
+    if (await require('./test-class-picture-3787.js')(file)) { console.error('Class picture check failed · see above'); process.exit(1); }   // 3787
     if (await require('./test-enquiry-still-3738.js')(file)) { console.error('Enquiries still check failed · see above'); process.exit(1); }   // 3738
     if (await require('./test-one-state-3739.js')(file)) { console.error('One state check failed · see above'); process.exit(1); }   // 3739
     if (await require('./test-bookpick-3740.js')(file)) { console.error('Book list check failed · see above'); process.exit(1); }   // 3740
