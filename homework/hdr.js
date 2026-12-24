@@ -46,8 +46,8 @@
     const meta = (o.meta || []).filter(Boolean).concat(o.date === false ? [] : [o.date || today()]).join('  ·  ');
     /* 2695 (Misty 22 Nov 14:27, option A): the student's name on a light teal band, the teacher's on a light lavender band, like the book label */
     const segs = []; (o.meta || []).filter(Boolean).concat(o.date === false ? [] : [o.date || today()]).forEach((p, i) => { if(i) segs.push({ t: '  ·  ' }); let m;
-      if((m = /^(For(?: \/ 学生)?:\s*)(.+)$/.exec(p))) segs.push({ t: m[1] }, { t: m[2], bg: '#E4F6F6', fg: '#0E6F68' });
-      else if((m = /^(Teacher(?: \/ 老师)?:\s*|Teacher\s+)(.+)$/.exec(p))) segs.push({ t: m[1] }, { t: m[2], bg: '#ECE9F7', fg: '#3C3489' });
+      if((m = /^(For(?: \/ 学生)?:\s*|Applicant:\s*)(.+)$/.exec(p))) segs.push({ t: m[1] }, { t: m[2], bg: '#E4F6F6', fg: '#0E6F68' });
+      else if((m = /^(Teacher(?: \/ 老师)?:\s*|Teacher\s+|Interviewer:\s*)(.+)$/.exec(p))) segs.push({ t: m[1] }, { t: m[2], bg: '#ECE9F7', fg: '#3C3489' });
       else segs.push({ t: p }); });
     const pd95 = 6 * u, yb95 = o.slim ? ty : top + 37 * u; let fs95 = 12 * u; const room95 = o.slim ? W - 2 * P - wOf(big) - 24 * u : room;
     const mw95 = () => segs.reduce((a, x) => { g.font = (x.bg ? '700 ' : '400 ') + fs95 + 'px ' + FI; return a + g.measureText(x.t).width + (x.bg ? 2 * pd95 : 0); }, 0);

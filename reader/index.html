@@ -145,7 +145,7 @@ header.tight3{height:auto;flex-wrap:wrap;row-gap:8px;column-gap:8px;padding:8px 
 <script src="../ui/pictext.js?v=3413"></script>
 <script src="../ui/coebar.js?v=3600"></script>
 <script src="../ui/ink.js?v=3404"></script>
-<script src="../homework/hdr.js?v=3413"></script>
+<script src="../homework/hdr.js?v=3795"></script>
 <script src="../homework/tr.js?v=3605"></script>
 <script type="module">
 /* 3025 (Misty 26 Nov 14:24): typed class notes are plain text, no box - a thin white edge keeps them readable over the page */
@@ -162,6 +162,9 @@ const PX = id => SB + '/functions/v1/coe-audio?id=' + encodeURIComponent(id);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const Q = new URLSearchParams(location.search);
+/* 3795 (Misty 24 Dec 22:37): the board of an interview is about an applicant, not a student: English only, Interviewer and Applicant, no homework, no WeChat group. &iv=1 from the app; an app from before 3795 is known by its saved interviews */
+const IV3795 = Q.get('board') === '1' && !Q.get('code') && (Q.get('iv') === '1' || (() => { try{ return (JSON.parse(localStorage.getItem('coe.sess3794') || 'null') || {}).l.some(x => x.kind === 'interview' && x.title === Q.get('s')); }catch(e){ return false; } })());
+const hd3795 = (o, notes, t) => Object.assign(o, IV3795 ? { title: 'Interview Notes', tch: false, meta: [t ? 'Interviewer: ' + t : '', Q.get('s') ? 'Applicant: ' + Q.get('s') : ''].filter(Boolean) } : { title: notes === false ? 'Homework / 作业' : 'Class Notes / 课堂笔记', meta: [t ? 'Teacher / 老师: ' + t : '', Q.get('s') ? 'For / 学生: ' + Q.get('s') : ''].filter(Boolean) });
 let FID = Q.get('id') || '', TITLE = Q.get('t') || '', BOOK = Q.get('b') || '', UNIT = Q.get('u') ? +Q.get('u') : null;
 const TOKEN = (() => { try{ return localStorage.getItem('coe.token') || ''; }catch(e){ return ''; } })();
 let FIRST = Q.get('n') === '1', SQ = '';   /* opened from the app: the app already noted it */
@@ -548,7 +551,7 @@ const BLOGO = new Image(); BLOGO.onload = () => { if(isB()) render(); }; BLOGO.s
 const BW = 1414, BH = 1000;
 function paintBoard(g, W, H, st, notes, scr, v2){ g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   let y0 = Math.round(H * 0.1);
-  if(window.coeHdr){ const t = tchName(); coeHdr.draw(g, W, { unit: v2 ? bUnit(H) : undefined, slim: !!scr, logo: BLOGO.complete && BLOGO.naturalWidth ? BLOGO : null, title: notes === false ? 'Homework / 作业' : 'Class Notes / 课堂笔记', meta: [t ? 'Teacher / 老师: ' + t : '', Q.get('s') ? 'For / 学生: ' + Q.get('s') : ''].filter(Boolean) }); y0 = coeHdr.height(W, false, v2 ? bUnit(H) : undefined); }
+  if(window.coeHdr){ const t = tchName(); coeHdr.draw(g, W, hd3795({ unit: v2 ? bUnit(H) : undefined, slim: !!scr, logo: BLOGO.complete && BLOGO.naturalWidth ? BLOGO : null }, notes, t)); y0 = coeHdr.height(W, false, v2 ? bUnit(H) : undefined); }
   const L = Math.round(W * 0.045), R = W - L, T = y0 + Math.round(H * 0.035), B = H - Math.round(H * 0.045), lw = Math.max(1, Math.round(W / 900));
   g.lineWidth = lw;
   if(st === 'lines'){ g.strokeStyle = '#D5DAE6'; const d = H * 0.065; for(let y = T + d; y <= B; y += d){ g.beginPath(); g.moveTo(L, Math.round(y) + 0.5); g.lineTo(R, Math.round(y) + 0.5); g.stroke(); } }
@@ -575,13 +578,13 @@ function boardPicScreen(notes){ try{ const bi = +pageNo.slice(1) - 1, c = $('pdf
     bg.imageSmoothingQuality = 'high'; bg.fillStyle = '#fff'; bg.fillRect(0, 0, Wc, Hc); bg.drawImage(c, 0, s0, c.width, c.height - s0, 0, sh, Wc, Hc - sh); CoeInk.drawTo(bg, Wc, inkKey(pageNo), { ts: tsFor(Wc, Hc) });   /* 2742: the on-screen title is left out, every drawing is kept */
     const u2 = Wc / 750, hT = window.coeHdr ? coeHdr.height(Wc, false, u2) : 0, o = document.createElement('canvas'); o.width = Wc; o.height = hT + Hc; const g = o.getContext('2d'); const t = tchName();
     g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, o.height);
-    if(window.coeHdr) coeHdr.draw(g, Wc, { unit: u2, logo: BLOGO.complete && BLOGO.naturalWidth ? BLOGO : null, title: notes === false ? 'Homework / 作业' : 'Class Notes / 课堂笔记', meta: [t ? 'Teacher / 老师: ' + t : '', Q.get('s') ? 'For / 学生: ' + Q.get('s') : ''].filter(Boolean) });
+    if(window.coeHdr) coeHdr.draw(g, Wc, hd3795({ unit: u2, logo: BLOGO.complete && BLOGO.naturalWidth ? BLOGO : null }, notes, t));
     g.drawImage(bc, 0, hT); return o; }catch(e){ return null; } }
 function boardPic(notes){ const bi = +pageNo.slice(1) - 1; const scr = boardPicScreen(notes); if(scr) return scr;
   if(BAS[bi]){ const Hc = 1200, Wc = Math.round(Hc * BAS[bi]), bc = document.createElement('canvas'); bc.width = Wc; bc.height = Hc; paintBoard(bc.getContext('2d'), Wc, Hc, BRD[bi] || 'plain', notes, true, true); CoeInk.drawTo(bc.getContext('2d'), Wc, inkKey(pageNo), { ts: tsFor(Wc, Hc) });
     const sh = window.coeHdr ? bCut2742(Hc) : 0, u2 = Wc / 750, hT = window.coeHdr ? coeHdr.height(Wc, false, u2) : 0, o = document.createElement('canvas'); o.width = Wc; o.height = hT + Hc - sh; const g = o.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, o.height); const t = tchName();
-    if(window.coeHdr) coeHdr.draw(g, Wc, { unit: u2, logo: BLOGO.complete && BLOGO.naturalWidth ? BLOGO : null, title: notes === false ? 'Homework / 作业' : 'Class Notes / 课堂笔记', meta: [t ? 'Teacher / 老师: ' + t : '', Q.get('s') ? 'For / 学生: ' + Q.get('s') : ''].filter(Boolean) });
+    if(window.coeHdr) coeHdr.draw(g, Wc, hd3795({ unit: u2, logo: BLOGO.complete && BLOGO.naturalWidth ? BLOGO : null }, notes, t));
     g.drawImage(bc, 0, sh, Wc, Hc - sh, 0, hT, Wc, Hc - sh); return o; }
   const W = 1600, H = Math.round(W * BH / BW), out = document.createElement('canvas'); out.width = W; out.height = H; paintBoard(out.getContext('2d'), W, H, BRD[+pageNo.slice(1) - 1] || 'plain', notes); CoeInk.drawTo(out.getContext('2d'), W, inkKey(pageNo), { ts: tsFor(W, H) }); return out; }
 function boardUI(){ const on = isB(); try{ const c = $('copyCn'); if(c) c.style.display = on ? '' : 'none'; }catch(e){} if(on){ const r = $('wrap').getBoundingClientRect(); if(r.width) $('bbar').style.left = Math.round(r.left + r.width / 2) + 'px'; }   /* 2619: the style bar sits under the page, never over the toolbar */ document.body.classList.toggle('board', on); $('boardBtT').textContent = on ? 'Back to book' : 'Blank board'; { const pb = $('pboard'), t = on ? 'Back to Book' : 'Board'; if(pb.textContent !== t) pb.innerHTML = (window.COEBAR ? COEBAR.icon(on ? 'bk' : 'bd') : '') + t; pb.classList.toggle('on', on); }
@@ -770,8 +773,8 @@ setInterval(wrShow, 1500); wrShow();
 $('pcopy').onclick = () => copyPage($('pcopy'), true);
 $('copyPg').onclick = () => copyPage($('copyPg'), false);
 /* 3029 (Misty 26 Nov 14:41): on a board, "Copy class notes" sits in the top bar too (it was only on the presenting bar) */
-{ const b = document.createElement('button'); b.className = 'btn'; b.id = 'copyCn'; b.type = 'button'; b.title = 'Copy this board page as the Class Notes picture for the WeChat group'; b.innerHTML = $('copyPg').innerHTML; const tx = [...b.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if(tx) tx.textContent = ' Copy class notes'; else b.textContent = 'Copy class notes';
-  b.onclick = () => copyPage(b, true); b.style.display = isB() ? '' : 'none'; $('copyPg').insertAdjacentElement('beforebegin', b); }
+{ const b = document.createElement('button'); b.className = 'btn'; b.id = 'copyCn'; b.type = 'button'; b.title = 'Copy this board page as the Class Notes picture for the WeChat group'; b.innerHTML = $('copyPg').innerHTML; const tx = [...b.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim()); if(tx) tx.textContent = ' Copy class notes'; else b.textContent = 'Copy class notes'; if(IV3795){ b.textContent = 'Copy Notes'; b.title = 'Copy this board page as a picture'; }
+  b.onclick = () => copyPage(b, true); b.style.display = isB() ? '' : 'none'; $('copyPg').insertAdjacentElement('beforebegin', b); if(IV3795){ $('copyPg').remove(); $('pcopy').title = b.title; $('pcopy').setAttribute('aria-label', 'Copy Notes'); } }
 /* 2726: the page copied for homework is remembered (Student's Book / Workbook, printed page, unit), so the class note's Homework fills itself */
 function hwRec2726(){ try{ if(!BOOK || typeof pageNo !== 'number') return; const cf = FILES.find(x => x.id === FID), nm = String((cf && cf.name) || TITLE || ''), kind = /work\s*book|\bWB\b/i.test(nm) ? 'wb' : /teacher|answer|\bTG\b/i.test(nm) ? '' : 'sb'; if(!kind) return;
   let p = null; const ck = 'coe.rd.ocr.' + FID; try{ const C = JSON.parse(localStorage.getItem(ck) || '{}') || {}; if(C[pageNo] && C[pageNo].p != null) p = C[pageNo].p; }catch(e){}
@@ -805,8 +808,8 @@ async function copyPage(b, notes){ if(!doc || b.disabled) return; if(notes === f
   const blobP = pagePic(notes).then(c => new Promise(z => c.toBlob(z, 'image/png')));
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), key = mac ? '⌘ Cmd + V' : 'Ctrl + V';
   const PCLIP = (() => { try{ return window.parent !== window && typeof window.parent.coeClip3032 === 'function' ? window.parent.coeClip3032 : null; }catch(e){ return null; } })();   /* 3032: inside Speaking (Safari), the page around the board writes the clipboard */
-  try{ await Promise.race([PCLIP ? PCLIP(blobP) : navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]), blobP.then(() => new Promise((z, no) => setTimeout(() => no(new Error('slow')), 8000)))]); toast('Copied. Paste it in the WeChat group (' + key + ').'); markCopied(); }
-  catch(e){ try{ const bl = await blobP, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = (String(LABEL || 'page').replace(/[^\w-]+/g, '-') + (UNIT != null ? '-unit-' + UNIT : '') + '-p' + pageNo + '.png'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Saved to your downloads. Send it in WeChat.'); markCopied(); }
+  try{ await Promise.race([PCLIP ? PCLIP(blobP) : navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]), blobP.then(() => new Promise((z, no) => setTimeout(() => no(new Error('slow')), 8000)))]); toast(IV3795 ? 'Copied. Paste it with ' + key + '.' : 'Copied. Paste it in the WeChat group (' + key + ').'); markCopied(); }
+  catch(e){ try{ const bl = await blobP, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = (String(LABEL || 'page').replace(/[^\w-]+/g, '-') + (UNIT != null ? '-unit-' + UNIT : '') + '-p' + pageNo + '.png'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(IV3795 ? 'Saved to your downloads.' : 'Saved to your downloads. Send it in WeChat.'); markCopied(); }
     catch(e2){ toast('The page could not be copied. Please try again.'); } }
   $('toastU').style.display = 'none'; setTimeout(() => { $('toastU').style.display = ''; }, 7200);
   b.disabled = false; if(sp) sp.textContent = was; else if(b.dataset.was){ b.textContent = b.dataset.was; delete b.dataset.was; } }
@@ -849,7 +852,7 @@ function pgLabel(k){ if(/^b\d+$/.test(k)) return 'Board ' + k.slice(1); let n0 =
 function reallyClose(){ saveAnn(); window.close(); setTimeout(() => { location.href = '../'; }, 200); }
 function closeAsk(){ const L = uncopied(); if(!L.length) return reallyClose(); let o = document.getElementById('cl2636'); if(o) o.remove();
   o = document.createElement('div'); o.id = 'cl2636'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Notes not copied yet');
-  o.innerHTML = '<div class="cl36"><b>Copy your notes for the WeChat group?</b><div class="cl36s">' + L.length + ' page' + (L.length === 1 ? '' : 's') + ' with notes not copied yet. They stay on this computer until midnight, so you can also open this ' + (doc && doc.boardOnly ? 'board' : 'book') + ' again later.</div>'
+  o.innerHTML = '<div class="cl36"><b>' + (IV3795 ? 'Copy your notes first?' : 'Copy your notes for the WeChat group?') + '</b><div class="cl36s">' + L.length + ' page' + (L.length === 1 ? '' : 's') + ' with notes not copied yet. They stay on this computer until midnight, so you can also open this ' + (doc && doc.boardOnly ? 'board' : 'book') + ' again later.</div>'
     + L.slice(0, 5).map(k => '<div class="cl36r"><span>' + pgLabel(k) + '</span><button class="btn" data-k="' + k + '">Copy</button></div>').join('') + '<div class="cl36b"><button class="btn" id="cl36x">Close anyway</button><button class="btn" id="cl36c">Back to the page</button></div></div>';
   document.body.appendChild(o);
   o.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const k = b.dataset.k; pageNo = /^b/.test(k) ? k : +k; await render(); await copyPage(b, true); if(COPIED[k] === sig(k)){ b.textContent = 'Copied'; b.disabled = true; } });
@@ -872,7 +875,7 @@ $('bk').textContent = 'CupOfEnglish book'; $('fl').textContent = TITLE;
 /* 2634 (Misty 21 Nov 16:41): classes with no book (Free Talk, Debate, IELTS speaking) open the Blank board on its own: ?board=1 (and &s=student).
    Same tools, page styles, + Page and Copy page; no book, so no "Back to book". Cleared when it is closed, like every board. */
 function boardOnly(){ doc = { numPages: 0, boardOnly: true }; document.body.classList.add('bonly', 'noside'); BRD.length = 0; if(!boardRestore()){ BRD.push('plain'); setTimeout(() => { if(!BAS[0] && !CoeInk.get(inkKey('b1')).length && !(OLD3404.b1 && OLD3404.b1.length)){ BAS[0] = newAspect(); render(); } }, 0); } pageNo = 'b1'; zoom = 1; if(BRD.length > 1 || CoeInk.get(inkKey('b1')).length || (OLD3404.b1 && OLD3404.b1.length)) setTimeout(() => toast('Today\u2019s board is back: ' + BRD.length + ' page' + (BRD.length === 1 ? '' : 's') + '. Copy page to send it.'), 600);
-  $('bk').textContent = 'Blank Board'; $('fl').textContent = Q.get('s') ? 'Class with ' + Q.get('s') : 'Class notes';   /* 3027: the logo already says CupOfEnglish */
+  $('bk').textContent = 'Blank Board'; $('fl').textContent = IV3795 ? 'Interview with ' + Q.get('s') : Q.get('s') ? 'Class with ' + Q.get('s') : 'Class notes';   /* 3027: the logo already says CupOfEnglish */
   $('msg').style.display = 'none'; $('wrap').style.display = ''; render(); }
 if(!FID && Q.get('board') === '1') boardOnly();
 /* 2820: the page starts downloading at once; the list of the book's files fills in beside it (it used to wait for the list first, about 1 s) */
