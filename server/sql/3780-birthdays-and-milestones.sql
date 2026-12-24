@@ -1,4 +1,4 @@
--- 3780 (Misty 24 Dec 09:58: Sunny's birthday had passed and was still in To Do; "where would the milestones show? is it also in TO DO?"). RUN AT RELEASE.
+-- 3780 (Misty 24 Dec 09:58: Sunny's birthday had passed and was still in To Do; "where would the milestones show? is it also in TO DO?"). RUN with release 3143, 24 Dec 2026.
 -- 1. A birthday leaves the list when its date has passed. 2. Level ups, lessons, new books and time with us are lines in To Do too (worked out by the app, kept in coe_cel_due).
 -- Rollback: docs sys:backup:desk3780.
 create table if not exists coe_cel_due (k text primary key, kind text not null, code text not null, name text not null, detail text not null, badge text not null default '', book text not null default '', at timestamptz not null default now());

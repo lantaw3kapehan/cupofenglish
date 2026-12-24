@@ -1,4 +1,4 @@
--- 3778 (Misty 24 Dec 09:49 "include KET and PET mock"). NOT RUN YET: run at the release.
+-- 3778 (Misty 24 Dec 09:49 "include KET and PET mock"). RUN with release 3143, 24 Dec 2026.
 -- One rule for every exam, from the price lists: IELTS 30 → 2, 60 → 5; KET 30 → 3, 60 → 7; PET 60 → 1 (payment confirmation PET-M60).
 -- Packages bought before December 2026: their mock tests are done (Misty 24 Dec 09:49, dates not known), so none is left.
 create or replace function coe_mock_exam(p text) returns text language sql immutable set search_path to 'public' as $f$
