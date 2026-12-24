@@ -3,6 +3,8 @@ const fs = require('fs'), path = require('path'), f = process.argv[2] || 'app.ht
 const all = (a, b, k) => { const n = s.split(a).length - 1; if(n !== (k || 1)) throw new Error(n + ' matches for: ' + a.slice(0, 120)); s = s.split(a).join(b); };
 all("const acts = x => { const f = /^bday:/", "const acts = x => { const q93 = window.act3793 && act3793(x, { ops: opsPost, get: get, copy: copy }); if(q93) return q93; const f = /^bday:/");
 all("more: [['Open Schedule', () => go('schedule'), { nav: 1 }]], note: () => 'Closes by itself when the ID is added.", "more: [['Open Schedule', () => schDay3793(x.x.day), { nav: 1 }]], note: () => 'Closes by itself when the ID is added.");
+/* a name typed in Find on Trials, Notices, Teachers … filtered To Do as well, without showing it there */
+all("if(t.classList && t.classList.contains('fd') && t.closest('.d62')){ FIND = t.value.trim();", "if(t.classList && t.classList.contains('fd') && t.closest('#v-desk')){ FIND = t.value.trim();");
 /* More */
 all("[['Picture Check', 'sr2320'], ['Talk of the Day', 'talk2425m'], ['Slow Books', 'bf2547']] : [])", "[['Picture Check', 'sr2320'], ['Talk of the Day', 'talk2425m'], ['Slow Books', 'bf2547']] : [], [['Records to Fix', 'td-fix'], ['Excuse a System Issue', 'fn:exOpen2027']])");
 all("ovw: () => pres() ? [['Business Numbers', 'num'], ['From Operations', 'ops'], ['Package Numbers', 'pkg']] : [['Operations Desk', 'desk']] };", "ovw: () => (pres() ? [['Business Numbers', 'num'], ['From Operations', 'ops'], ['Package Numbers', 'pkg']] : [['Operations Desk', 'desk']]).concat([['Phone Alerts', 'fn:pushAlSheet']]) };");
