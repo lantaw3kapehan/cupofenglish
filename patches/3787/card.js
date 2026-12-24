@@ -25,8 +25,8 @@
     const multi = cx && P.multi && P.multi.length > 1 ? P.multi.slice().sort((a, b) => new Date(a.start) - new Date(b.start)) : null;
     if(P.week) M.list = P.week.slots.map(x => { const m = String(x.en).match(/^(.*?)\s*·?\s*(\d\d:\d\d)\s*[–-]\s*(\d\d:\d\d)/); const d = m ? m[1].replace(/\s*·\s*$/, '') : x.en; return { a: P.week.multi && T(x.t) ? d.replace(/^every /i, '') + ', ' + T(x.t) : d, b: H ? '' : String(x.zh).replace(/\s*·?\s*\d\d:\d\d.*$/, '').trim(), t: m ? m[2] + '–' + m[3] : '' }; });
     else if(multi) M.list = multi.map(x => { const d = new Date(x.start); return { a: dS(d), b: H ? '' : dZ(d), t: span(x) }; }); else M.box = { a: dL(s), b: H ? '' : dZ(s), t: span(e) };
-    if(mv && f) M.old = [mvT ? dS(new Date(f.start)) + ', ' + span(f) : '', otc ? 'Teacher ' + and(TT(f.teacher)) : ''].filter(Boolean);
-    if(!(P.week && P.week.multi)){ const t = multi ? [...new Set(multi.flatMap(x => TT(x.teacher)))] : tch; if(t.length) M.rows.push([z('Teacher', '老师'), [and(t), '']]); }
+    if(mv && f) M.old = [mvT ? dS(new Date(f.start)) + ', ' + span(f) : '', otc ? tName(TT(f.teacher).join(', ')) : ''].filter(Boolean);
+    if(!(P.week && P.week.multi)){ const t = multi ? [...new Set(multi.flatMap(x => TT(x.teacher)))] : tch; if(t.length) M.rows.push([z(t.length > 1 ? 'Teachers' : 'Teacher', '老师'), [and(t), '']]); }
     if(P.week) M.rows.push([z('Starting', '开始日期'), z(dL(new Date(P.week.from)), dZ(new Date(P.week.from)))]);
     if(!cx && !mv && e.book){ let b = String(e.book); try{ b = (window.bookText3050 && bookText3050(b)) || b; }catch(x){} if(tr && /^(pre[-\s]?)?[abc][12]\+?$/i.test(b)) M.rows.push([z('Starting level', '起始级别'), z(b + ', estimated', '预估')]); else M.rows.push([z('Course', '课程'), [b, '']]); }
     if(!cx && !mv && P.pkg) M.rows.push([z('Schedule', '课程安排'), z(String(P.pkg.en || '').replace(/\s*·\s*/g, ', '), String(P.pkg.zh || '').replace(/\s*·\s*/g, '，'))]);
