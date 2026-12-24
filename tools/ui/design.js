@@ -1,0 +1,3 @@
+/* 3785: the design check for the tests. await design(page, need, 'name'): every fault design-audit.js finds on the open screen fails the test. */
+const code = require('fs').readFileSync(require('path').join(__dirname, 'design-audit.js'), 'utf8');
+module.exports = async (p, need, n) => { const L = await p.evaluate(c => { if(!window.designAudit) (0, eval)(c); const v = document.getElementById('v-' + VIEW), s = document.getElementById('sheet'); return designAudit(s && s.classList.contains('on') ? document.getElementById('sheetBody') : v).concat(document.documentElement.scrollWidth > innerWidth + 1 ? ['out: the page is wider than the screen'] : []); }, code); need(!L.length, 'design of ' + n + ' at ' + p.viewportSize().width + ': ' + L.slice(0, 8).join(' | ')); };
