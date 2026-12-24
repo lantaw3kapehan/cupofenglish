@@ -119,6 +119,10 @@ Deno.serve(async (req: Request) => {
         const L = Array.from(new Set([...((cur && cur.books) || []), bk])); await db.from("coe_cel_books").upsert({ code: row.code, books: L, at: now }); }
       return out({ ok: true, mark: row });
     }
+    if (a === "cel_due") {   // 3780: the milestones waiting to be celebrated, worked out by the app, are lines in To Do
+      if (!Array.isArray(b.items)) { const { data } = await db.from("docs").select("data").eq("key", "sys:celdue").maybeSingle(); return out({ ok: true, at: (data && (data as any).data && (data as any).data.at) || null }); }
+      const { data, error } = await db.rpc("coe_cel_due_set", { items: b.items.slice(0, 100) }); if (error) return out({ ok: false, error: error.message }); return out({ ok: true, n: data });
+    }
     if (a === "cel_seed") {   // first sight of a student: remember the books they already have (no celebration for those)
       const m = b.map && typeof b.map === "object" ? b.map : {}; const rows = Object.keys(m).slice(0, 2000).map((c) => ({ code: str(c, 40).toUpperCase(), books: (Array.isArray(m[c]) ? m[c] : []).map((x: unknown) => str(x, 40).toUpperCase()).filter(Boolean).slice(0, 20), at: now })).filter((r) => r.code);
       if (rows.length) { const { error } = await db.from("coe_cel_books").upsert(rows, { onConflict: "code", ignoreDuplicates: true }); if (error) return out({ ok: false, error: error.message }); }

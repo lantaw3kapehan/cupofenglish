@@ -96,6 +96,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-notices-3774.js')(file)) { console.error('Notices check failed · see above'); process.exit(1); }   // 3774
     if (await require('./test-one-3775.js')(file)) { console.error('One page check failed · see above'); process.exit(1); }   // 3775
     if (await require('./test-two-packages-3776.js')(file)) { console.error('Two packages check failed · see above'); process.exit(1); }   // 3776
+    if (await require('./test-celebrate-3780.js')(file)) { console.error('Celebrate check failed · see above'); process.exit(1); }   // 3780
     if (await require('./test-mock-3777.js')(file)) { console.error('Mock class check failed · see above'); process.exit(1); }   // 3777
     if (await require('./test-address-3771.js')(file)) { console.error('Address check failed · see above'); process.exit(1); }   // 3771
     if (await require('./test-tnote.js')(file)) { console.error('For the teacher check failed · see above'); process.exit(1); }   // 3562

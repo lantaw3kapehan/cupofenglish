@@ -7904,7 +7904,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && TOK
 function DEMO_API(fn){ return Promise.resolve({ ok: false, msg: 'Demo mode is off' }); }
 /* ── Updates arrive by themselves in the installed app: newer screens are fetched in the background and swapped in
 when nobody is in the middle of something (no open card, no typing). Bump COE_V with every release. */
-const COE_V = 3141;
+const COE_V = 3142;
 function newerSaved(){ try{ if(isTeachDev3725()) return false; }catch(e){}   /* 3743 */
   try{ const nv = +(localStorage.getItem('coe.newV') || 0); if(nv > COE_V) return true; }catch(e){} let c = ''; try{ c = localStorage.getItem('coe.app') || ''; }catch(e){} const m = c.match(/const COE_V = (\d+);/); return m && +m[1] > COE_V; }   /* 1986: + the frame's background download */
 function busy(){ const a = document.activeElement || {}; if(document.querySelector('#svPills [data-k="wait"]')) return true; return $('sheet').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(a.tagName || ''); }
@@ -13194,7 +13194,8 @@ try{ if(VIEW === 'payroll') renderPayroll(); }catch(e){}
   .vn i{width:6px;height:6px;border-radius:50%;background:#D9822B;flex:none}
   .cls .vn{margin-left:0;margin-top:4px}
   .vn-row{display:flex;width:max-content;max-width:100%;margin-top:4px}
-  .vn-li{margin:2px 0 4px;white-space:normal}`;
+  .vn-li{margin:2px 0 4px;white-space:normal}
+  #sheetBody .row + .vn-li{margin:10px 0 2px;border-radius:10px;padding:6px 12px;font-size:13px;line-height:1.4}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   let VAT = null, VAT_AT = 0, busy = false;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -13248,9 +13249,9 @@ try{ if(VIEW === 'payroll') renderPayroll(); }catch(e){}
       box.insertAdjacentHTML('afterend', chip(v).replace('class="vn"', 'class="vn vn-row" data-k="' + v.dl + v.days + '"')); });
     // student lists and the student page heading
     document.querySelectorAll('[onclick^="openStudent(\'"]').forEach(el => { if(el.closest('.cls') || el.closest('#v-mtoday') || el.closest('#v-mcal') || el.closest('#v-families') || el.closest('.s4')) return;   /* 3074: the Students list shows the review in Valid Until */   /* 2922: Deadlines and Families have their own layout */ const m = (el.getAttribute('onclick').match(/openStudent\('([^']+)'/) || [])[1], v = m && E[m.toUpperCase()];
-      if(el.matches('#pd2360 .btn,#my2360 .btn')){   /* 3726 (layout check 20 Dec, ids 209, 210): the note went inside the "Open ST-…" button and pushed it off the screen; it now sits after the button and wraps */
+      if(el.matches('.btn') || (el.tagName === 'BUTTON' && !el.querySelector('b,.nm,.t'))){   /* 3726 (layout check 20 Dec, ids 209, 210): the note went inside the "Open ST-…" button and pushed it off the screen; it now sits after the button and wraps */
         el.querySelectorAll(':scope .vn').forEach(x => x.remove());   /* 3730 (layout check 21 Dec, ids 209, 210): the card drawn at once from its saved copy (2363) could still carry the old note inside the button */
-        const nx = el.nextElementSibling, has = nx && nx.classList.contains('vn') ? nx : null; if(!v){ if(has) has.remove(); } else if(!has) el.insertAdjacentHTML('afterend', chip(v).replace('class="vn"', 'class="vn vn-row vn-li"')); return; }
+        const pr = el.parentElement, host = pr && pr.matches('#sheetBody .row,#sheetBody .ac') ? pr : el, bx = el.closest('#sheetBody'), nx = host.nextElementSibling, has = nx && nx.classList.contains('vn') ? nx : null; if(!v){ if(has) has.remove(); } else if(!has && !(bx && bx.querySelector('.vn'))) host.insertAdjacentHTML('afterend', chip(v).replace('class="vn"', 'class="vn vn-row vn-li"')); return; }
       const old = el.querySelector(':scope .vn'); if(!v){ if(old) old.remove(); return; } if(old) return;
       const nm = el.querySelector('b, .nm, .t'); const line = nm && nm.parentElement && nm.parentElement !== el ? nm.parentElement : nm;
       if(line && line !== el) line.insertAdjacentHTML('afterend', chip(v).replace('class="vn"', 'class="vn vn-row vn-li"')); else el.insertAdjacentHTML('beforeend', chip(v)); });
@@ -24570,7 +24571,7 @@ go();
 
 <script>
 /* 22 Oct · 624 · Celebrate 🎉 in management To do (Misty: students and parents). Three kinds, from data the app already has:
-   · Birthdays: active students whose birthday is today or in the next 7 days (DATABASE › BIRTHDATE; 2 days back if not sent yet).
+   · Birthdays: active students whose birthday is today or in the next 7 days (DATABASE › BIRTHDATE; 3780: gone once the date has passed).
    · New book: the student's current book (Students list) is a new step on a levelled series (OPW, Raz, Wonders, OD, RE, DK, Pathways,
      Business Partner, Market Leader). The first time the app sees a student it only remembers their books, so nothing old pops up.
    · Lesson milestones: 50, 100, 150, 200, 250, 300, 400, 500… lessons taken (DATABASE › ENROLLMENT TOTAL − lessons left).
@@ -24632,7 +24633,7 @@ go();
       const base = { code: c, en, cn, t: (s.teachers || []).join(', '), cefr: String(s.cefr || '').trim() };
       /* birthday */
       const b = RB[c] && birthYmd(RB[c][5]); if(b){ for(const yy of [t0.getFullYear() - 1, t0.getFullYear(), t0.getFullYear() + 1]){ const d = new Date(yy, b[1] - 1, b[2]), days = Math.round((d - t0) / 864e5);
-          if(days >= -2 && days <= 7){ const k = 'B|' + c + '|' + yy; if(!done[k]) out.push(Object.assign({ kind: 'bday', k, days, when: d, age: yy - b[0] }, base)); } } }
+          if(days >= 0 && days <= 7){ const k = 'B|' + c + '|' + yy; if(!done[k]) out.push(Object.assign({ kind: 'bday', k, days, when: d, age: yy - b[0] }, base)); } } }
       /* new book */
       const bk = booksOf(s).filter(x => bookName(x)); const seen = CEL.books[c], lv = cefrOf(s.cefr);
       base.cur = bk.length ? bookName(bk[bk.length - 1]) : (b0 => cefrOf(b0) && b0.replace(/[\s-]/g, '').length <= 6 ? '' : b0)(String(s.book || '').split(/[,;]/)[0].trim());
@@ -24709,10 +24710,20 @@ go();
     if(x.kind === 'book') return `Congratulations, ${en}! You have moved up to ${x.bookN}. Onwards and upwards! Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！已升级到新教材 ${x.bookN}，更上一层楼！一杯英语全体老师为你喝彩！`;
     if(x.kind === 'tier'){ const ZT = { 3: '3个月', 6: '6个月', 12: '1年' }, zl = ZT[x.mo] || (x.mo / 12) + '年'; return `Congratulations, ${en}! ${x.label} of learning with CupOfEnglish · ${x.title}. Thank you for learning with us. Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！在一杯英语学习满${zl}，特发此证，以资鼓励！一杯英语全体老师为你喝彩！`; }
     return `Congratulations, ${en}! You have completed ${x.n} lessons with CupOfEnglish. Persistence pays off! Your teachers at CupOfEnglish are cheering for you!\n恭喜${cn}！已在一杯英语完成${x.n}节课，坚持就是胜利！一杯英语全体老师为你喝彩！`; }
-  window.cel3775 = async function(fn, code, skip){ const at0 = () => (ITEMS || []).findIndex(z => z.kind === 'bday' && z.code === code);
-    if(fn === 'marked'){ const i = at0(); if(i > -1){ const x = ITEMS[i]; if(CEL && CEL.marks) CEL.marks.unshift({ k: x.k, kind: x.kind, code: x.code, skipped: !!skip, at: new Date().toISOString(), by: (D.me || {}).name || '' }); } return; }
+  window.cel3775 = async function(fn, code, skip){ const at0 = () => (ITEMS || []).findIndex(z => String(code).indexOf('|') > -1 ? z.k === code : z.kind === 'bday' && z.code === code);
+    if(fn === 'marked'){ const i = at0(); if(i > -1){ const x = ITEMS[i]; if(CEL && CEL.marks) CEL.marks.unshift({ k: x.k, kind: x.kind, code: x.code, skipped: !!skip, at: new Date().toISOString(), by: (D.me || {}).name || '' }); if(CEL && CEL.books && x.book) CEL.books[x.code] = (CEL.books[x.code] || []).concat(x.book); } return; }
+    if(String(code).indexOf('|') > -1 && at0() < 0){ toast('Getting the student’s details…'); try{ await need80(); }catch(e){} }   /* 3780 */
     if(at0() < 0 && (!CEL || !students() || !dbx())){ toast('Getting the student’s details…'); for(let n = 0; n < 40 && (busy || !CEL || !students() || !dbx()); n++){ if(!busy) await load(1); else await new Promise(y => setTimeout(y, 250)); } }
-    if(at0() < 0){ const L = build(); if(L) ITEMS = L; } const i = at0(); if(i < 0) return toast('This birthday did not load. Try again.'); return window[fn](i); };
+    if(at0() < 0){ const L = build(); if(L) ITEMS = L; } const i = at0(); if(i < 0) return toast('This did not load. Try again.'); return window[fn](i); };
+  const sd80 = d => d.getDate() + ' ' + MO[d.getMonth()];
+  const line80 = x => x.kind === 'level' ? ['Level', 'Moved up from ' + LD(x.from) + ' to ' + LD(x.to) + '.'] : x.kind === 'book' ? ['Book', 'New book: ' + x.bookN + '.'] : x.kind === 'miles' ? [String(x.n), x.n + ' lessons with us.'] : [x.mo < 12 ? x.mo + ' mo' : x.mo / 12 + ' yr', x.label + ' of learning with us, reached ' + sd80(new Date(Date.now() - x.days * 864e5)) + '.' + (x.guess ? ' Check the dates first.' : '')];
+  const full80 = () => { try{ if(!CEL || !students() || !(typeof DB !== 'undefined' && DB && DB.rows) || !(window.LV78 && LV78.LM)) return false; const F = JSON.parse(localStorage.getItem('coe.cel3582') || 'null'); return !F || (students().length >= F.ns * 0.95 && DB.rows.length >= F.nd * 0.95); }catch(e){ return false; } };
+  async function need80(){ if(!CEL || !students()) await load(1); if(typeof DB === 'undefined' || !DB || !DB.rows){ const r = await api('mgmtDatabase', TOKEN); if(r && r.rows) DB = r; } if(window.LV78 && !LV78.LM) await LV78.loadLM(); }
+  let P80 = '', T80 = 0, B80 = 0; async function due80(force){ if(!isMgmt() || !TOKEN || document.hidden || B80) return false; B80 = 1; try{
+      if(!full80()){ if(!force){ const r = await call('cel_due', {}); if(r.at && Date.now() - Date.parse(r.at) < 8 * 36e5) return false; } await need80(); if(!full80()) return false; }
+      const L = (build() || []).filter(x => x.kind !== 'bday').map(x => { const w = line80(x); return { k: x.k, kind: x.kind, code: x.code, name: x.en, badge: w[0], detail: w[1], book: x.book || '' }; }), j = JSON.stringify(L);
+      if(j === P80 && Date.now() - T80 < 6 * 36e5) return false; await call('cel_due', { items: L }); P80 = j; T80 = Date.now(); return true; }catch(e){ return false; } finally { B80 = 0; } }
+  setTimeout(() => due80(), 45e3); setInterval(() => due80(), 15 * 6e4); window.cel3780 = { due: due80, line: line80, build: () => build() };
   window.celCopy = function(i){ const x = ITEMS[i]; if(!x) return; const t = msg(x);
     navigator.clipboard.writeText(t).then(() => toast('Copied · paste it in WeChat, then tap Mark as sent'), () => openSheet(`<h1>Message for ${e(x.en)}</h1><textarea class="in-t" rows="8" style="width:100%">${e(t)}</textarea>`)); };
   window.celMark = async function(i, skip){ const x = ITEMS[i]; if(!x) return; const m = { k: x.k, kind: x.kind, code: x.code, skipped: !!skip, at: new Date().toISOString(), by: (D.me || {}).name || '' };
@@ -56016,6 +56027,7 @@ window.rest3765 = v => !!(window.nv3762 && typeof VIEW !== 'undefined' && VIEW !
     open: x => ({ main: ['Open', () => { const z = x.x || {}; if(z.fn) window[z.fn](); else if(z.list){ if(!one3775(z.list)) full3762('mtoday', z.list); } else go(z.go || 'mtoday'); }, { nav: 1 }], more: x.code ? [['Open Student', () => openStudent(x.code), { nav: 1 }]] : [], note: () => 'Closes by itself when it is finished.' }) };
   A.remind_again = x => { const a = A.remind(x); a.main[0] = 'Copy Reminder'; return a; };
   A.bday = x => { const z = x.k.split(':'), mk = skip => post2({ action: 'cel_mark', k: 'B|' + z[1] + '|' + z[2], kind: 'bday', code: z[1], name: x.t, detail: 'birthday', skip: !!skip }).then(() => { if(window.cel3775) cel3775('marked', z[1], skip); }); return { main: ['Make Picture', () => cel3775('celPic', z[1]), { nav: 1 }], more: [['Copy Message', () => cel3775('celCopy', z[1]), { nav: 1 }], ['Mark as Sent', null, { done: 'Birthday wish sent.', back: day(300), save: () => mk(0) }], ['Skip', null, { done: 'Skipped.', back: day(300), save: () => mk(1) }], ['Open Student', () => openStudent(x.code), { nav: 1 }]], note: () => 'Send the picture and the message in the class WeChat group, then tap Mark as Sent.' }; };
+  A.cel = x => { const k = x.k.slice(4), tier = (x.x || {}).kind === 'tier', mk = skip => post2({ action: 'cel_mark', k: k, kind: x.x.kind, code: x.code, name: x.t, detail: x.u, skip: !!skip, book: x.x.book || '' }).then(() => { if(window.cel3775) cel3775('marked', k, skip); }), cert = () => cert78('t', x.code); return { main: tier ? ['Make Certificate', cert, { nav: 1 }] : ['Make Picture', () => cel3775('celPic', k), { nav: 1 }], more: [['Copy Message', () => cel3775('celCopy', k), { nav: 1 }], ['Mark as Sent', null, { done: 'Sent to the parent.', back: day(300), save: () => mk(0) }], ['Skip', null, { done: 'Skipped.', back: day(300), save: () => mk(1) }], ['Open Student', () => openStudent(x.code), { nav: 1 }]], note: () => 'Send the picture and the message in the class WeChat group, then tap Mark as Sent.' }; };
   const post2 = b => fetch(FAST_URL + '-notice', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN }, b)) }).then(r => r.json()).then(r => { if(!r || !r.ok) throw r; return r; });
   const acts = x => { const f = /^bday:/.test(x.k) ? A.bday : A[x.act]; if(f) return f(x); if(x.kind === 'engine') return { main: ['Open', () => one3775('pkg'), { nav: 1 }], more: x.code && /^ST-/.test(x.code) ? [['Open Student', () => openStudent(x.code), { nav: 1 }]] : [], note: () => 'Closes by itself when it is solved.' }; return A.open(x); };
   const ok = r => { if(r && r.ok === false) throw r; return r; };
