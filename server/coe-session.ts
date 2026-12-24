@@ -1,3 +1,4 @@
+// 3797 (v4, Misty 25 Dec 01:22 "The MEETING ID, the trainer adds it on their schedule"): meet { k, meet } by the one who leads the session.
 // 3796 (v3, Misty 24 Dec 22:49): the report endorses next steps (ids of coe_trainings, form.next); a booking can be one of these steps (stage).
 // CupOfEnglish · coe-session v3 (3794, 24 Dec 2026, Misty: "schedule an interview for a new applicant with teacher Pam … it reflects to her Pay too … on SCHEDULE … she should also see on her TODAY"; "TRAINING, COACHING … centralized").
 // Everything in Schedule that is not a student's class. Interviews: table coe_interviews (pay by trigger coe_interview_pay when the report is sent, 200 pesos an hour). Trainings and coachings: coe_training_sessions, as before.
@@ -10,6 +11,7 @@ const ORIGINS = ["https://app.cupofenglishatph.com"], BUCKET = "trainings";
 const cors = (o: string) => ({ "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" });
 async function sha(t: string) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 const str = (x: unknown, n = 200) => String(x == null ? "" : x).trim().slice(0, n);
+const link = (v: unknown) => { const m0 = str(v, 300), dg = m0.replace(/\D/g, ""); return /^https?:/i.test(m0) ? m0 : dg.length >= 9 ? "https://voovmeeting.com/p/" + dg : null; };
 const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Manila", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
 Deno.serve(async (req: Request) => {
   const h = cors(req.headers.get("origin") || "");
@@ -50,6 +52,13 @@ Deno.serve(async (req: Request) => {
     if (row.status === "done") await tell(await bosses(), "Interview report: " + x.applicant, "Teacher " + x.teacher + " sent the report. Please decide in To Do.", "m-msg");
     return out({ ok: true, sent: row.status === "done" });
   }
+  // the meeting ID: the one who leads the session adds it
+  if (op === "meet") {
+    const k = str(b.k, 20), id = +k.slice(1) || 0, v = str(b.meet, 20).replace(/\D/g, ""); if (!/^[it]\d+$/.test(k)) return out({ ok: false, error: "Not found." }, 404); if (v.length < 9 || v.length > 12) return out({ ok: false, error: "A meeting ID has 9 to 12 digits." }, 400);
+    const I = k[0] === "i", t = I ? "coe_interviews" : "coe_training_sessions", { data: x } = await db.from(t).select("*").eq("id", id).maybeSingle(); if (!x || x.status !== "scheduled") return out({ ok: false, error: "This one is no longer booked." }, 404);
+    if (!mgmt && String((I ? x.teacher : x.facilitator) || "").toLowerCase() !== me.toLowerCase()) return out({ ok: false, error: "Only the one who leads it can add the ID." }, 403);
+    const { error } = await db.from(t).update(I ? { meet: link(v), updated_at: now } : { meet_url: link(v) }).eq("id", id); return error ? out({ ok: false, error: "Not saved. Try again." }, 500) : out({ ok: true, meet: link(v) });
+  }
   if (!mgmt) return out({ ok: false, error: "Management only" }, 403);
   if (op === "meta") {   // the lists of the booking form
     const [T, S] = await Promise.all([db.from("coe_trainings").select("id,title,kind").eq("active", true).neq("kind", "selfstudy").neq("id", "coach").order("sort"), db.from("staff").select("name").in("role", ["teacher", "admin"]).ilike("status", "active%").order("name")]);
@@ -62,7 +71,7 @@ Deno.serve(async (req: Request) => {
     if (kind === "interview" && !str(x.applicant, 80)) return out({ ok: false, error: "Write the applicant's name." }, 400); if (kind !== "interview" && !who.length) return out({ ok: false, error: "Choose who attends." }, 400);
     const names = kind === "interview" ? [teacher] : [teacher, ...who]; const { data: c } = await db.rpc("coe_sessions_clash", { p_names: names, p_start: start, p_mins: mins, p_skip: k || null });
     if ((c || []).length && !b.force) return out({ ok: false, clash: c, error: "Not booked: the time is taken." });
-    const m0 = str(x.meet, 300), dg = m0.replace(/\D/g, ""), meet = /^https?:/i.test(m0) ? m0 : dg.length >= 9 ? "https://voovmeeting.com/p/" + dg : null; let id = 0, title = "", label = "";
+    const meet = link(x.meet); let id = 0, title = "", label = "";
     if (kind === "interview") { title = str(x.applicant, 80); const stage: string | null = str(x.stage, 20) || null; let step = "Interview"; if (stage) { const { data: t } = await db.from("coe_trainings").select("title").eq("id", stage).maybeSingle(); if (!t) return out({ ok: false, error: "Choose the step." }, 400); step = t.title; } label = step;
       const row = { applicant: title, teacher, stage, starts_at: start, mins, meet, book: str(x.book, 80) || null, note: str(x.note, 500) || null, updated_at: now };
       const q = k ? db.from("coe_interviews").update(row).eq("id", +k.slice(1)).neq("status", "cancelled").select("id").maybeSingle() : db.from("coe_interviews").insert({ ...row, created_by: me }).select("id").single(); const { data, error } = await q; if (error || !data) return out({ ok: false, error: "Not saved. Try again." }, 500); id = data.id; }
