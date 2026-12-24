@@ -1,4 +1,5 @@
-// CupOfEnglish · coe-session v2 (3794, 24 Dec 2026, Misty: "schedule an interview for a new applicant with teacher Pam … it reflects to her Pay too … on SCHEDULE … she should also see on her TODAY"; "TRAINING, COACHING … centralized").
+// 3796 (v3, Misty 24 Dec 22:49): the report endorses next steps (ids of coe_trainings, form.next); a booking can be one of these steps (stage).
+// CupOfEnglish · coe-session v3 (3794, 24 Dec 2026, Misty: "schedule an interview for a new applicant with teacher Pam … it reflects to her Pay too … on SCHEDULE … she should also see on her TODAY"; "TRAINING, COACHING … centralized").
 // Everything in Schedule that is not a student's class. Interviews: table coe_interviews (pay by trigger coe_interview_pay when the report is sent, 200 pesos an hour). Trainings and coachings: coe_training_sessions, as before.
 // Management: meta · list { from, to } · clash { names, start, mins, skip } · set { s, force } · cancel { k } · decide { id, decision, note }
 // Teacher (the interviewer) or management: mine · save { id, form, send, video } · upload_url { id, name } · watch { id }
@@ -39,7 +40,7 @@ Deno.serve(async (req: Request) => {
     if (x.decision && !mgmt) return out({ ok: false, error: "Management has decided already. The report can not be changed." }, 409);
     // deno-lint-ignore no-explicit-any
     const row: any = { updated_at: now }, f = b.form;
-    if (f && typeof f === "object") { const F: Record<string, unknown> = {}; ["speaking", "grammar", "teaching", "manner"].forEach((k) => { const v = Math.round(+f[k] || 0); if (v >= 1 && v <= 5) F[k] = v; }); F.obs = str(f.obs, 4000); F.rec = str(f.rec, 2000); F.advice = ["hire", "second", "no"].includes(f.advice) ? f.advice : ""; row.form = F; }
+    if (f && typeof f === "object") { const F: Record<string, unknown> = {}; ["speaking", "grammar", "teaching", "manner"].forEach((k) => { const v = Math.round(+f[k] || 0); if (v >= 1 && v <= 5) F[k] = v; }); F.obs = str(f.obs, 4000); F.rec = str(f.rec, 2000); F.advice = ["hire", "second", "no"].includes(f.advice) ? f.advice : ""; F.next = F.advice === "no" || !Array.isArray(f.next) ? [] : [...new Set(f.next.map((x: unknown) => str(x, 20)).filter((x: string) => /^[a-z][a-z0-9-]{1,19}$/.test(x)))].slice(0, 14); row.form = F; }
     const v = str(b.video, 500); if (v.startsWith("interviews/" + x.id + "/") || /^https:\/\//.test(v)) row.video = v;
     if (b.send && x.status === "scheduled") {
       const F = row.form || x.form || {}; if (new Date(x.starts_at).getTime() > Date.now()) return out({ ok: false, error: "The interview has not started yet." }, 400);
@@ -61,13 +62,14 @@ Deno.serve(async (req: Request) => {
     if (kind === "interview" && !str(x.applicant, 80)) return out({ ok: false, error: "Write the applicant's name." }, 400); if (kind !== "interview" && !who.length) return out({ ok: false, error: "Choose who attends." }, 400);
     const names = kind === "interview" ? [teacher] : [teacher, ...who]; const { data: c } = await db.rpc("coe_sessions_clash", { p_names: names, p_start: start, p_mins: mins, p_skip: k || null });
     if ((c || []).length && !b.force) return out({ ok: false, clash: c, error: "Not booked: the time is taken." });
-    const m0 = str(x.meet, 300), dg = m0.replace(/\D/g, ""), meet = /^https?:/i.test(m0) ? m0 : dg.length >= 9 ? "https://voovmeeting.com/p/" + dg : null; let id = 0, title = "";
-    if (kind === "interview") { title = str(x.applicant, 80); const row = { applicant: title, teacher, starts_at: start, mins, meet, book: str(x.book, 80) || null, note: str(x.note, 500) || null, updated_at: now };
+    const m0 = str(x.meet, 300), dg = m0.replace(/\D/g, ""), meet = /^https?:/i.test(m0) ? m0 : dg.length >= 9 ? "https://voovmeeting.com/p/" + dg : null; let id = 0, title = "", label = "";
+    if (kind === "interview") { title = str(x.applicant, 80); const stage: string | null = str(x.stage, 20) || null; let step = "Interview"; if (stage) { const { data: t } = await db.from("coe_trainings").select("title").eq("id", stage).maybeSingle(); if (!t) return out({ ok: false, error: "Choose the step." }, 400); step = t.title; } label = step;
+      const row = { applicant: title, teacher, stage, starts_at: start, mins, meet, book: str(x.book, 80) || null, note: str(x.note, 500) || null, updated_at: now };
       const q = k ? db.from("coe_interviews").update(row).eq("id", +k.slice(1)).neq("status", "cancelled").select("id").maybeSingle() : db.from("coe_interviews").insert({ ...row, created_by: me }).select("id").single(); const { data, error } = await q; if (error || !data) return out({ ok: false, error: "Not saved. Try again." }, 500); id = data.id; }
     else { const tid = kind === "coaching" ? "coach" : str(x.tid, 40); const { data: t } = await db.from("coe_trainings").select("title").eq("id", tid).maybeSingle(); if (!t) return out({ ok: false, error: "Choose the training." }, 400); title = kind === "coaching" ? str(x.note, 200) || "Coaching" : t.title;
       const row = { training_id: tid, starts_at: start, mins, facilitator: teacher, invited: who, meet_url: meet, note: str(x.note, 1000) || null };
       const q = k ? db.from("coe_training_sessions").update(row).eq("id", +k.slice(1)).select("id").maybeSingle() : db.from("coe_training_sessions").insert({ ...row, created_by: me }).select("id").single(); const { data, error } = await q; if (error || !data) return out({ ok: false, error: "Not saved. Try again." }, 500); id = data.id; }
-    await tell(names, (kind === "interview" ? "Interview: " : kind === "coaching" ? "Coaching: " : "Training: ") + title, (k ? "Changed. " : "") + when(start) + ", " + mins + " minutes. It is on your Today and Schedule.", "sess-" + kind[0] + id);
+    await tell(names, (kind === "interview" ? label + ": " : kind === "coaching" ? "Coaching: " : "Training: ") + title, (k ? "Changed. " : "") + when(start) + ", " + mins + " minutes. It is on your Today and Schedule.", "sess-" + kind[0] + id);
     return out({ ok: true, k: (kind === "interview" ? "i" : "t") + id });
   }
   if (op === "cancel") {
