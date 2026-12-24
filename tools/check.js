@@ -76,6 +76,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-class-windows-3791.js')(file)) { console.error('Class windows check failed · see above'); process.exit(1); }   // 3791
     if (await require('./test-valid-slots-3792.js')(file)) { console.error('Validity page and open slots check failed · see above'); process.exit(1); }   // 3792
     if (await require('./test-todo-lines-3793.js')(file)) { console.error('To Do lines check failed · see above'); process.exit(1); }   // 3793
+    if (await require('./test-sessions-3794.js')(file)) { console.error('Interviews check failed · see above'); process.exit(1); }   // 3794
     if (await require('./test-enquiry-still-3738.js')(file)) { console.error('Enquiries still check failed · see above'); process.exit(1); }   // 3738
     if (await require('./test-one-state-3739.js')(file)) { console.error('One state check failed · see above'); process.exit(1); }   // 3739
     if (await require('./test-bookpick-3740.js')(file)) { console.error('Book list check failed · see above'); process.exit(1); }   // 3740

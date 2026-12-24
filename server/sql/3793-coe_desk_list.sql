@@ -1,4 +1,4 @@
--- 3793 (24 Dec 2026): live definition. Backups in docs: sys:backup:desk3793, sys:backup:opscheck3793
+-- 3793, 3794 (24 Dec 2026): live definition. Backups in docs: sys:backup:desk3793, sys:backup:avail3794
 CREATE OR REPLACE FUNCTION public.coe_desk_list()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -170,6 +170,12 @@ begin
   -- notes for the teacher: still true? · asked by a teacher
   select count(*) into n from (select id from coe_tnotes where removed_at is null and check_on <= t union all select id from coe_tnote_sugg where status = 'new' or status is null) z;
   if n > 0 then q := q || jsonb_build_object('k', 'tnotes:' || t || ':' || n, 'kind', 'open', 'act', 'open', 'w', 'Celine', 'g', 'This Week', 'c', 'blue', 'b', n, 'bs', case when n = 1 then 'note' else 'notes' end, 't', 'Notes for Teachers', 'u', 'Check whether they are still true.', 'd', '[]'::jsonb, 'x', jsonb_build_object('list', 'tn3562'), 'o', 360); end if;
+
+  -- 3794: interviews of applicants: the report is here (decide), or it is still missing 3 hours after the interview
+  for rx in select i.* from coe_interviews i where i.status = 'done' and i.decision is null or i.status = 'scheduled' and i.starts_at + make_interval(mins => i.mins) < now() - interval '3 hours' order by i.starts_at loop
+    q := q || jsonb_build_object('k', 'iv:' || rx.id || ':' || rx.status, 'kind', 'open', 'act', 'open', 'w', case when rx.status = 'done' then 'You' else 'Celine' end, 'g', 'Today', 'c', case when rx.status = 'done' then 'violet' else 'amber' end, 'b', 'Hire', 'bs', '', 't', rx.applicant,
+      'u', case when rx.status = 'done' then coe_desk_t(rx.teacher) || ' sent the interview report. ' || case rx.form->>'advice' when 'hire' then 'Advice: hire.' when 'second' then 'Advice: second interview.' when 'no' then 'Advice: not suitable.' else '' end || ' Please decide.' else 'Interviewed by ' || coe_desk_t(rx.teacher) || '. The report is not sent yet.' end,
+      'd', jsonb_build_array(jsonb_build_array('Interview', to_char(rx.starts_at at time zone 'Asia/Manila', 'Dy FMDD Mon, HH24:MI')), jsonb_build_array('Teacher', coe_desk_t(rx.teacher))), 'x', jsonb_build_object('go', 'schedule', 'iv', rx.id, 'st', rx.status, 'teacher', rx.teacher), 'o', case when rx.status = 'done' then 8 else 130 end); end loop;
 
   -- enquiries with nothing new for 2 days and no trial booked (3771)
   for rx in select q0.enq_id, q0.name, q0.program, q0.source, q0.age, coalesce(nullif(q0.updated::text, ''), q0.logged_at::text) up, q0.sent, q0.by_name from coe_enquiries q0 where q0.removed_at is null and coalesce(nullif(q0.status, ''), 'New') = 'New' and left(coalesce(nullif(q0.updated::text, ''), q0.logged_at::text), 10) ~ '^\d{4}-\d\d-\d\d$' and left(coalesce(nullif(q0.updated::text, ''), q0.logged_at::text), 10)::date <= t - 2 loop
