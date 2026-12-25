@@ -10,6 +10,7 @@ all("  function renderBooks(){ if(window.bkLib2) return bkLib2(LIB, LQ);", "  wi
 all("  window.bkRuleHtml = box;", "  window.bkRuleHtml = box; window.bk3810 = Object.assign(window.bk3810 || {}, { rule: TXT });");
 all("(isMgr() ? 'Groups' : 'GROUPS')", "'Groups'"); all("(isMgr() ? 'Direct' : 'DIRECT')", "'Direct'");
 all("var dd = d.length > 18 ? d.slice(0, 17) + '\\u2026' : d;", "var mx = isMgr() ? 18 : 30, dd = d.length > mx ? d.slice(0, mx - 1) + '\\u2026' : d;   /* 3810: teachers read the whole title */");
+all("[/^business/, '#8E24AA', 'Business Partner', 3, 2]", "[/^(business|b[abc]\\d)/, '#8E24AA', 'Business Partner', 3, 2]");   /* the real codes are ba1 to bb2p: they stood under Kids, for management too */
 all("COE_V = 3159", "COE_V = 3160");
 { const a = '<i id="end3761" hidden></i>', d = path.join(__dirname, '3810'); if(s.split(a).length !== 2) throw new Error('end'); s = s.replace(a, () => '<style id="css3810">\n' + fs.readFileSync(path.join(d, 'a.css'), 'utf8') + '</style>\n<script id="b3810">\n' + fs.readFileSync(path.join(d, 'a.js'), 'utf8') + '</script>\n' + a); }
 fs.writeFileSync(f, s);
