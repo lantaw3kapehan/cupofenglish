@@ -1,3 +1,4 @@
+// 3811 (v5, Misty 25 Dec 20:24): a next step of an applicant is called a training in the messages.
 // 3797 (v4, Misty 25 Dec 01:22 "The MEETING ID, the trainer adds it on their schedule"): meet { k, meet } by the one who leads the session.
 // 3796 (v3, Misty 24 Dec 22:49): the report endorses next steps (ids of coe_trainings, form.next); a booking can be one of these steps (stage).
 // CupOfEnglish · coe-session v3 (3794, 24 Dec 2026, Misty: "schedule an interview for a new applicant with teacher Pam … it reflects to her Pay too … on SCHEDULE … she should also see on her TODAY"; "TRAINING, COACHING … centralized").
