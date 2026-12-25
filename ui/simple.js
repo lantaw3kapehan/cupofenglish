@@ -222,15 +222,17 @@
     el.classList.remove('cso-h'); const b = bar(); if(!b) return; if(el.parentNode === b) return; const lv = b.querySelector(':scope > .lv'); if(lv && lv.nextSibling) b.insertBefore(el, lv.nextSibling); else b.appendChild(el); }
   /* 3811 (Misty 25 Dec 20:23 "this time is duplicated and repetitive"): while this clock is on screen the page's own clock shows only the time now, never a second "n min left" */
   function one3811(){ try{ document.documentElement.classList.toggle('coe-clk1', !!(CLK && CLK.isConnected && CLK.getClientRects().length)); }catch(e){} }
-  if(CLASSPG){ const c1 = document.createElement('style'); c1.textContent = 'html.coe-clk1 #clkL,html.coe-clk1 .coe-clk > span{display:none!important}'; (document.head || document.documentElement).appendChild(c1); setInterval(one3811, 1000); }
+  if(CLASSPG){ const c1 = document.createElement('style'); c1.textContent = 'html.coe-clk1 #clkL,html.coe-clk1 .coe-clk > span{display:none!important}'
+    /* 3811 (Misty 25 Dec 20:41 "the timer can be minimal … just for the teacher to be reminded"): plain small text; colour only near the end */
+    + '.cso-clk:not(.amber){background:none;border-color:transparent;padding:0;font-weight:500;color:#5E5A76}.clk b,.coe-clk b{font-size:15px!important;font-weight:600!important;color:#5E5A76!important}.clk span:not(.warn):not(.over),.coe-clk span:not(.warn):not(.over){background:none!important;padding:0!important;font-weight:500!important;font-size:14px!important;color:#5E5A76!important}'; (document.head || document.documentElement).appendChild(c1); setInterval(one3811, 1000); }
   function paintClock(){ if(!CLASSPG) return; if(!CN || !CN.end){ if(CLK) CLK.remove(); CLK = null; try{ nextWrap(false); }catch(e){} return; }
-    const end = new Date(CN.end).getTime(), start = new Date(CN.start).getTime(), now = Date.now(), left = Math.ceil((end - now) / 6e4), f = Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start)));
+    const end = new Date(CN.end).getTime(), start = new Date(CN.start).getTime(), now = Date.now(), left = Math.ceil((end - now) / 6e4);
     if(left < -2){ if(CLK) CLK.remove(); CLK = null; try{ nextWrap(false); }catch(e){} return; }
     if(!CLK){ CLK = document.createElement('span'); CLK.className = 'cso cso-clk'; CLK.setAttribute('data-nocopy', ''); CLK.setAttribute('data-layout-ok', 'class clock chip'); CLK.title = 'Class time from the schedule · tap to wrap up'; CLK.setAttribute('role', 'button'); CLK.tabIndex = 0; CLK.style.cursor = 'pointer';
       CLK.onclick = () => { log('wrap:open'); wrapUp(); }; CLK.onkeydown = e => { if(e.key === 'Enter'){ log('wrap:open'); wrapUp(); } }; }   /* 3545: the clock opens Wrap up any time */
     const WARN = 2;   /* 3604 (Misty 14 Dec 18:43 "make it 2 minutes only"): the wrap-up comes in the last 2 minutes (3545: was 3) */
     mount(CLK); CLK.classList.toggle('amber', left <= WARN); one3811();
-    CLK.innerHTML = ring(f) + '<span>' + (left > 0 ? left + ' min left' : 'Time is up') + '</span><span class="w" style="font-weight:500;opacity:.8">· ends ' + fmtT(CN.end) + '</span>';
+    CLK.innerHTML = '<span>' + (left > 0 ? left + ' min left' : 'Time is up') + '</span>'; CLK.title = 'Ends ' + fmtT(CN.end) + ', tap to wrap up';
     const key = CN.code + '|' + CN.end; let wuo = false; try{ wuo = !!sessionStorage.getItem('coe.wuo.' + key); }catch(e){} try{ nextWrap(left <= WARN && left > -2 && !wuo); }catch(e){}
     if(left <= WARN && left > 0 && noted !== key){ try{ if(sessionStorage.getItem('coe.wu5.' + key)) { noted = key; return; } sessionStorage.setItem('coe.wu5.' + key, '1'); }catch(e){} noted = key; note5(left); } }
   /* 3604 (Misty 14 Dec 18:43 "teachers said they just ignore it", mock checked 20:00 "yes go ahead"): in the last 2 minutes the bar's Next
