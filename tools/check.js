@@ -84,6 +84,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-cuppy-loop-3805.js')(file)) { console.error('Cuppy loop check failed · see above'); process.exit(1); }   // 3805
     if (await require('./test-teacher-still-3806.js')(file)) { console.error('Teacher stillness check failed · see above'); process.exit(1); }   // 3806
     if (await require('./test-teacher-windows-3808.js')(file)) { console.error('Teacher windows check failed · see above'); process.exit(1); }   // 3808
+    if (await require('./test-teacher-trainings-contract-3809.js')(file)) { console.error('Teacher trainings check failed · see above'); process.exit(1); }   // 3809
     if (await require('./test-enquiry-still-3738.js')(file)) { console.error('Enquiries still check failed · see above'); process.exit(1); }   // 3738
     if (await require('./test-one-state-3739.js')(file)) { console.error('One state check failed · see above'); process.exit(1); }   // 3739
     if (await require('./test-bookpick-3740.js')(file)) { console.error('Book list check failed · see above'); process.exit(1); }   // 3740
