@@ -45,11 +45,11 @@ Deno.serve(async (req: Request) => {
     if (f && typeof f === "object") { const F: Record<string, unknown> = {}; ["speaking", "grammar", "teaching", "manner"].forEach((k) => { const v = Math.round(+f[k] || 0); if (v >= 1 && v <= 5) F[k] = v; }); F.obs = str(f.obs, 4000); F.rec = str(f.rec, 2000); F.advice = ["hire", "second", "no"].includes(f.advice) ? f.advice : ""; F.next = F.advice === "no" || !Array.isArray(f.next) ? [] : [...new Set(f.next.map((x: unknown) => str(x, 20)).filter((x: string) => /^[a-z][a-z0-9-]{1,19}$/.test(x)))].slice(0, 14); row.form = F; }
     const v = str(b.video, 500); if (v.startsWith("interviews/" + x.id + "/") || /^https:\/\//.test(v)) row.video = v;
     if (b.send && x.status === "scheduled") {
-      const F = row.form || x.form || {}; if (new Date(x.starts_at).getTime() > Date.now()) return out({ ok: false, error: "The interview has not started yet." }, 400);
+      const F = row.form || x.form || {}; if (new Date(x.starts_at).getTime() > Date.now()) return out({ ok: false, error: (x.stage ? "The training" : "The interview") + " has not started yet." }, 400);
       if (String(F.obs || "").length < 10 || !F.advice) return out({ ok: false, error: "Write your observations and choose a recommendation." }, 400); row.status = "done"; row.sent_at = now;
     }
     const { error } = await db.from("coe_interviews").update(row).eq("id", x.id); if (error) return out({ ok: false, error: "Not saved. Try again." }, 500);
-    if (row.status === "done") await tell(await bosses(), "Interview report: " + x.applicant, "Teacher " + x.teacher + " sent the report. Please decide in To Do.", "m-msg");
+    if (row.status === "done") await tell(await bosses(), (x.stage ? "Training report: " : "Interview report: ") + x.applicant, "Teacher " + x.teacher + " sent the report. Please decide in To Do.", "m-msg");
     return out({ ok: true, sent: row.status === "done" });
   }
   // the meeting ID: the one who leads the session adds it
@@ -78,13 +78,13 @@ Deno.serve(async (req: Request) => {
     else { const tid = kind === "coaching" ? "coach" : str(x.tid, 40); const { data: t } = await db.from("coe_trainings").select("title").eq("id", tid).maybeSingle(); if (!t) return out({ ok: false, error: "Choose the training." }, 400); title = kind === "coaching" ? str(x.note, 200) || "Coaching" : t.title;
       const row = { training_id: tid, starts_at: start, mins, facilitator: teacher, invited: who, meet_url: meet, note: str(x.note, 1000) || null };
       const q = k ? db.from("coe_training_sessions").update(row).eq("id", +k.slice(1)).select("id").maybeSingle() : db.from("coe_training_sessions").insert({ ...row, created_by: me }).select("id").single(); const { data, error } = await q; if (error || !data) return out({ ok: false, error: "Not saved. Try again." }, 500); id = data.id; }
-    await tell(names, (kind === "interview" ? label + ": " : kind === "coaching" ? "Coaching: " : "Training: ") + title, (k ? "Changed. " : "") + when(start) + ", " + mins + " minutes. It is on your Today and Schedule.", "sess-" + kind[0] + id);
+    await tell(names, (kind === "interview" ? (label === "Interview" ? "Interview: " : "Training, " + label + ": ") : kind === "coaching" ? "Coaching: " : "Training: ") + title, (k ? "Changed. " : "") + when(start) + ", " + mins + " minutes. It is on your Today and Schedule.", "sess-" + kind[0] + id);
     return out({ ok: true, k: (kind === "interview" ? "i" : "t") + id });
   }
   if (op === "cancel") {
     const k = str(b.k, 20), id = +k.slice(1), t = k[0] === "i" ? "coe_interviews" : "coe_training_sessions"; const { data: x } = await db.from(t).select("*").eq("id", id || 0).maybeSingle(); if (!x) return out({ ok: false, error: "Not found." }, 404); if (x.status === "done") return out({ ok: false, error: "This one is finished and paid. It can not be cancelled." }, 409);
     const { error } = await db.from(t).update({ status: "cancelled" }).eq("id", id); if (error) return out({ ok: false, error: "Not saved. Try again." }, 500);
-    await tell(k[0] === "i" ? [x.teacher] : [x.facilitator, ...(x.invited || [])], k[0] === "i" ? "Interview cancelled: " + x.applicant : "Session cancelled", when(x.starts_at), "sess-c" + id); return out({ ok: true });
+    await tell(k[0] === "i" ? [x.teacher] : [x.facilitator, ...(x.invited || [])], k[0] === "i" ? (x.stage ? "Training cancelled: " : "Interview cancelled: ") + x.applicant : "Session cancelled", when(x.starts_at), "sess-c" + id); return out({ ok: true });
   }
   if (op === "decide") {
     const d = str(b.decision, 10); if (!["hired", "second", "no"].includes(d)) return out({ ok: false, error: "Choose the decision." }, 400); const x = await iv(+b.id); if (!x || x.status !== "done") return out({ ok: false, error: "The report is not sent yet." }, 409);

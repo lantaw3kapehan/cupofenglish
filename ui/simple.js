@@ -220,13 +220,16 @@
   function mount(el){ if(!el) return; const h = head();
     if(h){ if(el.parentNode !== h){ el.classList.add('cso-h'); const r = h.querySelector(':scope > .r'); if(r) h.insertBefore(el, r); else h.appendChild(el); } h.querySelectorAll(':scope > .cso-h').forEach((c, i) => c.classList.toggle('cso-h1', i === 0)); return; }
     el.classList.remove('cso-h'); const b = bar(); if(!b) return; if(el.parentNode === b) return; const lv = b.querySelector(':scope > .lv'); if(lv && lv.nextSibling) b.insertBefore(el, lv.nextSibling); else b.appendChild(el); }
+  /* 3811 (Misty 25 Dec 20:23 "this time is duplicated and repetitive"): while this clock is on screen the page's own clock shows only the time now, never a second "n min left" */
+  function one3811(){ try{ document.documentElement.classList.toggle('coe-clk1', !!(CLK && CLK.isConnected && CLK.getClientRects().length)); }catch(e){} }
+  if(CLASSPG){ const c1 = document.createElement('style'); c1.textContent = 'html.coe-clk1 #clkL,html.coe-clk1 .coe-clk > span{display:none!important}'; (document.head || document.documentElement).appendChild(c1); setInterval(one3811, 1000); }
   function paintClock(){ if(!CLASSPG) return; if(!CN || !CN.end){ if(CLK) CLK.remove(); CLK = null; try{ nextWrap(false); }catch(e){} return; }
     const end = new Date(CN.end).getTime(), start = new Date(CN.start).getTime(), now = Date.now(), left = Math.ceil((end - now) / 6e4), f = Math.max(0, Math.min(1, (now - start) / Math.max(1, end - start)));
     if(left < -2){ if(CLK) CLK.remove(); CLK = null; try{ nextWrap(false); }catch(e){} return; }
     if(!CLK){ CLK = document.createElement('span'); CLK.className = 'cso cso-clk'; CLK.setAttribute('data-nocopy', ''); CLK.setAttribute('data-layout-ok', 'class clock chip'); CLK.title = 'Class time from the schedule · tap to wrap up'; CLK.setAttribute('role', 'button'); CLK.tabIndex = 0; CLK.style.cursor = 'pointer';
       CLK.onclick = () => { log('wrap:open'); wrapUp(); }; CLK.onkeydown = e => { if(e.key === 'Enter'){ log('wrap:open'); wrapUp(); } }; }   /* 3545: the clock opens Wrap up any time */
     const WARN = 2;   /* 3604 (Misty 14 Dec 18:43 "make it 2 minutes only"): the wrap-up comes in the last 2 minutes (3545: was 3) */
-    mount(CLK); CLK.classList.toggle('amber', left <= WARN);
+    mount(CLK); CLK.classList.toggle('amber', left <= WARN); one3811();
     CLK.innerHTML = ring(f) + '<span>' + (left > 0 ? left + ' min left' : 'Time is up') + '</span><span class="w" style="font-weight:500;opacity:.8">· ends ' + fmtT(CN.end) + '</span>';
     const key = CN.code + '|' + CN.end; let wuo = false; try{ wuo = !!sessionStorage.getItem('coe.wuo.' + key); }catch(e){} try{ nextWrap(left <= WARN && left > -2 && !wuo); }catch(e){}
     if(left <= WARN && left > 0 && noted !== key){ try{ if(sessionStorage.getItem('coe.wu5.' + key)) { noted = key; return; } sessionStorage.setItem('coe.wu5.' + key, '1'); }catch(e){} noted = key; note5(left); } }
@@ -407,6 +410,6 @@
   if(CLASSPG){ const tick = () => { cnLoad().then(() => { try{ sSync(); paintClock(); paintStars(); }catch(e){} }); };
     tick(); setInterval(tick, 15000); try{ new MutationObserver(() => { if(CLK && !CLK.isConnected) mount(CLK); if(STAR && !STAR.isConnected) mount(STAR); if(!STAR && young() && !window.coeOwnStars && bar()) paintStars(); if(!CLK && CN && bar()) paintClock(); }).observe(document.body, { childList: true, subtree: true }); }catch(e){}
     /* 3589: the class view opens and closes by body's class · move the clock and stars between the header and the bar at once */
-    try{ let was = ''; new MutationObserver(() => { const now = document.body.className; if(now === was) return; was = now; [CLK, STAR, PCHIP].forEach(x => { try{ if(x && x.isConnected) mount(x); }catch(e){} }); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', () => [CLK, STAR, PCHIP].forEach(x => { try{ if(x && x.isConnected) mount(x); }catch(e){} })); }catch(e){} }
+    try{ let was = ''; new MutationObserver(() => { const now = document.body.className; if(now === was) return; was = now; [CLK, STAR, PCHIP].forEach(x => { try{ if(x && x.isConnected) mount(x); }catch(e){} }); one3811(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', () => [CLK, STAR, PCHIP].forEach(x => { try{ if(x && x.isConnected) mount(x); }catch(e){} })); }catch(e){} }
   window.coeSimple = { buttons, open, picture, close, big };
 })();
