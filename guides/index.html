@@ -123,9 +123,19 @@ a.gk:hover{transform:none;box-shadow:0 4px 14px rgba(43,34,83,.07);border-color:
 .chip{flex:none;font-size:11px;font-weight:700;letter-spacing:.02em;color:#0E6F68;background:#E6F3F2;border-radius:999px;padding:1px 8px}
 .gk.off .tp{background:#F1F2F5}.gk.off .big{color:#8A8FA0}
 </style>
+<link rel="stylesheet" href="../ui/pick.css?v=3814">
+<style id="s3814">/* 3814: one grid for all guides, filters by kind, a small search; an opened guide is unchanged */
+.wrap{max-width:1180px;padding:20px 24px 48px}
+.gh14{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}.gh14 p{margin:2px 0 0;font-size:14px;color:#5E5A76}
+.ga14{display:flex;align-items:center;gap:10px;flex:0 1 380px;min-width:0}.ga14 img{width:44px;height:44px;object-fit:contain;flex:none}.ga14 input{flex:1;min-width:0;height:40px;padding:0 14px;border:1px solid #CFCBDC;border-radius:10px;background:#fff;font:400 15px 'COE Card Inter',Inter,sans-serif;color:#2B2253}
+.nf{font-size:14px;color:#8A5A00}.nf:not(:empty){margin-bottom:12px}#gc14{margin-bottom:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:0}.cat,.cat .grid3{display:contents}.cat h2.cc{display:none}
+.gk14{display:block;font-size:12.5px;font-weight:600;line-height:16px}
+@media (max-width:700px){.wrap{padding:16px 14px 32px}.ga14{flex:1 1 100%}.cats{grid-template-columns:1fr;gap:8px}.gk{padding:12px 14px}}
+</style>
 </head>
 <body>
-<div class="bar"><div class="in"><img src="../reader/logo.png" alt="CupOfEnglish"><span class="sp"></span><a class="back" id="back" href="../">
+<div class="pkbar"><div class="in"><img class="lg" src="../reader/logo.png" alt="CupOfEnglish"><span class="sp"></span><a class="pkb" id="back" href="../">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Back to the App</span></a></div></div>
 <div class="wrap" id="root"></div>
 <div class="zoom" id="zoom"><img alt=""><button type="button" class="zx">Close ✕</button><div class="zh">Swipe to move around · tap to close</div></div>
@@ -147,22 +157,22 @@ const pics=g=>(g.parts||[]).filter(p=>p.img).length;
 /* 3159: management guides only for management (the app's sign-in on this device) */
 let MG=(()=>{try{return localStorage.getItem('coe.guides.mg')==='1'}catch(e){return false}})();
 const vis=()=>G.filter(g=>!g.mgmt||MG);
-let GQ='';
+let GQ='',GC='';
 /* 3365: search the guides by words in the title or summary; every word must match */
 function gFind(){ const W=GQ.toLowerCase().split(/\s+/).filter(Boolean); let n=0;
-  document.querySelectorAll('.cat').forEach(c=>{ let k=0; c.querySelectorAll('.gk').forEach(g=>{ const ok=!W.length||W.every(w=>(g.dataset.q||'').indexOf(w)>-1); g.style.display=ok?'':'none'; if(ok)k++; }); c.style.display=k?'':'none'; n+=k; });
+  document.querySelectorAll('.cat').forEach(c=>{ let k=0; c.querySelectorAll('.gk').forEach(g=>{ const ok=!W.length||W.every(w=>(g.dataset.q||'').indexOf(w)>-1); g.style.display=ok?'':'none'; if(ok)k++; }); const cx=c.dataset.c; if(GC&&cx!==GC&&!W.length)k=0; c.style.display=k?'':'none'; n+=k; });
   const nf=document.getElementById('gn3365'); if(nf) nf.textContent=W.length&&!n?'No guide for that yet. Try another word, or ask in Team Chat.':''; }
 function list(){
   document.title='CupOfEnglish · Guides';
-  let h='<div class="hero"><div><div class="eyebrow">Help</div><h1>Guides</h1><p>Short picture guides for the app. New and updated guides are marked.</p></div></div>'
-    +'<div class="cup3365"><img src="../ui/cuppy/teacher-badge.png" alt=""><div class="g"><b>Ask Teacher Cuppy</b><span>How to use the app, step by step.</span><input id="gq3365" type="search" autocomplete="off" placeholder="Search: &quot;upload a class video&quot;" value="'+esc(GQ)+'"><div class="nf" id="gn3365"></div></div></div><div class="cats">';   /* 3365: Teacher Cuppy hosts the page, with a search */
+  let h='<div class="gh14"><div><h1 class="pkh1">Guides</h1><p>Short picture guides for the app.</p></div><label class="ga14"><img src="../ui/cuppy/teacher-badge.png" alt=""><input id="gq3365" type="search" autocomplete="off" aria-label="Search the guides" placeholder="Ask Teacher Cuppy: upload a video" value="'+esc(GQ)+'"></label></div><div class="nf" id="gn3365"></div><div class="pkseg" id="gc14"></div><div class="cats">';   /* 3365: Teacher Cuppy hosts the search · 3814: one grid, filters by kind */
   const V=vis(),cats=[...new Set(V.map(g=>g.cat||'Other'))];
+  if(GC&&!cats.includes(GC))GC=''; setTimeout(()=>{const b=document.getElementById('gc14');if(!b)return;b.innerHTML=[['','All',V.length]].concat(cats.map(c=>[c,c,V.filter(g=>(g.cat||'Other')===c).length])).map(x=>'<button type="button" data-c="'+esc(x[0])+'"'+(x[0]===GC?' class="on"':'')+'>'+esc(x[1])+' <small>'+x[2]+'</small></button>').join('');b.querySelectorAll('button').forEach(e=>e.onclick=()=>{GC=e.dataset.c;b.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===e));gFind()})},0);
   cats.forEach(c=>{ const L=V.filter(g=>(g.cat||'Other')===c).sort((a,b)=>(a.soon?1:0)-(b.soon?1:0));
     const CC={'Management':['#E6F3F2','#0E6F68'],'Getting Started':['#F1EEFB','#5B4BB7'],'Rules':['#FEF3F2','#B42318'],'Messages':['#EAF2FD','#1D5FA8'],'Classes':['#FFF4E0','#8A5A00'],'My Records':['#ECF7EF','#25704A'],'Homework':['#FCEEF5','#A3346B']}[c]||['#F1F2F5','#4B5563'];
-    h+='<section class="cat"><h2 class="cc" style="--cb:'+CC[0]+';--cf:'+CC[1]+'">'+esc(c)+' <small>'+L.length+'</small></h2><div class="grid3">'+L.map(g=>{
+    h+='<section class="cat" data-c="'+esc(c)+'"><h2 class="cc" style="--cb:'+CC[0]+';--cf:'+CC[1]+'">'+esc(c)+' <small>'+L.length+'</small></h2><div class="grid3">'+L.map(g=>{
       const th=g.thumb||g.cover||((g.parts||[]).find(p=>p.img)||{}).img;
       const top='<div class="tp"><div class="big">'+svg(g.icon,20)+'</div></div>', chip=g.soon?'<span class="chip" style="color:#6B7280;background:#F1F2F5">Soon</span>':fresh(g)?'<span class="chip">'+(seenAll()[g.id]?'Updated':'New')+'</span>':'';
-      const body='<div class="bd2"><h3>'+esc(g.title)+chip+'</h3><p>'+esc(g.sum)+'</p>'+(g.soon?'':'<div class="vw" data-vw="'+g.id+'"></div>')+'<div class="ft2">'+(g.soon?'<span>Coming soon</span>':'<span>'+(pics(g)?pics(g)+(pics(g)==1?' picture':' pictures'):(g.parts||[]).length+' steps')+(g.mins?' · '+g.mins+' min':'')+'</span><span class="op" data-op="'+g.id+'"></span><b>Open guide ›</b>')+'</div></div>';
+      const body='<div class="bd2"><span class="gk14" style="color:'+CC[1]+'">'+esc(c)+'</span><h3>'+esc(g.title)+chip+'</h3><p>'+esc(g.sum)+'</p>'+(g.soon?'':'<div class="vw" data-vw="'+g.id+'"></div>')+'<div class="ft2">'+(g.soon?'<span>Coming soon</span>':'<span>'+(pics(g)?pics(g)+(pics(g)==1?' picture':' pictures'):(g.parts||[]).length+' steps')+(g.mins?' · '+g.mins+' min':'')+'</span><span class="op" data-op="'+g.id+'"></span><b>Open guide ›</b>')+'</div></div>';
       const dq=' data-q="'+esc((g.title+' '+(g.sum||'')+' '+(g.cat||'')).toLowerCase())+'"';
       return g.soon?'<div class="gk off"'+dq+'>'+top+body+'</div>':'<a class="gk"'+dq+' href="#'+g.id+'">'+top+body+'</a>'; }).join('')+'</div></section>'; });
   root.innerHTML=h+'</div>';scrollTo(0,0);gFind();const gi=document.getElementById('gq3365');if(gi)gi.oninput=()=>{GQ=gi.value;gFind();};stats().then(r=>{const m=!!(r&&r.mgmt);try{localStorage.setItem('coe.guides.mg',m?'1':'0')}catch(e){}if(r&&m!==MG){MG=m;list();return}paint(r)});
@@ -192,9 +202,9 @@ function go(){const [id,sec]=location.hash.slice(1).split('/'),g=vis().find(x=>x
 root.addEventListener('click',e=>{const im=e.target.closest('figure img');if(im){Z.firstChild.src=im.src;Z.firstChild.style.width=innerWidth<760?Math.min(im.naturalWidth||1400,1400)+'px':'';Z.classList.add('on');Z.scrollTo(0,0);document.body.style.overflow='hidden'}});   /* 2906: on a phone the picture opens large enough to read; swipe to move around */
 Z.addEventListener('click',()=>{Z.classList.remove('on');document.body.style.overflow=''});
 addEventListener('keydown',e=>{if(e.key==='Escape')Z.click()});
-try{if(window.opener||history.length<2){const b=document.getElementById('back');b.onclick=e=>{if(window.opener){e.preventDefault();window.close()}}}}catch(e){}
 addEventListener('hashchange',go);go();
 })();
 </script>
+<script src="../ui/pick.js?v=3814"></script>
 </body>
 </html>
