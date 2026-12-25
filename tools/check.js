@@ -79,6 +79,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-interview-board-3795.js')()) { console.error('Interview board check failed · see above'); process.exit(1); }   // 3795
     if (await require('./test-teacher-3800.js')(file)) { console.error('Teacher screens check failed · see above'); process.exit(1); }   // 3800
     if (await require('./test-teacher-notices-3801.js')(file)) { console.error('Teacher notices check failed · see above'); process.exit(1); }   // 3801
+    if (await require('./test-teacher-pay-3802.js')(file)) { console.error('Teacher pay check failed · see above'); process.exit(1); }   // 3802
     if (await require('./test-enquiry-still-3738.js')(file)) { console.error('Enquiries still check failed · see above'); process.exit(1); }   // 3738
     if (await require('./test-one-state-3739.js')(file)) { console.error('One state check failed · see above'); process.exit(1); }   // 3739
     if (await require('./test-bookpick-3740.js')(file)) { console.error('Book list check failed · see above'); process.exit(1); }   // 3740
