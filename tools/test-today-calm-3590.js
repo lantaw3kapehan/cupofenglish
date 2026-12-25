@@ -7,7 +7,7 @@ module.exports = function(file){
   need('tdCols sends Time-in to the main column', /Today\.s classes\|Coming up\|\^\\s\*Time-in/.test(s));
   need('3359 painter leaves the one-line Brew in the main column', s.includes("c.classList.contains('c3590') && c.parentNode && c.parentNode.classList.contains('tcol-main')"));
   need('3359 painter keeps c3590, keep2773 and open', s.includes("c.classList.contains('keep2773') ? 'keep2773' : ''"));
-  need('b3590 moves Brew only when it is not already last', s.includes("(c.parentNode !== main || main.lastElementChild !== c)"));
+  need('b3590 moves Brew only when it is not already at the end, before the More button (3805)', s.includes("(c.parentNode !== main || c.nextElementSibling !== at5)"));
   ['#v-today #lxNote.w3590{display:none', '#v-today .cn95 > .it ~ .it', '#v-today .x21c .i'].forEach(r => need('css3590 has ' + r, s.includes(r)));
   need('3591: the Final warning box is put back when another redraw takes it out', /keep3591[\s\S]{0,400}\$\('ftBox'\) \|\| !window\._FTLAST\) return;/.test(s));
   bad.forEach(b => console.error('Today calm check: ' + b));
