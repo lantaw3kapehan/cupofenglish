@@ -87,6 +87,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-teacher-trainings-contract-3809.js')(file)) { console.error('Teacher trainings check failed · see above'); process.exit(1); }   // 3809
     if (await require('./test-teacher-activity-books-chat-3810.js')(file)) { console.error('Teacher activity check failed · see above'); process.exit(1); }   // 3810
     if (await require('./test-one-clock-3811.js')(file)) { console.error('Class clock check failed · see above'); process.exit(1); }   // 3811
+    if (await require('./test-saved-copy-3812.js')(file)) { console.error('Saved copy check failed · see above'); process.exit(1); }   // 3812
     if (await require('./test-enquiry-still-3738.js')(file)) { console.error('Enquiries still check failed · see above'); process.exit(1); }   // 3738
     if (await require('./test-one-state-3739.js')(file)) { console.error('One state check failed · see above'); process.exit(1); }   // 3739
     if (await require('./test-bookpick-3740.js')(file)) { console.error('Book list check failed · see above'); process.exit(1); }   // 3740

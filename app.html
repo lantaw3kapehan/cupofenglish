@@ -2224,7 +2224,7 @@ function sbDoc(key){ return new Promise(res => { (SB_WANT[key] = SB_WANT[key] ||
   Object.keys(W).forEach(k => W[k].forEach(f => f(docs[k] || null))); }, 25); }); }
 let SB_RD = 0;
 function sbRedraw(fn, args, data){ try{
-  if(fn === 'getBootstrap'){ if(D && !D.mgr && data && data.me){ D = data; store('set', KEY_D, JSON.stringify(D)); render(); } return; }
+  if(fn === 'getBootstrap'){ if(D && !D.mgr && data && data.me){ D = data; keepD3812(); render(); } return; }
   if(fn === 'mgmtStudent' || fn === 'tStudent'){ const code = args[1]; try{ store('set', 'coe.stu.' + code, JSON.stringify(data)); }catch(e){} if(window._stuOpen === code && STU && STU.code === code && $('sheet').classList.contains('on') && $('stuSch')){ STU.r = data; stuRender(); } return; }
   if(fn === 'mgmtStuClasses' || fn === 'tStuClasses'){ const code = args[1]; CLSM[code] = data; if(STU && STU.code === code){ STU.cls = data; const el = $('stuSch'); if(el) el.innerHTML = stuSched(data); } return; }
   clearTimeout(SB_RD); SB_RD = setTimeout(() => bg(() => { try{ if((VIEW === 'astudents' || VIEW === 'stl')) loadStudents(); else if((VIEW === 'schedule' || VIEW === 'sch')) loadSchedule(0, true); else if(VIEW === 'growth' || VIEW === 'qa') loadGrowth(); else if(VIEW === 'pay' || VIEW === 'mypay') loadMyReady(); else { const S = SCREENS[VIEW]; if(S) S[2](true); } }catch(e){} }), 300);
@@ -2345,11 +2345,12 @@ const dayLabel = ymd => { const d = new Date(ymd+'T00:00:00'), t = new Date(); t
 const diff = Math.round((d - t)/864e5); return diff===0?'Today':diff===1?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}); };
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600); }
 
+function keepD3812(){ store('set', 'coe.data.tk', String(TOKEN || '').slice(-12)); store('set', KEY_D, JSON.stringify(D)); }   /* 3812: the saved copy and whose sign-in it is */
 function boot(){                         
 if(!LIVE) show('pv');
 setMode(MODE);
 if(!TOKEN){ show('login'); return; }
-const cached = store('get', KEY_D);
+let cached = store('get', KEY_D); { const t = store('get', 'coe.data.tk'); if(cached && t && t !== String(TOKEN).slice(-12)){ store('del', KEY_D); store('del', 'coe.data.tk'); cached = null; D = null; } }   /* 3812 */
 try{ window.__t3471 = Object.assign(window.__t3471 || {}, { boot: performance.now(), cached: cached ? 1 : 0 }); }catch(e){}   /* 3471: when start-up began, saved copy there or not */
 if(cached){ try{ D = JSON.parse(cached); window.__copy3707 = Date.now(); render(); }catch(e){ console.error('instant paint', e); } }   /* 3707: the screen shows the saved copy until reload() brings today's data */
 show('app'); if(!D) skeleton();
@@ -2373,8 +2374,8 @@ if(force && D && D.mgr){   /* 639: management ↻ — its screens come from the 
   await loadMgmt(); if(MS){ MS = null; if(VIEW==='astudents'||VIEW==='stl'||VIEW==='stp') loadStudents(); } toast('Up to date'); $('rf').classList.remove('spin');
   return; }   /* 1978: no Google 'refresh' behind management ↻ */
 D = (!force && D && D.mgr && (bootFresh1609() || bootSame1971())) ? (window.__bootSkip1609 = 1, window.__bootBg1971 = !bootFresh1609(), bootDay1971(D)) : (window.__bootSkip1609 = 0, (await fastBoot1989()) || await api('getBootstrap', TOKEN));   /* 1609 */   /* 1604: management copy on this device (same sign-in, < 30 min) */   /* 638: ↻ shows the database copy first (about 2 s); Google's full re-check ('refresh', about 30 s) runs behind it */
-store('set', KEY_D, JSON.stringify(D)); if(D && D.mgr && !window.__bootSkip1609) bootMark1609(); if(!window.__bootSkip1609){ window.__copy3707 = 0; try{ dispatchEvent(new Event('fresh3707')); }catch(e){} } render(); if(!D.mgr){ prefetchTeacher(force); fastFails(); }
-if(window.__bootBg1971){ window.__bootBg1971 = 0; const tk = TOKEN, nm = String((D && D.me && D.me.name) || '').toLowerCase(); fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'calc', token: tk, fn: 'getBootstrap', args: [], as: nm }) }).then(x => x.json()).then(r => { const v = r && r.ok && r.data; if(!nm || !v || !v.me || String(v.me.name || '').toLowerCase() !== nm || TOKEN !== tk || !D || !D.mgr) return; D = Object.assign({}, D, { today: v.today || D.today, timeIn: v.timeIn || null }); store('set', KEY_D, JSON.stringify(D));   /* 1983: from the database (was Google) */ bootMark1609(); const a = document.activeElement; if(document.querySelector('#sheet.on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; render(); }).catch(() => {}); }   /* 1971 */
+keepD3812(); if(D && D.mgr && !window.__bootSkip1609) bootMark1609(); if(!window.__bootSkip1609){ window.__copy3707 = 0; try{ dispatchEvent(new Event('fresh3707')); }catch(e){} } render(); if(!D.mgr){ prefetchTeacher(force); fastFails(); }
+if(window.__bootBg1971){ window.__bootBg1971 = 0; const tk = TOKEN, nm = String((D && D.me && D.me.name) || '').toLowerCase(); fetch(FAST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'calc', token: tk, fn: 'getBootstrap', args: [], as: nm }) }).then(x => x.json()).then(r => { const v = r && r.ok && r.data; if(!nm || !v || !v.me || String(v.me.name || '').toLowerCase() !== nm || TOKEN !== tk || !D || !D.mgr) return; D = Object.assign({}, D, { today: v.today || D.today, timeIn: v.timeIn || null }); keepD3812();   /* 1983: from the database (was Google) */ bootMark1609(); const a = document.activeElement; if(document.querySelector('#sheet.on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; render(); }).catch(() => {}); }   /* 1971 */
 if(force && D.mgr){ await loadMgmt(); if(MS){ MS = null; if(VIEW==='astudents'||VIEW==='stl'||VIEW==='stp') loadStudents(); } }
 if(force) toast('Up to date');   /* 1982: no Google 'refresh' behind teacher ↻ */
 }catch(e){ if(!D) toast('Could not load. Check your internet.'); }
@@ -2494,7 +2495,7 @@ $('pw2').value = ''; TOKEN = r.token; store('set', KEY_T, TOKEN); hide('login');
 }
 function logout(silent){
 if(!silent && TOKEN) api('signOut', TOKEN).catch(()=>{});
-store('del', KEY_T); store('del', KEY_D); store('del','coe.mo'); window._pf = 0; try{ window.purge3658 && purge3658(); }catch(e){} Object.keys(MEM).forEach(k => store('del', k));    
+store('del', KEY_T); store('del', KEY_D); store('del', 'coe.data.tk'); store('del','coe.mo'); window._pf = 0; try{ window.purge3658 && purge3658(); }catch(e){} Object.keys(MEM).forEach(k => store('del', k));    
 TOKEN = null; D = null; MO = null; MS = null; TD = TT = AT = SC = MN = AC = DB = PL = null; MYP = null; NAVKEY = '';
 hide('app'); show('login'); show('lg1'); hide('lg2'); if(!silent){ try{ setTimeout(function(){ location.reload(); }, 60); }catch(e){} }   /* 3664 (teacher audit T06, clear the previous account's data): a sign-out starts the page afresh, so nothing the last account opened stays in memory for the next one */
 try{ document.querySelectorAll('[id^="v-"]').forEach(v => { v.innerHTML = ''; }); const sb = document.getElementById('sheetBody'); if(sb) sb.innerHTML = ''; const sh = document.getElementById('sheet'); if(sh) sh.classList.remove('on'); }catch(e){}   /* 2000: no drawn screen survives a sign-out */
@@ -2802,7 +2803,7 @@ if(c.meet && c.meet.replace(/\D/g,'') === v){ closeSheet(); return; }
 const old = {}; (D.schedule||[]).forEach(x => { if(x.code === c.code){ old[x.id] = x.meet; x.meet = v; } });
 closeSheet(); render(); toast('Meeting ID ' + v + ' saved');
 try{ const r = await api('tSetMeet', TOKEN, c.code, v); if(!r.ok) throw r;
-(D.schedule||[]).forEach(x => { if(x.code === c.code) x.meet = r.meet; }); store('set', KEY_D, JSON.stringify(D)); render();
+(D.schedule||[]).forEach(x => { if(x.code === c.code) x.meet = r.meet; }); keepD3812(); render();
 }catch(e){ (D.schedule||[]).forEach(x => { if(x.id in old) x.meet = old[x.id]; }); render(); toast((e && e.msg) || 'Meeting ID not saved. Check your internet and try again.'); }
 }
 
@@ -2885,7 +2886,7 @@ try{
 const dv = Object.assign({ device: deviceInfo(), shotSurf: shot && shot.surface || '', shotLabel: shot && shot.label || '' }, await Promise.race([NET, new Promise(z => setTimeout(() => z(window.__netPart1270 || {}), 50))]), loc);
 let r; for(let i = 0; i < 2; i++){ try{ r = await api('timeIn', TOKEN, shot ? shot.b64 : '', shot ? 'image/jpeg' : '', dv); if(r && r.ok) break; }catch(e){ r = e; } await new Promise(z => setTimeout(z, 800)); }
 if(!r || !r.ok) throw r;
-D.timeIn = r.timeIn; store('set', KEY_D, JSON.stringify(D)); if(D.mgr){ renderTeam(); loadMgmt(true); } else if(VIEW==='today') renderToday();
+D.timeIn = r.timeIn; keepD3812(); if(D.mgr){ renderTeam(); loadMgmt(true); } else if(VIEW==='today') renderToday();
 toast((r.dup ? 'Already timed in · ' : 'Time-in saved · ') + r.timeIn.time + (r.timeIn.status && r.timeIn.status!=='On time' ? ' · ' + r.timeIn.status : '') + (r.timeIn.flag && D.mgr ? ' · ' + r.timeIn.flag : ''));
 }catch(e){ D.timeIn = prev; if(D.mgr) renderTeam(); else if(VIEW==='today') renderToday(); toast(e && e.msg ? e.msg : 'Time-in not saved. Tap Time in again.'); }
 }
@@ -2965,7 +2966,7 @@ if(i === 2 && dv.shot){ delete dv.shot; dv.shotErr = 'picture did not upload'; }
 try{ dv.tapAgo = Date.now() - T0; r = await api('classIn', TOKEN, cc, dv); if(r && r.ok) break; }catch(e){ r = e; }
 await new Promise(z => setTimeout(z, 800)); }
 if(!r || !r.ok) throw r;
-D.classIns[id] = r.classIn; store('set', KEY_D, JSON.stringify(D)); if(VIEW==='today') renderToday();
+D.classIns[id] = r.classIn; keepD3812(); if(VIEW==='today') renderToday();
 toast((r.classIn.proof ? 'Screen proof saved' : 'In · saved') + (r.classIn.speed ? ' · ' + netQ(r.classIn.speed).label : '') + (r.classIn.flag && D.mgr ? ' · ' + r.classIn.flag : ''));
 }catch(e){ if(prev) D.classIns[id] = prev; else delete D.classIns[id]; if(VIEW==='today') renderToday(); toast('“I\'m in” not saved. Tap I\'m in again.'); }
 }
@@ -2986,7 +2987,7 @@ if(t && !text) return toast('Write the homework you gave · or tick No homework 
 D.hw = D.hw || {}; D.hw[id] = { time: new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}), text: text || (prev && prev.text) || '' };
 if(t) closeSheet(); renderToday(); toast('Homework given · ' + (c.student || c.code));
 try{ const r = await api('markHomework', TOKEN, { id: c.id, code: c.code, student: c.student, day: c.day, text });
-if(!r.ok) throw r; D.hw[id] = r.hw; store('set', KEY_D, JSON.stringify(D)); }
+if(!r.ok) throw r; D.hw[id] = r.hw; keepD3812(); }
 catch(e){ if(prev) D.hw[id] = prev; else delete D.hw[id]; renderToday(); toast('Homework not saved. Tap again.'); }
 }
 const HW_TOLD = {};
@@ -3221,7 +3222,7 @@ const b = $('fbGo'); b.disabled = true; b.textContent = 'Sending…';
 try{ const r = await api('tFbSubmit', TOKEN, FBF.code, FBS); if(!r.ok) throw r;
 try{ localStorage.removeItem('coe.fbd.' + FBF.code + '.' + FBF.monthKey); }catch(e){}
 if(FB){ const x = (FB.students||[]).find(y => y.code === FBF.code); if(x && !x.done){ x.done = r.done; FB.done++; } if(x && x.fix){ x.fix = null; FB.fix = Math.max(0, (FB.fix||1) - 1); } store('set','coe.fb', JSON.stringify(FB)); }
-{ const st = (D.students||[]).find(y => y.code === FBF.code); if(st){ st.feedbackDue = false; st.lastCheck = D.today; store('set', KEY_D, JSON.stringify(D)); } }   // cleared from To do at once
+{ const st = (D.students||[]).find(y => y.code === FBF.code); if(st){ st.feedbackDue = false; st.lastCheck = D.today; keepD3812(); } }   // cleared from To do at once
 closeSheet(); toast('Feedback sent · ' + r.total + '/100 · ' + (r.student || FBF.code)); renderToday(); renderStudents();
 }catch(e){ toast((e && e.msg) || 'Not sent. Your answers are saved on this phone — try again.'); b.disabled = false; b.textContent = 'Send feedback'; }
 }
@@ -3304,7 +3305,7 @@ s.note = { by: (D.me||{}).name, date: n.date, ended: n.ended, obs: n.obs, skills
 NKEEP = null; closeSheet(); render(); toast((upd ? 'Updating ' : 'Saving ') + (s.name || code) + "'s class note…");
 try{ let r; try{ r = await api('saveNote', TOKEN, n); if(!r || !r.ok) throw r; }
 catch(e1){ await new Promise(z => setTimeout(z, 2500)); r = await api('saveNote', TOKEN, n); }   // one quiet retry (busy server / weak signal) · the server updates the same row, never a duplicate
-if(!r || !r.ok) throw r; s.note = Object.assign({}, s.note, r.note || {}); delete s.note.pending; if(!s.note.obs) s.note.obs = n.obs; noteDraft(code, n.date, null); if(r.hw && eventId){ D.hw = D.hw || {}; D.hw[eventId] = r.hw; } store('set', KEY_D, JSON.stringify(D)); render();
+if(!r || !r.ok) throw r; s.note = Object.assign({}, s.note, r.note || {}); delete s.note.pending; if(!s.note.obs) s.note.obs = n.obs; noteDraft(code, n.date, null); if(r.hw && eventId){ D.hw = D.hw || {}; D.hw[eventId] = r.hw; } keepD3812(); render();
 toast('✓ Class note ' + (r.note && r.note.upd ? 'updated' : 'saved') + ' · ' + (s.name || code) + (r.hw ? ' · homework marked' : ''));
 }catch(e){ s.note = prevNote; render(); const why = e && (e.msg || e.message) ? ' (' + String(e.msg || e.message).slice(0, 60) + ')' : ''; toast('Class note NOT saved' + why + ' · ' + (s.name || code) + ' · it is kept on this phone · tap the class note to send it again'); }
 finally{ NSAVING = 0; }
@@ -3438,7 +3439,7 @@ if(!TRS.group){ toast('Pick the learner type · young learner, teen or adult'); 
 const b = $('trGo'); b.disabled = true; b.textContent = 'Sending…';
 try{ const r = await api('tTrialSubmit', TOKEN, TRC, { picks: TRS.picks, texts: TRS.texts, cefr: '', group: TRS.group || '' }); if(!r.ok) throw r;
 try{ localStorage.removeItem(trKey()); }catch(e){} try{ store('del', trKey()); }catch(e){}
-(D.special||[]).forEach(x => { if(x.date === TRC.date && String(x.student).toLowerCase() === String(TRC.student).toLowerCase()) x.reportMissing = false; }); store('set', KEY_D, JSON.stringify(D));
+(D.special||[]).forEach(x => { if(x.date === TRC.date && String(x.student).toLowerCase() === String(TRC.student).toLowerCase()) x.reportMissing = false; }); keepD3812();
 closeSheet(); render(); toast('Trial report sent · ' + r.total + '/36 · ' + r.cefr + ' · the parent PDF is made for Ops');
 }catch(e){ toast((e && e.msg) || 'Not sent. Your answers are saved on this phone — try again.'); b.disabled = false; b.textContent = 'Send trial report'; }
 }
@@ -3476,7 +3477,7 @@ const ci = PRS.comments.findIndex(c => String(c||'').trim().length < 20); if(ci 
 if(String(PRS.overall||'').trim().length < 30) return toast('Write your overall feedback and reflection');
 const b = $('prGo'); b.disabled = true; b.textContent = 'Sending…';
 try{ const r = await api('tPeerSubmit', TOKEN, PRF.a.id, PRS); if(!r.ok) throw r;
-try{ store('del','coe.prd.'+PRF.a.id); }catch(e){} D.peer = (D.peer||[]).filter(x => x.id !== PRF.a.id); store('set', KEY_D, JSON.stringify(D));
+try{ store('del','coe.prd.'+PRF.a.id); }catch(e){} D.peer = (D.peer||[]).filter(x => x.id !== PRF.a.id); keepD3812();
 closeSheet(); render(); toast('Peer review sent · ' + r.total + '/125 · thank you!');
 }catch(e){ toast((e && e.msg) || 'Not sent. Your answers are saved on this device — try again.'); b.disabled = false; b.textContent = 'Send review'; }
 }
@@ -3636,7 +3637,7 @@ const prev = Object.assign({}, D.timeIn);
 D.timeIn = Object.assign({}, D.timeIn, { out: new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}), outNote: '' });
 closeSheet(); renderTeam(); toast('Timed out · ' + D.timeIn.out);
 try{ const r = await api('timeOut', TOKEN, Object.assign({ device: deviceInfo() }, await NET)); if(!r.ok) throw r;
-D.timeIn.out = r.out.time; D.timeIn.hours = r.out.hours; store('set', KEY_D, JSON.stringify(D)); renderTeam(); loadMgmt(true);
+D.timeIn.out = r.out.time; D.timeIn.hours = r.out.hours; keepD3812(); renderTeam(); loadMgmt(true);
 toast('Time-out saved · ' + r.out.time + (r.out.hours!=null&&r.out.hours!=='' ? ' · ' + (+r.out.hours).toFixed(1) + ' h' : ''));
 }catch(e){ D.timeIn = prev; renderTeam(); toast((e && e.msg) || 'Time-out not saved. Tap Time out again.'); }
 }
@@ -10065,7 +10066,7 @@ const T = trTot(); if(!T.all){ const i = TRS.picks.findIndex(x => x < 0); toast(
 const ti = TRS.texts.findIndex(t => String(t || '').trim().length < 30); if(ti > -1) return toast('Please write ' + String(TRF.form.text[ti].title).split('\n')[0].toLowerCase() + ' (a few sentences)');
 if(!TRS.group){ toast('Pick the learner type · young learner, teen or adult'); const eg = $('trGrp'); if(eg) eg.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
 const ctx = Object.assign({}, TRC), body = { picks: TRS.picks.slice(), texts: TRS.texts.slice(), cefr: '', group: TRS.group || '' }, key = trKey();
-const mark = v => { (D.special || []).forEach(x => { if(x.date === ctx.date && String(x.student).toLowerCase() === String(ctx.student).toLowerCase()) x.reportMissing = v; }); try{ store('set', KEY_D, JSON.stringify(D)); }catch(e){} };
+const mark = v => { (D.special || []).forEach(x => { if(x.date === ctx.date && String(x.student).toLowerCase() === String(ctx.student).toLowerCase()) x.reportMissing = v; }); try{ keepD3812(); }catch(e){} };
 mark(false); closeSheet(); render(); toast('✓ Trial report sent · ' + T.t + '/36 · ' + trRub(T.t) + ' · the parent PDF is made for Ops');
 let r = null; for(let a = 0; a < 1 && !(r && r.ok); a++){ try{ r = await api('tTrialSubmit', TOKEN, ctx, body); }catch(e){ r = { ok: false, msg: '' }; } if(r && r.ok) break; if(r && r.msg) break; await new Promise(z => setTimeout(z, 2500)); }
 if(r && r.ok){ try{ localStorage.removeItem(key); }catch(e){} try{ store('del', key); }catch(e){} return; }
@@ -27723,7 +27724,7 @@ section.sec.tx-next{margin-top:14px}.tx-nx{display:flex;align-items:center;gap:1
           if(JSON.stringify(ev) !== JSON.stringify(st.notesEv || {})){ st.notesEv = ev; ch = 1; }
           const cur = st.note || null, curMine = cur && String(cur.by || '').trim().toLowerCase() === me0;
           if(n.mine && !(cur && cur.pending) && (!curMine || (n.mine.date + n.mine.at) > ((cur.date || '') + (cur.at || '')))){ if(JSON.stringify(n.mine) !== JSON.stringify(cur)){ st.note = n.mine; ch = 1; } } });
-        if(ch){ try{ store('set', KEY_D, JSON.stringify(D)); }catch(e){} try{ if(typeof VIEW !== 'undefined' && VIEW === 'today') renderToday(); }catch(e){} } } }catch(e){}
+        if(ch){ try{ keepD3812(); }catch(e){} try{ if(typeof VIEW !== 'undefined' && VIEW === 'today') renderToday(); }catch(e){} } } }catch(e){}
     BUSY = 0; }
   window.notesShared = load;
   const _r = window.render; if(typeof _r === 'function') window.render = function(){ const x = _r.apply(this, arguments); setTimeout(() => load(false), 300); return x; };
@@ -43473,7 +43474,7 @@ html body #v-schedule .s2-wk a.s2-d.on:not(#z2222):not(#y2222):not(#x2222) :is(s
     if(v.length < 9 || v.length > 12) return toast('A meeting ID has 9 to 12 digits');
     if(known(code).replace(/\D/g, '') === v){ closeSheet(); return; }
     const L = all().filter(e => e.code === code), old = L.map(e => e.meet), b = document.getElementById('mtGo'); if(b){ b.disabled = true; b.textContent = 'Saving…'; }
-    const put = val => { L.forEach((e, i) => { e.meet = typeof val === 'function' ? val(i) : val; }); try{ store('set', KEY_D, JSON.stringify(D)); }catch(x){} try{ render(); }catch(x){} try{ if(VIEW === 'tsched') tsPaint(); }catch(x){} };
+    const put = val => { L.forEach((e, i) => { e.meet = typeof val === 'function' ? val(i) : val; }); try{ keepD3812(); }catch(x){} try{ render(); }catch(x){} try{ if(VIEW === 'tsched') tsPaint(); }catch(x){} };
     try{ const r = await api('tSetMeet', TOKEN, code, v); if(!r || !r.ok) throw r; closeSheet(); put(r.meet || v); toast('Meeting ID ' + (r.meet || v) + ' saved'); }
     catch(e){ put(i => old[i]); if(b){ b.disabled = false; b.textContent = 'Save meeting ID'; } toast((e && e.msg) || 'Meeting ID not saved. Check your internet and try again.'); } };
 })();
@@ -55745,7 +55746,7 @@ html.ov3564 .ovs3564{top:16px}
     const prev = s.note; s.note = { by: (D.me || {}).name, date: n.date, ended: en, obs, skills: '', next: n.next, homework: n.homework, eventId: id, at: new Date().toTimeString().slice(0, 5), pending: true };
     r.classList.remove('err'); r.classList.add('ok'); st.textContent = 'Saving…'; const b = r.querySelector('.f99go'); b.textContent = 'Save changes'; b.classList.remove('teal'); b.classList.add('ghost');
     try{ let x; try{ x = await api('saveNote', TOKEN, n); if(!x || !x.ok) throw x; }catch(e1){ await new Promise(z => setTimeout(z, 2000)); x = await api('saveNote', TOKEN, n); }
-      if(!x || !x.ok) throw x; s.note = Object.assign({}, s.note, x.note || {}); delete s.note.pending; if(!s.note.obs) s.note.obs = obs; if(x.hw){ D.hw = D.hw || {}; D.hw[id] = x.hw; } try{ noteDraft(code, D.today, null); store('set', KEY_D, JSON.stringify(D)); }catch(e){}
+      if(!x || !x.ok) throw x; s.note = Object.assign({}, s.note, x.note || {}); delete s.note.pending; if(!s.note.obs) s.note.obs = obs; if(x.hw){ D.hw = D.hw || {}; D.hw[id] = x.hw; } try{ noteDraft(code, D.today, null); keepD3812(); }catch(e){}
       st.textContent = 'Saved ' + (s.note.at || new Date().toTimeString().slice(0, 5));
       const kind = [V ? 'Win' : '', 'Work on'].filter(Boolean), t = { code, date: D.today, eventId: id, kind, goal: '' }; try{ store('set', 'coe.nk:' + code + ':' + D.today, JSON.stringify({ kind, goal: '', ev: id })); }catch(e){}
       api('tNoteTag', TOKEN, t).then(y => { if(!y || !y.ok) throw y; }).catch(() => { try{ let q = JSON.parse(store('get', 'coe.gq') || '[]'); q.push({ type: 'tag', x: t, at: Date.now() }); store('set', 'coe.gq', JSON.stringify(q.slice(-40))); }catch(e){} });
@@ -57823,7 +57824,7 @@ body.is-mgr #sheetBody .sf94 h2:not(#z1):not(#z2)::before,.sf94 h2::before{conte
   const dS = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''), dW = t => { const d = dOf(t); return d === today() ? 'Today' : d === dOf(Date.now() + 864e5) ? 'Tomorrow' : dS(d); }, K = { interview: 'Interview', training: 'Training', coaching: 'Coaching' }, st = x => +new Date(x.start), en = x => st(x) + x.mins * 6e4;
   const nm = n => /^(cupofenglish|celine)$/i.test(n || '') ? n : window.tName ? tName(n) : 'Teacher ' + n, len = m => m % 60 ? m + ' min' : m / 60 === 1 ? '1 hour' : m / 60 + ' hours', peso = m => '₱' + Math.round(200 * m / 60).toLocaleString('en-US'), code = m => { const x = String(m || '').match(/\/(?:p|dm|dw)\/(\d{9,})/) || String(m || '').match(/^(\d{9,})$/); return x ? x[1] : ''; }, ttl = x => x.kind === 'interview' ? KL(x) + ', ' + x.title : K[x.kind] + (x.kind === 'coaching' && x.title === 'Coaching' ? '' : ', ' + x.title);
   const SG = [['Language', [['phon', 'Phonology'], ['gram', 'Grammar Refresher']]], ['Creativity', [['cw-alphabet', 'The Alphabet', 1], ['cw-shortvowels', 'Short Vowels', 1]]], ['Communication and Collaboration', [['cw-od1', 'Oxford Discover 1', 1], ['cw-od2', 'Oxford Discover 2', 1]]], ['Critical Thinking', [['cw-re', 'Reading Explorer Foundations', 1]]], ['Ready to Teach', [['integ', 'Integration'], ['track', 'Teacher Essentials (T.R.A.C.K)'], ['demo', 'Final Demo'], ['way', 'CupOfEnglish Way']]]];   /* Misty 24 Dec 23:31: each C with the books we teach it with (third value 1 = a book) */
-  const CC = id => (SG.find(q => q[1].some(z => z[0] === id && z[2])) || [''])[0], STP = [].concat(...SG.map(q => q[1])), SN = id => (STP.find(q => q[0] === id) || [id, ((META && META.trainings || []).find(t => t.id === id) || { title: id }).title])[1], W11 = x => x.kind === 'interview' && x.stage ? 'Training' : K[x.kind], AP11 = () => { const S = {}; L.filter(x => x.kind === 'interview').sort((a, b) => st(a) - st(b)).forEach(x => { S[low(x.title)] = x; }); return Object.keys(S).filter(k => S[k].decision !== 'no').map(k => S[k].title).sort(); }, KL = x => x.kind === 'interview' && x.stage ? SN(x.stage) : K[x.kind], ord = A => STP.map(q => q[0]).filter(i => (A || []).includes(i));
+  const CC = id => (SG.find(q => q[1].some(z => z[0] === id && z[2])) || [''])[0], STP = [].concat(...SG.map(q => q[1])), SN = id => (STP.find(q => q[0] === id) || [id, ((META && META.trainings || []).find(t => t.id === id) || { title: id }).title])[1], W11 = x => x.kind === 'interview' && x.stage ? 'Training' : K[x.kind], AP11 = () => { const S = {}; L.filter(x => x.kind === 'interview').sort((a, b) => st(a) - st(b)).forEach(x => { S[low(x.title)] = x; }); return Object.keys(S).filter(k => S[k].decision !== 'no' && !S[k].tname).map(k => S[k].title).sort(); }, KL = x => x.kind === 'interview' && x.stage ? SN(x.stage) : K[x.kind], ord = A => STP.map(q => q[0]).filter(i => (A || []).includes(i));
   /* a rating of 3 or less asks for its training; Hire and Continue both go through the trainings with our books and the Final Demo (Misty 23:43), Hire also starts the CupOfEnglish Way */
   const BKS = STP.filter(q => q[2]).map(q => q[0]), sug = f => f.advice === 'no' ? [] : ord([].concat(f.speaking && f.speaking < 4 ? ['phon'] : [], f.grammar && f.grammar < 4 ? ['gram'] : [], f.advice ? BKS.concat(['demo']) : [], f.advice === 'hire' ? ['way'] : []));
   const post = (op, o) => fetch(FAST_URL + '-session', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: TOKEN, op: op }, o || {})) }).then(r => r.json());
@@ -57885,8 +57886,8 @@ body.is-mgr #sheetBody .sf94 h2:not(#z1):not(#z2)::before,.sf94 h2::before{conte
   const meetRow = x => x.meet ? (code(x.meet) ? '<span class="n">' + E(code(x.meet)) + '</span> <button type="button" class="lk94" data-x94="copy" data-k="' + E(x.k) + '">Copy</button>' : '<a href="' + E(x.meet) + '" target="_blank" rel="noopener">Open the Link</a>') : '<span class="am">' + E(nm(x.teacher)) + ' adds it on her Schedule</span>';
   const rep = x => { const f = x.form || {}; return '<div class="rp94">' + RT.filter(r => f[r[0]]).map(r => '<div><span>' + r[1] + '</span><b>' + f[r[0]] + ' of 5</b></div>').join('') + '</div>' + (f.advice ? '<h2>Recommendation: ' + AD[f.advice] + '</h2>' : '') + (f.rec ? '<p class="tx94">' + E(f.rec) + '</p>' : '') + (!x.nx96 && ord(f.next).length ? '<h2>Next Steps</h2><p class="tx94">' + E(ord(f.next).map(SN).join(', ')) + '</p>' : '') + (f.obs ? '<h2>Observations</h2><p class="tx94">' + E(f.obs) + '</p>' : ''); };
   const same = (a, b) => low(a.title) === low(b.title);
-  const steps = x => { const N = ord((x.form || {}).next); if(!N.length || x.decision === 'no') return ''; return '<h2>Next Steps</h2><div class="nx96">' + N.map(id => { const q = L.filter(z => z.kind === 'interview' && z.k !== x.k && z.stage === id && same(z, x)).sort((a, b) => st(b) - st(a))[0]; return '<div><b>' + E(SN(id)) + (CC(id) ? '<small>' + CC(id) + '</small>' : '') + '</b>' + (id === 'way' ? '<span>In the app, as a new teacher</span>' : q ? '<span>' + E((q.status === 'done' ? 'Done' : 'Booked') + ', ' + dS(dOf(q.start)) + ', ' + nm(q.teacher)) + '</span>' : '<button type="button" class="btn ghost sm" data-b96="' + id + '" data-k="' + E(x.k) + '">Book</button>') + '</div>'; }).join('') + '</div>'; };
-  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-b96]'); if(!c) return; const x = L.find(q => q.k === c.dataset.k); if(x) sesForm3794('training', { applicant: x.title, tid: c.dataset.b96 }); });
+  const steps = x => { const N = ord((x.form || {}).next); if(!N.length || x.decision === 'no') return ''; return '<h2>Next Steps</h2><div class="nx96">' + N.map(id => { const q = L.filter(z => z.kind === 'interview' ? z.k !== x.k && z.stage === id && same(z, x) : x.tname && z.tid === id && (z.who || []).some(n => low(n) === low(x.tname))).sort((a, b) => st(b) - st(a))[0]; return '<div><b>' + E(SN(id)) + (CC(id) ? '<small>' + CC(id) + '</small>' : '') + '</b>' + (id === 'way' ? '<span>In the app, as a new teacher</span>' : q ? '<span>' + E((q.status === 'done' ? 'Done' : 'Booked') + ', ' + dS(dOf(q.start)) + ', ' + nm(q.teacher)) + '</span>' : '<button type="button" class="btn ghost sm" data-b96="' + id + '" data-k="' + E(x.k) + '">Book</button>') + '</div>'; }).join('') + '</div>'; };
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-b96]'); if(!c) return; const x = L.find(q => q.k === c.dataset.k); if(x) sesForm3794('training', x.tname ? { who: [x.tname], tid: c.dataset.b96 } : { applicant: x.title, tid: c.dataset.b96 }); });
   function last96(x){ openSheet('<div class="sf94"><h1>' + E(x.title) + '</h1>' + (x.prev || []).map(p => '<section class="lr96"><p class="m94">' + E([p.stage ? SN(p.stage) : 'Interview', dS(dOf(p.at)), nm(p.teacher)].join(', ')) + '</p>' + rep(p) + '</section>').join('') + '</div>'); }
   window.sesOpen3794 = async function(k){ if(!L.some(x => x.k === k)) await load(1); const x = L.find(q => q.k === k); if(!x) return toast('This one is no longer booked.'); OP = k; const iv = x.kind === 'interview', done = x.status === 'done', dl = [['When', E(dS(dOf(x.start)) + ', ' + HM(x.start) + ' to ' + HM(en(x)))], [iv && !x.stage ? 'Interviewer' : x.kind === 'coaching' ? 'Coach' : 'Trainer', E(nm(x.teacher))]];
     if(!iv) dl.push([x.kind === 'coaching' ? 'Coached' : 'Attends', E((x.who || []).length ? tName(x.who) : 'Nobody yet')]); dl.push(['Meeting ID', meetRow(x)]); if(x.book) dl.push(['Book', E(x.book)]); if(x.note && x.note !== x.title) dl.push(['Note', E(x.note)]); if(!/^cupofenglish$/i.test(x.teacher || '')) dl.push(['Pay', peso(x.mins) + (done ? ', added' : iv ? ', when the report is sent' : ', when it is finished')]);
