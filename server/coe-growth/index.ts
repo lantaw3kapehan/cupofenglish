@@ -216,9 +216,9 @@ async function growth(name: string, google: any) {
   const z = () => ({ timeIns: 0, onTime: 0, classIns: 0, classOnTime: 0, homework: 0, feedback: 0 });
   const k: any = Object.assign(z(), { units: null, prev: z(), prevMonth: MON[pd.getUTCMonth()] });
   const bin = (m: string) => m === ym ? k : m === pym ? k.prev : null;
-  TI.filter((x) => x.r >= 2 && x.r <= 1501).forEach((x) => { const r = x.v; const b = bin(String(cell(r, 0)).slice(0, 7)); if (!b || lcOf(cell(r, 1)) !== lc) return;
+  TI.filter((x) => x.r >= 2).forEach((x) => { const r = x.v; const b = bin(String(cell(r, 0)).slice(0, 7)); if (!b || lcOf(cell(r, 1)) !== lc) return;
     if (cell(r, 13) === "Class") { b.classIns++; if (cell(r, 6) === "On time") b.classOnTime++; } else if (cell(r, 6) !== "No class today" && cell(r, 6) !== "Rest day") { b.timeIns++; if (cell(r, 6) === "On time") b.onTime++; } });
-  HW.filter((x) => x.r >= 2 && x.r <= 3001).forEach((x) => { const r = x.v; const b = isD(cell(r, 0)) && bin(String(cell(r, 0)).slice(0, 7)); if (b && lcOf(cell(r, 2)) === lc) b.homework++; });
+  HW.filter((x) => x.r >= 2).forEach((x) => { const r = x.v; const b = isD(cell(r, 0)) && bin(String(cell(r, 0)).slice(0, 7)); if (b && lcOf(cell(r, 2)) === lc) b.homework++; });
   table(PR, "Student code").forEach((r) => { const b = isD(cell(r, 2)) && bin(String(cell(r, 2)).slice(0, 7)); if (b && lcOf(cell(r, 3)) === lc) b.feedback++; });
   table(TD, "TOTAL LIFETIME UNITS").forEach((r) => { if (lcOf(cell(r, 1)) === lc) { k.units = num(cell(r, 18)) + num(cell(r, 19)) + num(cell(r, 20)); k.rank = String(cell(r, 6) || ""); k.lifetime = num(cell(r, 2)); } });
   const praise = praiseOf(AC, lc), gpr = (google && Array.isArray(google.praise) ? google.praise : []) as any[];
@@ -229,11 +229,10 @@ async function growth(name: string, google: any) {
   let fromDb = false; try { fromDb = rankFromDb(g, RC, RU, RK, now); } catch (_e) { fromDb = false; }   // v6
   if (!fromDb) { try { liveCareer(g, await liveUnits(lc, smSync(SM, now), now), now); } catch (_e) { /* Google's answer keeps working */ } }
   // parts that stay on Google's last answer
-  // homework counts: the database copy of S-HOMEWORK no longer holds the whole month (it starts on 8 Oct), so Google's count is kept
-  if (google && google.kpi) { if (google.kpi.homework != null) k.homework = google.kpi.homework; if (google.kpi.prev && google.kpi.prev.homework != null) k.prev.homework = google.kpi.prev.homework; }
+  // v11 (3804): the database holds full months since November 2026, and the first 1,500 / 3,000 rows were a limit of the old sheet reader: last month was cut short as the log grew
   g.record = google && google.record !== undefined ? google.record : null;
   g.peer = { titles: (google && google.peer && google.peer.titles) || [], list: (google && google.peer && google.peer.list) || [], visits: (google && google.peer && google.peer.visits) || [] };
-  g._src = { db: true, rank: fromDb ? "database" : "T-DASH", at: new Date(now).toISOString(), google: { peer: "Google Form (last copy)", visits: "Google (last copy; acknowledging needs the exact saved time)", record: "Google (last copy)", homework: "Google (last copy; S-HOMEWORK copy starts 8 Oct)", at: google ? google.__at || null : null } };
+  g._src = { db: true, rank: fromDb ? "database" : "T-DASH", at: new Date(now).toISOString(), google: { peer: "Google Form (last copy)", visits: "Google (last copy; acknowledging needs the exact saved time)", record: "Google (last copy)", homework: "database", at: google ? google.__at || null : null } };
   return g;
 }
 
