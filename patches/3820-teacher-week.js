@@ -58,6 +58,8 @@ all(`G(() => sess3794.ver()), JSON.stringify(leaves()`, `G(() => sess3794.ver())
 all(`    return '<div class="w52"><div class="w52w">' + hd + tcol + cols + '</div></div>';`, `    setTimeout(() => { const w = [...document.querySelectorAll('.w52')].find(x => x.offsetParent), td = w && w.querySelector('.w52h.td'); if(!w || w.dataset.at17 || w.scrollWidth <= w.clientWidth + 2) return; w.dataset.at17 = 1; const k = t.from; w.scrollLeft = SL17.k === k ? SL17.x : td ? td.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft - 51 : 0; w.addEventListener('scroll', () => { SL17 = { k: k, x: w.scrollLeft }; }, { passive: true }); }, 0);
     return '<div class="w52"><div class="w52w">' + hd + tcol + cols + '</div></div>';`);
 all(`  let AV17 = null, avAt17`, `  let SL17 = {}, AV17 = null, avAt17`);
+/* Misty 26 Dec 17:01 "Pathways, Business Partner, DK English those are for adult learners": one colour of their own, in the one shared list (teacher, management and the Book Colours key) */
+all(`const BOOKC = [['W1'`, `const BOOKC = [['Adult Courses',/^(PATHWAYS|BUSINESS|DK|DAILYENGLISH|MARKETLEADER)/,'#7B5240'],['W1'`);
 /* 2 and the looks */
 const P = ':is(#v-tsched,#t80-tsched)';
 all(P + ' .w52t span.g{color:#6B6783;font-size:11.5px}',
