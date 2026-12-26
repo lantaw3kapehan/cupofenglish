@@ -79,7 +79,7 @@ window.COE_GUIDES=[
    {h:'At least 4 hours’ notice (Clause 2.9)',red:1,p:'File at least 4 hours before the first booked lesson. Less than 4 hours’ notice brings a service credit for each lesson, as shown in the form, even with a valid reason. Operations moves or covers your lessons, and you see the status in your list.'},
    {h:'Every request counts',red:1,p:'All leaves you file are counted by month: approved, declined or waiting. Only a request you cancel yourself does not count. More than 1 in a month is over the limit.',img:'img/g-leave-2.webp'},
    {h:'The monthly marker',list:['Month 1 of 3 over the limit: a reminder','Month 2 of 3: a formal warning','Month 3 of 3: suspension, a pause in lesson offers of up to 30 days']},
-   {h:'Free time with no booked lessons',p:'If you have no booked lessons on those dates, you do not need a leave. Close those hours in My open times instead (Clause 2.10).'}
+   {h:'Free time with no booked lessons',p:'If you have no booked lessons on those dates, you do not need a leave. Message management instead, and they will close those hours for you (Clause 2.10).'}
   ]},
  {id:'time-in',app:'today',cover:'img/g-timein-1.webp',title:'Time-in and Being on Time',cat:'Rules',icon:'clock',updated:'2026-11-28T14:30',mins:2,
   sum:'Time in 30 to 40 minutes before your first class, then tap I’m in for every class by its start.',
