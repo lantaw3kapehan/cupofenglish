@@ -1,0 +1,23 @@
+/* 3819 (Misty 26 Dec 15:26 "Abner has scheduled classes, so why it became like that?"): the Calendar Picture for the parent said "No classes booked yet" for every student opened on the new student page.
+   Cause: it took its classes from the calendar drawn on the old student page (_cal28S), which the new page of 23 Dec (3767) never draws. After the old page had been open, it could even keep the classes of that other student.
+   Now: the classes of this student are read when the picture is made; no answer = no picture; nothing booked = said in words, no empty picture. The picture is shown first and copied after (as the Lesson Summary, 3818). */
+const fs = require('fs'), f = process.argv[2] || 'app.html'; let s = fs.readFileSync(f, 'utf8');
+const all = (a, b, k) => { const n = s.split(a).length - 1; if(n !== (k || 1)) throw new Error(n + ' matches for: ' + a.slice(0, 140)); s = s.split(a).join(b); };
+all("async function draw1683(){ const st = window._cal28S ? _cal28S() : { L: [], off: 0 }, L =", "async function draw1683(L19){ const st = { L: L19, off: document.getElementById('cal28') && window._cal28S && window._cal28code === STU.code ? _cal28S().off : 0 }, L =");
+{ const a = s.indexOf('window.calPic1683 = async function(){'), b = s.indexOf("  /* 1684 · class length helpers", a), z = s.lastIndexOf('}catch(e){}', b); if(a < 0 || b < 0 || z < a || b - a > 3000 || b - z > 40) throw new Error('calPic1683');
+  s = s.slice(0, a) + String.raw`let P19 = null; const X19 = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    window.calPic1683 = async function(){ if(typeof STU === 'undefined' || !STU || !STU.code) return; const code = STU.code, me = P19 = { code: code, b: null, u: '' }, nm = (STU.s && STU.s.name) || code, on = () => P19 === me && typeof STU !== 'undefined' && STU && STU.code === code, box = () => document.querySelector('#sheetBody .cal19');
+      openSheet('<div class="d62s pv17 cal19"><h1>Class Calendar</h1><div class="m">' + X19(nm) + '. This is the picture the parent gets.</div><div class="ac"><button type="button" class="b p" data-c19="c" disabled>Copy Picture</button><button type="button" class="b" data-c19="s" disabled>Save Picture</button></div><div class="im17" role="status">Reading the classes…</div></div>'); $('sheet').classList.add('wide');
+      const stop = (t, r) => { const q = box(); if(q && P19 === me) q.querySelector('.im17').innerHTML = '<p>' + X19(t) + '</p>' + (r ? '<button type="button" class="b" data-c19="r">Try Again</button>' : ''); };
+      let L = null; try{ L = await Promise.race([api(D.mgr ? 'mgmtStuClasses' : 'tStuClasses', TOKEN, code), new Promise(y => setTimeout(() => y(null), 15000))]); }catch(e){} if(!on() || !box()) return;
+      if(!Array.isArray(L)) return stop('The classes could not be read, so no picture was made. Check your internet and try again.', 1); CLSM[code] = L; STU.cls = L;
+      if(!L.some(e => e && !e.cancelled && new Date(e.end || e.start) >= Date.now())) return stop('No classes are booked for ' + nm + ', so there is no calendar to send.');
+      let b = null; try{ b = await draw1683(L); }catch(e){ console.warn('3819', e); } const q = box(); if(!on() || !q) return; if(!b) return stop('The picture could not be made. Please try again.', 1);
+      me.b = b; me.u = URL.createObjectURL(b); const o = q.querySelector('.im17'); o.removeAttribute('role'); o.innerHTML = '<img alt="Class calendar picture for the parent" src="' + me.u + '">'; q.querySelectorAll('[data-c19][disabled]').forEach(x => { x.disabled = false; }); };
+    document.addEventListener('click', async ev => { const t = ev.target.closest && ev.target.closest('[data-c19]'), me = P19; if(!t || !me) return; const k = t.dataset.c19; if(k === 'r') return calPic1683(); if(!me.b) return; const name = 'CupOfEnglish-calendar-' + me.code + '.png';
+      if(k === 'c') try{ await navigator.clipboard.write([new ClipboardItem({ 'image/png': me.b })]); return toast('Calendar picture copied. Paste it in the class WeChat group.'); }catch(e){}
+      const f = new File([me.b], name, { type: 'image/png' }); if(navigator.canShare && navigator.canShare({ files: [f] })) try{ return await navigator.share({ files: [f] }); }catch(e){ if(e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'), u = URL.createObjectURL(me.b); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Picture saved'); });
+  ` + s.slice(z); }
+all('COE_V = 3167', 'COE_V = 3168');
+fs.writeFileSync(f, s);
