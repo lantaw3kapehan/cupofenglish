@@ -549,11 +549,14 @@ function fbDoneMap(B: any, RF: any[], key: string) {
   RF.forEach((x: any) => { if (x.month === key) add(x.teacher, x.code, { at: x.submitted, total: x.total, via: "form" }); });
   return done;
 }
+// 3826: whose turn it is comes from the database's list (sys:fbs owed), the same one the teacher's own list and the attendance check read
 async function fbPending(B: any, RF: any[], name: string, key: string, D?: any) {
   const DM = D || fbDoneMap(B, RF, key), lc = name.toLowerCase(), done = DM[lc] || {}, out: any[] = [];
   // 3478 (Misty 9 Dec 17:13: Julia's pay said "Feedback · 1" for Lucy, whose feedback Mayi already wrote and sent): one feedback per student a month,
   // whoever wrote it · same rule as the database's coe_ready_fb_db ("anydone")
   const any: Record<string, 1> = {}; Object.keys(DM).forEach((t) => Object.keys(DM[t] || {}).forEach((c) => { any[String(c).toUpperCase()] = 1; }));
+  if (B.F.mo && B.F.mo.key === key && B.F.owed && B.F.owedBy === "database") { const nm: Record<string, string> = {}; tableOf(B.A, "STUDENTS CODE").rows.forEach((r: any[]) => { const c = String(cell(r, 0)); if (/^ST-/.test(c) && !nm[c]) nm[c] = String(cell(r, 1)); });
+    (B.F.owed[lc] || []).forEach((c: string) => { if (!done[c] && !any[String(c).toUpperCase()]) out.push({ code: c, name: nm[c] || c }); }); return out; }
   for (const s of teacherStudents(B, lc)) if (!s.fbBy && !done[s.code] && !any[String(s.code).toUpperCase()] && await fbOwed(s.code, lc, key, B.TM)) out.push({ code: s.code, name: s.name });
   return out;
 }

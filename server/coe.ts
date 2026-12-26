@@ -410,6 +410,12 @@ function fbTurn(m: any, lc: string, o: any, inActive: any, H: any[] | null, mo: 
   const last = H.find((x: any) => String(x.month) < mo && x.teacher); if (!last) return dflt;
   const lt = first(last.teacher), others = act.filter((k) => k !== lt); if (act.indexOf(lt) < 0 || !others.length) return dflt;
   others.sort((a, b) => m[b].past - m[a].past); return m[others[0]].name; }
+// 3826 (Misty 26 Dec 22:41, Julia's Perfect Attendance): one answer to "whose turn is the feedback": the database's own list (sys:fbs owed, coe_fbs_owed),
+// the same one the attendance check reads. Before, this screen worked the turn out by itself and passed it to a teacher who had only just started with the student, so nobody was asked.
+function fbOwner(F: any, mo: string, code: string, lc: string): string | null {
+  if (!F || !F.owed || !F.mo || F.mo.key !== mo) return null;
+  const t = Object.keys(F.owed).filter((k) => (F.owed[k] || []).indexOf(code) > -1); if (!t.length || t.indexOf(lc) > -1) return "";
+  return t[0].charAt(0).toUpperCase() + t[0].slice(1); }
 function mergePay(pay: any[]) { const by: any = {}, out: any[] = [];
   pay.forEach((p) => { const q = by[p.m]; if (!q) { by[p.m] = Object.assign({}, p, { parts: [{ units: p.units, rate: p.rate }], allPaid: !!p.paidOn }); out.push(by[p.m]); return; }
     ["units", "lessonPay", "bonus", "deduct", "gov", "base", "net"].forEach((k) => q[k] = Math.round((q[k] + p[k]) * 100) / 100);
@@ -464,9 +470,10 @@ async function teacherHomeLive(db: any, who: any, base: any) {
   students.sort((a, b) => a.name.localeCompare(b.name));
   const moved: any[] = [], actT: Record<string, Record<string, number>> = {}, mo = fbMonthKey(nowM);
   act.rows.forEach((r) => { const c = String(cell(r, iCode)); if (!/^ST-/.test(c)) return; String(cell(r, iT) || "").toLowerCase().split(/[,/&+]| and /).forEach((x) => { x = x.trim(); if (x) (actT[c] = actT[c] || {})[x] = 1; }); });
+  const { data: fbsD } = await db.from("docs").select("data").eq("key", "sys:fbs").maybeSingle(); const FBS = fbsD && fbsD.data;
   if (Object.keys(TM).length) for (let i = students.length - 1; i >= 0; i--) { const s = students[i], mm = sameCourse(TM[s.code], lc), o = owner(mm, lc);
     if (o.gone) { s.nowWith = o.by; s.lastMine = o.lastMine; moved.unshift(s); students.splice(i, 1); }
-    else { const fh = Array.isArray(FB[s.code]) ? FB[s.code].slice().sort((a: any, b: any) => String(b.month).localeCompare(String(a.month))) : null; const g = fbTurn(mm, lc, o, actT[s.code] || {}, fh, mo); if (g && g.toLowerCase() !== lc) s.fbBy = g; } }
+    else { const fh = Array.isArray(FB[s.code]) ? FB[s.code].slice().sort((a: any, b: any) => String(b.month).localeCompare(String(a.month))) : null; const g0 = fbOwner(FBS, mo, s.code, lc), g = g0 === null ? fbTurn(mm, lc, o, actT[s.code] || {}, fh, mo) : g0; if (g && g.toLowerCase() !== lc) s.fbBy = g; } }
   const tc = tableOf(TC, "ST CODE"), trows = tableOf(TR, "Trial date").rows, reported: Record<string, number> = {};
   trows.forEach((r) => { const d = ymdOf(cell(r, 2)); if (d) reported[d + "|" + String(cell(r, 5)).trim().toLowerCase()] = 1; });
   ((base && base.special) || []).forEach((x: any) => { if (x && x.type === "Trial" && !x.reportMissing) reported[x.date + "|" + String(x.student).trim().toLowerCase()] = 1; });
@@ -556,6 +563,10 @@ async function fbStatusLive(db: any, name: string) {
   const anyDone: Record<string, 1> = {}; Object.keys(F.done || {}).forEach((t) => { if (t !== lc) Object.keys(F.done[t] || {}).forEach((c) => { anyDone[c] = 1; }); });
   const list = (home.data.students || []).filter((s: any) => done[s.code] || (!s.fbBy && owed[s.code] && !anyDone[s.code]))
     .map((s: any) => ({ code: s.code, name: s.name, form: !!ix[s.code], done: done[s.code] || null, fix: fix[s.code] || null, early: false }));
+  // 3826: owed but no longer on her student list (moved, or no lessons left): still asked, never only counted against her
+  { const have = new Set(list.map((x: any) => x.code)), more = Object.keys(owed).filter((c) => !have.has(c) && !anyDone[c]);
+    if (more.length) { const { data: SN } = await db.from("coe_students").select("code,data").in("code", more).is("removed_at", null); const nm: Record<string, string> = {}; (SN || []).forEach((x: any) => { nm[x.code] = String((x.data || [])[2] || "").trim(); });
+      more.forEach((c) => list.push({ code: c, name: nm[c] || c, form: true, done: null, fix: fix[c] || null, early: false })); list.sort((a: any, b: any) => a.name.localeCompare(b.name)); } }
   const today = manila().slice(0, 10);
   return { data: { month: mo.key, label: mo.label, due: mo.due, dueLabel: mo.dueLabel, opens: mo.opens, opensLabel: mo.opensLabel, open: !mo.opens || today >= mo.opens,
     students: list, done: list.filter((x: any) => x.done).length, total: list.length, fix: list.filter((x: any) => x.fix).length }, at: Math.min(Date.parse(d.updated_at), home.at || Date.parse(d.updated_at)), full: !!home.full };
