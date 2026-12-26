@@ -76,6 +76,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-valid-slots-3792.js')(file)) { console.error('Validity page and open slots check failed · see above'); process.exit(1); }   // 3792
     if (await require('./test-todo-lines-3793.js')(file)) { console.error('To Do lines check failed · see above'); process.exit(1); }   // 3793
     if (await require('./test-todo-next-3816.js')(file)) { console.error('To Do next steps check failed · see above'); process.exit(1); }   // 3816
+    if (await require('./test-training-video-3822.js')(file)) { console.error('Training video check failed · see above'); process.exit(1); }   // 3822
     if (await require('./test-sessions-3794.js')(file)) { console.error('Interviews check failed · see above'); process.exit(1); }   // 3794
     if (await require('./test-interview-board-3795.js')()) { console.error('Interview board check failed · see above'); process.exit(1); }   // 3795
     if (await require('./test-teacher-3800.js')(file)) { console.error('Teacher screens check failed · see above'); process.exit(1); }   // 3800
