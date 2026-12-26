@@ -21,6 +21,7 @@ all(": x.t.id === 'facil' ? 'Lead one training for other teachers' : 'Live train
 /* a training of a rank she already passed is not the next one */
 all(": x === N ? ['teal', 'Next']", ": x === N && (x.gi > r.ix || !r.ix || (x.rec && x.rec.status === 'assigned')) ? ['teal', 'Next']");
 all(": x.st === 'lock' ? ['m', 'Later'] : ['m', 'To Do'], p: () => detail(x.t.id)", ": x.gi <= r.ix ? ['amber', 'Not Recorded'] : x.st === 'lock' ? ['m', 'Later'] : ['m', 'To Do'], p: () => detail(x.t.id)");
+all("h += '<h3 class=\"h380\">Choose one</h3>", "h += '<h3 class=\"h380\">' + (okS(st) ? 'Specializations' : 'Choose one') + '</h3>");
 /* the map of books */
 { const a = "return list(me.S, 'k2', I, 'Books and specializations show here.'); }"; all(a, String.raw`if(!I.length) return '<div class="em">Books and specializations show here.</div>'; if(!I.some(x => x.id === me.S.k2)) me.S.k2 = (I.find(x => x.s[0] !== 'green') || I[0]).id;
     const c27 = x => x.s[0] === 'green' ? 'ok' : x.s[0] === 'm' ? 'no' : 'am', B27 = I, n27 = k => B27.filter(x => c27(x) === k).length, C27 = [['ok', 'Qualified'], ['am', B27.some(x => /^(In Training|Training Completed)$/.test(x.s[1])) ? 'In Training or Needs More' : 'Needs More Training'], ['no', 'Not Yet']].map(z => z.concat(n27(z[0]))), H = []; I.forEach(x => { let g = H[H.length - 1]; if(!g || g.g !== x.g) H.push(g = { g: x.g, gx: x.gx, L: [] }); g.L.push(x); });
