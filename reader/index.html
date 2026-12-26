@@ -163,8 +163,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const Q = new URLSearchParams(location.search);
 /* 3795 (Misty 24 Dec 22:37): the board of an interview is about an applicant, not a student: English only, Interviewer and Applicant, no homework, no WeChat group. &iv=1 from the app; an app from before 3795 is known by its saved interviews */
-const IV3795 = Q.get('board') === '1' && !Q.get('code') && (Q.get('iv') === '1' || (() => { try{ return (JSON.parse(localStorage.getItem('coe.sess3794') || 'null') || {}).l.some(x => x.kind === 'interview' && x.title === Q.get('s')); }catch(e){ return false; } })());
-const hd3795 = (o, notes, t) => Object.assign(o, IV3795 ? { title: 'Interview Notes', tch: false, meta: [t ? 'Interviewer: ' + t : '', Q.get('s') ? 'Applicant: ' + Q.get('s') : ''].filter(Boolean) } : { title: notes === false ? 'Homework / 作业' : 'Class Notes / 课堂笔记', meta: [t ? 'Teacher / 老师: ' + t : '', Q.get('s') ? 'For / 学生: ' + Q.get('s') : ''].filter(Boolean) });
+const IV3795 = Q.get('board') === '1' && !Q.get('code') && (/^[12]$/.test(Q.get('iv') || '') || (() => { try{ return (JSON.parse(localStorage.getItem('coe.sess3794') || 'null') || {}).l.some(x => x.kind === 'interview' && x.title === Q.get('s')); }catch(e){ return false; } })());
+/* 3822 (Misty 26 Dec 18:52): the board of a training, for the trainer and the trainee: &iv=2, &tr=trainer, &s=trainee */
+const TR3822 = IV3795 && Q.get('iv') === '2';
+const hd3795 = (o, notes, t) => Object.assign(o, TR3822 ? { title: 'Training Notes', tch: false, meta: [Q.get('tr') ? 'Trainer: ' + Q.get('tr') : '', Q.get('s') ? 'Trainee: ' + Q.get('s') : ''].filter(Boolean) } : IV3795 ? { title: 'Interview Notes', tch: false, meta: [t ? 'Interviewer: ' + t : '', Q.get('s') ? 'Applicant: ' + Q.get('s') : ''].filter(Boolean) } : { title: notes === false ? 'Homework / 作业' : 'Class Notes / 课堂笔记', meta: [t ? 'Teacher / 老师: ' + t : '', Q.get('s') ? 'For / 学生: ' + Q.get('s') : ''].filter(Boolean) });
 let FID = Q.get('id') || '', TITLE = Q.get('t') || '', BOOK = Q.get('b') || '', UNIT = Q.get('u') ? +Q.get('u') : null;
 const TOKEN = (() => { try{ return localStorage.getItem('coe.token') || ''; }catch(e){ return ''; } })();
 let FIRST = Q.get('n') === '1', SQ = '';   /* opened from the app: the app already noted it */
@@ -875,7 +877,7 @@ $('bk').textContent = 'CupOfEnglish book'; $('fl').textContent = TITLE;
 /* 2634 (Misty 21 Nov 16:41): classes with no book (Free Talk, Debate, IELTS speaking) open the Blank board on its own: ?board=1 (and &s=student).
    Same tools, page styles, + Page and Copy page; no book, so no "Back to book". Cleared when it is closed, like every board. */
 function boardOnly(){ doc = { numPages: 0, boardOnly: true }; document.body.classList.add('bonly', 'noside'); BRD.length = 0; if(!boardRestore()){ BRD.push('plain'); setTimeout(() => { if(!BAS[0] && !CoeInk.get(inkKey('b1')).length && !(OLD3404.b1 && OLD3404.b1.length)){ BAS[0] = newAspect(); render(); } }, 0); } pageNo = 'b1'; zoom = 1; if(BRD.length > 1 || CoeInk.get(inkKey('b1')).length || (OLD3404.b1 && OLD3404.b1.length)) setTimeout(() => toast('Today\u2019s board is back: ' + BRD.length + ' page' + (BRD.length === 1 ? '' : 's') + '. Copy page to send it.'), 600);
-  $('bk').textContent = 'Blank Board'; $('fl').textContent = IV3795 ? 'Interview with ' + Q.get('s') : Q.get('s') ? 'Class with ' + Q.get('s') : 'Class notes';   /* 3027: the logo already says CupOfEnglish */
+  $('bk').textContent = 'Blank Board'; $('fl').textContent = TR3822 ? 'Training with ' + (Q.get('s') || 'teachers') : IV3795 ? 'Interview with ' + Q.get('s') : Q.get('s') ? 'Class with ' + Q.get('s') : 'Class notes';   /* 3027: the logo already says CupOfEnglish */
   $('msg').style.display = 'none'; $('wrap').style.display = ''; render(); }
 if(!FID && Q.get('board') === '1') boardOnly();
 /* 2820: the page starts downloading at once; the list of the book's files fills in beside it (it used to wait for the list first, about 1 s) */
