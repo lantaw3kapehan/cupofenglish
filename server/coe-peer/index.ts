@@ -10,6 +10,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const ORIGINS = ["https://app.cupofenglishatph.com"];
 const cors = (o: string) => ({ "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" });
 async function sha(t: string) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+async function peerKey(id: string) { const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), b = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("peervid:" + id)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 40); }   // the same as in coe-peervid
 
 Deno.serve(async (req: Request) => {
   const h = cors(req.headers.get("origin") || "");
@@ -26,6 +27,9 @@ Deno.serve(async (req: Request) => {
       const id = String(b.id || "").slice(0, 80); if (!id) return out({ ok: false, msg: "Review not found." });
       const { data, error } = await db.rpc("coe_peer_form", { p_name: me, p_id: id });
       if (error) return out({ ok: false, fallback: true, error: error.message });
+      // 26 Dec 2026: the video opens from our private copy (coe-peervid), never from Google Drive, so no access request can come
+      const v = data && data.ok && data.a ? String(data.a.video || "") : "";
+      if (/^https:\/\/drive\.google\.com\/(file\/d\/|open\?id=)[A-Za-z0-9_-]{10,80}/.test(v)) data.a.video = Deno.env.get("SUPABASE_URL") + "/functions/v1/coe-peervid?r=" + encodeURIComponent(data.a.id) + "&k=" + await peerKey(String(data.a.id));
       return out(data || { ok: false, fallback: true });
     }
     if (a === "mine") {
