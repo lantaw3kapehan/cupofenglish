@@ -55,7 +55,7 @@ all(`X('My Open Times', 'tAvOpen()') + X('Request Leave'`, `X('Request Leave'`);
 all(`Peak Hours</span></div>'`, `Peak Hours</span><span title="Your teaching hours without a class. Parents can book these times."><i class="o"></i>Open for Booking</span>' + X('My Teaching Hours', 'hours17()', 'lk') + '</div>'`);
 all(`G(() => sess3794.ver()), JSON.stringify(leaves()`, `G(() => sess3794.ver()), window.avV17 || 0, JSON.stringify(leaves()`);
 /* phone: the week opens on today, and stays where she slides it */
-all(`    return '<div class="w52"><div class="w52w">' + hd + tcol + cols + '</div></div>';`, `    setTimeout(() => { const w = [...document.querySelectorAll('.w52')].find(x => x.offsetParent), td = w && w.querySelector('.w52h.td'); if(!w || w.dataset.at17 || w.scrollWidth <= w.clientWidth + 2) return; w.dataset.at17 = 1; const k = t.from; w.scrollLeft = SL17.k === k ? SL17.x : td ? td.offsetLeft - 50 : 0; w.addEventListener('scroll', () => { SL17 = { k: k, x: w.scrollLeft }; }, { passive: true }); }, 0);
+all(`    return '<div class="w52"><div class="w52w">' + hd + tcol + cols + '</div></div>';`, `    setTimeout(() => { const w = [...document.querySelectorAll('.w52')].find(x => x.offsetParent), td = w && w.querySelector('.w52h.td'); if(!w || w.dataset.at17 || w.scrollWidth <= w.clientWidth + 2) return; w.dataset.at17 = 1; const k = t.from; w.scrollLeft = SL17.k === k ? SL17.x : td ? td.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft - 51 : 0; w.addEventListener('scroll', () => { SL17 = { k: k, x: w.scrollLeft }; }, { passive: true }); }, 0);
     return '<div class="w52"><div class="w52w">' + hd + tcol + cols + '</div></div>';`);
 all(`  let AV17 = null, avAt17`, `  let SL17 = {}, AV17 = null, avAt17`);
 /* 2 and the looks */
@@ -66,5 +66,21 @@ all(P + ' .w52t span.g{color:#6B6783;font-size:11.5px}',
     P + ' .w52c>i.p17,' + P + ' .w52c.td>i.p17{background:#E1F5F4;border-top:1px solid #BDE0DB;border-bottom:1px solid #BDE0DB;box-sizing:border-box}' + P + ' .w52c.td>i.p17{background:#D3EFEC}\n' +
     P + ' .o17{position:absolute;left:2px;right:2px;box-sizing:border-box;border:1px solid #D5E3E0;border-radius:8px;background:rgba(255,255,255,.55);padding:2px 2px 0 8px;display:flex;align-items:flex-start;gap:4px;white-space:nowrap;overflow:hidden;color:#3F7F78;font-size:12.5px;line-height:18px;cursor:default}' + P + ' .o17 .w5t{flex:none;font-size:11.5px;letter-spacing:-.01em}' + P + ' .o17 b{flex:none;font-weight:600;color:#0E6F68}' + P + ' .w52e{z-index:1}' + P + ' .w52c>.w52n{z-index:0}' + P + ' .o17 span{font-variant-numeric:tabular-nums}\n' +
     P + ' .k17{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 -4px;font-size:14px;line-height:20px;color:#4A4666}' + P + ' .k17 span{display:inline-flex;align-items:center;gap:8px}' + P + ' .k17 i{width:16px;height:16px;border-radius:5px;box-sizing:border-box;background:#E1F5F4;border:1px solid #8CC5BE}' + P + ' .k17 i.t{background:#F3F1F9;border:1px solid #CFC9E0;border-top:3px solid #0E6F68}' + P + ' .k17 i.o{background:#fff;border:1px solid #A9C6C1}');
+/* Misty 26 Dec 16:58 "B is okay": classes in the full colour of their book, like Deadlines; white words, or dark ones where white would be hard to read. Open times are quiet words with a thin line for their length; today has a frame */
+all(`  const PK17 = [`, `  const ink17 = c => { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')); if(!m) return ['#6B6783', '#fff']; const n = parseInt(m[1], 16), v = [n >> 16, (n >> 8) & 255, n & 255]; if(Math.max(...v) - Math.min(...v) < 30) return ['#5F5B7D', '#fff'];   /* a book without its own colour: slate, never the grey of a finished class */
+    const mix = v.map((x, i) => Math.round(x * .9 + [30, 27, 58][i] * .1)), lum = a => { const q = a.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; }, w = 1.05 / (lum(mix) + .05); return w >= 4.5 ? ['rgb(' + mix.join() + ')', '#fff'] : ['#' + m[1], '#1E1B3A']; };
+  const PK17 = [`);
+all(`px;--c:' + cc + (g.length`, `px;--c:' + cc + ';--b17:' + ink17(cc)[0] + ';--i17:' + ink17(cc)[1] + (g.length`);
+all('<i id="end3761" hidden></i>', '<style id="css3820">/* 3820 */\n' + [
+  '.w52e:not(.cx){border:0;background:var(--b17);border-radius:7px;padding-left:9px;color:var(--i17)}',
+  '.w52e:not(.cx) b,Q.w52e:not(.cx) .w5t,Q.w52e:not(.cx) .w5k,Q.w52e:not(.cx) .w5k.tr,Q.w52e:not(.cx) .w5b{color:var(--i17)}',
+  '.w52e.tap:not(.cx):hover{background:var(--b17)}',
+  '.w52e.fin:not(.cx),Q.w52e.fin.tap:not(.cx):hover{background:#EAE8F0}', '.w52e.fin:not(.cx) b,Q.w52e.fin:not(.cx) .w5t,Q.w52e.fin:not(.cx) .w5k,Q.w52e.fin:not(.cx) .w5b{color:#5E5A76}',
+  '.w52e.on:not(.cx){box-shadow:0 0 0 2px #fff,0 0 0 4px #0E6F68}',
+  '.w52h.td{background:#EAF3F1;box-shadow:inset 0 3px 0 #0E6F68,inset 1.5px 0 0 #0E6F68,inset -1.5px 0 0 #0E6F68}', '.w52c.td{background:#fff}', '.w52c.td::after{content:"";position:absolute;inset:0;border:solid #0E6F68;border-width:0 1.5px;pointer-events:none;z-index:0}',
+  '.w52c.td>i:not(.p17):not(.g){background:#F0EFF5}', '.w52c>i.g,Q.w52c.td>i.g{background:#FAFAFC;border-top-color:#F0EFF5}', '.w52c>i.p17,Q.w52c.td>i.p17{background:#E6F6F5;border:0}',
+  '.o17{left:6px;border:0;border-left:2px solid #A9D2CC;border-radius:0;background:none;padding-left:6px;color:#4E7772}', '.o17 b{font-weight:500;color:#2F6E67}',
+  '.k17 i.t{background:#EAF3F1;border:1.5px solid #0E6F68;border-top-width:3px}', '.k17 i:not(.t):not(.o){background:#E6F6F5;border-color:#8CC5BE}', '.k17 i.o{width:0;border:0;border-left:3px solid #A9D2CC;border-radius:0}'
+].map(x => (P + ' ' + x).split('Q.').join(P + ' .')).join('\n') + '</style>\n<i id="end3761" hidden></i>');
 all('COE_V = 3168', 'COE_V = 3169');
 fs.writeFileSync(f, s);
