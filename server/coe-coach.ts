@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
     }
     if (a === "upload_url") {
       const S = await sess(+b.sid); if (!mine(S)) return out({ ok: false, error: "Only the coach of this session can add its recording" }, 403);
-      const t = str((S.invited || [])[0] || "coach", 60), ext = (str(b.name, 100).match(/\.(mp4|webm|mov|m4v)$/i) || [".mp4"])[0].toLowerCase();
+      const t = str((S.invited || [])[0] || "coach", 60), ext = (str(b.name, 100).match(/\.(mp4|webm|mov|m4v|jpe?g|png|webp)$/i) /* 3832: a picture as proof when there is no recording */ || [".mp4"])[0].toLowerCase();
       const path = S.training_id === "coach" ? "coach/" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "/" + Date.now() + ext : "sessions/" + S.id + "/" + Date.now() + ext;
       const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path); if (error) return out({ ok: false, error: error.message });
       return out({ ok: true, path, url: data.signedUrl, token: data.token });
