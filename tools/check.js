@@ -121,6 +121,7 @@ Promise.resolve(require('./renewal-suite.js')(file)).then((failed) => {   // 154
     if (await require('./test-finance-3779.js')(file)) { console.error('Finance check failed · see above'); process.exit(1); }   // 3779
     if (await require('./test-windows-3817.js')(file)) { console.error('Management windows check failed · see above'); process.exit(1); }   // 3817
     if (await require('./test-celebrate-3780.js')(file)) { console.error('Celebrate check failed · see above'); process.exit(1); }   // 3780
+    if (await require('./test-portal-summary-3844.js')(file)) { console.error('Portal summary check failed · see above'); process.exit(1); }   // 3844
     if (await require('./test-tools-open-3838.js')(file)) { console.error('Tools open check failed · see above'); process.exit(1); }   // 3838
     if (await require('./test-cert-sent-3834.js')(file)) { console.error('Certificate check failed · see above'); process.exit(1); }   // 3834
     if (await require('./test-mock-3777.js')(file)) { console.error('Mock class check failed · see above'); process.exit(1); }   // 3777
