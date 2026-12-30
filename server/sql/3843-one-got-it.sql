@@ -32,7 +32,7 @@ declare a int; b int; begin
 create or replace function public.coe_msg_tidy_trg() returns trigger language plpgsql security definer set search_path to 'public' as $f$ begin
   if coalesce(current_setting('coe.msg_tidy', true), '') = '1' then return null; end if; begin if coe_msg_key(new.body) is not null then perform coe_msg_tidy(new.to_name); end if; exception when others then null; end; return null; end $f$;
 revoke all on function public.coe_msg_key(text), public.coe_msg_tidy(text), public.coe_msg_tidy_trg() from public, anon, authenticated;
--- ==== PART 2 · THE SWITCH. The functions above are live since 30 Dec 16:42; this part is NOT (approval not answered 30 Dec 16:43). Tested, rolled back: 134 open → 13. ====
+-- ==== PART 2 · THE SWITCH · live since 30 Dec 16:56 ====
 insert into docs (key, scope, data, updated_at) select 'sys:backup:msgs3843', 'sys', jsonb_agg(jsonb_build_object('id', id, 'need', need, 'seen', seen, 'react', react)), now() from coe_msgs
   where need and ack is null and not coalesce(gone, false) and role = 'mgmt' and at > now() - interval '60 days' on conflict (key) do nothing;
 drop trigger if exists zz_coe_msg_tidy on coe_msgs;
