@@ -1,8 +1,8 @@
-// CupOfEnglish · coe-light v4 (21 Nov: todo { ids }) · v3 (21 Nov: _APP COPIES files too · Dezza OD1 Workbook) · v2 (20 Nov: todo by id) · v1 (20 Nov 2026 · 2548 · Misty 23:03 "let us do 1 and 2 now"): lighter book copies made overnight on GitHub.
+// CupOfEnglish · coe-light v5 (30 Dec 2026 · 3838: files from 3 MB, not 20 MB; the ones teachers opened in the last 45 days first) · v4 (21 Nov: todo { ids }) · v3 (21 Nov: _APP COPIES files too · Dezza OD1 Workbook) · v2 (20 Nov: todo by id) · v1 (20 Nov 2026 · 2548 · Misty 23:03 "let us do 1 and 2 now"): lighter book copies made overnight on GitHub.
 // Only the repository's own "Book light copies" workflow can call this: the caller sends its GitHub OIDC token, checked here
 // against GitHub's public keys (repository lantaw3kapehan/cupofenglish, workflow book-light.yml, branch main). No shared secret.
 // POST { oidc, op, ... }
-//   todo { limit }            → our copied book PDFs over 20 MB without a light copy yet (largest first)
+//   todo { limit }            → our copied book PDFs over 3 MB without a light copy yet (most opened first, then largest)
 //   sign { id }               → a one-time upload address for book-media/light-2548/<id>
 //   done { id, orig, size, dpi, use } → recorded in coe_book_light (use = the light copy is smaller enough to be opened instead)
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -28,8 +28,10 @@ Deno.serve(async (req: Request) => {
         const { data: L2 } = await db.from("coe_book_light").select("id").in("id", ids); const cp2 = new Set((M2 || []).map((x: any) => x.id)), have2 = new Set((L2 || []).map((x: any) => x.id));
         return out({ ok: true, rows: (F2 || []).filter((f: any) => cp2.has(f.id) && !have2.has(f.id)).map((f: any) => ({ id: f.id, size: f.size, name: f.name })) }); }
       const { data: L } = await db.from("coe_book_light").select("id").limit(5000); const have = new Set((L || []).map((x: any) => x.id));
-      const { data: F } = await db.from("coe_book_files").select("id,name,size,path").is("gone_at", null).ilike("name", "%.pdf").gt("size", 20 * 1048576).lte("size", 250 * 1048576).order("size", { ascending: false }).limit(1000);
-      const C = (F || []).filter((f: any) => !have.has(f.id)), cp = new Set<string>();
+      const { data: F } = await db.from("coe_book_files").select("id,name,size,path").is("gone_at", null).ilike("name", "%.pdf").gt("size", 3 * 1048576).lte("size", 250 * 1048576).order("size", { ascending: false }).limit(1000);
+      // 3838: Teacher Jen waited 26–40 s on Oxford Discover 1 Unit 1 (16 MB, one page of 6.6 MB): unit files were under the old 20 MB line
+      const used = new Map<string, number>(); for (let p = 0; p < 6; p++) { const { data: O } = await db.from("coe_book_opens").select("file_id").eq("kind", "pdf").gte("at", new Date(Date.now() - 45 * 864e5).toISOString()).order("at", { ascending: false }).range(p * 1000, p * 1000 + 999); (O || []).forEach((x: any) => used.set(x.file_id, (used.get(x.file_id) || 0) + 1)); if (!O || O.length < 1000) break; }
+      const C = (F || []).filter((f: any) => !have.has(f.id)).sort((a: any, z: any) => (used.get(z.id) || 0) - (used.get(a.id) || 0) || z.size - a.size), cp = new Set<string>();
       for (let i = 0; i < C.length; i += 200) { const { data: M } = await db.from("coe_media_mirror").select("id").in("id", C.slice(i, i + 200).map((f: any) => f.id)).not("done_at", "is", null); (M || []).forEach((x: any) => cp.add(x.id)); }   // v2: by id (a plain list stops at 1000 rows)
       const rows = C.filter((f: any) => cp.has(f.id)).slice(0, lim).map((f: any) => ({ id: f.id, size: f.size, name: f.name }));
       return out({ ok: true, rows });
