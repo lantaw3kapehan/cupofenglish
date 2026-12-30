@@ -14,7 +14,7 @@ module.exports = async function(file, shots){
     const p = await b.newPage({ viewport: { width: w, height: w > 500 ? 860 : 800 } }), errs = []; p.on('pageerror', e => { if(/3762|desk/i.test(e.stack || '')) errs.push(e.message); });
     await p.route('**/*', async r => { const u = r.request().url(); if(u.startsWith('file:') || u.startsWith('data:')) return r.continue(); const m = u.match(/functions\/v1\/(coe[\w-]*)/); if(!m) return r.abort(); let q = {}; try{ q = JSON.parse(r.request().postData() || '{}'); }catch(e){}
       let o = { ok: true };
-      if(m[1] === 'coe-desk'){ S.gets++; if(q.op !== 'get') S.calls.push(['desk', q.op, q.k]); if(q.op === 'mark'){ if(S.fail) o = { ok: false, error: 'Not saved. Try again.' }; else S.marks.push({ k: q.k, t: q.title, label: q.label, by: 'CupOfEnglish', at: new Date().toISOString(), back: q.back }); }
+      if(m[1] === 'coe-desk'){ S.gets++; if(q.op !== 'get' && q.op !== 'notice' /* 3846: only read, for the menu number */) S.calls.push(['desk', q.op, q.k]); if(q.op === 'mark'){ if(S.fail) o = { ok: false, error: 'Not saved. Try again.' }; else S.marks.push({ k: q.k, t: q.title, label: q.label, by: 'CupOfEnglish', at: new Date().toISOString(), back: q.back }); }
         if(o.ok) o = { ok: true, at: new Date().toISOString(), num: num(), items: S.items.filter(x => (S.pres || x.w !== 'You') && !S.marks.some(z => z.k === x.k)), done: S.marks }; }
       else if(q.fn || q.op) S.calls.push([m[1], q.fn || q.op, JSON.stringify(q.args || q).slice(0, 160)]);
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) }); });
