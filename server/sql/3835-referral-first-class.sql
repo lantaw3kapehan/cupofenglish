@@ -1,0 +1,6 @@
+-- 3835 (Misty 30 Dec 10:09: "Yona just renewed so +1 shouldn't be counted") · LIVE in coe_engine_check since 30 Dec 10:17 Manila
+-- referral_missing read the first class from each DATABASE row of the referred student; a renewal wrote the new start date on Yona's second row, so she
+-- looked new and Dudu ST-2024-068 was shown as owed +1. Now: the earliest class on any of the student's rows or in Schedule (no trial, no substitute),
+-- and one line per referred student. Way back: docs sys:backup:enginecheck3835. The three replaced parts are in the migration referral_first_class_real_3835:
+--   first = least(min(DATABASE first class over all rows of the student), min(classes.day not cancelled, not -TC / -SC))
+--   join (select distinct on (z.ref, z.kid) z.* from (... as before ...) z order by z.ref, z.kid, z.blank, z.first) r
