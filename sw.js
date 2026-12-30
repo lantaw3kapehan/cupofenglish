@@ -37,7 +37,15 @@ self.addEventListener('fetch', e => {
   if (/\/version\.txt$/.test(u.pathname)) return;   // 1970 · the version check is always live (the app frame opens its saved copy when it is the newest)  // 1354 · the portals' shared updater is always fetched live
   // 2685 (22 Nov): a versioned file (?v=) or a freshness check (?fresh=) always comes from the internet; it is never answered with, or saved as, an older copy
   if (/[?&](v|fresh)=/.test(u.search)) return;
-  const page = e.request.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname);
+  // 3838 (30 Dec · Jen and Christian, installed app): every window of the app (a book, Speaking, Games, Story Time) was saved as the app's own first page, so on weak
+  // Wi-Fi a book window could show the app instead of the book, and the app could open as an old book page. Each page is now kept under its own address only.
+  const root = new URL('./', self.registration.scope).pathname, home = u.pathname === root || u.pathname === root + 'index.html';
+  if (!home && (e.request.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname))) {
+    if (!/^\/(reader|talk|games|stories|homework)\//.test(u.pathname.replace(root, '/'))) return;
+    const own = u.origin + u.pathname;
+    e.respondWith(caches.open(V).then(c => fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && !r.redirected) c.put(own, r.clone()); return r; }, x => c.match(own).then(hit => { if (hit) return hit; throw x; }))));
+    return; }
+  const page = home;
   e.respondWith(caches.open(V).then(c => {
     const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && (page || !u.search)) c.put(page ? './' : e.request, r.clone()); return r; });   // 3097: a one-off address (?x=…) is not kept, so the phone copy stays small
     if (page) return net.catch(() => c.match('./'));                         // the frame: newest first, phone copy when offline

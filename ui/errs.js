@@ -46,6 +46,15 @@
   const F = window.fetch; if(F && !F.__err3409){ const W = function(){ return F.apply(this, arguments).then(r => { up(); return r; }, e => { if(e && e.name !== 'AbortError' && /fetch|network|load failed/i.test(String(e.message || e))) check(); throw e; }); }; W.__err3409 = 1; window.fetch = W; }
   addEventListener('offline', down); addEventListener('online', () => setTimeout(up, 1600));
   function start(){ fix(document.body); try{ new MutationObserver(M => M.forEach(m => { if(m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); })).observe(document.body, { childList: true, subtree: true, characterData: true }); }catch(e){} if(navigator.onLine === false) down(); }
-  window.CoeErr = { plain, fix };
+  /* 3838 (Misty 30 Dec: "until now I rely on you to check it"): an error inside a screen is recorded by itself (coe_speed, "err:…"), so the morning
+     check can name it without anyone reporting it. Same error once per page opening, at most 8. Lost internet and harmless notices are left out. */
+  const SEEN = new Set(), SKIPE = /ResizeObserver loop|^Script error\.?$|AbortError|NotAllowedError|aborted|cancell?ed|Failed to fetch|NetworkError|Load failed|Network ?request|play\(\) request|Importing a module script failed|dynamically imported module/i;
+  function rec(m){ try{ m = String((m && m.message) || m || '').replace(/^Uncaught (?:\(in promise\) )?/, '').replace(/\s+/g, ' ').trim(); if(!m || m === '[object Object]' || SKIPE.test(m) || SEEN.has(m) || SEEN.size >= 8) return; SEEN.add(m);
+      const tok = localStorage.getItem('coe.token') || ''; if(tok.length < 16) return; const app = matchMedia('(display-mode: standalone)').matches, seg = location.pathname.replace(/^\/|index\.html$/g, '').replace(/\/$/, '');
+      const v = typeof COE_V !== 'undefined' ? COE_V : 0, view = seg || (typeof VIEW !== 'undefined' ? String(VIEW || '') : '');
+      F.call(window, 'https://rlxkiahqjsabopmuhern.supabase.co/functions/v1/coe-notice', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true, body: JSON.stringify({ token: tok, action: 'speed', rows: [{ fn: 'err:' + m.slice(0, 36), ms: 0, ui: false, view: view.slice(0, 30), v, dev: (innerWidth < 900 ? 'phone' : 'laptop') + (app ? '·app' : ''), at: new Date().toISOString() }] }) }).catch(() => {}); }catch(e){} }
+  addEventListener('error', e => { if(e && e.message) rec(e.message); }); addEventListener('unhandledrejection', e => { const r = e && e.reason; if(r && r.name === 'AbortError') return; rec(r); });
+  window.CoeErr = { plain, fix, rec };
+  if(/^\/(reader|talk|games|stories|homework)\//.test(location.pathname)) try{ const bc = new BroadcastChannel('coeOpen3838'); bc.postMessage({ open: location.pathname }); setTimeout(() => bc.close(), 1000); }catch(e){}   /* 3838: tells the app that this window did open */
   if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

@@ -139,7 +139,7 @@ header.tight3{height:auto;flex-wrap:wrap;row-gap:8px;column-gap:8px;padding:8px 
 <div class="smenu" id="smenu" role="menu"><button data-bs="plain" title="A blank page">Blank</button><button data-bs="lines" title="Lined paper">Lined</button><button data-bs="four" title="Four-line handwriting paper, for letters and spelling">Handwriting</button></div>
 <div class="pill coebar a-books" id="pill" role="toolbar" aria-label="Class bar"><button type="button" class="lv" id="px" title="Leave the class view (Esc)"><span class="ch">‹</span>Books</button><span class="sp"></span><button type="button" id="pboard" title="Blank board ↔ book (key B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Board</button><button type="button" id="pstyle" class="bo" aria-haspopup="menu" title="Page style">Style</button><button type="button" id="pnew" class="bo" title="Add a blank page">+ Page</button><button type="button" id="pgames" hidden title="Class games for this unit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Games</button><button type="button" id="pquiz" hidden title="After-Class Quiz for this unit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>Quiz</button><span class="sep"></span><button type="button" class="ic" id="pzo" aria-label="Zoom out" title="Zoom out">−</button><button type="button" id="pz" title="Fit the page">Fit</button><button type="button" class="ic" id="pzi" aria-label="Zoom in" title="Zoom in">+</button><span class="sep"></span><button type="button" class="ic" id="pfs" title="Full Screen" aria-label="Full Screen"></button><span class="gap"></span><button type="button" class="cp" id="pcopy" title="Copy this page with your notes as a clean picture for the WeChat group (no video windows)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy</button><span class="sp"></span><span class="ct num" id="pg2">–</span><button type="button" class="ic" id="pp" aria-label="Previous page" title="Back (← key)">‹</button><button type="button" class="pr" id="pn" title="Next page (→ key)">Next ›</button></div>
 <div class="vid" id="vid"><div class="top"><b id="vt"></b><button id="vx">✕ Close</button></div><video id="vv" controls playsinline preload="auto"></video></div>
-<script src="../ui/errs.js?v=3566"></script>
+<script src="../ui/errs.js?v=3838"></script>
 <script src="../ui/copypic.js?v=3567"></script>
 <script src="../ui/keys.js?v=3413" defer></script>
 <script src="../ui/pictext.js?v=3413"></script>
@@ -281,25 +281,39 @@ function paintSide(){ const s = $('side'); if(!FILES.length){ s.innerHTML = ''; 
   const on = s.querySelector('.it.on'); if(on && !SQ) on.scrollIntoView({ block: 'nearest' }); }
 
 /* ── open a PDF: our copy first, then the Drive stream ── */
-async function openFile(id, name){ saveAnn(); FID = id; TITLE = name || TITLE;
+/* 3838 (Misty 30 Dec, Teacher Jen: "cannot open books" in the app): on slow Wi-Fi a book took 20–40 s with nothing said, a second tap on it
+   broke the first opening ("numPages" of null), and a piece of the book lost on the way was never asked for again, so the page waited for ever.
+   Now: one opening at a time (a newer one replaces the older one cleanly, the same book tapped twice goes on), lost pieces are asked for again
+   until they arrive, the window says it is still opening, and an opening that was given up is recorded for Operations. */
+let OPN = 0, OPNOW = null, RX = 0, ONPC = false, SLOW3838 = false;
+const slow3838 = () => { const c = navigator.connection || {}; return SLOW3838 || /(^|-)2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 2.5); };
+function opening3838(id, T0){ OPNOW = { id, t: T0 }; RX = 0; let told = 0; clearInterval(opening3838.t);
+  opening3838.t = setInterval(() => { if(!OPNOW) return clearInterval(opening3838.t); const sec = (Date.now() - T0) / 1000; if(sec < 6 || WARM2831) return;
+    const again = sec >= 45; if(!$('op3838') || (again && !$('op3838b'))) msg('<span id="op3838"></span>' + (again ? '<br><button class="btn" id="op3838b" style="margin-top:10px" onclick="location.reload()">Try Again</button>' : ''), true);
+    $('op3838').textContent = navigator.onLine === false ? 'There is no internet connection. The book will go on opening when the connection is back.' : 'The internet is slow right now. The book is still opening (' + (RX / 1048576).toFixed(1) + ' MB so far). Please keep this window open. There is no need to tap the book again.';
+    if(sec >= 60 && !told){ told = 1; bookFail('failed', id, 'still opening', 'not open after 60 s', sec); } }, 1000); }
+function opened3838(){ OPNOW = null; clearInterval(opening3838.t); }
+addEventListener('pagehide', () => { if(OPNOW && Date.now() - OPNOW.t > 8000){ const o = OPNOW; OPNOW = null; bookFail('failed', o.id, 'still opening', 'the window was closed before the book opened', (Date.now() - o.t) / 1000); } });
+async function openFile(id, name){ if(OPNOW && OPNOW.id === id && Date.now() - OPNOW.t < 60000) return; const MY = ++OPN; saveAnn(); FID = id; TITLE = name || TITLE;
   const f = FILES.find(x => x.id === id); $('fl').textContent = f ? (isMain(f) ? mainLabel(f.name) : (UNIT != null ? 'Unit ' + UNIT + ' · ' : '') + pLabel(f.name, FILES.filter(v => v.kind === 'video' && unitOf(v) === UNIT))) : TITLE;
   try{ const q = new URLSearchParams(location.search); q.set('id', id); q.set('t', TITLE); history.replaceState(null, '', '?' + q.toString()); }catch(e){}
   paintSide(); loadAnn(); $('wrap').style.display = 'none'; msg('Opening the book…', true);
   const opt = { rangeChunkSize: 262144, disableAutoFetch: true, cMapUrl: './pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: './pdfjs/standard_fonts/' };
   try{ localStorage.setItem('coe.rd.busy', String(Date.now())); }catch(e){}   /* 2568: the app's saving-ahead waits while a book is open */
-  const T0 = Date.now(); let STEP = 'meta', ERR = '';   /* 2547: what was being tried, for the failure record */
+  const T0 = Date.now(); let STEP = 'meta', ERR = '', dd = null; opening3838(id, T0);   /* 2547: what was being tried, for the failure record */
   try{ if(doc){ try{ doc.destroy(); }catch(e){} doc = null; }
     let meta = null; for(let k = 0; k < 2 && !meta; k++){ try{ meta = await fetch(SB + '/functions/v1/coe-books', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'meta', token: TOKEN, id }) }).then(x => x.json()); }catch(e){ if(!k) await new Promise(r => setTimeout(r, 800)); } }   /* 2543: one retry on a WiFi blip */
     /* 2281: our copy page by page → else a lighter copy of the same book → else Drive page by page (never the whole file first) */
     if(!meta) ERR = 'book details did not load';   /* 2594 (audit QA-26) */
-    try{ if(meta && meta.light && meta.lightSize){ STEP = 'light copy'; doc = await ranged(SB + '/storage/v1/object/public/book-media/' + meta.light.split('/').map(encodeURIComponent).join('/'), +meta.lightSize, opt); }   /* 2548: the light copy (same pages, text stays sharp) */
-      else if(meta && meta.copied && meta.size){ STEP = 'our copy'; doc = await ranged(ST(id), +meta.size, opt); }
-      else if(meta && meta.alt && meta.altSize){ STEP = 'lighter copy'; want(id); doc = await ranged(ST(meta.alt), +meta.altSize, opt); }
+    try{ if(meta && meta.light && meta.lightSize){ STEP = 'light copy'; dd = await ranged(SB + '/storage/v1/object/public/book-media/' + meta.light.split('/').map(encodeURIComponent).join('/'), +meta.lightSize, opt); }   /* 2548: the light copy (same pages, text stays sharp) */
+      else if(meta && meta.copied && meta.size){ STEP = 'our copy'; dd = await ranged(ST(id), +meta.size, opt); }
+      else if(meta && meta.alt && meta.altSize){ STEP = 'lighter copy'; want(id); dd = await ranged(ST(meta.alt), +meta.altSize, opt); }
       else { let hs = 0; if(!(meta && meta.ok !== false && meta.size)){ try{ const hd = await fetch(ST(id), { method: 'HEAD', cache: 'no-store' }); if(hd.ok) hs = +hd.headers.get('content-length') || 0; }catch(e){} }   /* 2543: the check failed → our own copy, page by page, before the slow Drive stream */
-        if(hs){ STEP = 'our copy (no check)'; doc = await ranged(ST(id), hs, opt); } else { STEP = 'Drive pages'; want(id); if(!(meta && meta.size)) throw new Error('no size'); doc = await ranged(PX(id), +meta.size, opt); } } }
-    catch(e){ ERR = (ERR ? ERR + ' · ' : '') + STEP + ': ' + String((e && e.message) || e).slice(0, 80);
-      if(STEP === 'light copy' && meta && meta.copied && meta.size){ try{ STEP = 'our copy (light failed)'; doc = await ranged(ST(id), +meta.size, opt); }catch(e2){ doc = null; } }   /* 2553 */
-      if(!doc){ STEP = 'Drive whole file'; want(id); doc = await pdfjsLib.getDocument(Object.assign({ url: PX(id) }, opt, { disableRange: true, disableStream: false })).promise; } }   /* 2278 */
+        if(hs){ STEP = 'our copy (no check)'; dd = await ranged(ST(id), hs, opt); } else { STEP = 'Drive pages'; want(id); if(!(meta && meta.size)) throw new Error('no size'); dd = await ranged(PX(id), +meta.size, opt); } } }
+    catch(e){ if(MY !== OPN) return; ERR = (ERR ? ERR + ' · ' : '') + STEP + ': ' + String((e && e.message) || e).slice(0, 80);
+      if(STEP === 'light copy' && meta && meta.copied && meta.size){ try{ STEP = 'our copy (light failed)'; dd = await ranged(ST(id), +meta.size, opt); }catch(e2){ dd = null; } }   /* 2553 */
+      if(!dd){ STEP = 'Drive whole file'; want(id); dd = await pdfjsLib.getDocument(Object.assign({ url: PX(id) }, opt, { disableRange: true, disableStream: false })).promise; } }   /* 2278 */
+    if(MY !== OPN){ try{ dd.destroy(); }catch(e){} return; } doc = dd;
     if(!WARM2831) soon(); { const sec = (Date.now() - T0) / 1000; if(STEP === 'Drive whole file' || /failed/.test(STEP)) bookFail('fallback', id, STEP, ERR, sec); else if(sec >= 15) bookFail('slow', id, STEP, ERR, sec); }
     PRE.clear(); CROP.clear();
     /* 2820 (24 Nov, Misty: "books open slow"): finding the first real page (skipping our cover and title slides) read up to 6 pages one by one
@@ -311,10 +325,10 @@ async function openFile(id, name){ saveAnn(); FID = id; TITLE = name || TITLE;
         if(!(meta && meta.first && meta.first.f === v.f && meta.first.n === v.n)) try{ fetch(SB + '/functions/v1/coe-books', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ op: 'f1', token: TOKEN, id }, v)) }).catch(() => {}); }catch(e){}
         try{ if(WARM2831 && parent !== window) parent.postMessage({ warm2831: id, f }, location.origin); }catch(e){}
         return f; });
-      if(c1 && c1.n === doc.numPages && c1.f >= 1 && c1.f <= doc.numPages){ PG1 = c1.f; (c1.s || []).forEach(n => SKIP.add(n)); } else PG1 = await ffP; }
-    pageNo = PG1; zoom = 1; try{ const lp = +localStorage.getItem(pgKey3596(id)); if(lp > PG1 && lp <= doc.numPages) pageNo = lp; else if(STU3596) where3596(id, doc.numPages); }catch(e){}   /* 2283: back to the page they stopped on */ $('msg').style.display = 'none'; $('wrap').style.display = ''; await render();
+      if(c1 && c1.n === doc.numPages && c1.f >= 1 && c1.f <= doc.numPages){ PG1 = c1.f; (c1.s || []).forEach(n => SKIP.add(n)); } else { const f0 = await ffP; if(MY !== OPN) return; PG1 = f0; } }
+    pageNo = PG1; zoom = 1; try{ const lp = +localStorage.getItem(pgKey3596(id)); if(lp > PG1 && lp <= doc.numPages) pageNo = lp; else if(STU3596) where3596(id, doc.numPages); }catch(e){}   /* 2283: back to the page they stopped on */ opened3838(); $('msg').style.display = 'none'; $('wrap').style.display = ''; await render(); if(MY !== OPN) return;
     if(FIRST) FIRST = false; else try{ fetch(SB + '/functions/v1/coe-books', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'log', token: TOKEN, kind: 'pdf', id, title: $('fl').textContent || TITLE, book: LABEL }) }); }catch(e){}
-  }catch(e){ bookFail('failed', id, STEP, (ERR ? ERR + ' · ' : '') + String((e && e.message) || e).slice(0, 80), (Date.now() - T0) / 1000); msg('This book could not open right now. Please try again, or tell Operations.<br><button class="btn" style="margin-top:10px" onclick="location.reload()">Try again</button>'); } }
+  }catch(e){ if(MY !== OPN) return; opened3838(); bookFail('failed', id, STEP, (ERR ? ERR + ' · ' : '') + String((e && e.message) || e).slice(0, 80), (Date.now() - T0) / 1000); msg('This book could not open right now. Please try again, or tell Operations.<br><button class="btn" style="margin-top:10px" onclick="location.reload()">Try again</button>'); } }
 
 setInterval(() => { try{ if(!document.hidden) localStorage.setItem('coe.rd.busy', String(Date.now())); }catch(e){} }, 15e3);   /* 2568 */
 /* 2547 · a book that did not open (or opened only after a slow fallback) is recorded, so Operations sees it the same evening */
@@ -335,27 +349,33 @@ async function kOpen(url, opt){ try{ if(!('caches' in window)) return null; cons
     const d = await Promise.race([t.promise, new Promise(r => setTimeout(() => r(null), 8000))]);
     if(!d){ try{ t.destroy(); }catch(e){} try{ await c.delete(url); }catch(e){} return null; } return d; }catch(e){ try{ (await caches.open(KC)).delete(url); }catch(z){} return null; } }
 let KQ = Promise.resolve();   /* 2550: one saved book at a time */
-function kKeep(url, length, src){ const c = navigator.connection || {}; if(c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '')) return; KQ = KQ.then(() => kKeep1(url, length, src)).catch(() => {}); }
+function kKeep(url, length, src){ const c = navigator.connection || {}; if(c.saveData || /(^|-)2g/.test(c.effectiveType || '')) return; KQ = KQ.then(() => kKeep1(url, length, src)).catch(() => {}); }
 /* 2551: between classes only. The app writes today's class times (coe.today.cls); 3 minutes before a class until it ends counts as class time.
    A save waits for a free moment and pauses the moment a class begins, so back-to-back lessons keep all of their internet. */
 function kFree(){ try{ const o = JSON.parse(localStorage.getItem('coe.today.cls') || 'null'); if(!o || !o.cls || Date.now() - (o.at || 0) > 6 * 3600e3) return true;
     const t = Date.now(); return !o.cls.some(c => t >= c[0] - 3 * 6e4 && t <= c[1]); }catch(e){ return true; } }
 async function kWait(){ while(!kFree()) await new Promise(r => setTimeout(r, 60e3)); }
 async function kKeep1(url, length, src){ src = src || url; await kWait(); if(!('caches' in window) || !length || length > KMAX || KSEEN.has(url)) return; KSEEN.add(url);
-  try{ const c = await caches.open(KC); if(await c.match(url)) return; await new Promise(r => setTimeout(r, 4000));
+  try{ const c = await caches.open(KC); if(await c.match(url)) return; await new Promise(r => setTimeout(r, slow3838() ? 20000 : 4000));   /* 3838: on slow internet the book is kept as well (it never was), so the next opening is instant; it waits while a page is being opened or drawn */
     const out = new Uint8Array(length), step = 262144; let pos = 0;   /* 2550: small pieces, about 1.5 Mbps at most, so VooV keeps the internet */
-    while(pos < length){ const e = Math.min(length, pos + step); const r = await fetch(src, { cache: 'no-store', headers: { Range: 'bytes=' + pos + '-' + (e - 1) } }); if(r.status !== 206 && !(r.ok && pos === 0 && e === length)) return;
-      const b = new Uint8Array(await r.arrayBuffer()); out.set(b.subarray(0, e - pos), pos); pos = e; await new Promise(z => setTimeout(z, 1200)); if(!kFree()) await kWait(); }
+    while(pos < length){ while(OPNOW || TASK) await new Promise(z => setTimeout(z, 500)); const e = Math.min(length, pos + step); const r = await fetch(src, { cache: 'no-store', headers: { Range: 'bytes=' + pos + '-' + (e - 1) } }); if(r.status !== 206 && !(r.ok && pos === 0 && e === length)) return;
+      const b = new Uint8Array(await r.arrayBuffer()); out.set(b.subarray(0, e - pos), pos); pos = e; await new Promise(z => setTimeout(z, slow3838() ? 3000 : 1200)); if(!kFree()) await kWait(); }
     await c.put(url, new Response(out, { headers: { 'Content-Type': 'application/pdf', 'Content-Length': String(length) } }));
     let L = kIdx().filter(x => x.u !== url); L.unshift({ u: url, n: length, at: Date.now() }); let tot = 0; const keep = [];
     for(const x of L){ if(tot + x.n <= KALL){ keep.push(x); tot += x.n; } else { try{ await c.delete(x.u); }catch(e){} } } kSave(keep); }catch(e){} }
+async function part3838(url, b, e, tries){ for(let k = 0; ; k++){ const ac = new AbortController(); let t = 0; const alive = () => { clearTimeout(t); t = setTimeout(() => ac.abort(), 15000); };
+    try{ alive(); const t0 = Date.now(), r = await fetch(url, { headers: { Range: 'bytes=' + b + '-' + (e - 1) }, signal: ac.signal }); if(!r.ok) throw new Error('HTTP ' + r.status);
+      const R = r.body.getReader(), L = []; let n = 0; for(;;){ const x = await R.read(); if(x.done) break; alive(); L.push(x.value); n += x.value.length; RX += x.value.length; }
+      clearTimeout(t); if(r.status === 206 && n < e - b) throw new Error('short'); const out = new Uint8Array(n); let p = 0; L.forEach(x => { out.set(x, p); p += x.length; });
+      if(n > 200000) SLOW3838 = n / (Date.now() - t0) < 300; return { status: r.status, data: out }; }   /* under about 2.4 Mbps */
+    catch(x){ clearTimeout(t); if(k + 1 >= tries) throw x; await new Promise(z => setTimeout(z, Math.min(8000, 500 * Math.pow(2, k)))); } } }
 async function ranged(url0, length, opt){ const url = url0 + (url0.indexOf('?') < 0 ? '?n=' : '&n=') + length;   /* 2550: the saved copy is matched by size too */
-  { const k = await kOpen(url, opt); if(k){ STEP0 = 'on this computer'; return k; } } setTimeout(() => kKeep(url, length, url0), 0);
+  { const k = await kOpen(url, opt); if(k){ STEP0 = 'on this computer'; ONPC = true; return k; } } ONPC = false; STEP0 = ''; setTimeout(() => kKeep(url, length, url0), 0);
   const first = Math.min(length, 524288);
-  const r0 = await fetch(url0, { headers: { Range: 'bytes=0-' + (first - 1) } }); if(r0.status !== 206 && first < length) throw new Error('no ranges');
-  const head = new Uint8Array(await r0.arrayBuffer()); if(head.length < Math.min(first, 1024)) throw new Error('short');
+  const r0 = await part3838(url0, 0, first, 4); if(r0.status !== 206 && first < length) throw new Error('no ranges');
+  const head = r0.data; if(head.length < Math.min(first, 1024)) throw new Error('short');
   const tr = new pdfjsLib.PDFDataRangeTransport(length, head.subarray(0, first));
-  tr.requestDataRange = (b, e) => { fetch(url0, { headers: { Range: 'bytes=' + b + '-' + (e - 1) } }).then(r => r.arrayBuffer()).then(buf => tr.onDataRange(b, new Uint8Array(buf))).catch(() => {}); };
+  const mine = OPN; tr.requestDataRange = async (b, e) => { while(mine === OPN){ try{ const r = await part3838(url0, b, Math.min(e, length), 5); tr.onDataRange(b, r.data); return; }catch(x){ await new Promise(z => setTimeout(z, 5000)); } } };
   return pdfjsLib.getDocument(Object.assign({ range: tr, length, rangeChunkSize: 262144, disableAutoFetch: true }, opt)).promise; }
 /* 2278 · a page not yet in our copy is copied now, and the other pages of this unit too, so the next opens are instant */
 const asked = new Set();
@@ -435,7 +455,10 @@ async function findFirst(d){ SKIP = new Set(); TXT = new Map(); SCANNED = false;
       if(n <= 2 && /^wonders\s*k\b/i.test(t || '')) WK = true;
       if(cover || extraPage(t)){ SKIP.add(n); k = n; continue; } break; } }catch(e){}
   /* the rest of the file in the background: CONTENT / UNIT pages further in */
-  (async () => { for(let n = k + 1; n <= d.numPages; n++){ if(my !== SCAN || d !== doc) return; try{ const p = await d.getPage(n), t = await wordsOf(p); TXT.set(n, t); if(extraPage(t)){ SKIP.add(n); if(pageNo === n) turn(1); else pages(); } }catch(e){} }
+  /* 3838: this reading of every other page ran at the same time as the page on screen and took its internet (almost the whole file came down
+     first). It now waits until the page is shown, stops whenever a page is being drawn, and on slow internet goes gently. */
+  (async () => { const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(300); while(my === SCAN && d === doc && (OPNOW || TASK)) await nap(250);
+    for(let n = k + 1; n <= d.numPages; n++){ if(!ONPC){ if(slow3838()) await nap(4000); while(my === SCAN && d === doc && TASK) await nap(250); } if(my !== SCAN || d !== doc) return; try{ const p = await d.getPage(n), t = await wordsOf(p); TXT.set(n, t); if(extraPage(t)){ SKIP.add(n); if(pageNo === n) turn(1); else pages(); } }catch(e){} }
     if(my === SCAN && d === doc){ SCANNED = true; const c0 = CROP.get(pageNo); if(c0 && c0.tpl) render(); } })();
   let f = 1; while(SKIP.has(f) && f < d.numPages) f++; return f; }
 /* 2297: some unit PDFs (Oxford Discover) carry our logo at the bottom centre: found by the logo's own navy + teal on a plain background,
@@ -802,15 +825,28 @@ async function where3596(id, n){ try{ if(!STU3596 || !BOOK || typeof TOKEN === '
   let to = null; try{ const C = JSON.parse(localStorage.getItem('coe.rd.ocr.' + id) || '{}') || {}; for(const k in C) if(C[k] && C[k].p === r.page){ to = +k; break; } }catch(e){}
   if(to == null && cf && cf.off != null) to = r.page + cf.off; if(to == null || to <= PG1 || to > n || id !== FID || pageNo !== PG1) return;
   pageNo = to; await render(); }catch(e){} }
+/* 3838 (Teacher Christian 29 Dec 19:24: Eric's homework copied with Abner's name): when more than one of the teacher's students today uses this book, the
+   bar shows whose page this is and it can be changed in one tap; when the app cannot know, Copy asks first. The name is never guessed after class. */
+const PICK3838 = (() => { try{ return JSON.parse(Q.get('pick') || '[]').filter(x => x && x[0] && /^ST-\d{4}-\d{3}$/i.test(x[1])).slice(0, 10); }catch(e){ return []; } })();
+function forLab3838(){ const b = $('for3838'); if(b) b.querySelector('.t').textContent = Q.get('s') ? 'For ' + Q.get('s') : 'Choose Student'; }
+function forAsk3838(then, at){ let m = $('form3838'); if(m) m.remove(); m = document.createElement('div'); m.id = 'form3838'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Whose page is this?');
+  m.style.cssText = 'position:fixed;z-index:9999;background:#fff;color:#2D2A4A;border:1px solid #E3E1EA;border-radius:14px;padding:14px;box-shadow:0 12px 36px rgba(45,42,74,.22);display:flex;flex-direction:column;gap:8px;min-width:220px;max-width:88vw';
+  m.innerHTML = '<b style="font-size:16px">Whose page is this?</b>' + PICK3838.map((x, i) => '<button type="button" class="btn" data-i="' + i + '" style="justify-content:center">' + esc(x[0]) + '</button>').join(''); document.body.appendChild(m);
+  const r = (at || $('for3838') || $('copyPg')).getBoundingClientRect(); m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + 'px'; m.style.top = (r.bottom + 8 + m.offsetHeight > innerHeight ? Math.max(8, r.top - m.offsetHeight - 8) : r.bottom + 8) + 'px';
+  const off = e => { if(!m.contains(e.target)){ m.remove(); document.removeEventListener('pointerdown', off, true); } }; setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
+  m.onclick = e => { const b = e.target.closest('[data-i]'); if(!b) return; const x = PICK3838[+b.dataset.i]; m.remove(); document.removeEventListener('pointerdown', off, true); Q.set('s', x[0]); Q.set('code', x[1]); W2729 = {};
+    try{ const q = new URLSearchParams(location.search); q.set('s', x[0]); q.set('code', x[1]); history.replaceState(null, '', '?' + q.toString()); }catch(z){} forLab3838(); if(then) then(); }; }
+if(PICK3838.length > 1){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'for3838'; b.title = 'The student whose name goes on the copied page. Tap to change it.';
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="t"></span>'; b.onclick = () => forAsk3838(null, b); const at = $('copyCn') || $('copyPg'); if(at) at.before(b); forLab3838(); }
 let W2729 = {}; function where2729(what, kind, page, unit, pages){ try{ const code = String(Q.get('code') || ''); if(!/^ST-\d{4}-\d{3}$/.test(code) || !BOOK || typeof TOKEN === 'undefined' || !TOKEN || (page == null && unit == null)) return;
   const k = [what, kind].join('|'), v = JSON.stringify([page, unit, pages || null]); if(W2729[k] === v) return; W2729[k] = v;
   clearTimeout(W2729['t' + k]); W2729['t' + k] = setTimeout(() => { fetch(SB + '/functions/v1/coe-hw', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ op: 'where', token: TOKEN, code, book: BOOK, kind, what, page, unit, pages: pages || null }) }).catch(() => {}); }, what === 'hw' ? 500 : 8000); }catch(e){} }
-async function copyPage(b, notes){ if(!doc || b.disabled) return; if(notes === false) hwRec2726(); b.disabled = true; const sp = b.querySelector('span'), was = sp ? sp.textContent : '';
+async function copyPage(b, notes){ if(!doc || b.disabled) return; if(PICK3838.length > 1 && !Q.get('s')) return forAsk3838(() => copyPage(b, notes), b); if(notes === false) hwRec2726(); b.disabled = true; const sp = b.querySelector('span'), was = sp ? sp.textContent : '';
   if(sp) sp.textContent = 'Copying…'; else if(notes){ b.dataset.was = b.textContent; b.textContent = 'Copying…'; }
   const blobP = pagePic(notes).then(c => new Promise(z => c.toBlob(z, 'image/png')));
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), key = mac ? '⌘ Cmd + V' : 'Ctrl + V';
   const PCLIP = (() => { try{ return window.parent !== window && typeof window.parent.coeClip3032 === 'function' ? window.parent.coeClip3032 : null; }catch(e){ return null; } })();   /* 3032: inside Speaking (Safari), the page around the board writes the clipboard */
-  try{ await Promise.race([PCLIP ? PCLIP(blobP) : navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]), blobP.then(() => new Promise((z, no) => setTimeout(() => no(new Error('slow')), 8000)))]); toast(IV3795 ? 'Copied. Paste it with ' + key + '.' : 'Copied. Paste it in the WeChat group (' + key + ').'); markCopied(); }
+  try{ await Promise.race([PCLIP ? PCLIP(blobP) : navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]), blobP.then(() => new Promise((z, no) => setTimeout(() => no(new Error('slow')), 8000)))]); toast(IV3795 ? 'Copied. Paste it with ' + key + '.' : (Q.get('s') ? 'Copied for ' + Q.get('s') + '. Paste it in the WeChat group (' : 'Copied. Paste it in the WeChat group (') + key + ').'); markCopied(); }
   catch(e){ try{ const bl = await blobP, a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = (String(LABEL || 'page').replace(/[^\w-]+/g, '-') + (UNIT != null ? '-unit-' + UNIT : '') + '-p' + pageNo + '.png'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(IV3795 ? 'Saved to your downloads.' : 'Saved to your downloads. Send it in WeChat.'); markCopied(); }
     catch(e2){ toast('The page could not be copied. Please try again.'); } }
   $('toastU').style.display = 'none'; setTimeout(() => { $('toastU').style.display = ''; }, 7200);
