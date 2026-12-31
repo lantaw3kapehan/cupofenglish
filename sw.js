@@ -50,7 +50,8 @@ self.addEventListener('fetch', e => {
     const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok && (page || !u.search)) c.put(page ? './' : e.request, r.clone()); return r; });   // 3097: a one-off address (?x=…) is not kept, so the phone copy stays small
     // 3850 (Misty 31 Dec 08:07, a white page while opening; the wait for this small page reached 72 s on a slow line): the saved frame opens at once and the newest is
     // saved behind it for the next opening. The app's own version check runs inside the frame, so a new version still arrives as before. A saved page that is not the frame is never used.
-    if (page) { e.waitUntil(net.catch(() => {})); return c.match('./').then(hit => !hit || hit.redirected ? net : hit.clone().text().then(t => t.indexOf("KEY = 'coe.app'") > -1 && t.indexOf('</html>') > -1 ? hit : net)); }
+    if (page) { try { e.waitUntil(net.catch(() => {})); } catch (x) {}   /* 3851: Firefox, Edge and Chrome alike; if a browser refuses the extra time, the app still opens */
+      return c.match('./').then(hit => !hit || hit.redirected ? net : hit.clone().text().then(t => t.indexOf("KEY = 'coe.app'") > -1 && t.indexOf('</html>') > -1 ? hit : net).catch(() => hit)); }
     return c.match(e.request, { ignoreSearch: !/[?&]v=/.test(u.search) }).then(hit => hit || net);   // icons: phone copy first · 2684: a file asked for with ?v= (a new version) is never answered with an older saved copy
   }));
 });
